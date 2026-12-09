@@ -109,6 +109,9 @@
       .attr-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid rgba(255,255,255,.10);text-align:left;}
       .attr-row .av{font-weight:900;color:var(--gold);font-size:14.5px;white-space:nowrap;}
       .attr-row .av.max{color:#aee97e;}
+      .record-box{margin:10px 0 2px;padding:10px 12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,223,138,.35);border-radius:10px;text-align:left;}
+      .record-box b{color:var(--gold);font-size:14px;}
+      .record-box div{font-size:13px;color:#e8d9ba;margin-top:3px;}
       .xpbar{height:10px;background:rgba(0,0,0,.6);border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.12);}
       .xpbar i{display:block;height:100%;background:linear-gradient(90deg,#d9930d,#ffdf8a);border-radius:6px;}
       .chap-item{text-align:left;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:11px 13px;margin-top:10px;}
@@ -914,9 +917,10 @@
     {c:22,d:'09/12',t:'Golpes com peso',x:'Soco, chute e especiais agora têm antecipação — o braço recua antes de estender, o chute levanta o joelho antes de esticar —, quem apanha reage com um tranco e a cabeça balança, e quem bloqueia sente o golpe na guarda. Nada de dano, vida ou IA mudou: só a animação.'},
     {c:23,d:'09/12',t:'Carreira: capítulos do dojo',x:'Novo botão Carreira no menu, com um selo que mostra o seu capítulo atual: são 4 capítulos com história — O Dojo Falido, A Cobra do Morro, O Trovão e Lenda da Quebrada — cada um com 3 objetivos de verdade sobre o seu progresso (vencer os mestres, treinar no saco, medalhas, sequência de vitórias e o Modo Sobrevivência). Completou um capítulo? Ele é anunciado numa caixa dourada no fim da luta e fica salvo no seu progresso.'},
     {c:24, d:'09/12', t:'XP, nível e atributos', x:'Lutar e treinar agora dão XP: vitória vale 100, derrota 25, cada golpe no saco 1 e cada bloqueio na defesa 2. Cada nível sobe 5 atributos de verdade — mais vida, mais velocidade, mais crítico, menos dano e o especial carregando mais rápido. O painel Seu lutador mostra o seu nível, a barra de XP e os 5 atributos.'},
-    {c:25, d:'09/12', t:'Instale o jogo no celular', x:'O Dojo da Quebrada agora instala na tela inicial: ícone próprio com o sol vermelho e a faixa preta, tela de abertura na cor do dojo e jogo offline — no navegador do celular, use "Adicionar à tela inicial". O jogo continua igual por dentro: nada de luta, IA, dano ou save mudou.'}
+    {c:25, d:'09/12', t:'Instale o jogo no celular', x:'O Dojo da Quebrada agora instala na tela inicial: ícone próprio com o sol vermelho e a faixa preta, tela de abertura na cor do dojo e jogo offline — no navegador do celular, use "Adicionar à tela inicial". O jogo continua igual por dentro: nada de luta, IA, dano ou save mudou.'},
+    {c:26, d:'09/12', t:'Registro da carreira', x:'O painel Seu lutador agora mostra o seu registro de verdade: lutas, vitórias, derrotas e aproveitamento. Cada derrota conta — a carreira não escondia mais o placar, e a sobrevivência não entra na conta (lá vale o recorde da corrida, não a luta).'}
     ];
-    var NEWS_LATEST=25;
+    var NEWS_LATEST=26;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1083,6 +1087,7 @@
         if(s&&s.v===1&&s.beaten&&Object.prototype.toString.call(s.learned)==='[object Array]')
           return {v:1, beaten:s.beaten, learned:s.learned, equipped:s.equipped||null,
             vitorias:(typeof s.vitorias==='number')?s.vitorias:Object.keys(s.beaten||{}).length,
+            derrotas:(typeof s.derrotas==='number')?s.derrotas:0,
             streak:(typeof s.streak==='number')?s.streak:0,
             medalhas:(s.medalhas&&typeof s.medalhas==='object')?s.medalhas:{},
             capitulos:(s.capitulos&&typeof s.capitulos==='object')?s.capitulos:{},
@@ -1099,7 +1104,7 @@
               ?{melhorOnda:Math.max(0,Math.min(3,(typeof s.sobrevivencia.melhorOnda==='number')?s.sobrevivencia.melhorOnda:0)),sessoes:Math.max(0,(typeof s.sobrevivencia.sessoes==='number')?s.sobrevivencia.sessoes:0)}
               :{melhorOnda:0,sessoes:0}};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, vitorias:0, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0}};
+      return {v:1, beaten:{}, learned:[], equipped:null, vitorias:0, derrotas:0, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0}};
     }
     var save=loadSave();
     function storeSave(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
@@ -1140,6 +1145,16 @@
         '<p style="margin:6px 0 8px;font-size:12.5px;color:#e8d9ba;line-height:1.45">Faltam '+falta+' XP para o Nv. '+(a.nivel+1)+' — vitória vale 100, derrota 25, cada golpe no saco 1 e cada bloqueio na defesa 2.</p>'+
         '<div class="xpbar"><i style="width:'+pct+'%"></i></div>';
       list.appendChild(head);
+      var vits=save.vitorias||0, ders=(typeof save.derrotas==='number')?save.derrotas:0;
+      var lutas=vits+ders;
+      var aprov=lutas>0?Math.round(vits/lutas*100):0;
+      var rec=document.createElement('div');
+      rec.className='record-box';
+      var recT=document.createElement('b'); recT.textContent='Registro da carreira';
+      var recD=document.createElement('div');
+      recD.textContent=lutas+(lutas===1?' luta':' lutas')+' · '+vits+(vits===1?' vitória':' vitórias')+' · '+ders+(ders===1?' derrota':' derrotas')+' · '+aprov+'% de aproveitamento';
+      rec.appendChild(recT); rec.appendChild(recD);
+      list.appendChild(rec);
       ATRIBUTOS.forEach(function(at){
         var row=document.createElement('div');
         row.className='attr-row';
@@ -1731,6 +1746,7 @@
           if(!save.dicas||typeof save.dicas!=='object')save.dicas={};
           save.dicas[R.id]=(typeof save.dicas[R.id]==='number'?save.dicas[R.id]:0)+1;
           save.streak=0;
+          save.derrotas=(save.derrotas||0)+1;
           storeSave();
           document.getElementById('tipText').textContent=R.tips[(save.dicas[R.id]-1)%R.tips.length];
           tb.style.display='block';
