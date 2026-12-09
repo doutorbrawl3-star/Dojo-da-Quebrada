@@ -76,7 +76,12 @@
         font-size:11px;letter-spacing:.12em;text-transform:uppercase;
       }
       #hud.train #btnExitTrain{display:block;}
+      /* ---------- treino de defesa ---------- */
+      #hud.deftrain #meterWrap{display:none;}
+      #controls.deftrain #btnPunch,#controls.deftrain #btnKick,#controls.deftrain #btnSpecial{display:none;}
+      #controls.deftrain #btnBlock{width:84px;height:84px;right:24px;bottom:24px;}
       #btnTrain{width:100%;}
+      #btnTrainDef{width:100%;}
       #btnNews{width:100%;position:relative;}
       #btnMedals{width:100%;position:relative;}
       .medal-item{text-align:left;background:rgba(0,0,0,.35);border:1px solid rgba(232,182,76,.6);border-radius:10px;padding:11px 13px;margin-top:10px;}
@@ -92,6 +97,7 @@
       .news-item b{display:block;font-size:15px;margin-top:3px;color:#fff;}
       .news-item p{margin:4px 0 0;font-size:12.5px;color:#e8d9ba;line-height:1.45;}
       #trainRecord{color:var(--gold);font-size:12px;margin-top:10px;}
+      #defRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       /* special meter */
       #meterWrap{
         position:absolute;left:10px;bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -302,7 +308,7 @@
         <div class="mlab"><span>ESPECIAL</span><span id="meterState">0%</span></div>
         <div id="meterBar"><div id="meterFill"></div></div>
       </div>
-      <div id="trainStats"><b id="trHits">0</b> GOLPES · <b id="trCombo">0</b> COMBO MÁX · <b id="trDmg">0</b> DANO</div>
+      <div id="trainStats"><b id="trHits">0</b> <span id="trHitsL">GOLPES</span> · <b id="trCombo">0</b> <span id="trComboL">COMBO MÁX</span> · <b id="trDmg">0</b> <span id="trDmgL">DANO</span></div>
       <button id="btnExitTrain" type="button">Sair do treino</button>
       <div id="combo"><b id="comboNum">0</b><span>HITS!</span></div>
       <div id="announce"></div>
@@ -329,10 +335,13 @@
         <p id="beltLine"></p>
         <div id="rivalList"></div>
         <button class="bigbtn ghost" id="btnTrain" type="button">Treinar no saco</button>
+        <button class="bigbtn ghost" id="btnTrainDef" type="button">Treino de defesa</button>
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
         <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/8</span></button>
         <p id="trainRecord"></p>
+        <p id="defRecord"></p>
         <div class="learned" id="trainMedalBox" style="display:none"><div class="lk">Medalha conquistada</div><b id="trainMedalNames"></b></div>
+        <div class="learned" id="defResultBox" style="display:none"><div class="lk">Treino de defesa</div><b id="defResultHead"></b><p id="defResultText"></p></div>
         <div class="howto">
           <div><b>Joystick</b> — andar pelo tatame</div>
           <div><b>SOCO</b> — rápido, enche o especial</div>
@@ -783,9 +792,10 @@
     {c:10,d:'09/12',t:'Tela de confronto antes da luta',x:'Antes de cada luta, a tela VS mostra você contra o rival, a provocação dele e o golpe em jogo: vença para aprender o golpe dele. Enter ou Espaço também começam a luta.'},
     {c:11,d:'09/12',t:'Medalha do treino na hora',x:'Ao sair do saco, as medalhas conquistadas no treino aparecem numa caixa dourada no menu — antes elas só apareciam dentro do painel Medalhas.'},
     {c:12,d:'09/12',t:'Você não some mais na borda',x:'Em retrato a câmera agora segue os dois lutadores até a borda do tatame e afasta o bastante para os dois caberem no quadro — antes o jogador sumia da tela encostado na borda.'},
-    {c:13,d:'09/12',t:'Pausa na luta',x:'Botão de pausa no topo da luta (ou Esc/P no teclado): continuar, recomeçar ou sair da luta sem perder o progresso. No treino também funciona.'}
+    {c:13,d:'09/12',t:'Pausa na luta',x:'Botão de pausa no topo da luta (ou Esc/P no teclado): continuar, recomeçar ou sair da luta sem perder o progresso. No treino também funciona.'},
+    {c:14,d:'09/12',t:'Treino de defesa',x:'Botão Treino de defesa no menu: o rival ataca por 30 segundos e você pontua bloqueando — cada bloqueio soma 1, a sequência conta os bloqueios seguidos e a vida só cai quando o golpe entra. O recorde fica salvo e aparece no menu.'}
     ];
-    var NEWS_LATEST=13;
+    var NEWS_LATEST=14;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -857,9 +867,12 @@
             dicas:(s.dicas&&typeof s.dicas==='object')?s.dicas:{},
             treino:(s.treino&&typeof s.treino.golpes==='number'&&typeof s.treino.dano==='number')
               ?{golpes:s.treino.golpes,melhorCombo:s.treino.melhorCombo||0,dano:s.treino.dano}
-              :{golpes:0,melhorCombo:0,dano:0}};
+              :{golpes:0,melhorCombo:0,dano:0},
+            defesa:(s.defesa&&typeof s.defesa==='object')
+              ?{melhor:s.defesa.melhor||0,melhorSeq:s.defesa.melhorSeq||0,sessoes:s.defesa.sessoes||0}
+              :{melhor:0,melhorSeq:0,sessoes:0}};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, vitorias:0, medalhas:{}, melhorCombo:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}};
+      return {v:1, beaten:{}, learned:[], equipped:null, vitorias:0, medalhas:{}, melhorCombo:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}};
     }
     var save=loadSave();
     function storeSave(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
@@ -920,6 +933,7 @@
     }
     function renderMenu(){
       var tmbHide=document.getElementById('trainMedalBox'); if(tmbHide)tmbHide.style.display='none';
+      var drbHide=document.getElementById('defResultBox'); if(drbHide)drbHide.style.display='none';
       var f=faixaDe(save.vitorias||0);
       aplicarFaixaJogador();
       var bl=document.getElementById('beltLine');
@@ -980,6 +994,10 @@
       if(save.treino&&(save.treino.golpes>0||save.treino.melhorCombo>0||save.treino.dano>0)){
         tr.textContent='Seu treino: '+save.treino.golpes+' golpes · melhor combo '+save.treino.melhorCombo+' · '+save.treino.dano+' de dano';
       }else tr.textContent='';
+      var dr=document.getElementById('defRecord');
+      if(save.defesa&&save.defesa.sessoes>0){
+        dr.textContent='Sua defesa: '+save.defesa.melhor+' bloqueios · sequência '+save.defesa.melhorSeq+' · '+save.defesa.sessoes+(save.defesa.sessoes===1?' sessão':' sessões');
+      }else dr.textContent='';
       updateSpecialBtn();
       updateNewsBadge();
       updateMedalBadge();
@@ -999,6 +1017,7 @@
     var timeNum=document.getElementById('timeNum');
     var timeLabel=document.getElementById('timeLabel');
     var trHits=document.getElementById('trHits'), trCombo=document.getElementById('trCombo'), trDmg=document.getElementById('trDmg');
+    var trHitsL=document.getElementById('trHitsL'), trComboL=document.getElementById('trComboL'), trDmgL=document.getElementById('trDmgL');
     var meterFill=document.getElementById('meterFill'), meterWrap=document.getElementById('meterWrap'), meterState=document.getElementById('meterState');
     var comboEl=document.getElementById('combo'), comboNum=document.getElementById('comboNum');
     var announceEl=document.getElementById('announce');
@@ -1070,7 +1089,7 @@
       document.getElementById('startCard').classList.add('hidden');
       document.getElementById('vsCard').classList.add('hidden');
       document.getElementById('endCard').classList.add('hidden');
-      hudEl.classList.add('on'); hudEl.classList.remove('train'); ctrlEl.classList.add('on');
+      hudEl.classList.add('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain'); ctrlEl.classList.add('on'); ctrlEl.classList.remove('deftrain');
       announce('LUTEM!'); SFX.bell();
       updateHUD();
     }
@@ -1087,7 +1106,8 @@
       bagPivot.visible=true;
       document.getElementById('startCard').classList.add('hidden');
       document.getElementById('endCard').classList.add('hidden');
-      hudEl.classList.add('on'); hudEl.classList.add('train'); ctrlEl.classList.add('on');
+      hudEl.classList.add('on'); hudEl.classList.add('train'); hudEl.classList.remove('deftrain'); ctrlEl.classList.add('on'); ctrlEl.classList.remove('deftrain');
+      trHitsL.textContent='GOLPES'; trComboL.textContent='COMBO MÁX'; trDmgL.textContent='DANO';
       announce('TREINE!'); SFX.bell();
       updateHUD();
     }
@@ -1099,8 +1119,8 @@
       var novasMedalhas=checarMedalhas({});
       bagPivot.visible=false;
       enemy.root.visible=true;
-      hudEl.classList.remove('on'); hudEl.classList.remove('train');
-      ctrlEl.classList.remove('on');
+      hudEl.classList.remove('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain');
+      ctrlEl.classList.remove('on'); ctrlEl.classList.remove('deftrain');
       document.getElementById('startCard').classList.remove('hidden');
       G.mode='menu';
       resetPositions();
@@ -1116,9 +1136,47 @@
         }
       }
     }
+    /* ================= TREINO DE DEFESA ================= */
+    var defTrain={bloq:0, falhas:0, seq:0, bestSeq:0};
+    function startDefTraining(){
+      audio();
+      resetPositions();
+      G.mode='deftrain';
+      G.time=30;
+      defTrain.bloq=0; defTrain.falhas=0; defTrain.seq=0; defTrain.bestSeq=0;
+      bagPivot.visible=false;
+      enemy.root.visible=true;
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('endCard').classList.add('hidden');
+      hudEl.classList.add('on'); hudEl.classList.add('train'); hudEl.classList.add('deftrain'); ctrlEl.classList.add('on'); ctrlEl.classList.add('deftrain');
+      trHitsL.textContent='BLOQUEIOS'; trComboL.textContent='SEQUÊNCIA'; trDmgL.textContent='FALHAS';
+      announce('DEFENDA-SE!'); SFX.bell();
+      updateHUD();
+    }
+    function endDefTraining(motivo){
+      var recorde=false;
+      save.defesa.sessoes++;
+      if(defTrain.bloq>save.defesa.melhor){ save.defesa.melhor=defTrain.bloq; recorde=true; }
+      if(defTrain.bestSeq>save.defesa.melhorSeq)save.defesa.melhorSeq=defTrain.bestSeq;
+      storeSave();
+      hudEl.classList.remove('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain');
+      ctrlEl.classList.remove('on'); ctrlEl.classList.remove('deftrain');
+      document.getElementById('startCard').classList.remove('hidden');
+      G.mode='menu';
+      resetPositions();
+      player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+      renderMenu();
+      var drb=document.getElementById('defResultBox');
+      if(drb){
+        var head=motivo==='tempo'?'Tempo!':(motivo==='caiu'?'Você caiu!':'Fim do treino!');
+        document.getElementById('defResultHead').textContent=head;
+        document.getElementById('defResultText').textContent=defTrain.bloq+' bloqueios · sequência '+defTrain.bestSeq+' · '+defTrain.falhas+' falhas'+(recorde?' — recorde novo!':'');
+        drb.style.display='block';
+      }
+    }
     /* ================= PAUSA ================= */
     function openPause(){
-      if(G.mode!=='fight'&&G.mode!=='train')return;
+      if(G.mode!=='fight'&&G.mode!=='train'&&G.mode!=='deftrain')return;
       if(G.paused)return;
       input.block=false; joyVec.x=0; joyVec.y=0; joyId=null;
       knob.style.transform='translate(-50%,-50%)';
@@ -1129,6 +1187,9 @@
         var em=Math.floor(G.elapsed/60), es=Math.floor(G.elapsed%60);
         info.textContent='Treino no saco · '+em+':'+(es<10?'0':'')+es;
         rb.textContent='Recomeçar treino'; qb.textContent='Sair do treino';
+      }else if(G.mode==='deftrain'){
+        info.textContent='Treino de defesa · '+defTrain.bloq+' bloqueios · '+Math.max(0,Math.ceil(G.time))+' s restantes';
+        rb.textContent='Recomeçar defesa'; qb.textContent='Sair da defesa';
       }else{
         var R=RIVALS[G.rival];
         info.textContent=(R.name+(R.nick?' "'+R.nick+'"':''))+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
@@ -1146,6 +1207,7 @@
       document.getElementById('pauseCard').classList.add('hidden');
       G.paused=false;
       if(G.mode==='train'){ startTraining(); return; }
+      if(G.mode==='deftrain'){ startDefTraining(); return; }
       G.mode='menu'; startFight();
     }
     function quitFromPause(){
@@ -1153,6 +1215,7 @@
       document.getElementById('pauseCard').classList.add('hidden');
       G.paused=false;
       if(G.mode==='train'){ endTraining(); return; }
+      if(G.mode==='deftrain'){ endDefTraining(); return; }
       document.getElementById('endCard').classList.add('hidden');
       hudEl.classList.remove('on'); ctrlEl.classList.remove('on');
       document.getElementById('startCard').classList.remove('hidden');
@@ -1253,7 +1316,12 @@
       var blocked=def.blockHeld&&def.state!=='attack'&&def.state!=='hit';
       var dmg=second?(a.dmg2||a.dmg):a.dmg, crit=false;
       if(!second&&att===player&&kind!=='punch'&&Math.random()<.12){ dmg=Math.round(dmg*1.5); crit=true; }
-      if(blocked)dmg=Math.max(1,Math.round(dmg*.18));
+      if(blocked)dmg=(G.mode==='deftrain'&&def===player)?0:Math.max(1,Math.round(dmg*.18));
+      // treino de defesa: golpe no jogador conta bloqueio ou falha
+      if(G.mode==='deftrain'&&def===player){
+        if(blocked){ defTrain.bloq++; defTrain.seq++; if(defTrain.seq>defTrain.bestSeq)defTrain.bestSeq=defTrain.seq; }
+        else{ defTrain.falhas++; defTrain.seq=0; }
+      }
       def.hp=Math.max(0,def.hp-dmg);
       var dir=def.x>=att.x?1:-1;
       def.vx+=dir*a.kb*(blocked?.3:1);
@@ -1272,7 +1340,10 @@
       // medidor
       att.meter=Math.min(100,att.meter+a.meter+(blocked?3:0));
       def.meter=Math.min(100,def.meter+5);
-      if(def.hp<=0){ endFight(def===enemy); koFinale(def,hx,hz); }
+      if(def.hp<=0){
+        if(G.mode==='deftrain'&&def===player)endDefTraining('caiu');
+        else{ endFight(def===enemy); koFinale(def,hx,hz); }
+      }
     }
     function applyBagHit(att,kind,second){
       var a=ATK[kind];
@@ -1295,7 +1366,7 @@
     var keys={};
     window.addEventListener('keydown',function(e){
       keys[e.code]=true;
-      if(e.code==='Escape'||e.code==='KeyP'){ if(G.mode==='fight'||G.mode==='train'){ if(G.paused)closePause(); else openPause(); } e.preventDefault(); return; }
+      if(e.code==='Escape'||e.code==='KeyP'){ if(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'){ if(G.paused)closePause(); else openPause(); } e.preventDefault(); return; }
       if(G.mode==='versus'&&(e.code==='Enter'||e.code==='Space')){ var ae=document.activeElement; if(ae&&ae.tagName==='BUTTON')return; startFight(); e.preventDefault(); return; }
       if(G.mode==='fight'||G.mode==='train'){
         if(e.code==='KeyJ')tryPunch();
@@ -1338,12 +1409,13 @@
     document.getElementById('btnVsFight').addEventListener('click',startFight);
     document.getElementById('btnVsBack').addEventListener('click',closeVersus);
     document.getElementById('btnTrain').addEventListener('click',startTraining);
+    document.getElementById('btnTrainDef').addEventListener('click',startDefTraining);
     document.getElementById('btnTrainEnd').addEventListener('click',startTraining);
     document.getElementById('btnNews').addEventListener('click',openNews);
     document.getElementById('btnNewsBack').addEventListener('click',closeNews);
     document.getElementById('btnMedals').addEventListener('click',openMedals);
     document.getElementById('btnMedalsBack').addEventListener('click',closeMedals);
-    document.getElementById('btnExitTrain').addEventListener('click',endTraining);
+    document.getElementById('btnExitTrain').addEventListener('click',function(){ if(G.mode==='deftrain')endDefTraining(); else endTraining(); });
     document.getElementById('btnPause').addEventListener('click',openPause);
     document.getElementById('btnResume').addEventListener('click',closePause);
     document.getElementById('btnRestartPause').addEventListener('click',restartFromPause);
@@ -1487,7 +1559,7 @@
 
     /* ================= HUD ================= */
     function updateHUD(){
-      if(btnPause)btnPause.style.display=(G.mode==='fight'||G.mode==='train')?'':'none';
+      if(btnPause)btnPause.style.display=(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain')?'':'none';
       hpP.style.width=Math.max(0,player.hp/player.maxHp*100)+'%';
       hpE.style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+'%';
       hpP.classList.toggle('low',player.hp<=player.maxHp*.25);
@@ -1498,7 +1570,13 @@
       meterState.textContent=full?'PRONTO!':Math.floor(player.meter)+'%';
       btnSpecial.disabled=!full;
       btnSpecial.classList.toggle('ready',full);
-      if(G.mode==='train'){
+      if(G.mode==='deftrain'){
+        timeNum.textContent=Math.max(0,Math.ceil(G.time));
+        timeLabel.textContent='DEFESA';
+        trHits.textContent=defTrain.bloq;
+        trCombo.textContent=defTrain.seq;
+        trDmg.textContent=defTrain.falhas;
+      }else if(G.mode==='train'){
         var em=Math.floor(G.elapsed/60), es=Math.floor(G.elapsed%60);
         timeNum.textContent=em+':'+(es<10?'0':'')+es;
         timeLabel.textContent='TREINO';
@@ -1551,9 +1629,10 @@
           s.lookAt(camera.position);
         }
 
-        if(G.mode==='fight'||G.mode==='over'||G.mode==='train'){
+        if(G.mode==='fight'||G.mode==='over'||G.mode==='train'||G.mode==='deftrain'){
           G.elapsed+=dt; if(G.mode!=='train')G.time-=dt;
           if(G.time<=0&&G.mode==='fight'){ G.time=0; endFight(player.hp>=enemy.hp); }
+          if(G.time<=0&&G.mode==='deftrain'){ G.time=0; endDefTraining('tempo'); }
 
           /* --- jogador: movimento --- */
           var kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x;
@@ -1592,7 +1671,7 @@
           }
           enemy.face=-player.face;
 
-          if(G.mode==='fight')enemyAI(dt);
+          if(G.mode==='fight'||G.mode==='deftrain')enemyAI(dt);
 
           /* --- estados de ataque/dano --- */
           [player,enemy].forEach(function(f){
