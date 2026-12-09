@@ -29,6 +29,8 @@ O menu tem o botão **Novidades**: abre o painel "O que mudou no dojo", com as m
 
 O menu também tem o botão **Carreira**: abre o painel com a sua trajetória em 4 capítulos — **O Dojo Falido**, **A Cobra do Morro**, **O Trovão** e **Lenda da Quebrada** — cada um com uma história e 3 objetivos de verdade sobre o seu progresso (vencer os mestres, treinar no saco, medalhas, sequência de vitórias e o Modo Sobrevivência). O selo dourado do botão mostra o capítulo atual (CAP. 1 a CAP. 4, ou COMPLETA quando todos terminarem). Completar um capítulo aparece numa caixa dourada na tela de fim de luta (e no menu, ao sair do treino do saco) e fica salvo no seu progresso — e o progresso antigo já conta: quem já venceu lutas e treinou vê os capítulos correspondentes fechados ao abrir o jogo.
 
+O menu também tem o botão **Seu lutador**: abre o painel com o seu nível, a barra de XP e os 5 atributos — **Resistência** (mais vida máxima), **Velocidade** (andar mais rápido), **Precisão** (mais chance de crítico), **Defesa** (menos dano recebido) e **Energia especial** (o especial carrega mais rápido). Lutar e treinar dão XP: vitória vale 100, derrota 25, cada golpe no saco 1 e cada bloqueio no treino de defesa 2, cada onda da sobrevivência 50. Cada nível sobe os 5 atributos de verdade, dentro da luta — travados no nível 11, para ninguém ficar invencível. Subir de nível aparece numa caixa dourada na tela de fim de luta e no menu ao sair do treino, e o nível aparece no HUD e na tela de confronto.
+
 Perder também ensina: a tela de derrota mostra uma **Dica do mestre** — um conselho específico do rival (como segurar a defesa contra a Mordida da Cobra do Rafael ou se afastar do giratório do Diego), que muda a cada derrota contra ele — e um botão **Treinar no saco** que leva direto ao treino.
 
 ## Treino
@@ -55,7 +57,8 @@ O menu também tem o botão **Treino de defesa**: o rival selecionado ataca por 
 - Medidor do especial do rival: a barrinha sob a vida do rival enche conforme o tempo do especial dele zera; cheia, fica dourada com o selo PRONTO! — dá para se afastar ou segurar a defesa antes da cobra ou da rajada. No treino de defesa a barra de vida some, mas o nome e o medidor ficam
 - Golpes com peso: o soco recua antes de estender, o chute levanta o joelho antes de esticar, quem apanha reage com um tranco rápido e a cabeça balança, e quem bloqueia sente o golpe na guarda — só a animação; dano, vida, IA e tempos dos golpes não mudam
 - Carreira: 4 capítulos com história e 3 objetivos reais cada (O Dojo Falido, A Cobra do Morro, O Trovão e Lenda da Quebrada) — o selo do botão mostra o capítulo atual, fechar um capítulo é anunciado numa caixa dourada no fim da luta e o progresso antigo já conta
-- Progresso salvo entre sessões (vitórias, golpes, especial equipado)
+- XP, nível e atributos: lutar e treinar dão XP (vitória 100, derrota 25, golpe no saco 1, bloqueio na defesa 2, onda da sobrevivência 50); cada nível sobe 5 atributos de verdade — mais vida, mais velocidade, mais crítico, menos dano e o especial carregando mais rápido (travados no nível 11); o painel Seu lutador mostra o nível, a barra de XP e os atributos, e subir de nível é anunciado numa caixa dourada
+- Progresso salvo entre sessões (vitórias, golpes, especial equipado, XP e nível)
 - Sons de impacto sintetizados no aparelho
 - Tudo em português
 
