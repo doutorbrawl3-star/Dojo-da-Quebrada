@@ -196,6 +196,19 @@
       .versus .who b{display:block;font-size:15px;}
       .versus .who span{font-size:11px;color:var(--gold2);letter-spacing:.08em;text-transform:uppercase;}
       .versus .vs{font-weight:900;font-style:italic;color:var(--red);font-size:22px;text-shadow:0 2px 8px #000;}
+      .versus .who .wins{display:block;margin-top:4px;font-size:11px;color:#d9c9a4;letter-spacing:.04em;text-transform:none;}
+      #vsTaunt{
+        margin:14px auto 0;max-width:350px;font-size:15.5px;line-height:1.5;font-style:italic;color:#fff;
+        background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 14px;
+      }
+      #vsTaunt .tq{display:block;font-size:10.5px;font-style:normal;letter-spacing:.2em;color:var(--gold2);font-weight:800;text-transform:uppercase;margin-bottom:5px;}
+      #vsStake{
+        margin:12px auto 0;max-width:350px;font-size:13.5px;line-height:1.45;color:#e8d9ba;
+        background:rgba(232,182,76,.12);border:1px solid rgba(232,182,76,.55);border-radius:10px;padding:11px 14px;
+      }
+      #vsStake b{color:#fff;}
+      .vs-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+      .vs-btns .bigbtn{margin-top:16px;}
       .howto{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;text-align:left;margin:14px auto 4px;max-width:340px;font-size:12.5px;color:#d9c9a4;}
       .howto b{color:#fff;}
       .bigbtn{
@@ -321,6 +334,25 @@
           <div><b>Combo</b> — acerte sem parar pra somar hits</div>
         </div>
         <p id="movesLine"></p>
+      </div>
+    </div>
+
+    <!-- Confronto (VS) -->
+    <div class="overlay hidden" id="vsCard">
+      <div class="card">
+        <div class="belt" id="beltBarVs"></div>
+        <h1>Confronto</h1>
+        <div class="versus">
+          <div class="who"><b>Você</b><span id="vsPlayerBelt">Faixa azul</span><span class="wins" id="vsPlayerWins">0 vitórias</span></div>
+          <div class="vs">VS</div>
+          <div class="who"><b id="vsRivalName">Diego</b><span id="vsRivalInfo">Faixa vermelha · Dojo Rival</span></div>
+        </div>
+        <p id="vsTaunt"><span class="tq" id="vsTauntWho">Diego provoca:</span><span id="vsTauntText"></span></p>
+        <p id="vsStake"></p>
+        <div class="vs-btns">
+          <button class="bigbtn" id="btnVsFight" type="button">Lutar</button>
+          <button class="bigbtn ghost" id="btnVsBack" type="button">Voltar</button>
+        </div>
       </div>
     </div>
 
@@ -683,6 +715,7 @@
     var RIVALS={
       diego:{ id:'diego', name:'Diego', nick:null, beltName:'Faixa vermelha', beltCss:'#b3312a',
         dojo:'Dojo Rival', hp:100, special:'spin', move:'spin', needs:null,
+        taunt:'O dojo é meu, garoto. Você não passa da minha faixa.',
         skin:0x8a5a34, gi:0x33383f, giDark:0x22252b, belt:0xb3312a, hair:0x0d0d0d,
         ai:{speed:2.15, atkMin:.55, atkMax:1.3, specChance:.30, blockChance:.012, specMin:6, specMax:10},
         tips:[
@@ -696,6 +729,7 @@
           banners:[['FORÇA','#8e2320'],['RESPEITO','#274b33']]} },
       rafael:{ id:'rafael', name:'Rafael', nick:'Cobra', beltName:'Faixa marrom', beltCss:'#6b4423',
         dojo:'Dojo do Morro', hp:120, special:'cobra', move:'cobra', needs:'diego',
+        taunt:'A cobra morde duas vezes — e você nem vai ver a primeira.',
         skin:0xd9a066, gi:0x2e4d2a, giDark:0x1e3319, belt:0x6b4423, hair:0x1a1a1a,
         ai:{speed:2.5, atkMin:.45, atkMax:1.05, specChance:.35, blockChance:.02, specMin:5, specMax:8},
         tips:[
@@ -734,9 +768,10 @@
     {c:6,d:'09/12',t:'Painel de novidades',x:'Este painel: tudo o que mudou no jogo, ciclo a ciclo, bem aqui no menu.'},
     {c:7,d:'09/12',t:'Dica do mestre na derrota',x:'Perder agora ensina: a tela de derrota mostra uma dica do rival e um botão para treinar no saco.'},
     {c:8,d:'09/12',t:'Sua faixa evolui',x:'Cada vitória sobe a sua faixa: azul, roxa, marrom e preta. A faixa muda no lutador, no menu e no HUD.'},
-    {c:9,d:'09/12',t:'Medalhas do dojo',x:'Oito conquistas para perseguir: primeira vitória, caçador de mestres, combo de 8, vencer quase intacto, treino no saco e a faixa preta. O painel Medalhas mostra as suas.'}
+    {c:9,d:'09/12',t:'Medalhas do dojo',x:'Oito conquistas para perseguir: primeira vitória, caçador de mestres, combo de 8, vencer quase intacto, treino no saco e a faixa preta. O painel Medalhas mostra as suas.'},
+    {c:10,d:'09/12',t:'Tela de confronto antes da luta',x:'Antes de cada luta, a tela VS mostra você contra o rival, a provocação dele e o golpe em jogo: vença para aprender o golpe dele. Enter ou Espaço também começam a luta.'}
     ];
-    var NEWS_LATEST=9;
+    var NEWS_LATEST=10;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -883,7 +918,7 @@
         }else btxt+=' — faixa máxima!';
         bl.innerHTML=btxt;
       }
-      ['beltBarStart','beltBarEnd','beltBarNews'].forEach(function(bid){
+      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs'].forEach(function(bid){
         var bb=document.getElementById(bid); if(bb)bb.style.background=f.css;
       });
       var bm=document.getElementById('beltBarMedals'); if(bm)bm.style.background=f.css;
@@ -900,7 +935,7 @@
           (locked?('Vença o '+RIVALS[R.needs].name+' primeiro'):(R.beltName+' · '+R.dojo))+'</span></span>'+
           '<span class="rival-seal">'+(locked?'Bloqueado':(beaten?'Vencido':'Lutar'))+'</span>';
         if(locked){ card.disabled=true; }
-        else card.addEventListener('click',function(){ setRival(id); startFight(); });
+        else card.addEventListener('click',function(){ openVersus(id); });
         list.appendChild(card);
       });
       var ml=document.getElementById('movesLine');
@@ -980,13 +1015,44 @@
       player.meter=0; enemy.meter=35; enemy.aiCd=1; enemy.specCd=4;
       G.time=99; G.elapsed=0; G.roundOver=false; G.hitstop=0; G.shake=0; G.koSlow=0; koZoomCur=0;
     }
+    /* ================= TELA DE CONFRONTO (VS) ================= */
+    function openVersus(id){
+      setRival(id);
+      var R=RIVALS[id], mv=MOVES[R.move];
+      var f=faixaDe(save.vitorias||0);
+      document.getElementById('vsPlayerBelt').textContent=f.name;
+      document.getElementById('vsPlayerWins').textContent=save.vitorias+(save.vitorias===1?' vitória':' vitórias');
+      document.getElementById('vsRivalName').textContent=R.name+(R.nick?' "'+R.nick+'"':'');
+      document.getElementById('vsRivalInfo').textContent=R.beltName+' · '+R.dojo;
+      document.getElementById('vsTauntWho').textContent=R.name+' provoca:';
+      document.getElementById('vsTauntText').textContent='“'+R.taunt+'”';
+      var stake=document.getElementById('vsStake');
+      if(hasMove(R.move)){
+        stake.innerHTML='Revanche — o <b>'+mv.name+'</b> já é seu. Mostra quem manda.';
+      }else{
+        stake.innerHTML='Derrote-o para aprender: <b>'+mv.name+'</b>';
+      }
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('vsCard').classList.remove('hidden');
+      G.mode='versus';
+      audio();
+    }
+    function closeVersus(){
+      document.getElementById('vsCard').classList.add('hidden');
+      document.getElementById('startCard').classList.remove('hidden');
+      G.mode='menu';
+      renderMenu();
+    }
+
     function startFight(){
+      if(G.mode==='fight')return;
       audio();
       resetPositions();
       G.mode='fight';
       bagPivot.visible=false;
       enemy.root.visible=true;
       document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('vsCard').classList.add('hidden');
       document.getElementById('endCard').classList.add('hidden');
       hudEl.classList.add('on'); hudEl.classList.remove('train'); ctrlEl.classList.add('on');
       announce('LUTEM!'); SFX.bell();
@@ -1159,6 +1225,7 @@
     var keys={};
     window.addEventListener('keydown',function(e){
       keys[e.code]=true;
+      if(G.mode==='versus'&&(e.code==='Enter'||e.code==='Space')){ var ae=document.activeElement; if(ae&&ae.tagName==='BUTTON')return; startFight(); e.preventDefault(); return; }
       if(G.mode==='fight'||G.mode==='train'){
         if(e.code==='KeyJ')tryPunch();
         if(e.code==='KeyK')tryKick();
@@ -1197,6 +1264,8 @@
     bindBtn('btnSpecial',trySpecial);
     bindBtn('btnBlock',function(){ input.block=true; },function(){ input.block=false; });
     document.getElementById('btnAgain').addEventListener('click',startFight);
+    document.getElementById('btnVsFight').addEventListener('click',startFight);
+    document.getElementById('btnVsBack').addEventListener('click',closeVersus);
     document.getElementById('btnTrain').addEventListener('click',startTraining);
     document.getElementById('btnTrainEnd').addEventListener('click',startTraining);
     document.getElementById('btnNews').addEventListener('click',openNews);
