@@ -377,7 +377,7 @@
     }
 
     /* ---------- luzes ---------- */
-    scene.add(new THREE.HemisphereLight(0xffe3b3,0x2a1a10,.55));
+    var hemi=new THREE.HemisphereLight(0xffe3b3,0x2a1a10,.55); scene.add(hemi);
     var key=new THREE.DirectionalLight(0xffd9a0,1.15);
     key.position.set(4,8,5); key.castShadow=true;
     key.shadow.mapSize.set(1024,1024);
@@ -419,7 +419,8 @@
     floor.rotation.x=-Math.PI/2; floor.position.y=-.09; floor.receiveShadow=true; scene.add(floor);
     var tatami=new THREE.Mesh(new THREE.BoxGeometry(10.4,.18,7),tatamiMat);
     tatami.position.y=0; tatami.receiveShadow=true; tatami.castShadow=false; scene.add(tatami);
-    var tatamiEdge=new THREE.Mesh(new THREE.BoxGeometry(10.9,.14,7.5),mat(0x2e4a2e,.8));
+    var tatamiEdgeMat=mat(0x2e4a2e,.8);
+    var tatamiEdge=new THREE.Mesh(new THREE.BoxGeometry(10.9,.14,7.5),tatamiEdgeMat);
     tatamiEdge.position.y=-.045; tatamiEdge.receiveShadow=true; scene.add(tatamiEdge);
 
     /* ---------- paredes, pilares, vigas ---------- */
@@ -500,11 +501,13 @@
 
     /* ---------- lanternas ---------- */
     var lanterns=[];
+    var lanternMats=[];
     function lantern(x,z){
       var g=new THREE.Group();
       var wire=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1,6),mat(0x111111,.9)); wire.position.y=.5; g.add(wire);
-      var body=new THREE.Mesh(new THREE.SphereGeometry(.3,14,10),
-        new THREE.MeshStandardMaterial({color:0xffc978,emissive:0xff9d3c,emissiveIntensity:1.15,roughness:.6}));
+      var bodyMat=new THREE.MeshStandardMaterial({color:0xffc978,emissive:0xff9d3c,emissiveIntensity:1.15,roughness:.6});
+      lanternMats.push(bodyMat);
+      var body=new THREE.Mesh(new THREE.SphereGeometry(.3,14,10),bodyMat);
       body.scale.y=.82; g.add(body);
       var cap=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.07,10),darkWood); cap.position.y=.26; g.add(cap);
       var cap2=cap.clone(); cap2.position.y=-.26; g.add(cap2);
@@ -609,11 +612,19 @@
       diego:{ id:'diego', name:'Diego', nick:null, beltName:'Faixa vermelha', beltCss:'#b3312a',
         dojo:'Dojo Rival', hp:100, special:'spin', move:'spin', needs:null,
         skin:0x8a5a34, gi:0x33383f, giDark:0x22252b, belt:0xb3312a, hair:0x0d0d0d,
-        ai:{speed:2.15, atkMin:.55, atkMax:1.3, specChance:.30, blockChance:.012, specMin:6, specMax:10} },
+        ai:{speed:2.15, atkMin:.55, atkMax:1.3, specChance:.30, blockChance:.012, specMin:6, specMax:10},
+        theme:{bg:0x1a110a, hemiSky:0xffe3b3, hemiGround:0x2a1a10, key:0xffd9a0, rim:0xff9a5c, lamp:0xffb45e,
+          lantern:0xff9d3c, shoji:0xffbe6e, wall:0x8a6a44, beam:0x3c2410, darkWood:0x4a2d15,
+          woodTint:0xffffff, tatamiTint:0xffffff, edge:0x2e4a2e, dust:0xffdf9e,
+          banners:[['FORÇA','#8e2320'],['RESPEITO','#274b33']]} },
       rafael:{ id:'rafael', name:'Rafael', nick:'Cobra', beltName:'Faixa marrom', beltCss:'#6b4423',
         dojo:'Dojo do Morro', hp:120, special:'cobra', move:'cobra', needs:'diego',
         skin:0xd9a066, gi:0x2e4d2a, giDark:0x1e3319, belt:0x6b4423, hair:0x1a1a1a,
-        ai:{speed:2.5, atkMin:.45, atkMax:1.05, specChance:.35, blockChance:.02, specMin:5, specMax:8} }
+        ai:{speed:2.5, atkMin:.45, atkMax:1.05, specChance:.35, blockChance:.02, specMin:5, specMax:8},
+        theme:{bg:0x0d1218, hemiSky:0x9db8d6, hemiGround:0x14100c, key:0xcfe0ff, rim:0x7fb2ff, lamp:0xff9a3c,
+          lantern:0xff8a2a, shoji:0x8fb8ff, wall:0x5e4a38, beam:0x2e1c0c, darkWood:0x33220f,
+          woodTint:0xbfb4c8, tatamiTint:0xffffff, edge:0x6e1f1f, dust:0x9fc2ff,
+          banners:[['GARRA','#7a2418'],['COBRA','#1f4d2e']]} }
     };
     var MOVES={
       spin:{ label:'GIRATÓRIO', name:'Chute Giratório',
@@ -645,9 +656,35 @@
     function updateSpecialBtn(){
       btnSpecial.firstChild.textContent = save.equipped&&MOVES[save.equipped] ? MOVES[save.equipped].label : 'ESP';
     }
+    function applyTheme(t){
+      scene.background=new THREE.Color(t.bg);
+      scene.fog.color=new THREE.Color(t.bg);
+      hemi.color=new THREE.Color(t.hemiSky);
+      hemi.groundColor=new THREE.Color(t.hemiGround);
+      key.color=new THREE.Color(t.key);
+      rim.color=new THREE.Color(t.rim);
+      warm1.color=new THREE.Color(t.lamp);
+      warm2.color=new THREE.Color(t.lamp);
+      woodMat.color=new THREE.Color(t.woodTint);
+      tatamiMat.color=new THREE.Color(t.tatamiTint);
+      tatamiEdgeMat.color=new THREE.Color(t.edge);
+      wallMat.color=new THREE.Color(t.wall);
+      beamMat.color=new THREE.Color(t.beam);
+      darkWood.color=new THREE.Color(t.darkWood);
+      dust.material.color=new THREE.Color(t.dust);
+      shojiMat.emissive.setHex(t.shoji);
+      lanternMats.forEach(function(m){ m.emissive.setHex(t.lantern); });
+      banners.forEach(function(b,i){
+        var oldMap=b.material.map;
+        b.material.map=bannerTex(t.banners[i][0],t.banners[i][1]);
+        if(oldMap)oldMap.dispose();
+        b.material.needsUpdate=true;
+      });
+    }
     function setRival(id){
       var R=RIVALS[id]; if(!R)return;
       G.rival=id;
+      applyTheme(R.theme);
       scene.remove(enemy.root);
       enemy=createFighter({skin:R.skin, gi:R.gi, giDark:R.giDark, belt:R.belt, hair:R.hair});
       enemy.maxHp=R.hp; enemy.hp=R.hp;
