@@ -52,6 +52,26 @@
       }
       #timer b{display:block;font-size:22px;line-height:1;font-variant-numeric:tabular-nums;color:#fff;}
       #timer span{font-size:9px;letter-spacing:.2em;color:var(--gold2);}
+      /* ---------- treino ---------- */
+      #hud.train .fighter-tag.right{display:none;}
+      #trainStats{
+        display:none;position:absolute;left:50%;transform:translateX(-50%);
+        top:calc(64px + env(safe-area-inset-top,0px));white-space:nowrap;
+        background:var(--plate);border:1px solid rgba(232,182,76,.45);border-radius:8px;
+        padding:6px 14px;font-size:12px;letter-spacing:.1em;color:var(--txt);
+      }
+      #trainStats b{color:var(--gold);font-size:15px;font-variant-numeric:tabular-nums;}
+      #hud.train #trainStats{display:block;}
+      #btnExitTrain{
+        display:none;pointer-events:auto;cursor:pointer;position:absolute;
+        right:10px;top:calc(10px + env(safe-area-inset-top,0px));
+        background:rgba(0,0,0,.55);border:1px solid var(--gold);color:var(--txt);
+        border-radius:8px;padding:9px 14px;font-family:inherit;font-weight:800;
+        font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+      }
+      #hud.train #btnExitTrain{display:block;}
+      #btnTrain{width:100%;}
+      #trainRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       /* special meter */
       #meterWrap{
         position:absolute;left:10px;bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -234,7 +254,7 @@
           <div class="fname">Você <small>Faixa azul</small></div>
           <div class="hpwrap"><div class="hpfill p" id="hpP"></div></div>
         </div>
-        <div id="timer"><b id="timeNum">99</b><span>TEMPO</span></div>
+        <div id="timer"><b id="timeNum">99</b><span id="timeLabel">TEMPO</span></div>
         <div class="fighter-tag right">
           <div class="fname"><span id="enemyName">Diego</span> <small id="enemyBelt">Faixa vermelha</small></div>
           <div class="hpwrap"><div class="hpfill e" id="hpE"></div></div>
@@ -244,6 +264,8 @@
         <div class="mlab"><span>ESPECIAL</span><span id="meterState">0%</span></div>
         <div id="meterBar"><div id="meterFill"></div></div>
       </div>
+      <div id="trainStats"><b id="trHits">0</b> GOLPES · <b id="trCombo">0</b> COMBO MÁX · <b id="trDmg">0</b> DANO</div>
+      <button id="btnExitTrain" type="button">Sair do treino</button>
       <div id="combo"><b id="comboNum">0</b><span>HITS!</span></div>
       <div id="announce"></div>
     </div>
@@ -267,6 +289,8 @@
         <h1>Dojo da <em>Quebrada</em></h1>
         <p class="sub">O Diego, do dojo rival, invadiu seu tatame pra tirar onda. Mostra quem manda aqui — e se vencer, você aprende o golpe dele.</p>
         <div id="rivalList"></div>
+        <button class="bigbtn ghost" id="btnTrain" type="button">Treinar no saco</button>
+        <p id="trainRecord"></p>
         <div class="howto">
           <div><b>Joystick</b> — andar pelo tatame</div>
           <div><b>SOCO</b> — rápido, enche o especial</div>
@@ -593,6 +617,21 @@
     var player=createFighter({skin:0xc98a5e,gi:0xf2ede2,giDark:0xd9d2c0,belt:0x2b4c9b,hair:0x241207});
     var enemy =createFighter({skin:0x8a5a34,gi:0x33383f,giDark:0x22252b,belt:0xb3312a,hair:0x0d0d0d});
 
+    /* ---------- saco de pancadas (treino) ---------- */
+    var bagPivot=new THREE.Group();
+    bagPivot.position.set(2.3,4.6,0);
+    bagPivot.visible=false;
+    scene.add(bagPivot);
+    var bagChain=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,2.2,6),mat(0x6a6a6a,.45,.6));
+    bagChain.position.y=-1.1; bagPivot.add(bagChain);
+    var bagBody=new THREE.Mesh(new THREE.CapsuleGeometry(.42,1.15,4,12),mat(0x7a2a1e,.85));
+    bagBody.position.y=-3.2; bagBody.castShadow=true; bagPivot.add(bagBody);
+    [-2.85,-3.55].forEach(function(sy){
+      var strap=new THREE.Mesh(new THREE.TorusGeometry(.43,.035,8,24),mat(0x2a1a10,.7));
+      strap.position.y=sy; strap.rotation.x=Math.PI/2; bagPivot.add(strap);
+    });
+    var bag={root:bagPivot,x:2.3,z:0,ang:0,angVel:0};
+
     var sparkTex=dustTex;
     var sparks=[];
     function burst(x,y,z,color,n,power){
@@ -637,9 +676,12 @@
       try{
         var s=JSON.parse(localStorage.getItem(SAVE_KEY));
         if(s&&s.v===1&&s.beaten&&Object.prototype.toString.call(s.learned)==='[object Array]')
-          return {v:1, beaten:s.beaten, learned:s.learned, equipped:s.equipped||null};
+          return {v:1, beaten:s.beaten, learned:s.learned, equipped:s.equipped||null,
+            treino:(s.treino&&typeof s.treino.golpes==='number'&&typeof s.treino.dano==='number')
+              ?{golpes:s.treino.golpes,melhorCombo:s.treino.melhorCombo||0,dano:s.treino.dano}
+              :{golpes:0,melhorCombo:0,dano:0}};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null};
+      return {v:1, beaten:{}, learned:[], equipped:null, treino:{golpes:0,melhorCombo:0,dano:0}};
     }
     var save=loadSave();
     function storeSave(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
@@ -732,6 +774,10 @@
       }else{
         ml.textContent='Você ainda não aprendeu nenhum golpe especial. Vença um mestre para aprender o dele.';
       }
+      var tr=document.getElementById('trainRecord');
+      if(save.treino&&(save.treino.golpes>0||save.treino.melhorCombo>0||save.treino.dano>0)){
+        tr.textContent='Seu treino: '+save.treino.golpes+' golpes · melhor combo '+save.treino.melhorCombo+' · '+save.treino.dano+' de dano';
+      }else tr.textContent='';
       updateSpecialBtn();
     }
 
@@ -747,6 +793,8 @@
     var hudEl=document.getElementById('hud'), ctrlEl=document.getElementById('controls');
     var hpP=document.getElementById('hpP'), hpE=document.getElementById('hpE');
     var timeNum=document.getElementById('timeNum');
+    var timeLabel=document.getElementById('timeLabel');
+    var trHits=document.getElementById('trHits'), trCombo=document.getElementById('trCombo'), trDmg=document.getElementById('trDmg');
     var meterFill=document.getElementById('meterFill'), meterWrap=document.getElementById('meterWrap'), meterState=document.getElementById('meterState');
     var comboEl=document.getElementById('combo'), comboNum=document.getElementById('comboNum');
     var announceEl=document.getElementById('announce');
@@ -782,11 +830,45 @@
       audio();
       resetPositions();
       G.mode='fight';
+      bagPivot.visible=false;
+      enemy.root.visible=true;
       document.getElementById('startCard').classList.add('hidden');
       document.getElementById('endCard').classList.add('hidden');
-      hudEl.classList.add('on'); ctrlEl.classList.add('on');
+      hudEl.classList.add('on'); hudEl.classList.remove('train'); ctrlEl.classList.add('on');
       announce('LUTEM!'); SFX.bell();
       updateHUD();
+    }
+
+    /* ================= TREINO NO SACO ================= */
+    var train={hits:0,dmg:0};
+    function startTraining(){
+      audio();
+      resetPositions();
+      G.mode='train';
+      train.hits=0; train.dmg=0;
+      bag.ang=0; bag.angVel=0; bagPivot.rotation.z=0;
+      enemy.root.visible=false;
+      bagPivot.visible=true;
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('endCard').classList.add('hidden');
+      hudEl.classList.add('on'); hudEl.classList.add('train'); ctrlEl.classList.add('on');
+      announce('TREINE!'); SFX.bell();
+      updateHUD();
+    }
+    function endTraining(){
+      save.treino.golpes+=train.hits;
+      save.treino.dano+=train.dmg;
+      if(player.maxCombo>save.treino.melhorCombo)save.treino.melhorCombo=player.maxCombo;
+      storeSave();
+      bagPivot.visible=false;
+      enemy.root.visible=true;
+      hudEl.classList.remove('on'); hudEl.classList.remove('train');
+      ctrlEl.classList.remove('on');
+      document.getElementById('startCard').classList.remove('hidden');
+      G.mode='menu';
+      resetPositions();
+      player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+      renderMenu();
     }
     function endFight(playerWon){
       if(G.roundOver)return; G.roundOver=true; G.mode='over';
@@ -881,13 +963,28 @@
       def.meter=Math.min(100,def.meter+5);
       if(def.hp<=0){ endFight(def===enemy); koFinale(def,hx,hz); }
     }
+    function applyBagHit(att,kind,second){
+      var a=ATK[kind];
+      var dmg=second?(a.dmg2||a.dmg):a.dmg, crit=false;
+      if(!second&&kind!=='punch'&&Math.random()<.12){ dmg=Math.round(dmg*1.5); crit=true; }
+      burst(bag.x,1.45,bag.z, crit?0xff8a4d:0xffdf8a, kind==='punch'?8:13, kind==='punch'?.8:1.2);
+      SFX.hit(kind!=='punch');
+      dmgNum(bag,dmg,crit?'crit':'');
+      att.combo++; att.comboT=1.15; att.maxCombo=Math.max(att.maxCombo,att.combo);
+      att.meter=Math.min(100,att.meter+a.meter);
+      G.hitstop = kind==='punch'?.028:.055;
+      G.shake = REDUCED?0:(kind==='punch'?.10:.22);
+      train.hits++; train.dmg+=dmg;
+      var dir=bag.x>=att.x?1:-1;
+      bag.angVel+=dir*a.kb*.9;
+    }
 
     /* ================= INPUT ================= */
     var input={x:0,y:0,block:false};
     var keys={};
     window.addEventListener('keydown',function(e){
       keys[e.code]=true;
-      if(G.mode==='fight'){
+      if(G.mode==='fight'||G.mode==='train'){
         if(e.code==='KeyJ')tryPunch();
         if(e.code==='KeyK')tryKick();
         if(e.code==='Space'){ trySpecial(); e.preventDefault(); }
@@ -917,14 +1014,16 @@
       el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); el.addEventListener('pointerleave',end);
       el.addEventListener('contextmenu',function(e){e.preventDefault();});
     }
-    function tryPunch(){ if(G.mode==='fight')startAttack(player,'punch'); }
-    function tryKick(){ if(G.mode==='fight')startAttack(player,'kick'); }
-    function trySpecial(){ if(G.mode==='fight')startAttack(player, save.equipped||'special'); }
+    function tryPunch(){ if(G.mode==='fight'||G.mode==='train')startAttack(player,'punch'); }
+    function tryKick(){ if(G.mode==='fight'||G.mode==='train')startAttack(player,'kick'); }
+    function trySpecial(){ if(G.mode==='fight'||G.mode==='train')startAttack(player, save.equipped||'special'); }
     bindBtn('btnPunch',tryPunch);
     bindBtn('btnKick',tryKick);
     bindBtn('btnSpecial',trySpecial);
     bindBtn('btnBlock',function(){ input.block=true; },function(){ input.block=false; });
     document.getElementById('btnAgain').addEventListener('click',startFight);
+    document.getElementById('btnTrain').addEventListener('click',startTraining);
+    document.getElementById('btnExitTrain').addEventListener('click',endTraining);
     document.getElementById('btnMenu').addEventListener('click',function(){
       document.getElementById('endCard').classList.add('hidden');
       document.getElementById('startCard').classList.remove('hidden');
@@ -1074,7 +1173,17 @@
       meterState.textContent=full?'PRONTO!':Math.floor(player.meter)+'%';
       btnSpecial.disabled=!full;
       btnSpecial.classList.toggle('ready',full);
-      timeNum.textContent=Math.max(0,Math.ceil(G.time));
+      if(G.mode==='train'){
+        var em=Math.floor(G.elapsed/60), es=Math.floor(G.elapsed%60);
+        timeNum.textContent=em+':'+(es<10?'0':'')+es;
+        timeLabel.textContent='TREINO';
+        trHits.textContent=train.hits;
+        trCombo.textContent=player.maxCombo;
+        trDmg.textContent=train.dmg;
+      }else{
+        timeNum.textContent=Math.max(0,Math.ceil(G.time));
+        timeLabel.textContent='TEMPO';
+      }
       if(player.combo>1){ comboEl.classList.add('on'); comboNum.textContent=player.combo; }
       else comboEl.classList.remove('on');
     }
@@ -1116,8 +1225,8 @@
           s.lookAt(camera.position);
         }
 
-        if(G.mode==='fight'||G.mode==='over'){
-          G.elapsed+=dt; G.time-=dt;
+        if(G.mode==='fight'||G.mode==='over'||G.mode==='train'){
+          G.elapsed+=dt; if(G.mode!=='train')G.time-=dt;
           if(G.time<=0&&G.mode==='fight'){ G.time=0; endFight(player.hp>=enemy.hp); }
 
           /* --- jogador: movimento --- */
@@ -1136,14 +1245,25 @@
             if(Math.abs(f.vx)<.01)f.vx=0;
             clampArena(f);
           });
-          // separação mínima
-          var d=dist(player,enemy);
-          if(d<.75&&d>0.001){
-            var push=(.75-d)/2, ux=(enemy.x-player.x)/d, uz=(enemy.z-player.z)/d;
-            player.x-=ux*push; player.z-=uz*push; enemy.x+=ux*push; enemy.z+=uz*push;
-            clampArena(player); clampArena(enemy);
+          if(G.mode==='train'){
+            // colisão com o saco: o jogador não atravessa o saco
+            var db=dist(player,bag);
+            if(db<.85&&db>0.001){
+              var ubx=(player.x-bag.x)/db, ubz=(player.z-bag.z)/db;
+              player.x=bag.x+ubx*.85; player.z=bag.z+ubz*.85;
+              clampArena(player);
+            }
+            player.face=bag.x>=player.x?1:-1;
+          }else{
+            // separação mínima
+            var d=dist(player,enemy);
+            if(d<.75&&d>0.001){
+              var push=(.75-d)/2, ux=(enemy.x-player.x)/d, uz=(enemy.z-player.z)/d;
+              player.x-=ux*push; player.z-=uz*push; enemy.x+=ux*push; enemy.z+=uz*push;
+              clampArena(player); clampArena(enemy);
+            }
+            player.face=enemy.x>=player.x?1:-1;
           }
-          player.face=enemy.x>=player.x?1:-1;
           enemy.face=-player.face;
 
           if(G.mode==='fight')enemyAI(dt);
@@ -1156,12 +1276,17 @@
               var a=ATK[f.atk];
               if(!f.atkHitDone&&f.stateT>=a.dur*a.hitAt){
                 f.atkHitDone=true;
-                if(dist(f,opp)<=a.range&&opp.state!=='ko')applyHit(f,opp,f.atk);
+                if(G.mode==='train'){
+                  if(dist(f,bag)<=a.range)applyBagHit(f,f.atk);
+                  else if(f.atk==='spin'||f.atk==='special')burst(f.x+f.face*1.2,1.2,f.z,0xffdf8a,5,.7);
+                }
+                else if(dist(f,opp)<=a.range&&opp.state!=='ko')applyHit(f,opp,f.atk);
                 else if(f.atk==='spin'||f.atk==='special')burst(f.x+f.face*1.2,1.2,f.z,0xffdf8a,5,.7);
               }
               if(a.hitAt2&&!f.atkHit2Done&&f.stateT>=a.dur*a.hitAt2){
                 f.atkHit2Done=true;
-                if(dist(f,opp)<=a.range&&opp.state!=='ko')applyHit(f,opp,f.atk,true);
+                if(G.mode==='train'){ if(dist(f,bag)<=a.range)applyBagHit(f,f.atk,true); }
+                else if(dist(f,opp)<=a.range&&opp.state!=='ko')applyHit(f,opp,f.atk,true);
               }
               if(f.stateT>=a.dur){ f.state='idle'; f.stateT=0; f.atk=null; if(f.body)f.body.rotation.y=0; }
             }else if(f.state==='hit'){
@@ -1171,6 +1296,16 @@
             if(f.comboT>0){ f.comboT-=dt; if(f.comboT<=0)f.combo=0; }
           });
           updateHUD();
+        }
+
+        // pêndulo do saco de pancadas
+        if(bagPivot.visible){
+          var bagAcc=-(9.8/3.2)*Math.sin(bag.ang)-1.4*bag.angVel;
+          bag.angVel+=bagAcc*dt;
+          bag.ang+=bag.angVel*dt;
+          if(bag.ang>.85){ bag.ang=.85; bag.angVel=0; }
+          if(bag.ang<-.85){ bag.ang=-.85; bag.angVel=0; }
+          bagPivot.rotation.z=bag.ang;
         }
 
         animateFighter(player,enemy,t,dt);
