@@ -30,6 +30,8 @@ Perder também ensina: a tela de derrota mostra uma **Dica do mestre** — um co
 
 O menu tem o botão **Treinar no saco**: no dojo, um saco de pancadas pendurado substitui o rival. Dá para praticar socos, chutes e o especial sem lutar — os golpes no saco carregam o medidor de especial, mostram números de dano e fazem o saco balançar. Sem timer e sem derrota: o HUD mostra o tempo de treino, os golpes, o maior combo e o dano da sessão, e o recorde do treino (golpes, melhor combo e dano total) fica salvo e aparece no menu.
 
+O menu também tem o botão **Treino de defesa**: o rival selecionado ataca por 30 segundos e você só defende — soco, chute e especial ficam escondidos e o botão de defesa fica maior. Cada bloqueio soma 1 ponto e a sequência conta os bloqueios seguidos; golpe bloqueado não tira vida, golpe sem bloqueio tira vida e quebra a sequência. Se a vida zerar, a sessão acaba antes do tempo. O recorde (bloqueios, melhor sequência e sessões) fica salvo e aparece no menu, e o resultado da sessão aparece numa caixa dourada — com "recorde novo!" quando você supera o seu melhor.
+
 ## O jogo
 
 - Luta 3D em terceira pessoa dentro de um dojo: piso de madeira, tatame, painéis shoji, lanternas e troféus
@@ -40,6 +42,7 @@ O menu tem o botão **Treinar no saco**: no dojo, um saco de pancadas pendurado 
 - Faixa do jogador que evolui com as vitórias (azul → roxa → marrom → preta): a faixa muda no cinto e na bandana do lutador, no HUD, na linha do menu e nas barras dos cartões; a tela de vitória anuncia a faixa nova
 - Medalhas do dojo: 8 conquistas com objetivos reais (primeira vitória, vencer os dois mestres, combo de 8, vencer com 75% ou mais de vida, 100 golpes e 500 de dano no saco, faixa preta, 10 vitórias) — painel no menu com selo n/8 e anúncio dourado na tela de fim de luta e no menu ao sair do treino
 - Tela de derrota com dica do mestre (por rival, em rotação) e botão para treinar no saco
+- Treino de defesa: 30 segundos contra o rival só bloqueando, com placar de bloqueios, sequência, falhas e recorde salvo
 - Progresso salvo entre sessões (vitórias, golpes, especial equipado)
 - Sons de impacto sintetizados no aparelho
 - Tudo em português
