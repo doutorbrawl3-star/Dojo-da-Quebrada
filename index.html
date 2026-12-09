@@ -688,6 +688,7 @@
       var giDark=mat(opt.giDark,.85);
       var beltM=mat(opt.belt,.6);
       var root=new THREE.Group();
+      var bs=opt.bodyScale||[1,1,1]; root.scale.set(bs[0],bs[1],bs[2]);
       var body=new THREE.Group(); body.position.y=.98; root.add(body);
 
       // tronco (kimono) + faixa
@@ -696,13 +697,32 @@
       var lapelR=lapelL.clone(); lapelR.position.x=.13; lapelR.rotation.z=-.18; body.add(lapelR);
       var belt=new THREE.Mesh(new THREE.BoxGeometry(.59,.11,.37),beltM); belt.position.y=.02; belt.castShadow=true; body.add(belt);
       var knot=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.05),beltM); knot.position.set(.1,.0,.2); body.add(knot);
+      var tail1=new THREE.Mesh(new THREE.BoxGeometry(.05,.2,.02),beltM); tail1.position.set(.07,-.13,.19); tail1.rotation.z=.08; body.add(tail1);
+      var tail2=new THREE.Mesh(new THREE.BoxGeometry(.05,.17,.02),beltM); tail2.position.set(.13,-.11,.19); tail2.rotation.z=-.1; body.add(tail2);
+      // saia do kimono sobre o quadril
+      var skirt=new THREE.Mesh(new THREE.BoxGeometry(.52,.2,.34),gi); skirt.position.y=-.09; skirt.castShadow=true; body.add(skirt);
+      // colarinho na base do pescoço
+      var collar=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,8,20),giDark); collar.rotation.x=Math.PI/2; collar.position.y=.64; body.add(collar);
       // cabeça
       var headG=new THREE.Group(); headG.position.y=.78; body.add(headG);
       var head=new THREE.Mesh(new THREE.SphereGeometry(.21,18,14),skin); head.position.y=.14; head.castShadow=true; headG.add(head);
+      var eyeM=mat(0x14100c,.5);
+      [-1,1].forEach(function(s){
+        var eye=new THREE.Mesh(new THREE.SphereGeometry(.028,8,8),eyeM); eye.position.set(.07*s,.17,.19); headG.add(eye);
+      });
       var hair=new THREE.Mesh(new THREE.SphereGeometry(.215,18,12,0,Math.PI*2,0,Math.PI*.45),mat(opt.hair,.9));
       hair.position.y=.17; headG.add(hair);
+      var hairM=mat(opt.hair,.9);
+      if(opt.hairStyle==='comprido'){
+        var longHair=new THREE.Mesh(new THREE.BoxGeometry(.3,.34,.07),hairM); longHair.position.set(0,.02,-.17); longHair.castShadow=true; headG.add(longHair);
+      }else if(opt.hairStyle==='mestre'){
+        var beard=new THREE.Mesh(new THREE.BoxGeometry(.18,.12,.04),hairM); beard.position.set(0,-.03,.15); headG.add(beard);
+      }
       var band=new THREE.Mesh(new THREE.TorusGeometry(.2,.028,8,20),beltM);
       band.rotation.x=Math.PI/2; band.position.y=.24; headG.add(band);
+      [-1,1].forEach(function(s){
+        var bt=new THREE.Mesh(new THREE.BoxGeometry(.045,.18,.02),beltM); bt.position.set(.045*s,.16,-.2); bt.rotation.x=.1; headG.add(bt);
+      });
       // braços: ombro -> cotovelo
       function arm(side){
         var sh=new THREE.Group(); sh.position.set(.33*side,.58,0); body.add(sh);
@@ -717,7 +737,7 @@
         var hip=new THREE.Group(); hip.position.set(.15*side,0,0); body.add(hip);
         var th=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.3,4,10),gi); th.position.y=-.22; th.castShadow=true; hip.add(th);
         var kn=new THREE.Group(); kn.position.y=-.48; hip.add(kn);
-        var sn=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.3,4,10),skin); sn.position.y=-.2; sn.castShadow=true; kn.add(sn);
+        var sn=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.3,4,10),giDark); sn.position.y=-.2; sn.castShadow=true; kn.add(sn);
         var foot=new THREE.Mesh(new THREE.BoxGeometry(.11,.06,.24),skin); foot.position.set(0,-.44,.05); foot.castShadow=true; kn.add(foot);
         return {hip:hip,kn:kn};
       }
@@ -732,8 +752,8 @@
         blockHeld:false, blockStart:-1, flashT:0, koT:0, aiCd:0, aiThink:0, specCd:0, specTotal:1
       };
     }
-    var player=createFighter({skin:0xc98a5e,gi:0xf2ede2,giDark:0xd9d2c0,belt:0x2b4c9b,hair:0x241207});
-    var enemy =createFighter({skin:0x8a5a34,gi:0x33383f,giDark:0x22252b,belt:0xb3312a,hair:0x0d0d0d});
+    var player=createFighter({skin:0xc98a5e,gi:0xf2ede2,giDark:0xd9d2c0,belt:0x2b4c9b,hair:0x241207,hairStyle:'curto',bodyScale:[1,1,1]});
+    var enemy =createFighter({skin:0x8a5a34,gi:0x33383f,giDark:0x22252b,belt:0xb3312a,hair:0x0d0d0d,hairStyle:'curto',bodyScale:[1.08,1,1.06]});
 
     /* ---------- saco de pancadas (treino) ---------- */
     var bagPivot=new THREE.Group();
@@ -769,7 +789,7 @@
       diego:{ id:'diego', name:'Diego', nick:null, beltName:'Faixa vermelha', beltCss:'#b3312a',
         dojo:'Dojo Rival', hp:100, special:'spin', move:'spin', needs:null,
         taunt:'O dojo é meu, garoto. Você não passa da minha faixa.',
-        skin:0x8a5a34, gi:0x33383f, giDark:0x22252b, belt:0xb3312a, hair:0x0d0d0d,
+        skin:0x8a5a34, gi:0x33383f, giDark:0x22252b, belt:0xb3312a, hair:0x0d0d0d, hairStyle:'curto', bodyScale:[1.08,1,1.06],
         ai:{speed:2.15, atkMin:.55, atkMax:1.3, specChance:.30, blockChance:.012, specMin:6, specMax:10},
         tips:[
           'O giratório do Diego varre de longe: quando ele começar a girar, segure a DEFESA ou afaste-se com o joystick.',
@@ -784,7 +804,7 @@
       rafael:{ id:'rafael', name:'Rafael', nick:'Cobra', beltName:'Faixa marrom', beltCss:'#6b4423',
         dojo:'Dojo do Morro', hp:120, special:'cobra', move:'cobra', needs:'diego',
         taunt:'A cobra morde duas vezes — e você nem vai ver a primeira.',
-        skin:0xd9a066, gi:0x2e4d2a, giDark:0x1e3319, belt:0x6b4423, hair:0x1a1a1a,
+        skin:0xd9a066, gi:0x2e4d2a, giDark:0x1e3319, belt:0x6b4423, hair:0x1a1a1a, hairStyle:'comprido', bodyScale:[0.94,1.09,0.94],
         ai:{speed:2.5, atkMin:.45, atkMax:1.05, specChance:.35, blockChance:.02, specMin:5, specMax:8},
         tips:[
           'A Mordida da Cobra são dois socos seguidos: segure a DEFESA até o segundo passar.',
@@ -799,7 +819,7 @@
       rui:{ id:'rui', name:'Rui', nick:'Trovão', beltName:'Faixa preta', beltCss:'#111111',
         dojo:'Dojo do Trovão', hp:140, special:'rajada', move:'rajada', needs:'rafael',
         taunt:'O trovão não avisa, garoto. Ele só cai.',
-        skin:0x6b4a2f, gi:0x2a2a4a, giDark:0x1a1a30, belt:0x111111, hair:0xcccccc,
+        skin:0x6b4a2f, gi:0x2a2a4a, giDark:0x1a1a30, belt:0x111111, hair:0xcccccc, hairStyle:'mestre', bodyScale:[1,0.97,1],
         ai:{speed:2.8, atkMin:.4, atkMax:.95, specChance:.38, blockChance:.028, specMin:4, specMax:7},
         tips:[
           'A Rajada do Trovão são três golpes seguidos: segure a DEFESA até o terceiro passar — ou afaste-se no segundo.',
@@ -851,9 +871,10 @@
     {c:17,d:'09/12',t:'Bloqueio perfeito',x:'Aperte DEFESA bem na hora do golpe (até 0,18 s antes de ele conectar): bloqueio perfeito — sem dano nenhum, o rival cambaleia aberto para o contra-ataque e o seu especial enche +15. Segurar a defesa o tempo todo não conta. Nova medalha: Muralha — faça 3 bloqueios perfeitos numa luta.'},
     {c:18,d:'09/12',t:'Rui "Trovão" chegou',x:'Terceiro rival no Dojo do Trovão, faixa preta: vença o Rafael para desafiá-lo e aprenda a Rajada do Trovão — três golpes em sequência. Nova medalha: Lenda da quebrada.'},
     {c:19,d:'09/12',t:'Modo Sobrevivência',x:'Novo modo no menu (desbloqueia ao vencer o Diego): vença os 3 mestres em sequência — Diego, Rafael e Trovão — com +30 de vida e o especial carregado entre as ondas. Os golpes continuam sendo aprendidos nas lutas normais. Recorde salvo e medalha Sobrevivente da quebrada para quem limpar as 3 ondas.'},
-    {c:20,d:'09/12',t:'Especial do rival à vista',x:'A barrinha sob a vida do rival agora mostra o especial dele carregando — quando ela enche e fica dourada, com o selo PRONTO!, o especial pode sair a qualquer momento: afaste ou segure a defesa. Vale na luta e no treino de defesa.'}
+    {c:20,d:'09/12',t:'Especial do rival à vista',x:'A barrinha sob a vida do rival agora mostra o especial dele carregando — quando ela enche e fica dourada, com o selo PRONTO!, o especial pode sair a qualquer momento: afaste ou segure a defesa. Vale na luta e no treino de defesa.'},
+    {c:21,d:'09/12',t:'Lutadores com cara nova',x:'Os lutadores ganharam rosto com olhos, kimono completo com calça e saia, pontas da faixa e da bandana, e cada mestre tem a sua cara: o Diego é mais largo, o Rafael é mais alto e magro com o cabelo comprido, e o Rui é o mestre de barba cinza.'}
     ];
-    var NEWS_LATEST=20;
+    var NEWS_LATEST=21;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -995,7 +1016,7 @@
       G.rival=id;
       applyTheme(R.theme);
       scene.remove(enemy.root);
-      enemy=createFighter({skin:R.skin, gi:R.gi, giDark:R.giDark, belt:R.belt, hair:R.hair});
+      enemy=createFighter({skin:R.skin, gi:R.gi, giDark:R.giDark, belt:R.belt, hair:R.hair, hairStyle:R.hairStyle, bodyScale:R.bodyScale});
       enemy.maxHp=R.hp; enemy.hp=R.hp;
       enemyName.textContent=R.name+(R.nick?' "'+R.nick+'"':'');
       enemyBelt.textContent=R.beltName;
