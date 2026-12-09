@@ -795,7 +795,8 @@
       {nome:'Dojo falido',     proximo:'vença o Diego para começar a reforma'},
       {nome:'Dojo em reforma', proximo:'vença o Rafael para continuar a reforma'},
       {nome:'Dojo quase pronto', proximo:'vença o Rui para terminar a obra'},
-      {nome:'Dojo renovado',   proximo:'a obra está pronta — o dojo está completo!'}
+      {nome:'Dojo renovado',   proximo:'vença a Dandara para o dojo virar uma lenda'},
+      {nome:'Dojo lendário',   proximo:'o dojo é uma lenda da quebrada — todos os mestres caíram!'}
     ];
     function nivelDojo(){
       var n=0;
@@ -803,8 +804,9 @@
         if(save.beaten.diego)n++;
         if(save.beaten.rafael)n++;
         if(save.beaten.rui)n++;
+        if(save.beaten.dandara)n++;
       }
-      return Math.min(3,n);
+      return Math.min(4,n);
     }
     function textoDojo(){
       var nv=NIVEIS_DOJO[nivelDojo()];
@@ -841,6 +843,35 @@
     var molduraDojo=new THREE.Mesh(new THREE.BoxGeometry(1.9,1.15,.04),goldMat);
     molduraDojo.position.set(0,5.08,-5.14); molduraDojo.castShadow=true;
     molduraDojo.visible=false; scene.add(molduraDojo);
+    // faixa da Fênix na parede (só no nível lendário): pano vermelho com sol dourado, em varão de madeira
+    var faixaFenixTex=canvasTex(128,256,function(g,w,h){
+      g.fillStyle='#7a1f1a'; g.fillRect(0,0,w,h);
+      g.strokeStyle='#e8b64c'; g.lineWidth=8; g.strokeRect(6,6,w-12,h-12);
+      // sol dourado com 12 raios e centro vermelho
+      var cx=w/2, cy=h*0.36;
+      g.strokeStyle='#e8b64c'; g.lineWidth=5;
+      for(var r=0;r<12;r++){
+        var a=r*Math.PI/6;
+        g.beginPath();
+        g.moveTo(cx+Math.cos(a)*30,cy+Math.sin(a)*30);
+        g.lineTo(cx+Math.cos(a)*46,cy+Math.sin(a)*46);
+        g.stroke();
+      }
+      g.fillStyle='#e8b64c'; g.beginPath(); g.arc(cx,cy,30,0,Math.PI*2); g.fill();
+      g.fillStyle='#c22e24'; g.beginPath(); g.arc(cx,cy,20,0,Math.PI*2); g.fill();
+      // faixa dourada na base
+      g.fillStyle='#e8b64c'; g.fillRect(14,h-44,w-28,16);
+    },1,1);
+    var faixaFenix=new THREE.Group(); faixaFenix.position.set(2.6,4.6,-5.08); scene.add(faixaFenix);
+    var faixaPano=new THREE.Mesh(new THREE.PlaneGeometry(.7,1.6),new THREE.MeshStandardMaterial({map:faixaFenixTex,roughness:.85,side:THREE.DoubleSide}));
+    faixaPano.castShadow=true; faixaFenix.add(faixaPano);
+    var faixaVarao=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.95,8),darkWood);
+    faixaVarao.rotation.z=Math.PI/2; faixaVarao.position.y=.84; faixaFenix.add(faixaVarao);
+    faixaFenix.visible=false;
+    // moldura dourada atrás da prateleira de troféus (só no nível lendário)
+    var molduraTrofeus=new THREE.Mesh(new THREE.BoxGeometry(3.8,.5,.04),goldMat);
+    molduraTrofeus.position.set(0,4.35,-5.12); molduraTrofeus.castShadow=true;
+    molduraTrofeus.visible=false; scene.add(molduraTrofeus);
     // cantinho de treino no fundo esquerdo: segundo saco pendurado + dois tatames empilhados
     var cantinhoTreino=new THREE.Group(); scene.add(cantinhoTreino);
     var saco2Pivot=new THREE.Group(); saco2Pivot.position.set(-5.0,4.5,-3.4); cantinhoTreino.add(saco2Pivot);
@@ -857,7 +888,7 @@
     cantinhoTreino.visible=false;
     function atualizarDojo(){
       var n=nivelDojo();
-      var forca=n>=3?1.5:1.15;
+      var forca=n>=4?1.8:n>=3?1.5:1.15;
       var acesas=[n>=1,n>=2,true]; // esquerda, direita, fundo
       for(var i=0;i<lanternMats.length;i++){
         lanternMats[i].emissiveIntensity=acesas[i]?forca:.08;
@@ -865,6 +896,8 @@
       placaDojo.visible=n>=1;
       molduraDojo.visible=n>=3;
       cantinhoTreino.visible=n>=2;
+      faixaFenix.visible=n>=4;
+      molduraTrofeus.visible=n>=4;
     }
 
     /* ---------- poeira no ar ---------- */
@@ -1120,9 +1153,10 @@
     {c:33, d:'09/12', t:'Treino de combos', x:'Novo treino no menu: o saco mostra uma sequência de socos e chutes para você repetir na ordem — cada sequência completa fica mais longa, até 6 golpes, e vale +5 XP. Golpe errado ou tempo zerado recomeça a sequência. Recorde salvo e medalha Mestre dos combos para quem fechar a sequência de 6.'},
     {c:34, d:'09/12', t:'Seu dojo se reconstrói', x:'O dojo agora acompanha as suas vitórias: ele começa falido, com uma lanterna só acesa, e a cada mestre vencido a obra anda — vence o Diego e acende outra lanterna e sobe a placa com o emblema do dojo na parede; vence o Rafael e as três lanternas acendem, com um cantinho de treino novo no fundo; vence o Rui e o dojo fica renovado, com moldura dourada na placa e as lanternas brilhando no máximo. O menu mostra o nível do seu dojo e o próximo passo da obra.'},
     {c:35, d:'09/12', t:'Dandara "Fênix" chegou', x:'Quarta rival no Dojo da Fênix: vença o Rui para desafiá-la e aprenda as Asas da Fênix — dois chutes giratórios de capoeira. Novo troféu no dojo e nova medalha Além da lenda para quem vencer os quatro mestres.'},
-    {c:36, d:'09/12', t:'Capítulo 5 — A Fênix', x:'A carreira ganhou o capítulo final: A Fênix. Derrote a Dandara, aprenda as Asas da Fênix e vença os 4 mestres da quebrada para fechar a história do dojo. O capítulo 4 continua como estava — quem já o completou não perde nada.'}
+    {c:36, d:'09/12', t:'Capítulo 5 — A Fênix', x:'A carreira ganhou o capítulo final: A Fênix. Derrote a Dandara, aprenda as Asas da Fênix e vença os 4 mestres da quebrada para fechar a história do dojo. O capítulo 4 continua como estava — quem já o completou não perde nada.'},
+    {c:37, d:'09/12', t:'Dojo lendário', x:'Vencer os 4 mestres agora deixa o dojo lendário: a faixa da Fênix sobe na parede, a prateleira de troféus ganha moldura dourada e as lanternas brilham ainda mais forte. O menu mostra o nível novo e a vitória contra a Dandara anuncia a subida.'}
     ];
-    var NEWS_LATEST=36;
+    var NEWS_LATEST=37;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
