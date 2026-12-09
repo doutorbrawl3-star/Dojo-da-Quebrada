@@ -4,7 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="data:," />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#17100a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Dojo da Quebrada" />
     <title>Dojo da Quebrada — Teste</title>
     <style>
       :root{
@@ -399,6 +405,7 @@
           <div><b>ESP. RIVAL</b> — a barrinha sob a vida do rival enche quando o especial dele está quase pronto: afaste ou segure a defesa</div>
           <div><b>Combo</b> — acerte sem parar pra somar hits</div>
           <div><b>Sobrevivência</b> — vença os 3 mestres em sequência; +30 de vida entre as ondas</div>
+          <div><b>Instalar</b> — no celular, adicione à tela inicial no menu do navegador e jogue até sem internet</div>
         </div>
         <p id="movesLine"></p>
       </div>
@@ -906,9 +913,10 @@
     {c:21,d:'09/12',t:'Lutadores com cara nova',x:'Os lutadores ganharam rosto com olhos, kimono completo com calça e saia, pontas da faixa e da bandana, e cada mestre tem a sua cara: o Diego é mais largo, o Rafael é mais alto e magro com o cabelo comprido, e o Rui é o mestre de barba cinza.'},
     {c:22,d:'09/12',t:'Golpes com peso',x:'Soco, chute e especiais agora têm antecipação — o braço recua antes de estender, o chute levanta o joelho antes de esticar —, quem apanha reage com um tranco e a cabeça balança, e quem bloqueia sente o golpe na guarda. Nada de dano, vida ou IA mudou: só a animação.'},
     {c:23,d:'09/12',t:'Carreira: capítulos do dojo',x:'Novo botão Carreira no menu, com um selo que mostra o seu capítulo atual: são 4 capítulos com história — O Dojo Falido, A Cobra do Morro, O Trovão e Lenda da Quebrada — cada um com 3 objetivos de verdade sobre o seu progresso (vencer os mestres, treinar no saco, medalhas, sequência de vitórias e o Modo Sobrevivência). Completou um capítulo? Ele é anunciado numa caixa dourada no fim da luta e fica salvo no seu progresso.'},
-    {c:24, d:'09/12', t:'XP, nível e atributos', x:'Lutar e treinar agora dão XP: vitória vale 100, derrota 25, cada golpe no saco 1 e cada bloqueio na defesa 2. Cada nível sobe 5 atributos de verdade — mais vida, mais velocidade, mais crítico, menos dano e o especial carregando mais rápido. O painel Seu lutador mostra o seu nível, a barra de XP e os 5 atributos.'}
+    {c:24, d:'09/12', t:'XP, nível e atributos', x:'Lutar e treinar agora dão XP: vitória vale 100, derrota 25, cada golpe no saco 1 e cada bloqueio na defesa 2. Cada nível sobe 5 atributos de verdade — mais vida, mais velocidade, mais crítico, menos dano e o especial carregando mais rápido. O painel Seu lutador mostra o seu nível, a barra de XP e os 5 atributos.'},
+    {c:25, d:'09/12', t:'Instale o jogo no celular', x:'O Dojo da Quebrada agora instala na tela inicial: ícone próprio com o sol vermelho e a faixa preta, tela de abertura na cor do dojo e jogo offline — no navegador do celular, use "Adicionar à tela inicial". O jogo continua igual por dentro: nada de luta, IA, dano ou save mudou.'}
     ];
-    var NEWS_LATEST=24;
+    var NEWS_LATEST=25;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2291,6 +2299,14 @@
     }
     window.addEventListener('resize',resize);
     resize();
+    // PWA (ciclo 25, item 29): registra o service worker só em http/https.
+    // Na hospedada (sem sw.js) o register falha e o catch silencia — sem erro.
+    // Sem navigator (teste) ou fora de http(s) (arquivo local), não registra.
+    try{
+      if(typeof navigator!=='undefined' && 'serviceWorker' in navigator && (typeof location==='undefined' || (location.protocol||'').indexOf('http')===0)){
+        navigator.serviceWorker.register('sw.js').catch(function(){});
+      }
+    }catch(e){}
     resetPositions();
     player.root.position.x=player.x; enemy.root.position.x=enemy.x;
     renderMenu();
