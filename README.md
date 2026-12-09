@@ -17,7 +17,7 @@ Acertar golpes enche o medidor de especial. A luta dura 99 segundos: quem zerar 
 - **Diego — Dojo Rival, faixa vermelha.** Derrote-o e aprenda o **Chute Giratório**.
 - **Rafael "Cobra" — Dojo do Morro, faixa marrom.** Desbloqueia ao vencer o Diego. Mais rápido, com 120 de vida e o golpe **Mordida da Cobra** (dois socos com avanço).
 
-O especial do jogador é sempre o último golpe aprendido. Vitórias e golpes ficam salvos no aparelho — pode fechar e voltar depois que o progresso continua lá.
+O especial do jogador é o golpe equipado no menu: cada golpe aprendido aparece como uma ficha tocável — toque para equipar no botão de especial. Aprender um golpe novo equipa ele automaticamente, mas dá para voltar a usar qualquer golpe já aprendido. Vitórias e golpes ficam salvos no aparelho — pode fechar e voltar depois que o progresso continua lá.
 
 ## O jogo
 
@@ -36,4 +36,4 @@ Abra o `index.html` no navegador, ou jogue pela versão hospedada no Muse.
 
 ## Estado
 
-Ciclo 1 (2026-12-09): segundo rival (Rafael "Cobra") + seleção de rival no menu + save de progressão. O jogo completo está em desenvolvimento contínuo: novos rivais, novos golpes para aprender, treino e melhorias.
+Ciclo 2 (2026-12-09): seletor de golpe especial equipado — as fichas dos golpes aprendidos no menu deixam o jogador escolher qual golpe vai no botão de especial (antes era sempre o último aprendido). Ciclo 1 (2026-12-09): segundo rival (Rafael "Cobra") + seleção de rival no menu + save de progressão. O jogo completo está em desenvolvimento contínuo: novos rivais, novos golpes para aprender, treino e melhorias.
