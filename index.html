@@ -314,6 +314,7 @@
       .rival-card .rival-info span{font-size:11px;color:var(--gold2);letter-spacing:.06em;text-transform:uppercase;}
       .rival-card .rival-info span.rival-hist{display:block;font-size:11px;color:#cbbd97;letter-spacing:.02em;text-transform:none;margin-top:2px;}
       .rival-card .rival-info span.rival-rev{display:block;font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.02em;text-transform:none;margin-top:2px;}
+      .rival-card .rival-info span.rival-taunt{display:block;font-size:11px;color:#e8d9b0;font-style:italic;letter-spacing:0;text-transform:none;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
       .rival-card .rival-seal{
         flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
         color:#2e1c02;background:linear-gradient(180deg,#ffc44d,#d9930d);border-radius:6px;padding:7px 11px;
@@ -895,6 +896,7 @@
       diego:{ id:'diego', name:'Diego', nick:null, beltName:'Faixa vermelha', beltCss:'#b3312a',
         dojo:'Dojo Rival', hp:100, special:'spin', move:'spin', needs:null,
         taunt:'O dojo é meu, garoto. Você não passa da minha faixa.',
+        taunts:['O dojo é meu, garoto. Você não passa da minha faixa.','Da primeira vez eu subestimei você. Dessa vez eu venho pra valer.','Duas vezes, garoto. Você tá gostando de me humilhar, né?','Três derrotas. O dojo inteiro tá rindo de mim por sua causa.','Se você me vencer de novo, eu mesmo te entrego a minha faixa. Vem.'],
         skin:0x8a5a34, gi:0x33383f, giDark:0x22252b, belt:0xb3312a, hair:0x0d0d0d, hairStyle:'curto', bodyScale:[1.08,1,1.06],
         ai:{speed:2.15, atkMin:.55, atkMax:1.3, specChance:.30, blockChance:.012, specMin:6, specMax:10},
         tips:[
@@ -910,6 +912,7 @@
       rafael:{ id:'rafael', name:'Rafael', nick:'Cobra', beltName:'Faixa marrom', beltCss:'#6b4423',
         dojo:'Dojo do Morro', hp:120, special:'cobra', move:'cobra', needs:'diego',
         taunt:'A cobra morde duas vezes — e você nem vai ver a primeira.',
+        taunts:['A cobra morde duas vezes — e você nem vai ver a primeira.','A cobra aprendeu com a mordida. Dessa vez eu mordo três vezes.','Você me venceu duas vezes. Ninguém me vence duas vezes e sai ileso.','O morro inteiro sabe o seu nome agora. Eu vou apagar ele.','No auge, a cobra não erra. Essa é a minha última cartada — e a sua.'],
         skin:0xd9a066, gi:0x2e4d2a, giDark:0x1e3319, belt:0x6b4423, hair:0x1a1a1a, hairStyle:'comprido', bodyScale:[0.94,1.09,0.94],
         ai:{speed:2.5, atkMin:.45, atkMax:1.05, specChance:.35, blockChance:.02, specMin:5, specMax:8},
         tips:[
@@ -925,6 +928,7 @@
       rui:{ id:'rui', name:'Rui', nick:'Trovão', beltName:'Faixa preta', beltCss:'#111111',
         dojo:'Dojo do Trovão', hp:140, special:'rajada', move:'rajada', needs:'rafael',
         taunt:'O trovão não avisa, garoto. Ele só cai.',
+        taunts:['O trovão não avisa, garoto. Ele só cai.','O trovão caiu uma vez e você ficou em pé. Impressionante. Não vai se repetir.','Duas tempestades e você ainda respira. O céu não perdoa três vezes.','Você virou a lenda do morro, garoto. Lendas caem mais alto.','No auge do trovão, não há abrigo. Mostre-me se você é mesmo a lenda.'],
         skin:0x6b4a2f, gi:0x2a2a4a, giDark:0x1a1a30, belt:0x111111, hair:0xcccccc, hairStyle:'mestre', bodyScale:[1,0.97,1],
         ai:{speed:2.8, atkMin:.4, atkMax:.95, specChance:.38, blockChance:.028, specMin:4, specMax:7},
         tips:[
@@ -987,9 +991,10 @@
     {c:27, d:'09/12', t:'Histórico contra cada mestre', x:'Cada rival agora mostra o seu placar contra você — vitórias e derrotas — no cartão do menu e na tela de confronto: vença o Diego 2 vezes e perca 1 e fica registrado "Confrontos: 2V · 1D". A sobrevivência não entra na conta.'},
     {c:28,d:'09/12',t:'Torneio da Quebrada',x:'Novo modo no menu (desbloqueia ao vencer o Diego): o Torneio da Quebrada é um chaveamento com os 3 mestres — semifinal contra o Diego, a outra semifinal entre Rafael e Rui, e a final contra o vencedor. Vença o torneio e o título fica guardado no seu registro. As lutas do torneio não contam vitória, sequência nem ensinam golpe — os golpes continuam sendo aprendidos nas lutas normais.'},
     {c:29, d:'09/12', t:'Troféus no dojo', x:'A prateleira da parede do dojo agora guarda as suas conquistas: um troféu por cada mestre vencido (Diego, Rafael e Rui), um pelo título do Torneio da Quebrada e um por limpar as 3 ondas da Sobrevivência. O troféu que falta aparece apagado na prateleira — e a linha no menu diz quantos faltam. Vença uma luta e volte ao menu para ver o ouro acender.'},
-    {c:30, d:'09/12', t:'Rivais que voltam mais fortes', x:'Venceu um mestre? Na revanche ele volta mais forte: cada vitória contra ele soma +15 de vida e +5% de velocidade, até o Nv. 5 — e vencer a revanche vale +25 XP por nível. O cartão do rival, a tela VS e o HUD mostram o nível da revanche.'}
+    {c:30, d:'09/12', t:'Rivais que voltam mais fortes', x:'Venceu um mestre? Na revanche ele volta mais forte: cada vitória contra ele soma +15 de vida e +5% de velocidade, até o Nv. 5 — e vencer a revanche vale +25 XP por nível. O cartão do rival, a tela VS e o HUD mostram o nível da revanche.'},
+    {c:31, d:'09/12', t:'A rivalidade tem voz', x:'Cada mestre agora provoca de um jeito diferente a cada revanche: a provocação dele muda com o nível — o Diego, o Rafael e o Trovão lembram das lutas passadas e prometem a próxima. A provocação atual também aparece no cartão do rival no menu.'}
     ];
-    var NEWS_LATEST=30;
+    var NEWS_LATEST=31;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1190,6 +1195,7 @@
     function nivelRevanche(id){ return Math.min(5, 1 + hist(id).v); }
     function hpRevanche(id){ return RIVALS[id].hp + 15*(nivelRevanche(id)-1); }
     function textoRevanche(id){ return 'Revanche Nv. '+nivelRevanche(id)+' · '+hpRevanche(id)+' de vida, mais rápido'; }
+    function tauntDe(id){ var R=RIVALS[id]; if(!R)return ''; if(R.taunts&&R.taunts.length)return R.taunts[Math.min(nivelRevanche(id), R.taunts.length)-1]; return R.taunt; }
     var TOURN_MELHOR=['—','Semifinalista','Finalista','Campeão do Torneio'];
     function melhorTorneioTxt(){ var m=(save.torneio&&typeof save.torneio.melhor==='number')?save.torneio.melhor:0; return TOURN_MELHOR[m]||'—'; }
     function textoTorneio(){ if(!save.torneio||((save.torneio.titulos||0)===0&&(save.torneio.finais||0)===0))return ''; return 'Torneio: '+save.torneio.titulos+(save.torneio.titulos===1?' título':' títulos')+' · '+save.torneio.finais+(save.torneio.finais===1?' final':' finais')+' · melhor: '+melhorTorneioTxt(); }
@@ -1362,7 +1368,7 @@
         card.innerHTML='<span class="rival-belt" style="background:'+R.beltCss+'"></span>'+
           '<span class="rival-info"><b>'+R.name+(R.nick?' "'+R.nick+'"':'')+'</b><span>'+
           (locked?('Vença o '+RIVALS[R.needs].name+' primeiro'):(R.beltName+' · '+R.dojo))+'</span>'+
-          (locked?'':'<span class="rival-hist">'+textoConfronto(id)+'</span>'+(nivelRevanche(id)>1?'<span class="rival-rev">'+textoRevanche(id)+'</span>':''))+'</span>'+
+          (locked?'':'<span class="rival-hist">'+textoConfronto(id)+'</span>'+(nivelRevanche(id)>1?'<span class="rival-rev">'+textoRevanche(id)+'</span><span class="rival-taunt">“'+tauntDe(id)+'”</span>':''))+'</span>'+
           '<span class="rival-seal">'+(locked?'Bloqueado':(beaten?'Vencido':'Lutar'))+'</span>';
         if(locked){ card.disabled=true; }
         else card.addEventListener('click',function(){ openVersus(id); });
@@ -1504,7 +1510,7 @@
       var vsRev=document.getElementById('vsRevanche');
       if(vsRev){ if(nivelRevanche(id)>1){ vsRev.textContent=textoRevanche(id); vsRev.style.display='block'; } else vsRev.style.display='none'; }
       document.getElementById('vsTauntWho').textContent=R.name+' provoca:';
-      document.getElementById('vsTauntText').textContent='“'+R.taunt+'”';
+      document.getElementById('vsTauntText').textContent='“'+tauntDe(id)+'”';
       var stake=document.getElementById('vsStake');
       if(hasMove(R.move)){
         stake.innerHTML='Revanche — o <b>'+mv.name+'</b> já é seu. Mostra quem manda.';
