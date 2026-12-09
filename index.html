@@ -129,6 +129,7 @@
       #btnTeam{width:100%;position:relative;}
       #btnPlace{width:100%;position:relative;}
       #teamLine{color:var(--gold);font-size:12px;margin-top:10px;}
+      #famaLine{color:var(--gold);font-size:12px;margin-top:6px;}
       #lugarLine{color:var(--gold);font-size:12px;margin-top:10px;}
       .place-item{text-align:left;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:11px 13px;margin-top:10px;}
       .place-item.chosen{border-color:var(--gold);background:rgba(232,182,76,.12);}
@@ -446,6 +447,7 @@
         <button class="bigbtn ghost" id="btnFighter" type="button">Seu lutador<span class="news-badge" id="fighterBadge">NV. 1</span></button>
         <button class="bigbtn ghost" id="btnTeam" type="button">Candidatos ao dojo<span class="news-badge hidden" id="teamBadge">1 novo</span></button>
         <p id="teamLine"></p>
+        <p id="famaLine"></p>
         <button class="bigbtn ghost" id="btnPlace" type="button">Lugar do dojo</button>
         <p id="lugarLine"></p>
         <p id="trainRecord"></p>
@@ -559,7 +561,7 @@
     <div class="overlay hidden" id="fighterCard"><div class="card"><div class="belt" id="beltBarFighter"></div><h1>Seu <em>lutador</em></h1><p class="sub">Lute e treine para ganhar XP. Cada nível deixa você mais forte — de verdade, dentro da luta.</p><div id="fighterList"></div><button class="bigbtn ghost" id="btnFighterBack" type="button">Voltar</button></div></div>
 
     <!-- Sua equipe -->
-    <div class="overlay hidden" id="teamCard"><div class="card"><div class="belt" id="beltBarTeam"></div><h1>Sua <em>equipe</em></h1><p class="sub">Gente da quebrada quer entrar no seu dojo — vença lutas e mais candidatos aparecem. Avalie a força, a velocidade, a defesa e a técnica de cada um e aceite ou recuse. A equipe não tem teto — aceite quantos quiser. Quando o campeonato chegar, o time leva só 6 e você escolhe quem vai.</p><div id="teamList"></div><button class="bigbtn ghost" id="btnTeamBack" type="button">Voltar</button></div></div>
+    <div class="overlay hidden" id="teamCard"><div class="card"><div class="belt" id="beltBarTeam"></div><h1>Sua <em>equipe</em></h1><p class="sub">Gente da quebrada quer entrar no seu dojo — vença lutas e mais candidatos aparecem. Avalie a força, a velocidade, a defesa e a técnica de cada um e aceite ou recuse. A equipe não tem teto — aceite quantos quiser. Quando o campeonato chegar, o time leva só 6 e você escolhe quem vai. Quanto maior a fama do dojo, mais candidatos aparecem por vitória — a partir de Famoso, cada vitória traz 2.</p><div id="teamList"></div><button class="bigbtn ghost" id="btnTeamBack" type="button">Voltar</button></div></div>
 
     <!-- Lugar do dojo -->
     <div class="overlay hidden" id="placeCard"><div class="card"><div class="belt" id="beltBarPlace"></div><h1>O lugar do <em>seu dojo</em></h1><p class="sub">Os outros dojos já ocupam os lugares deles no Vale — o seu fica no lugar que sobrou. Escolha onde ele fica; dá pra trocar quando quiser.</p><div id="placeList"></div><button class="bigbtn ghost" id="btnPlaceBack" type="button">Voltar</button></div></div>
@@ -1261,11 +1263,12 @@
     {c:37, d:'09/12', t:'Dojo lendário', x:'Vencer os 4 mestres agora deixa o dojo lendário: a faixa da Fênix sobe na parede, a prateleira de troféus ganha moldura dourada e as lanternas brilham ainda mais forte. O menu mostra o nível novo e a vitória contra a Dandara anuncia a subida.'},
     {c:38, d:'09/12', t:'Estilo Técnico', x:'Quem vencer a Dandara aprende o estilo Técnico: seus golpes acertam crítico 10% mais vezes, mas você recebe 10% mais dano — precisão em troca de defesa. O kimono fica verde e o estilo aparece no HUD, na tela de confronto e no painel Seu lutador.'},
     {c:39, d:'09/12', t:'A Fênix entrou na Sobrevivência', x:'O Modo Sobrevivência agora tem 4 ondas: Diego, Rafael, Trovão e a Dandara "Fênix" fecha a corrida no Dojo da Fênix. Limpar a corrida agora é vencer as 4 ondas — quem já tinha limpado as 3 ondas antes continua campeão, com troféu, medalha e capítulo intactos.'},
-    {c:40, d:'09/12', t:'Candidatos ao dojo', x:'Gente da quebrada agora quer entrar no seu dojo: vença uma luta e um candidato aparece no menu — avalie a força, a velocidade, a defesa e a técnica dele e aceite ou recuse. Quem você recusa pode desistir de lutar ou entrar para outro dojo. Sua equipe cabe 6 alunos.'},
+    {c:40, d:'09/12', t:'Candidatos ao dojo', x:'Gente da quebrada agora quer entrar no seu dojo: vença uma luta e um candidato aparece no menu — avalie a força, a velocidade, a defesa e a técnica dele e aceite ou recuse. Quem você recusa pode desistir de lutar ou entrar para outro dojo. A equipe não tem teto — aceite quantos quiser.'},
     {c:41, d:'09/12', t:'O lugar do seu dojo', x:'Você agora escolhe onde fica o seu dojo: a lojinha vazia no shopping da quebrada, o quintal de casa ou o parque — os outros dojos já ocupam os lugares deles no Vale, o seu fica no que sobrou. O lugar escolhido aparece no menu e na arena, e dá pra trocar quando quiser.'},
-    {c:42, d:'09/12', t:'Equipe sem teto', x:'A equipe do dojo não tem mais teto de 6 alunos: dá para aceitar quantos candidatos quiser — o 6 é só o time do campeonato, e você escolhe quem vai quando ele chegar. Quem já tinha 6 alunos volta a receber candidatos.'}
+    {c:42, d:'09/12', t:'Equipe sem teto', x:'A equipe do dojo não tem mais teto de 6 alunos: dá para aceitar quantos candidatos quiser — o 6 é só o time do campeonato, e você escolhe quem vai quando ele chegar. Quem já tinha 6 alunos volta a receber candidatos.'},
+    {c:43, d:'09/12', t:'A fama do dojo', x:'O dojo agora tem fama, calculada do que você já conquistou: cada vitória em luta normal vale 1 ponto, cada título do Torneio da Quebrada vale 3 e limpar o Modo Sobrevivência vale 2 — quem já jogava entra com os pontos que já tinha. São 5 níveis: Desconhecido (0 pontos), Conhecido na quebrada (3), Respeitado (6), Famoso (10) e Lenda da quebrada (15), e o menu mostra o seu nível e quanto falta para o próximo. A fama tem efeito de verdade: a partir de Famoso, cada vitória traz 2 candidatos ao dojo de uma vez.'}
     ];
-    var NEWS_LATEST=42;
+    var NEWS_LATEST=43;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1705,16 +1708,49 @@
         frase:FRASES_CANDIDATO[Math.floor(Math.random()*FRASES_CANDIDATO.length)]
       };
     }
+    /* ================= FAMA DO DOJO (ciclo 43) ================= */
+    // Quarta fatia do "montar o dojo e a equipe": a fama é calculada do
+    // save, sem campo novo — 1 ponto por vitória em luta normal, 3 por
+    // título do Torneio da Quebrada e 2 por limpar a Sobrevivência
+    // (campeão). Saves antigos já contam o que conquistaram. Efeito real:
+    // a partir de Famoso, cada vitória traz 2 candidatos ao dojo.
+    var FAMA_NIVEIS=[
+      {pontos:0, nome:'Desconhecido'},
+      {pontos:3, nome:'Conhecido na quebrada'},
+      {pontos:6, nome:'Respeitado'},
+      {pontos:10, nome:'Famoso'},
+      {pontos:15, nome:'Lenda da quebrada'}
+    ];
+    function pontosFama(){
+      var p=save.vitorias||0;
+      if(save.torneio)p+=3*(save.torneio.titulos||0);
+      if(save.sobrevivencia&&save.sobrevivencia.campeao)p+=2;
+      return p;
+    }
+    function indiceFama(){
+      var p=pontosFama(), idx=0;
+      for(var i=0;i<FAMA_NIVEIS.length;i++)if(p>=FAMA_NIVEIS[i].pontos)idx=i;
+      return idx;
+    }
+    function famaNome(){ return FAMA_NIVEIS[indiceFama()].nome; }
+    function textoFama(){
+      var idx=indiceFama();
+      if(idx>=FAMA_NIVEIS.length-1)return '⭐ Fama do dojo: Lenda da quebrada — a quebrada inteira conhece o seu dojo!';
+      var falta=FAMA_NIVEIS[idx+1].pontos-pontosFama();
+      return '⭐ Fama do dojo: '+FAMA_NIVEIS[idx].nome+' — '+(falta===1?'falta 1 ponto':'faltam '+falta+' pontos')+' para '+FAMA_NIVEIS[idx+1].nome;
+    }
     function gerarCandidato(){
       if(!save.equipe)save.equipe={alunos:[],candidatos:[],recusados:0,ultimoDestino:''};
-      if((save.vitorias||0)<1)return false;
-      if(save.equipe.candidatos.length>=CANDIDATOS_MAX)return false;
-      var c=novoCandidato();
-      if(!c)return false;
-      save.equipe.candidatos.push(c);
-      storeSave();
-      updateTeamBadge();
-      return true;
+      if((save.vitorias||0)<1)return 0;
+      var qtd=indiceFama()>=3?2:1, gerados=0;
+      while(gerados<qtd&&save.equipe.candidatos.length<CANDIDATOS_MAX){
+        var c=novoCandidato();
+        if(!c)break;
+        save.equipe.candidatos.push(c);
+        gerados++;
+      }
+      if(gerados>0){ storeSave(); updateTeamBadge(); }
+      return gerados;
     }
     function aceitarCandidato(i){
       var eq=save.equipe; if(!eq)return false;
@@ -2055,6 +2091,10 @@
       if(tline){
         tline.textContent=textoEquipe();
       }
+      var fline=document.getElementById('famaLine');
+      if(fline){
+        fline.textContent=textoFama();
+      }
       updateTeamBadge();
       atualizarTrofeus();
       atualizarDojo();
@@ -2211,6 +2251,7 @@
       updateHUD();
     }
     function endSurvivalRun(champion){
+      var famaAntesS=indiceFama();
       var ondas=champion?4:(surv.wave-1);
       var recordeAntigo=save.sobrevivencia.melhorOnda;
       var trofeusAntesS=trofeusGanhos();
@@ -2236,6 +2277,7 @@
         x.textContent='Você caiu na onda '+surv.wave+' ('+(R.name+(R.nick?' "'+R.nick+'"':''))+'). Sobreviveu a '+ondas+(ondas===1?' onda.':' ondas.')+(novoRecorde?' Novo recorde!':'');
       }
       if(champion&&trofeusGanhos()>trofeusAntesS)x.textContent+=' Novo troféu no dojo!';
+      if(champion&&indiceFama()>famaAntesS)x.textContent+=' Sua fama subiu: '+famaNome()+'!';
       var mbox=document.getElementById('medalBox');
       if(novasMedalhas.length){
         document.getElementById('medalNames').textContent=novasMedalhas.map(function(m){return m.t;}).join(' · ');
@@ -2340,6 +2382,7 @@
       updateHUD();
     }
     function endTournRun(champion){
+      var famaAntesT=indiceFama();
       var trofeusAntesT=trofeusGanhos();
       var chegouFinal=tourn.etapa==='final';
       if(!save.torneio||typeof save.torneio!=='object')save.torneio={titulos:0,finais:0,melhor:0};
@@ -2365,6 +2408,7 @@
         x.textContent='Você caiu na '+(chegouFinal?'final':'semifinal')+' contra o '+rivalNome+'. O chaveamento continua lá — tenta de novo.';
       }
       if(champion&&trofeusGanhos()>trofeusAntesT)x.textContent+=' Novo troféu no dojo!';
+      if(champion&&indiceFama()>famaAntesT)x.textContent+=' Sua fama subiu: '+famaNome()+'!';
       var subiuT=champion?ganharXP(50):0;
       if(subiuT>0)tourn.nvNovo=subiuT;
       subiuT=tourn.nvNovo||0;
@@ -2734,6 +2778,7 @@
           var trofeusAntes=trofeusGanhos();
           var nivelDojoAntes=nivelDojo();
           var faixaAntes=faixaDe(save.vitorias||0);
+          var famaAntes=indiceFama();
           save.vitorias=(save.vitorias||0)+1;
           save.streak=(save.streak||0)+1;
           registrarConfronto(G.rival,true);
@@ -2750,8 +2795,10 @@
             x.textContent='De novo por cima do '+R.name+'! O golpe '+mv.name+' já é parte do seu jogo.';
           }
           storeSave();
-          var veioCandidato=gerarCandidato();
-          if(veioCandidato)x.textContent+=' Um candidato novo quer entrar no seu dojo!';
+          var qtdCandidatos=gerarCandidato();
+          if(qtdCandidatos===1)x.textContent+=' Um candidato novo quer entrar no seu dojo!';
+          else if(qtdCandidatos>=2)x.textContent+=' '+qtdCandidatos+' candidatos novos querem entrar no seu dojo!';
+          if(indiceFama()>famaAntes)x.textContent+=' Sua fama subiu: '+famaNome()+'!';
           if(faixaDepois.wins>faixaAntes.wins)x.textContent+=' Nova faixa conquistada: '+faixaDepois.name+'!';
           if(trofeusGanhos()>trofeusAntes)x.textContent+=' Novo troféu no dojo!';
           if(nivelDojo()>nivelDojoAntes)x.textContent+=' Seu dojo subiu de nível: '+NIVEIS_DOJO[nivelDojo()].nome+'!';
