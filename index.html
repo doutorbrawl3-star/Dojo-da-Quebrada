@@ -325,6 +325,7 @@
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
         <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/8</span></button>
         <p id="trainRecord"></p>
+        <div class="learned" id="trainMedalBox" style="display:none"><div class="lk">Medalha conquistada</div><b id="trainMedalNames"></b></div>
         <div class="howto">
           <div><b>Joystick</b> — andar pelo tatame</div>
           <div><b>SOCO</b> — rápido, enche o especial</div>
@@ -769,9 +770,10 @@
     {c:7,d:'09/12',t:'Dica do mestre na derrota',x:'Perder agora ensina: a tela de derrota mostra uma dica do rival e um botão para treinar no saco.'},
     {c:8,d:'09/12',t:'Sua faixa evolui',x:'Cada vitória sobe a sua faixa: azul, roxa, marrom e preta. A faixa muda no lutador, no menu e no HUD.'},
     {c:9,d:'09/12',t:'Medalhas do dojo',x:'Oito conquistas para perseguir: primeira vitória, caçador de mestres, combo de 8, vencer quase intacto, treino no saco e a faixa preta. O painel Medalhas mostra as suas.'},
-    {c:10,d:'09/12',t:'Tela de confronto antes da luta',x:'Antes de cada luta, a tela VS mostra você contra o rival, a provocação dele e o golpe em jogo: vença para aprender o golpe dele. Enter ou Espaço também começam a luta.'}
+    {c:10,d:'09/12',t:'Tela de confronto antes da luta',x:'Antes de cada luta, a tela VS mostra você contra o rival, a provocação dele e o golpe em jogo: vença para aprender o golpe dele. Enter ou Espaço também começam a luta.'},
+    {c:11,d:'09/12',t:'Medalha do treino na hora',x:'Ao sair do saco, as medalhas conquistadas no treino aparecem numa caixa dourada no menu — antes elas só apareciam dentro do painel Medalhas.'}
     ];
-    var NEWS_LATEST=10;
+    var NEWS_LATEST=11;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -905,6 +907,7 @@
       resetPositions();
     }
     function renderMenu(){
+      var tmbHide=document.getElementById('trainMedalBox'); if(tmbHide)tmbHide.style.display='none';
       var f=faixaDe(save.vitorias||0);
       aplicarFaixaJogador();
       var bl=document.getElementById('beltLine');
@@ -1080,7 +1083,7 @@
       save.treino.dano+=train.dmg;
       if(player.maxCombo>save.treino.melhorCombo)save.treino.melhorCombo=player.maxCombo;
       storeSave();
-      checarMedalhas({});
+      var novasMedalhas=checarMedalhas({});
       bagPivot.visible=false;
       enemy.root.visible=true;
       hudEl.classList.remove('on'); hudEl.classList.remove('train');
@@ -1090,6 +1093,15 @@
       resetPositions();
       player.root.position.x=player.x; enemy.root.position.x=enemy.x;
       renderMenu();
+      var tmb=document.getElementById('trainMedalBox');
+      if(tmb){
+        if(novasMedalhas&&novasMedalhas.length){
+          document.getElementById('trainMedalNames').textContent=novasMedalhas.map(function(m){return m.t;}).join(' · ');
+          tmb.style.display='block';
+        }else{
+          tmb.style.display='none';
+        }
+      }
     }
     function endFight(playerWon){
       if(G.roundOver)return; G.roundOver=true; G.mode='over';
