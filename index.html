@@ -393,6 +393,9 @@
           <div><b id="stTime">0:00</b><span>Tempo</span></div>
           <div><b id="stCombo">0</b><span>Maior combo</span></div>
           <div><b id="stHp">0%</b><span>Sua vida</span></div>
+          <div><b id="stDano">0</b><span>Dano causado</span></div>
+          <div><b id="stPrec">0%</b><span>Precisão</span></div>
+          <div><b id="stBloq">0</b><span>Bloqueios</span></div>
         </div>
         <button class="bigbtn" id="btnAgain" type="button">Jogar de novo</button>
         <button class="bigbtn ghost" id="btnTrainEnd" type="button" style="display:none">Treinar no saco</button>
@@ -793,9 +796,10 @@
     {c:11,d:'09/12',t:'Medalha do treino na hora',x:'Ao sair do saco, as medalhas conquistadas no treino aparecem numa caixa dourada no menu — antes elas só apareciam dentro do painel Medalhas.'},
     {c:12,d:'09/12',t:'Você não some mais na borda',x:'Em retrato a câmera agora segue os dois lutadores até a borda do tatame e afasta o bastante para os dois caberem no quadro — antes o jogador sumia da tela encostado na borda.'},
     {c:13,d:'09/12',t:'Pausa na luta',x:'Botão de pausa no topo da luta (ou Esc/P no teclado): continuar, recomeçar ou sair da luta sem perder o progresso. No treino também funciona.'},
-    {c:14,d:'09/12',t:'Treino de defesa',x:'Botão Treino de defesa no menu: o rival ataca por 30 segundos e você pontua bloqueando — cada bloqueio soma 1, a sequência conta os bloqueios seguidos e a vida só cai quando o golpe entra. O recorde fica salvo e aparece no menu.'}
+    {c:14,d:'09/12',t:'Treino de defesa',x:'Botão Treino de defesa no menu: o rival ataca por 30 segundos e você pontua bloqueando — cada bloqueio soma 1, a sequência conta os bloqueios seguidos e a vida só cai quando o golpe entra. O recorde fica salvo e aparece no menu.'},
+    {c:15,d:'09/12',t:'Estatísticas do fim de luta',x:'A tela de fim de luta agora mostra o dano causado, a precisão dos seus golpes e quantos bloqueios você fez — para ver o que melhorar na próxima luta.'}
     ];
-    var NEWS_LATEST=14;
+    var NEWS_LATEST=15;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1004,6 +1008,7 @@
     }
 
     var G={ mode:'menu', time:99, elapsed:0, rival:'diego', hitstop:0, shake:0, roundOver:false, koSlow:0, paused:false };
+    var fightStats={dano:0,golpes:0,acertos:0,bloqueios:0};
     var ATK={
       punch:  {dmg:6, range:1.3, dur:.30, hitAt:.45, kb:.5, meter:9,  name:'soco'},
       kick:   {dmg:11,range:1.62,dur:.46, hitAt:.5,  kb:.9, meter:13, name:'chute'},
@@ -1083,6 +1088,7 @@
       if(G.mode==='fight')return;
       audio();
       resetPositions();
+      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0;
       G.mode='fight';
       bagPivot.visible=false;
       enemy.root.visible=true;
@@ -1289,6 +1295,9 @@
         document.getElementById('stTime').textContent=mm+':'+(ss<10?'0':'')+ss;
         document.getElementById('stCombo').textContent=player.maxCombo;
         document.getElementById('stHp').textContent=Math.max(0,Math.round(player.hp/player.maxHp*100))+'%';
+        document.getElementById('stDano').textContent=fightStats.dano;
+        document.getElementById('stPrec').textContent=(fightStats.golpes>0?Math.round(fightStats.acertos/fightStats.golpes*100):0)+'%';
+        document.getElementById('stBloq').textContent=fightStats.bloqueios;
         document.getElementById('endCard').classList.remove('hidden');
       },1500);
     }
@@ -1299,6 +1308,7 @@
       var a=ATK[kind]; if(!a)return false;
       if(f===player&&(kind==='special'||kind==='spin'||kind==='cobra')&&f.meter<100)return false;
       f.state='attack'; f.stateT=0; f.atk=kind; f.atkHitDone=false; f.atkHit2Done=false;
+      if(f===player&&G.mode==='fight')fightStats.golpes++;
       if(kind==='punch')SFX.swing();
       else if(kind==='kick')SFX.swingBig();
       else { SFX.special(); if(f===player)f.meter=0; }
@@ -1323,6 +1333,11 @@
         else{ defTrain.falhas++; defTrain.seq=0; }
       }
       def.hp=Math.max(0,def.hp-dmg);
+      // estatísticas da luta (só no modo fight)
+      if(G.mode==='fight'){
+        if(att===player){ fightStats.dano+=dmg; if(!second)fightStats.acertos++; }
+        if(def===player&&blocked)fightStats.bloqueios++;
+      }
       var dir=def.x>=att.x?1:-1;
       def.vx+=dir*a.kb*(blocked?.3:1);
       def.vz+=(def.z-att.z)*.3;
