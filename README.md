@@ -1,6 +1,6 @@
 # Dojo da Quebrada
 
-Jogo de luta 3D em terceira pessoa no celular e no computador. Você é um aluno de faixa azul de um dojo da quebrada e enfrenta o Diego, faixa vermelha do dojo rival. Vença a luta e aprenda o golpe especial dele — o Chute Giratório — para usar na revanche.
+Jogo de luta 3D em terceira pessoa no celular e no computador. Você é um aluno de faixa azul de um dojo da quebrada e enfrenta os dojos rivais. Vença o mestre de cada dojo e aprenda o golpe especial dele — para usar nas próximas lutas.
 
 ## Como jogar
 
@@ -12,12 +12,21 @@ Jogo de luta 3D em terceira pessoa no celular e no computador. Você é um aluno
 
 Acertar golpes enche o medidor de especial. A luta dura 99 segundos: quem zerar a vida do outro primeiro vence. Se o tempo acabar, vence quem tiver mais vida.
 
+## Os rivais
+
+- **Diego — Dojo Rival, faixa vermelha.** Derrote-o e aprenda o **Chute Giratório**.
+- **Rafael "Cobra" — Dojo do Morro, faixa marrom.** Desbloqueia ao vencer o Diego. Mais rápido, com 120 de vida e o golpe **Mordida da Cobra** (dois socos com avanço).
+
+O especial do jogador é sempre o último golpe aprendido. Vitórias e golpes ficam salvos no aparelho — pode fechar e voltar depois que o progresso continua lá.
+
 ## O jogo
 
 - Luta 3D em terceira pessoa dentro de um dojo: piso de madeira, tatame, painéis shoji, lanternas e troféus
-- Rival com IA que se aproxima, ataca, defende e recua
+- Menu com escolha de rival: cada mestre tem seu golpe para aprender
+- Rival com IA que se aproxima, ataca, defende e recua — cada rival com seu ritmo e seu especial
 - Combo, números de dano, partículas de impacto e tremida de tela
-- Tela de vitória que ensina o golpe do rival; na revanche, o especial vira o golpe aprendido
+- Tela de vitória que ensina o golpe do rival; o especial vira o golpe aprendido
+- Progresso salvo entre sessões (vitórias, golpes, especial equipado)
 - Sons de impacto sintetizados no aparelho
 - Tudo em português
 
@@ -27,4 +36,4 @@ Abra o `index.html` no navegador, ou jogue pela versão hospedada no Muse.
 
 ## Estado
 
-v1 — protótipo jogável para teste e decisão (2026-12-09). O jogo completo está em desenvolvimento contínuo: novos rivais, novos golpes para aprender, progressão e melhorias.
+Ciclo 1 (2026-12-09): segundo rival (Rafael "Cobra") + seleção de rival no menu + save de progressão. O jogo completo está em desenvolvimento contínuo: novos rivais, novos golpes para aprender, treino e melhorias.
