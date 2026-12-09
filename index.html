@@ -749,7 +749,7 @@
         x:0,z:0, face:1, hp:100, maxHp:100,
         state:'idle', stateT:0, atk:null, atkHitDone:false, atkHit2Done:false, atkHit3Done:false,
         vx:0, vz:0, meter:0, combo:0, comboT:0, maxCombo:0,
-        blockHeld:false, blockStart:-1, flashT:0, koT:0, aiCd:0, aiThink:0, specCd:0, specTotal:1
+        blockHeld:false, blockStart:-1, flashT:0, koT:0, aiCd:0, aiThink:0, specCd:0, specTotal:1, blockFlinchT:0
       };
     }
     var player=createFighter({skin:0xc98a5e,gi:0xf2ede2,giDark:0xd9d2c0,belt:0x2b4c9b,hair:0x241207,hairStyle:'curto',bodyScale:[1,1,1]});
@@ -872,9 +872,10 @@
     {c:18,d:'09/12',t:'Rui "Trovão" chegou',x:'Terceiro rival no Dojo do Trovão, faixa preta: vença o Rafael para desafiá-lo e aprenda a Rajada do Trovão — três golpes em sequência. Nova medalha: Lenda da quebrada.'},
     {c:19,d:'09/12',t:'Modo Sobrevivência',x:'Novo modo no menu (desbloqueia ao vencer o Diego): vença os 3 mestres em sequência — Diego, Rafael e Trovão — com +30 de vida e o especial carregado entre as ondas. Os golpes continuam sendo aprendidos nas lutas normais. Recorde salvo e medalha Sobrevivente da quebrada para quem limpar as 3 ondas.'},
     {c:20,d:'09/12',t:'Especial do rival à vista',x:'A barrinha sob a vida do rival agora mostra o especial dele carregando — quando ela enche e fica dourada, com o selo PRONTO!, o especial pode sair a qualquer momento: afaste ou segure a defesa. Vale na luta e no treino de defesa.'},
-    {c:21,d:'09/12',t:'Lutadores com cara nova',x:'Os lutadores ganharam rosto com olhos, kimono completo com calça e saia, pontas da faixa e da bandana, e cada mestre tem a sua cara: o Diego é mais largo, o Rafael é mais alto e magro com o cabelo comprido, e o Rui é o mestre de barba cinza.'}
+    {c:21,d:'09/12',t:'Lutadores com cara nova',x:'Os lutadores ganharam rosto com olhos, kimono completo com calça e saia, pontas da faixa e da bandana, e cada mestre tem a sua cara: o Diego é mais largo, o Rafael é mais alto e magro com o cabelo comprido, e o Rui é o mestre de barba cinza.'},
+    {c:22,d:'09/12',t:'Golpes com peso',x:'Soco, chute e especiais agora têm antecipação — o braço recua antes de estender, o chute levanta o joelho antes de esticar —, quem apanha reage com um tranco e a cabeça balança, e quem bloqueia sente o golpe na guarda. Nada de dano, vida ou IA mudou: só a animação.'}
     ];
-    var NEWS_LATEST=21;
+    var NEWS_LATEST=22;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1165,7 +1166,7 @@
       player.x=-2.3; player.z=0; enemy.x=2.3; enemy.z=0;
       [player,enemy].forEach(function(f){
         f.hp=f.maxHp; f.state='idle'; f.stateT=0; f.atk=null; f.combo=0; f.comboT=0; f.maxCombo=0;
-        f.blockStart=-1;
+        f.blockStart=-1; f.blockFlinchT=0;
         f.vx=0; f.vz=0; f.flashT=0; f.koT=0; f.root.rotation.set(0,0,0); f.body.rotation.set(0,0,0);
       });
       player.meter=0; enemy.meter=35; enemy.aiCd=1; enemy.specCd=4; enemy.specTotal=4;
@@ -1565,7 +1566,7 @@
         announcePerfect();
         G.hitstop=Math.max(G.hitstop,.05);
       }
-      else if(blocked){ SFX.block(); dmgNum(def,dmg,'blocked'); }
+      else if(blocked){ def.blockFlinchT=.14; SFX.block(); dmgNum(def,dmg,'blocked'); }
       else{
         SFX.hit(kind!=='punch'); if(def===player)SFX.hurt();
         dmgNum(def,dmg,crit?'crit':'');
@@ -1704,6 +1705,13 @@
       f.legL.hip.rotation.x=-.3; f.legL.kn.rotation.x=.42;
       f.headG.rotation.y=Math.sin(t*.9)*.06;
     }
+    function curvaGolpe(p,ini,fim,comeco){
+      var W=.45, c=(comeco===undefined?0:comeco);
+      if(p<c)return 0;
+      if(p<ini)return ini<=c?0:-W*Math.sin(((p-c)/(ini-c))*Math.PI/2);
+      if(p>=fim)return Math.max(0,1-(p-fim)/Math.max(.05,1-fim));
+      var q=(p-ini)/(fim-ini); return -W+(1+W)*(1-Math.pow(1-q,3));
+    }
     function animateFighter(f,opp,t,dt){
       var moving=Math.abs(f.vx)>0.15||f.movingFlag;
       // reset suave
@@ -1726,45 +1734,45 @@
       }
       else if(f.state==='attack'){
         var a=ATK[f.atk], p=f.stateT/a.dur;
-        var wind=Math.min(1,p/.35), strike=p<.55?Math.sin((p/.55)*Math.PI*.5):Math.max(0,1-(p-.55)/.45);
         if(f.atk==='punch'){
-          f.armR.sh.rotation.x=-.4-1.5*strike; f.armR.el.rotation.x=-.15-.1*strike;
-          f.armL.sh.rotation.x=-.8; f.armL.el.rotation.x=-1.2;
-          f.body.rotation.y=-.35*strike*f.faceVisual;
+          var e=curvaGolpe(p,.30,.55,0), ext=Math.max(0,e), rec=Math.max(0,-e);
+          f.armR.sh.rotation.x=-.7-1.2*ext+1.0*rec; f.armR.el.rotation.x=-.9+.75*ext-.3*rec;
+          f.armL.sh.rotation.x=-.7-.1*ext; f.armL.el.rotation.x=-1.05-.15*ext;
+          f.body.rotation.y=(-.35*ext+.28*rec)*f.faceVisual;
           f.body.position.y=.97;
         }else if(f.atk==='kick'){
-          f.legR.hip.rotation.x=-1.65*strike; f.legR.kn.rotation.x=.25*(1-strike);
-          f.legL.hip.rotation.x=.25; f.legL.kn.rotation.x=.15;
-          f.armR.sh.rotation.x=-.3+ .8*strike; f.armL.sh.rotation.x=-.9;
-          f.armR.el.rotation.x=-.6; f.armL.el.rotation.x=-1.1;
-          f.body.rotation.x=-.14*strike; f.body.position.y=.96+ .1*strike;
+          var ek=curvaGolpe(p,.32,.58,0), extk=Math.max(0,ek), reck=Math.max(0,-ek)/.45;
+          f.legR.hip.rotation.x=.22-1.12*reck-1.87*extk; f.legR.kn.rotation.x=.28+.87*reck-.03*extk;
+          f.legL.hip.rotation.x=-.3+.55*extk+.4*reck; f.legL.kn.rotation.x=.42-.27*extk;
+          f.armR.sh.rotation.x=-.7+1.0*extk-.3*reck; f.armL.sh.rotation.x=-.7-.2*extk;
+          f.armR.el.rotation.x=-.9+.3*extk; f.armL.el.rotation.x=-1.05-.05*extk;
+          f.body.rotation.x=.1*reck-.14*extk; f.body.position.y=.96+.1*extk;
         }else if(f.atk==='special'){ // soco dash (antes de aprender o giratório)
-          var lunge=p<.5?p*2:Math.max(0,1-(p-.5)*2);
-          f.armR.sh.rotation.x=-.3-1.7*lunge; f.armR.el.rotation.x=-.05;
-          f.armL.sh.rotation.x=-.4+.9*lunge; f.armL.el.rotation.x=-.4;
-          f.body.rotation.x=.22*lunge; f.body.position.y=.95;
+          var es=curvaGolpe(p,.25,.55,0), exts=Math.max(0,es), recs=Math.max(0,-es);
+          f.armR.sh.rotation.x=-.7-1.3*exts+.5*recs; f.armR.el.rotation.x=-.9+.85*exts-.3*recs;
+          f.armL.sh.rotation.x=-.7+1.2*exts; f.armL.el.rotation.x=-1.05+.65*exts;
+          f.body.rotation.x=.22*exts-.08*recs; f.body.position.y=.95;
           if(p<.5)f.x+=f.face*7*dt*(p<.3?1:.4);
         }else if(f.atk==='cobra'){ // mordida da cobra: dois socos alternados com avanço
-          var cq1=p<.7?Math.sin((p/.7)*Math.PI):0;
-          var cq2=p>=.35?Math.sin(Math.min(1,(p-.35)/.6)*Math.PI):0;
-          f.armR.sh.rotation.x=-.4-1.55*cq1; f.armR.el.rotation.x=-.12-.05*cq1;
-          f.armL.sh.rotation.x=-.4-1.55*cq2; f.armL.el.rotation.x=-.12-.05*cq2;
-          if(cq1<.05&&cq2<.05){ f.armR.sh.rotation.x=-.8; f.armR.el.rotation.x=-1.2; }
-          f.body.rotation.y=(cq1-cq2)*.32*f.faceVisual;
+          var cq1=curvaGolpe(p,.12,.38,0), cq2=curvaGolpe(p,.45,.68,.35);
+          var cqe1=Math.max(0,cq1), cqr1=Math.max(0,-cq1), cqe2=Math.max(0,cq2), cqr2=Math.max(0,-cq2);
+          f.armR.sh.rotation.x=-.7-1.2*cqe1+1.0*cqr1; f.armR.el.rotation.x=-.9+.78*cqe1-.3*cqr1;
+          f.armL.sh.rotation.x=-.7-1.2*cqe2+1.0*cqr2; f.armL.el.rotation.x=-.9+.78*cqe2-.3*cqr2;
+          if(cqe1===0&&cqr1===0&&cqe2===0&&cqr2===0){ f.armR.sh.rotation.x=-.7; f.armR.el.rotation.x=-.9; }
+          f.body.rotation.y=(-.35*cqe1+.28*cqr1+.35*cqe2-.28*cqr2)*f.faceVisual;
           f.body.position.y=.97;
           f.x+=f.face*2.1*dt;
         }else if(f.atk==='rajada'){ // rajada do trovão: dois socos alternados e o chute final
-          var rj1=p<.55?Math.sin((p/.55)*Math.PI):0;
-          var rj2=p>=.3&&p<.8?Math.sin(((p-.3)/.5)*Math.PI):0;
-          var rj3=p>=.55?Math.sin(Math.min(1,(p-.55)/.45)*Math.PI):0;
-          f.armR.sh.rotation.x=-.4-1.55*rj1; f.armR.el.rotation.x=-.12-.05*rj1;
-          f.armL.sh.rotation.x=-.4-1.55*rj2; f.armL.el.rotation.x=-.12-.05*rj2;
-          if(rj1<.05&&rj2<.05){ f.armR.sh.rotation.x=-.8; f.armR.el.rotation.x=-1.2; }
-          f.legR.hip.rotation.x=-1.65*rj3; f.legR.kn.rotation.x=.25*(1-rj3);
-          f.legL.hip.rotation.x=.25*rj3; f.legL.kn.rotation.x=.15;
-          f.body.rotation.y=(rj1-rj2)*.32*f.faceVisual;
-          f.body.rotation.x=-.14*rj3;
-          f.body.position.y=.97+.1*rj3;
+          var rj1=curvaGolpe(p,.10,.32,0), rj2=curvaGolpe(p,.38,.58,.30), rj3=curvaGolpe(p,.60,.82,.55);
+          var rje1=Math.max(0,rj1), rjr1=Math.max(0,-rj1), rje2=Math.max(0,rj2), rjr2=Math.max(0,-rj2), rje3=Math.max(0,rj3), rjr3=Math.max(0,-rj3)/.45;
+          f.armR.sh.rotation.x=-.7-1.2*rje1+1.0*rjr1; f.armR.el.rotation.x=-.9+.78*rje1-.3*rjr1;
+          f.armL.sh.rotation.x=-.7-1.2*rje2+1.0*rjr2; f.armL.el.rotation.x=-.9+.78*rje2-.3*rjr2;
+          if(rje1===0&&rjr1===0&&rje2===0&&rjr2===0){ f.armR.sh.rotation.x=-.7; f.armR.el.rotation.x=-.9; }
+          f.legR.hip.rotation.x=.22-1.12*rjr3-1.87*rje3; f.legR.kn.rotation.x=.28+.87*rjr3-.03*rje3;
+          f.legL.hip.rotation.x=-.3+.55*rje3; f.legL.kn.rotation.x=.42-.27*rje3;
+          f.body.rotation.y=(-.35*rje1+.28*rjr1+.35*rje2-.28*rjr2)*f.faceVisual;
+          f.body.rotation.x=.1*rjr3-.14*rje3;
+          f.body.position.y=.97+.1*rje3;
           f.x+=f.face*2.1*dt;
         }else if(f.atk==='spin'){ // chute giratório
           var spin=p*Math.PI*2;
@@ -1778,12 +1786,12 @@
         }
       }
       else if(f.state==='hit'){
-        var hp2=Math.max(0,Math.min(1,f.stateT/.22));
-        f.body.rotation.x=-.3*(1-hp2);
+        var ht=Math.max(0,Math.min(1,f.stateT/.24)); var env=ht<.25?ht/.25:Math.max(0,1-(ht-.25)/.75);
+        f.body.rotation.x=-.42*env;
         f.body.position.y=.96;
-        f.armR.sh.rotation.x=-1.3; f.armL.sh.rotation.x=-1.1;
-        f.armR.el.rotation.x=-.4; f.armL.el.rotation.x=-.5;
-        f.headG.rotation.x=-.25*(1-hp2);
+        f.armR.sh.rotation.x=-.7-.85*env; f.armL.sh.rotation.x=-.7-.65*env;
+        f.armR.el.rotation.x=-.9+.5*env; f.armL.el.rotation.x=-1.05+.55*env;
+        f.headG.rotation.x=-.38*env;
       }
       else if(f.state==='ko'){
         var k=Math.min(1,f.koT/.6), e=1-Math.pow(1-k,3);
@@ -1791,6 +1799,7 @@
         f.root.position.y=.12*e+.0;
         f.body.position.y=.98;
       }
+      if(f.blockFlinchT>0){ f.blockFlinchT-=dt; var fe=Math.max(0,f.blockFlinchT/.14); f.body.rotation.x-=.14*fe; f.armR.sh.rotation.x+=.25*fe; f.armL.sh.rotation.x+=.25*fe; f.body.position.y-=.02*fe; }
       // flash de dano
       if(f.flashT>0){
         f.flashT-=dt;
