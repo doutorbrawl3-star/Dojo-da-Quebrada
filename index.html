@@ -1154,9 +1154,10 @@
     {c:34, d:'09/12', t:'Seu dojo se reconstrói', x:'O dojo agora acompanha as suas vitórias: ele começa falido, com uma lanterna só acesa, e a cada mestre vencido a obra anda — vence o Diego e acende outra lanterna e sobe a placa com o emblema do dojo na parede; vence o Rafael e as três lanternas acendem, com um cantinho de treino novo no fundo; vence o Rui e o dojo fica renovado, com moldura dourada na placa e as lanternas brilhando no máximo. O menu mostra o nível do seu dojo e o próximo passo da obra.'},
     {c:35, d:'09/12', t:'Dandara "Fênix" chegou', x:'Quarta rival no Dojo da Fênix: vença o Rui para desafiá-la e aprenda as Asas da Fênix — dois chutes giratórios de capoeira. Novo troféu no dojo e nova medalha Além da lenda para quem vencer os quatro mestres.'},
     {c:36, d:'09/12', t:'Capítulo 5 — A Fênix', x:'A carreira ganhou o capítulo final: A Fênix. Derrote a Dandara, aprenda as Asas da Fênix e vença os 4 mestres da quebrada para fechar a história do dojo. O capítulo 4 continua como estava — quem já o completou não perde nada.'},
-    {c:37, d:'09/12', t:'Dojo lendário', x:'Vencer os 4 mestres agora deixa o dojo lendário: a faixa da Fênix sobe na parede, a prateleira de troféus ganha moldura dourada e as lanternas brilham ainda mais forte. O menu mostra o nível novo e a vitória contra a Dandara anuncia a subida.'}
+    {c:37, d:'09/12', t:'Dojo lendário', x:'Vencer os 4 mestres agora deixa o dojo lendário: a faixa da Fênix sobe na parede, a prateleira de troféus ganha moldura dourada e as lanternas brilham ainda mais forte. O menu mostra o nível novo e a vitória contra a Dandara anuncia a subida.'},
+    {c:38, d:'09/12', t:'Estilo Técnico', x:'Quem vencer a Dandara aprende o estilo Técnico: seus golpes acertam crítico 10% mais vezes, mas você recebe 10% mais dano — precisão em troca de defesa. O kimono fica verde e o estilo aparece no HUD, na tela de confronto e no painel Seu lutador.'}
     ];
-    var NEWS_LATEST=37;
+    var NEWS_LATEST=38;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1402,23 +1403,30 @@
     ];
     /* ================= ESTILOS DE LUTA (NOVA ERA — C) ================= */
     var ESTILOS={
-      equilibrado:{ nome:'Equilibrado', cor:'#e8d9ba', gi:0xf2ede2, vel:1, dmg:1, tomado:1,
+      equilibrado:{ nome:'Equilibrado', cor:'#e8d9ba', gi:0xf2ede2, vel:1, dmg:1, tomado:1, crit:0,
         efeito:'Vel. e dano normais',
         desc:'O estilo do seu dojo: sem fraqueza, sem truque. Velocidade e dano normais.',
         unlock:null, trava:'' },
-      veloz:{ nome:'Veloz', cor:'#7fb2ff', gi:0xcfe4f5, vel:1.12, dmg:0.9, tomado:1,
+      veloz:{ nome:'Veloz', cor:'#7fb2ff', gi:0xcfe4f5, vel:1.12, dmg:0.9, tomado:1, crit:0,
         efeito:'+12% de velocidade · −10% de dano',
         desc:'A escola da Cobra: +12% de velocidade, mas os seus golpes tiram 10% menos dano. Rápido demais para acertar.',
         unlock:'rafael', trava:'Vença o Rafael para aprender' },
-      defensivo:{ nome:'Defensivo', cor:'#e8b64d', gi:0xf5e6c8, vel:1, dmg:0.9, tomado:0.85,
+      defensivo:{ nome:'Defensivo', cor:'#e8b64d', gi:0xf5e6c8, vel:1, dmg:0.9, tomado:0.85, crit:0,
         efeito:'−15% de dano recebido · −10% de dano',
         desc:'A escola do Trovão: você recebe 15% menos dano, mas os seus golpes tiram 10% menos. A tempestade não te derruba.',
-        unlock:'rui', trava:'Vença o Rui para aprender' }
+        unlock:'rui', trava:'Vença o Rui para aprender' },
+      tecnico:{ nome:'Técnico', cor:'#7fc98f', gi:0xd2e8d5, vel:1, dmg:1, tomado:1.1, crit:10,
+        efeito:'+10% de chance de crítico · +10% de dano recebido',
+        desc:'A escola da Fênix: seus golpes acertam crítico 10% mais vezes, mas você recebe 10% mais dano. Precisão é tudo — erre pouco, acerte forte.',
+        unlock:'dandara', trava:'Vença a Dandara para aprender' }
     };
-    var ESTILOS_ORDEM=['equilibrado','veloz','defensivo'];
+    var ESTILOS_ORDEM=['equilibrado','veloz','defensivo','tecnico'];
     function estiloJogador(){
       var e=ESTILOS[save.estilo];
       return e?e:ESTILOS.equilibrado;
+    }
+    function critJogador(){
+      return atrJogador().crit + (estiloJogador().crit || 0);
     }
     function estiloDesbloqueado(id){
       var e=ESTILOS[id];
@@ -2475,7 +2483,7 @@
       }
       var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
       if(att===player)dmg=Math.round(dmg*estiloJogador().dmg);
-      if(!second&&att===player&&kind!=='punch'&&Math.random()<atrJogador().crit/100){ dmg=Math.round(dmg*1.5); crit=true; }
+      if(!second&&att===player&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
       if(perfect)dmg=0;
       else if(blocked)dmg=(G.mode==='deftrain'&&def===player)?0:Math.max(1,Math.round(dmg*.18));
       if(def===player&&!perfect&&dmg>0)dmg=Math.max(blocked?1:0,Math.round(dmg*(1-atrJogador().def/100)*estiloJogador().tomado));
@@ -2528,7 +2536,7 @@
       var a=ATK[kind];
       var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
       dmg=Math.round(dmg*estiloJogador().dmg);
-      if(!second&&kind!=='punch'&&Math.random()<atrJogador().crit/100){ dmg=Math.round(dmg*1.5); crit=true; }
+      if(!second&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
       burst(bag.x,1.45,bag.z, crit?0xff8a4d:0xffdf8a, kind==='punch'?8:13, kind==='punch'?.8:1.2);
       SFX.hit(kind!=='punch');
       dmgNum(bag,dmg,crit?'crit':'');
