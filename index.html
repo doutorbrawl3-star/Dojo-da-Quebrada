@@ -164,6 +164,7 @@
       #survRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #tournRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #trophyLine{color:var(--gold);font-size:12px;margin-top:10px;}
+      #dojoLine{color:var(--gold);font-size:12px;margin-top:6px;}
       /* special meter */
       #meterWrap{
         position:absolute;left:10px;bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -420,6 +421,7 @@
         <button class="bigbtn ghost" id="btnTourn" type="button">Torneio da Quebrada</button>
         <p id="tournRecord"></p>
         <p id="trophyLine"></p>
+        <p id="dojoLine"></p>
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
         <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/12</span></button>
         <button class="bigbtn ghost" id="btnCareer" type="button">Carreira<span class="news-badge" id="careerBadge">CAP. 1</span></button>
@@ -784,6 +786,85 @@
     }
     lantern(-3.4,-1); lantern(3.4,-1); lantern(0,-3.6);
 
+    /* ---------- reconstrução do dojo (NOVA ERA — Etapa D) ---------- */
+    // O dojo acompanha as vitórias: 4 níveis, um por mestre vencido.
+    // Ordem das lanternas em lanternMats: 0=esquerda, 1=direita, 2=fundo.
+    var NIVEIS_DOJO=[
+      {nome:'Dojo falido',     proximo:'vença o Diego para começar a reforma'},
+      {nome:'Dojo em reforma', proximo:'vença o Rafael para continuar a reforma'},
+      {nome:'Dojo quase pronto', proximo:'vença o Rui para terminar a obra'},
+      {nome:'Dojo renovado',   proximo:'a obra está pronta — o dojo está completo!'}
+    ];
+    function nivelDojo(){
+      var n=0;
+      if(save&&save.beaten){
+        if(save.beaten.diego)n++;
+        if(save.beaten.rafael)n++;
+        if(save.beaten.rui)n++;
+      }
+      return Math.min(3,n);
+    }
+    function textoDojo(){
+      var nv=NIVEIS_DOJO[nivelDojo()];
+      return '🏯 Seu dojo: '+nv.nome+' — '+nv.proximo;
+    }
+    // placa de madeira com o emblema do dojo: sol vermelho e faixa preta com fio dourado (sem texto)
+    var emblemaTex=canvasTex(256,160,function(g,w,h){
+      g.fillStyle='#7a4f2c'; g.fillRect(0,0,w,h);
+      for(var y=0;y<4;y++){
+        var yy=y*(h/4);
+        g.fillStyle=['#7f5530','#744a28','#835931','#7a4f2c'][y]; g.fillRect(0,yy,w,h/4);
+        g.strokeStyle='rgba(30,16,6,.6)'; g.lineWidth=3; g.beginPath(); g.moveTo(0,yy); g.lineTo(w,yy); g.stroke();
+        g.strokeStyle='rgba(46,26,10,.3)'; g.lineWidth=1;
+        for(var i=0;i<4;i++){ g.beginPath(); var gy=yy+6+Math.random()*(h/4-12); g.moveTo(0,gy);
+          for(var x=0;x<=w;x+=32)g.lineTo(x,gy+Math.sin(x*.03+y)*1.6); g.stroke(); }
+      }
+      // sol vermelho
+      g.fillStyle='#c22e24';
+      g.beginPath(); g.arc(w/2,h*0.36,34,0,Math.PI*2); g.fill();
+      g.fillStyle='rgba(255,120,90,.45)';
+      g.beginPath(); g.arc(w/2-10,h*0.36-10,13,0,Math.PI*2); g.fill();
+      // faixa preta com fio dourado
+      g.fillStyle='#14161c'; g.fillRect(0,h*0.66,w,h*0.22);
+      g.fillStyle='#e8b64c'; g.fillRect(0,h*0.66,w,4); g.fillRect(0,h*0.88-4,w,4);
+      g.strokeStyle='rgba(232,182,76,.85)'; g.lineWidth=2; g.setLineDash([7,5]);
+      g.beginPath(); g.moveTo(6,h*0.77); g.lineTo(w-6,h*0.77); g.stroke(); g.setLineDash([]);
+    },1,1);
+    var placaMat=new THREE.MeshStandardMaterial({map:emblemaTex,roughness:.8});
+    var placaDojo=new THREE.Mesh(new THREE.BoxGeometry(1.7,.95,.06),
+      [darkWood,darkWood,darkWood,darkWood,placaMat,darkWood]);
+    placaDojo.position.set(0,5.08,-5.1); placaDojo.castShadow=true; placaDojo.receiveShadow=true;
+    placaDojo.visible=false; scene.add(placaDojo);
+    // moldura dourada atrás da placa (só no nível máximo)
+    var molduraDojo=new THREE.Mesh(new THREE.BoxGeometry(1.9,1.15,.04),goldMat);
+    molduraDojo.position.set(0,5.08,-5.14); molduraDojo.castShadow=true;
+    molduraDojo.visible=false; scene.add(molduraDojo);
+    // cantinho de treino no fundo esquerdo: segundo saco pendurado + dois tatames empilhados
+    var cantinhoTreino=new THREE.Group(); scene.add(cantinhoTreino);
+    var saco2Pivot=new THREE.Group(); saco2Pivot.position.set(-5.0,4.5,-3.4); cantinhoTreino.add(saco2Pivot);
+    var saco2Chain=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.7,6),mat(0x6a6a6a,.45,.6));
+    saco2Chain.position.y=-.85; saco2Pivot.add(saco2Chain);
+    var saco2Body=new THREE.Mesh(new THREE.CapsuleGeometry(.4,1.05,4,12),mat(0x2b4c9b,.85));
+    saco2Body.position.y=-2.85; saco2Body.castShadow=true; saco2Pivot.add(saco2Body);
+    [-2.25,-3.45].forEach(function(sy){
+      var strap=new THREE.Mesh(new THREE.TorusGeometry(.41,.035,6,18),mat(0x14161c,.7));
+      strap.position.y=sy; strap.rotation.x=Math.PI/2; saco2Pivot.add(strap);
+    });
+    var tatEmp1=box(1.9,.09,1.3,tatamiMat,-6.25,.05,-1.6,cantinhoTreino); tatEmp1.rotation.y=.14;
+    var tatEmp2=box(1.9,.09,1.3,tatamiMat,-6.25,.145,-1.6,cantinhoTreino); tatEmp2.rotation.y=-.09;
+    cantinhoTreino.visible=false;
+    function atualizarDojo(){
+      var n=nivelDojo();
+      var forca=n>=3?1.5:1.15;
+      var acesas=[n>=1,n>=2,true]; // esquerda, direita, fundo
+      for(var i=0;i<lanternMats.length;i++){
+        lanternMats[i].emissiveIntensity=acesas[i]?forca:.08;
+      }
+      placaDojo.visible=n>=1;
+      molduraDojo.visible=n>=3;
+      cantinhoTreino.visible=n>=2;
+    }
+
     /* ---------- poeira no ar ---------- */
     var dustTex=canvasTex(64,64,function(g,w,h){
       var gr=g.createRadialGradient(32,32,2,32,32,30);
@@ -1014,9 +1095,10 @@
     {c:30, d:'09/12', t:'Rivais que voltam mais fortes', x:'Venceu um mestre? Na revanche ele volta mais forte: cada vitória contra ele soma +15 de vida e +5% de velocidade, até o Nv. 5 — e vencer a revanche vale +25 XP por nível. O cartão do rival, a tela VS e o HUD mostram o nível da revanche.'},
     {c:31, d:'09/12', t:'A rivalidade tem voz', x:'Cada mestre agora provoca de um jeito diferente a cada revanche: a provocação dele muda com o nível — o Diego, o Rafael e o Trovão lembram das lutas passadas e prometem a próxima. A provocação atual também aparece no cartão do rival no menu.'},
     {c:32, d:'09/12', t:'Estilos de luta', x:'Você agora escolhe o seu estilo no painel Seu lutador: Equilibrado (o de sempre), Veloz (vença o Rafael: +12% de velocidade, −10% de dano) e Defensivo (vença o Rui: −15% de dano recebido, −10% de dano). O estilo muda o seu kimono, aparece no HUD e na tela de confronto — e vale na luta, no treino e nos modos.'},
-    {c:33, d:'09/12', t:'Treino de combos', x:'Novo treino no menu: o saco mostra uma sequência de socos e chutes para você repetir na ordem — cada sequência completa fica mais longa, até 6 golpes, e vale +5 XP. Golpe errado ou tempo zerado recomeça a sequência. Recorde salvo e medalha Mestre dos combos para quem fechar a sequência de 6.'}
+    {c:33, d:'09/12', t:'Treino de combos', x:'Novo treino no menu: o saco mostra uma sequência de socos e chutes para você repetir na ordem — cada sequência completa fica mais longa, até 6 golpes, e vale +5 XP. Golpe errado ou tempo zerado recomeça a sequência. Recorde salvo e medalha Mestre dos combos para quem fechar a sequência de 6.'},
+    {c:34, d:'09/12', t:'Seu dojo se reconstrói', x:'O dojo agora acompanha as suas vitórias: ele começa falido, com uma lanterna só acesa, e a cada mestre vencido a obra anda — vence o Diego e acende outra lanterna e sobe a placa com o emblema do dojo na parede; vence o Rafael e as três lanternas acendem, com um cantinho de treino novo no fundo; vence o Rui e o dojo fica renovado, com moldura dourada na placa e as lanternas brilhando no máximo. O menu mostra o nível do seu dojo e o próximo passo da obra.'}
     ];
-    var NEWS_LATEST=33;
+    var NEWS_LATEST=34;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1538,7 +1620,12 @@
       if(tl){
         tl.textContent=textoTrofeus();
       }
+      var dj=document.getElementById('dojoLine');
+      if(dj){
+        dj.textContent=textoDojo();
+      }
       atualizarTrofeus();
+      atualizarDojo();
       updateSpecialBtn();
       updateNewsBadge();
       updateMedalBadge();
@@ -1602,6 +1689,7 @@
       player.meter=0; enemy.meter=35; enemy.aiCd=1; enemy.specCd=4; enemy.specTotal=4;
       G.time=99; G.elapsed=0; G.roundOver=false; G.hitstop=0; G.shake=0; G.koSlow=0; koZoomCur=0;
       atualizarTrofeus();
+      atualizarDojo();
     }
     /* ================= TELA DE CONFRONTO (VS) ================= */
     function openVersus(id){
@@ -2208,6 +2296,7 @@
           tb.style.display='none'; bte.style.display='none';
           var firstWin=!save.beaten[G.rival];
           var trofeusAntes=trofeusGanhos();
+          var nivelDojoAntes=nivelDojo();
           var faixaAntes=faixaDe(save.vitorias||0);
           save.vitorias=(save.vitorias||0)+1;
           save.streak=(save.streak||0)+1;
@@ -2227,6 +2316,7 @@
           storeSave();
           if(faixaDepois.wins>faixaAntes.wins)x.textContent+=' Nova faixa conquistada: '+faixaDepois.name+'!';
           if(trofeusGanhos()>trofeusAntes)x.textContent+=' Novo troféu no dojo!';
+          if(nivelDojo()>nivelDojoAntes)x.textContent+=' Seu dojo subiu de nível: '+NIVEIS_DOJO[nivelDojo()].nome+'!';
           if(revNvAtual>=5)x.textContent+=' Ele já está no auge: Nv. 5.';
           else x.textContent+=' Ele volta ainda mais forte na próxima: Nv. '+(revNvAtual+1)+'.';
           document.getElementById('learnedName').textContent=mv.name;
