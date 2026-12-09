@@ -102,6 +102,14 @@
       #btnTrainDef{width:100%;}
       #btnSurv{width:100%;}
       #btnSurv:disabled{opacity:.55;}
+      #btnTourn{width:100%;}
+      #btnTourn:disabled{opacity:.55;}
+      .bracket-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:11px 13px;margin-top:10px;text-align:left;}
+      .bracket-row b{color:#fff;font-size:14px;}
+      .bracket-row span{font-size:12.5px;color:#e8d9ba;white-space:nowrap;}
+      .bracket-row.final{border-color:rgba(232,182,76,.7);}
+      .bracket-row.champ{border-color:var(--gold);background:rgba(232,182,76,.14);}
+      .bracket-row.champ b{color:var(--gold);}
       #btnNews{width:100%;position:relative;}
       #btnMedals{width:100%;position:relative;}
       #btnCareer{width:100%;position:relative;}
@@ -141,6 +149,7 @@
       #trainRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #defRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #survRecord{color:var(--gold);font-size:12px;margin-top:10px;}
+      #tournRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       /* special meter */
       #meterWrap{
         position:absolute;left:10px;bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -388,6 +397,8 @@
         <button class="bigbtn ghost" id="btnTrain" type="button">Treinar no saco</button>
         <button class="bigbtn ghost" id="btnTrainDef" type="button">Treino de defesa</button>
         <button class="bigbtn ghost" id="btnSurv" type="button">Modo Sobrevivência</button>
+        <button class="bigbtn ghost" id="btnTourn" type="button">Torneio da Quebrada</button>
+        <p id="tournRecord"></p>
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
         <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/12</span></button>
         <button class="bigbtn ghost" id="btnCareer" type="button">Carreira<span class="news-badge" id="careerBadge">CAP. 1</span></button>
@@ -409,6 +420,7 @@
           <div><b>ESP. RIVAL</b> — a barrinha sob a vida do rival enche quando o especial dele está quase pronto: afaste ou segure a defesa</div>
           <div><b>Combo</b> — acerte sem parar pra somar hits</div>
           <div><b>Sobrevivência</b> — vença os 3 mestres em sequência; +30 de vida entre as ondas</div>
+          <div><b>Torneio</b> — chaveamento com os 3 mestres: semifinal, final e o título de campeão</div>
           <div><b>Instalar</b> — no celular, adicione à tela inicial no menu do navegador e jogue até sem internet</div>
         </div>
         <p id="movesLine"></p>
@@ -430,6 +442,20 @@
         <div class="vs-btns">
           <button class="bigbtn" id="btnVsFight" type="button">Lutar</button>
           <button class="bigbtn ghost" id="btnVsBack" type="button">Voltar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Torneio -->
+    <div class="overlay hidden" id="tournCard">
+      <div class="card">
+        <div class="belt" id="beltBarTourn"></div>
+        <h1>Torneio da <em>Quebrada</em></h1>
+        <p class="sub">Chaveamento com os 3 mestres: você enfrenta o Diego na semifinal, e o vencedor de Rafael × Rui espera na final. Vença as duas lutas e o título é seu.</p>
+        <div id="tournBracket"></div>
+        <div class="vs-btns">
+          <button class="bigbtn" id="btnTournFight" type="button">Lutar semifinal — Você × Diego</button>
+          <button class="bigbtn ghost" id="btnTournBack" type="button">Voltar ao menu</button>
         </div>
       </div>
     </div>
@@ -920,9 +946,10 @@
     {c:24, d:'09/12', t:'XP, nível e atributos', x:'Lutar e treinar agora dão XP: vitória vale 100, derrota 25, cada golpe no saco 1 e cada bloqueio na defesa 2. Cada nível sobe 5 atributos de verdade — mais vida, mais velocidade, mais crítico, menos dano e o especial carregando mais rápido. O painel Seu lutador mostra o seu nível, a barra de XP e os 5 atributos.'},
     {c:25, d:'09/12', t:'Instale o jogo no celular', x:'O Dojo da Quebrada agora instala na tela inicial: ícone próprio com o sol vermelho e a faixa preta, tela de abertura na cor do dojo e jogo offline — no navegador do celular, use "Adicionar à tela inicial". O jogo continua igual por dentro: nada de luta, IA, dano ou save mudou.'},
     {c:26, d:'09/12', t:'Registro da carreira', x:'O painel Seu lutador agora mostra o seu registro de verdade: lutas, vitórias, derrotas e aproveitamento. Cada derrota conta — a carreira não escondia mais o placar, e a sobrevivência não entra na conta (lá vale o recorde da corrida, não a luta).'},
-    {c:27, d:'09/12', t:'Histórico contra cada mestre', x:'Cada rival agora mostra o seu placar contra você — vitórias e derrotas — no cartão do menu e na tela de confronto: vença o Diego 2 vezes e perca 1 e fica registrado "Confrontos: 2V · 1D". A sobrevivência não entra na conta.'}
+    {c:27, d:'09/12', t:'Histórico contra cada mestre', x:'Cada rival agora mostra o seu placar contra você — vitórias e derrotas — no cartão do menu e na tela de confronto: vença o Diego 2 vezes e perca 1 e fica registrado "Confrontos: 2V · 1D". A sobrevivência não entra na conta.'},
+    {c:28,d:'09/12',t:'Torneio da Quebrada',x:'Novo modo no menu (desbloqueia ao vencer o Diego): o Torneio da Quebrada é um chaveamento com os 3 mestres — semifinal contra o Diego, a outra semifinal entre Rafael e Rui, e a final contra o vencedor. Vença o torneio e o título fica guardado no seu registro. As lutas do torneio não contam vitória, sequência nem ensinam golpe — os golpes continuam sendo aprendidos nas lutas normais.'}
     ];
-    var NEWS_LATEST=27;
+    var NEWS_LATEST=28;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1105,9 +1132,12 @@
               :{melhor:0,melhorSeq:0,sessoes:0},
             sobrevivencia:(s.sobrevivencia&&typeof s.sobrevivencia==='object')
               ?{melhorOnda:Math.max(0,Math.min(3,(typeof s.sobrevivencia.melhorOnda==='number')?s.sobrevivencia.melhorOnda:0)),sessoes:Math.max(0,(typeof s.sobrevivencia.sessoes==='number')?s.sobrevivencia.sessoes:0)}
-              :{melhorOnda:0,sessoes:0}};
+              :{melhorOnda:0,sessoes:0},
+            torneio:(s.torneio&&typeof s.torneio==='object')
+              ?{titulos:Math.max(0,(typeof s.torneio.titulos==='number')?s.torneio.titulos:0),finais:Math.max(0,(typeof s.torneio.finais==='number')?s.torneio.finais:0),melhor:Math.max(0,Math.min(3,(typeof s.torneio.melhor==='number')?s.torneio.melhor:0))}
+              :{titulos:0,finais:0,melhor:0}};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0}};
+      return {v:1, beaten:{}, learned:[], equipped:null, vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0}, torneio:{titulos:0,finais:0,melhor:0}};
     }
     var save=loadSave();
     function storeSave(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
@@ -1115,6 +1145,9 @@
     function hist(id){ var h=save.historico&&save.historico[id]; return (h&&typeof h.v==='number'&&typeof h.d==='number')?h:{v:0,d:0}; }
     function registrarConfronto(id,venceu){ if(!save.historico||typeof save.historico!=='object')save.historico={}; var h=hist(id); if(venceu)h.v++; else h.d++; save.historico[id]=h; }
     function textoConfronto(id){ var h=hist(id); if(h.v===0&&h.d===0)return 'Sem confrontos ainda'; return 'Confrontos: '+h.v+'V · '+h.d+'D'; }
+    var TOURN_MELHOR=['—','Semifinalista','Finalista','Campeão do Torneio'];
+    function melhorTorneioTxt(){ var m=(save.torneio&&typeof save.torneio.melhor==='number')?save.torneio.melhor:0; return TOURN_MELHOR[m]||'—'; }
+    function textoTorneio(){ if(!save.torneio||((save.torneio.titulos||0)===0&&(save.torneio.finais||0)===0))return ''; return 'Torneio: '+save.torneio.titulos+(save.torneio.titulos===1?' título':' títulos')+' · '+save.torneio.finais+(save.torneio.finais===1?' final':' finais')+' · melhor: '+melhorTorneioTxt(); }
     /* ================= XP, NÍVEL E ATRIBUTOS (NOVA ERA — A2) ================= */
     function xpParaNivel(n){ return 50*n*(n-1); }
     function nivelDe(xp){ var n=1; while(xpParaNivel(n+1)<=xp)n++; return n; }
@@ -1269,7 +1302,7 @@
           sl.style.display='none';
         }
       }
-      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause','beltBarCareer','beltBarFighter'].forEach(function(bid){
+      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause','beltBarCareer','beltBarFighter','beltBarTourn'].forEach(function(bid){
         var bb=document.getElementById(bid); if(bb)bb.style.background=f.css;
       });
       var bm=document.getElementById('beltBarMedals'); if(bm)bm.style.background=f.css;
@@ -1332,6 +1365,16 @@
         if(save.sobrevivencia&&save.sobrevivencia.sessoes>0){
           sr.textContent='Sobrevivência: melhor '+save.sobrevivencia.melhorOnda+'/3 ondas · '+save.sobrevivencia.sessoes+(save.sobrevivencia.sessoes===1?' sessão':' sessões');
         }else sr.textContent='';
+      }
+      var bt=document.getElementById('btnTourn');
+      if(bt){
+        var tournOk=!!save.beaten.diego;
+        bt.disabled=!tournOk;
+        bt.textContent=tournOk?'Torneio da Quebrada':'Torneio da Quebrada — vença o Diego';
+      }
+      var trn=document.getElementById('tournRecord');
+      if(trn){
+        trn.textContent=textoTorneio();
       }
       updateSpecialBtn();
       updateNewsBadge();
@@ -1528,6 +1571,121 @@
       renderMenu();
     }
 
+    /* ================= TORNEIO DA QUEBRADA ================= */
+    var tourn=null;
+    function renderTournBracket(){
+      var wrap=document.getElementById('tournBracket'); if(!wrap)return;
+      wrap.innerHTML='';
+      function row(nome,detalhe,extra){
+        var d=document.createElement('div');
+        d.className='bracket-row'+(extra?' '+extra:'');
+        var b=document.createElement('b'); b.textContent=nome;
+        var s=document.createElement('span'); s.textContent=detalhe;
+        d.appendChild(b); d.appendChild(s);
+        wrap.appendChild(d);
+      }
+      var semiDone=!!(tourn&&tourn.etapa==='final');
+      var semi2Name=(tourn&&tourn.semi2&&RIVALS[tourn.semi2])?RIVALS[tourn.semi2].name:null;
+      row('Semifinal 1 — Você × Diego', semiDone?'Você venceu':'a definir');
+      row('Semifinal 2 — Rafael × Rui', semiDone?(semi2Name+' venceu'):'a definir');
+      if(semiDone)row('Final — Você × '+semi2Name,'a definir','final');
+      else row('Final','a definir','final');
+      row('Campeão','a definir','champ');
+      var btn=document.getElementById('btnTournFight');
+      if(btn)btn.textContent=semiDone?('Lutar a final — Você × '+semi2Name):'Lutar semifinal — Você × Diego';
+    }
+    function openTournBracket(){
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('endCard').classList.add('hidden');
+      document.getElementById('vsCard').classList.add('hidden');
+      document.getElementById('tournCard').classList.remove('hidden');
+      G.mode='tourn';
+      audio();
+      renderTournBracket();
+    }
+    function closeTournBracket(){
+      document.getElementById('tournCard').classList.add('hidden');
+      document.getElementById('startCard').classList.remove('hidden');
+      G.mode='menu';
+      tourn=null;
+      resetPositions();
+      player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+      renderMenu();
+    }
+    function startTournament(){
+      if(!save.beaten.diego)return;
+      tourn={etapa:'semi', semi2:null, dano:0, golpes:0, acertos:0, bloqueios:0, perfeitos:0, maxCombo:0, tempo:0, over:false, nvNovo:0};
+      openTournBracket();
+    }
+    function startTournFight(){
+      if(!tourn)return;
+      var rivalId=tourn.etapa==='semi'?'diego':tourn.semi2;
+      if(!rivalId)return;
+      audio();
+      setRival(rivalId);
+      resetPositions();
+      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
+      G.mode='fight';
+      bagPivot.visible=false;
+      enemy.root.visible=true;
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('vsCard').classList.add('hidden');
+      document.getElementById('tournCard').classList.add('hidden');
+      document.getElementById('endCard').classList.add('hidden');
+      hudEl.classList.add('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain'); ctrlEl.classList.add('on'); ctrlEl.classList.remove('deftrain');
+      var R=RIVALS[rivalId];
+      announce((tourn.etapa==='semi'?'Semifinal':'Final')+' — Você × '+R.name+(R.nick?' "'+R.nick+'"':''));
+      SFX.bell();
+      updateHUD();
+    }
+    function endTournRun(champion){
+      var chegouFinal=tourn.etapa==='final';
+      if(!save.torneio||typeof save.torneio!=='object')save.torneio={titulos:0,finais:0,melhor:0};
+      if(champion)save.torneio.titulos++;
+      if(chegouFinal)save.torneio.finais++;
+      var novoMelhor=champion?3:(chegouFinal?2:1);
+      if(novoMelhor>(save.torneio.melhor||0))save.torneio.melhor=novoMelhor;
+      storeSave();
+      hudEl.classList.remove('on'); ctrlEl.classList.remove('on');
+      document.getElementById('learnedBox').style.display='none';
+      document.getElementById('tipBox').style.display='none';
+      document.getElementById('btnTrainEnd').style.display='none';
+      document.getElementById('medalBox').style.display='none';
+      document.getElementById('chapterBox').style.display='none';
+      var t=document.getElementById('endTitle'), x=document.getElementById('endText');
+      var R=RIVALS[G.rival];
+      var rivalNome=R?R.name:'';
+      if(champion){
+        t.textContent='Campeão do Torneio!'; t.className='win';
+        x.textContent='Você venceu o Torneio da Quebrada — semifinal contra o Diego e final contra o '+rivalNome+'. O título é seu: '+save.torneio.titulos+(save.torneio.titulos===1?' título':' títulos')+' no registro.';
+      }else{
+        t.textContent='Fim do torneio'; t.className='lose';
+        x.textContent='Você caiu na '+(chegouFinal?'final':'semifinal')+' contra o '+rivalNome+'. O chaveamento continua lá — tenta de novo.';
+      }
+      var subiuT=champion?ganharXP(50):0;
+      if(subiuT>0)tourn.nvNovo=subiuT;
+      subiuT=tourn.nvNovo||0;
+      aplicarFaixaJogador();
+      var lbox=document.getElementById('levelBox');
+      if(subiuT>0){
+        document.getElementById('levelNames').textContent='Nível '+subiuT+' — '+resumoAtributos(atrJogador());
+        lbox.style.display='block';
+      }else lbox.style.display='none';
+      var mm=Math.floor(tourn.tempo/60), ss=Math.floor(tourn.tempo%60);
+      document.getElementById('stTime').textContent=mm+':'+(ss<10?'0':'')+ss;
+      document.getElementById('stCombo').textContent=tourn.maxCombo;
+      document.getElementById('stHp').textContent=Math.max(0,Math.round(player.hp/player.maxHp*100))+'%';
+      document.getElementById('stDano').textContent=tourn.dano;
+      document.getElementById('stPrec').textContent=(tourn.golpes>0?Math.round(tourn.acertos/tourn.golpes*100):0)+'%';
+      document.getElementById('stBloq').textContent=tourn.bloqueios;
+      document.getElementById('stPerf').textContent=tourn.perfeitos;
+      document.getElementById('stStreak').textContent=save.streak||0;
+      document.getElementById('btnAgain').textContent='Jogar outro torneio';
+      document.getElementById('endCard').classList.remove('hidden');
+      tourn.over=true;
+      renderMenu();
+    }
+
     /* ================= TREINO NO SACO ================= */
     var train={hits:0,dmg:0};
     function startTraining(){
@@ -1656,7 +1814,10 @@
         rb.textContent='Recomeçar defesa'; qb.textContent='Sair da defesa';
       }else{
         var R=RIVALS[G.rival];
-        if(surv){
+        if(tourn){
+          info.textContent='Torneio · '+(tourn.etapa==='final'?'final':'semifinal')+' · '+(R.name+(R.nick?' "'+R.nick+'"':''))+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
+          rb.textContent='Recomeçar luta'; qb.textContent='Sair do torneio';
+        }else if(surv){
           info.textContent='Sobrevivência · onda '+surv.wave+'/3 · '+(R.name+(R.nick?' "'+R.nick+'"':''))+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
           rb.textContent='Recomeçar onda'; qb.textContent='Sair da sobrevivência';
         }else{
@@ -1678,6 +1839,7 @@
       if(G.mode==='train'){ startTraining(); return; }
       if(G.mode==='deftrain'){ startDefTraining(); return; }
       if(surv){ G.mode='menu'; startSurvWave(); return; }
+      if(tourn){ G.mode='menu'; startTournFight(); return; }
       G.mode='menu'; startFight();
     }
     function quitFromPause(){
@@ -1686,7 +1848,7 @@
       G.paused=false;
       if(G.mode==='train'){ endTraining(); return; }
       if(G.mode==='deftrain'){ endDefTraining(); return; }
-      surv=null;
+      surv=null; tourn=null;
       document.getElementById('endCard').classList.add('hidden');
       hudEl.classList.remove('on'); ctrlEl.classList.remove('on');
       document.getElementById('startCard').classList.remove('hidden');
@@ -1718,6 +1880,17 @@
           }
           if(playerWon){ endSurvivalRun(true); return; }
           endSurvivalRun(false); return;
+        }
+        if(tourn){
+          tourn.dano+=fightStats.dano; tourn.golpes+=fightStats.golpes; tourn.acertos+=fightStats.acertos; tourn.bloqueios+=fightStats.bloqueios; tourn.perfeitos+=fightStats.perfeitos; tourn.tempo+=G.elapsed; tourn.maxCombo=Math.max(tourn.maxCombo,player.maxCombo);
+          if(playerWon&&tourn.etapa==='semi'){
+            var nvSemi=ganharXP(50); if(nvSemi>0)tourn.nvNovo=nvSemi;
+            tourn.etapa='final';
+            tourn.semi2=Math.random()<0.5?'rafael':'rui';
+            openTournBracket(); return;
+          }
+          if(playerWon){ endTournRun(true); return; }
+          endTournRun(false); return;
         }
         if(playerWon){
           tb.style.display='none'; bte.style.display='none';
@@ -1899,6 +2072,7 @@
       keys[e.code]=true;
       if(e.code==='Escape'||e.code==='KeyP'){ if(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'){ if(G.paused)closePause(); else openPause(); } e.preventDefault(); return; }
       if(G.mode==='versus'&&(e.code==='Enter'||e.code==='Space')){ var ae=document.activeElement; if(ae&&ae.tagName==='BUTTON')return; startFight(); e.preventDefault(); return; }
+      if(G.mode==='tourn'&&(e.code==='Enter'||e.code==='Space')){ var ae2=document.activeElement; if(ae2&&ae2.tagName==='BUTTON')return; startTournFight(); e.preventDefault(); return; }
       if(G.mode==='fight'||G.mode==='train'){
         if(e.code==='KeyJ')tryPunch();
         if(e.code==='KeyK')tryKick();
@@ -1936,9 +2110,12 @@
     bindBtn('btnKick',tryKick);
     bindBtn('btnSpecial',trySpecial);
     bindBtn('btnBlock',function(){ if(!G.paused)input.block=true; },function(){ input.block=false; });
-    function btnAgainClick(){ if(surv&&surv.over)startSurvival(); else startFight(); }
+    function btnAgainClick(){ if(tourn&&tourn.over)startTournament(); else if(surv&&surv.over)startSurvival(); else startFight(); }
     document.getElementById('btnAgain').addEventListener('click',btnAgainClick);
     document.getElementById('btnSurv').addEventListener('click',startSurvival);
+    document.getElementById('btnTourn').addEventListener('click',startTournament);
+    document.getElementById('btnTournFight').addEventListener('click',startTournFight);
+    document.getElementById('btnTournBack').addEventListener('click',closeTournBracket);
     document.getElementById('btnVsFight').addEventListener('click',startFight);
     document.getElementById('btnVsBack').addEventListener('click',closeVersus);
     document.getElementById('btnTrain').addEventListener('click',startTraining);
@@ -1958,7 +2135,7 @@
     document.getElementById('btnRestartPause').addEventListener('click',restartFromPause);
     document.getElementById('btnQuitPause').addEventListener('click',quitFromPause);
     document.getElementById('btnMenu').addEventListener('click',function(){
-      surv=null;
+      surv=null; tourn=null;
       document.getElementById('endCard').classList.add('hidden');
       document.getElementById('startCard').classList.remove('hidden');
       G.mode='menu';
@@ -2152,7 +2329,7 @@
         trDmg.textContent=train.dmg;
       }else{
         timeNum.textContent=Math.max(0,Math.ceil(G.time));
-        timeLabel.textContent=surv?('ONDA '+surv.wave+'/3'):'TEMPO';
+        timeLabel.textContent=tourn?('TORNEIO · '+(tourn.etapa==='final'?'FINAL':'SEMIFINAL')):(surv?('ONDA '+surv.wave+'/3'):'TEMPO');
       }
       if(player.combo>1){ comboEl.classList.add('on'); comboNum.textContent=player.combo; }
       else comboEl.classList.remove('on');
