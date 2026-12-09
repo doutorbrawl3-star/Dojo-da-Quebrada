@@ -51,6 +51,7 @@ O menu também tem o botão **Treino de defesa**: o rival selecionado ataca por 
 - Bloqueio perfeito: aperte DEFESA bem na hora do golpe (até 0,18 s antes de ele conectar) — sem dano nenhum, o rival cambaleia aberto para o contra-ataque e o seu especial enche +15; segurar a defesa o tempo todo não conta, só a defesa levantada no tempo certo. Os perfeitos aparecem nas estatísticas do fim de luta e 3 numa luta dão a medalha Muralha
 - Modo Sobrevivência: vença os 3 mestres em sequência (Diego, Rafael e Trovão) numa corrida só, com +30 de vida e o especial carregado entre as ondas — desbloqueia ao vencer o Diego; o recorde (melhor onda e sessões) fica salvo e aparece no menu, e limpar as 3 ondas dá a medalha Sobrevivente da quebrada. As vitórias das ondas não contam faixa, sequência nem ensinam golpes: os golpes se aprendem nas lutas normais
 - Medidor do especial do rival: a barrinha sob a vida do rival enche conforme o tempo do especial dele zera; cheia, fica dourada com o selo PRONTO! — dá para se afastar ou segurar a defesa antes da cobra ou da rajada. No treino de defesa a barra de vida some, mas o nome e o medidor ficam
+- Golpes com peso: o soco recua antes de estender, o chute levanta o joelho antes de esticar, quem apanha reage com um tranco rápido e a cabeça balança, e quem bloqueia sente o golpe na guarda — só a animação; dano, vida, IA e tempos dos golpes não mudam
 - Progresso salvo entre sessões (vitórias, golpes, especial equipado)
 - Sons de impacto sintetizados no aparelho
 - Tudo em português
