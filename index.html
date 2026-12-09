@@ -559,7 +559,7 @@
     <div class="overlay hidden" id="fighterCard"><div class="card"><div class="belt" id="beltBarFighter"></div><h1>Seu <em>lutador</em></h1><p class="sub">Lute e treine para ganhar XP. Cada nível deixa você mais forte — de verdade, dentro da luta.</p><div id="fighterList"></div><button class="bigbtn ghost" id="btnFighterBack" type="button">Voltar</button></div></div>
 
     <!-- Sua equipe -->
-    <div class="overlay hidden" id="teamCard"><div class="card"><div class="belt" id="beltBarTeam"></div><h1>Sua <em>equipe</em></h1><p class="sub">Gente da quebrada quer entrar no seu dojo — vença lutas e mais candidatos aparecem. Avalie a força, a velocidade, a defesa e a técnica de cada um e aceite ou recuse.</p><div id="teamList"></div><button class="bigbtn ghost" id="btnTeamBack" type="button">Voltar</button></div></div>
+    <div class="overlay hidden" id="teamCard"><div class="card"><div class="belt" id="beltBarTeam"></div><h1>Sua <em>equipe</em></h1><p class="sub">Gente da quebrada quer entrar no seu dojo — vença lutas e mais candidatos aparecem. Avalie a força, a velocidade, a defesa e a técnica de cada um e aceite ou recuse. A equipe não tem teto — aceite quantos quiser. Quando o campeonato chegar, o time leva só 6 e você escolhe quem vai.</p><div id="teamList"></div><button class="bigbtn ghost" id="btnTeamBack" type="button">Voltar</button></div></div>
 
     <!-- Lugar do dojo -->
     <div class="overlay hidden" id="placeCard"><div class="card"><div class="belt" id="beltBarPlace"></div><h1>O lugar do <em>seu dojo</em></h1><p class="sub">Os outros dojos já ocupam os lugares deles no Vale — o seu fica no lugar que sobrou. Escolha onde ele fica; dá pra trocar quando quiser.</p><div id="placeList"></div><button class="bigbtn ghost" id="btnPlaceBack" type="button">Voltar</button></div></div>
@@ -1262,9 +1262,10 @@
     {c:38, d:'09/12', t:'Estilo Técnico', x:'Quem vencer a Dandara aprende o estilo Técnico: seus golpes acertam crítico 10% mais vezes, mas você recebe 10% mais dano — precisão em troca de defesa. O kimono fica verde e o estilo aparece no HUD, na tela de confronto e no painel Seu lutador.'},
     {c:39, d:'09/12', t:'A Fênix entrou na Sobrevivência', x:'O Modo Sobrevivência agora tem 4 ondas: Diego, Rafael, Trovão e a Dandara "Fênix" fecha a corrida no Dojo da Fênix. Limpar a corrida agora é vencer as 4 ondas — quem já tinha limpado as 3 ondas antes continua campeão, com troféu, medalha e capítulo intactos.'},
     {c:40, d:'09/12', t:'Candidatos ao dojo', x:'Gente da quebrada agora quer entrar no seu dojo: vença uma luta e um candidato aparece no menu — avalie a força, a velocidade, a defesa e a técnica dele e aceite ou recuse. Quem você recusa pode desistir de lutar ou entrar para outro dojo. Sua equipe cabe 6 alunos.'},
-    {c:41, d:'09/12', t:'O lugar do seu dojo', x:'Você agora escolhe onde fica o seu dojo: a lojinha vazia no shopping da quebrada, o quintal de casa ou o parque — os outros dojos já ocupam os lugares deles no Vale, o seu fica no que sobrou. O lugar escolhido aparece no menu e na arena, e dá pra trocar quando quiser.'}
+    {c:41, d:'09/12', t:'O lugar do seu dojo', x:'Você agora escolhe onde fica o seu dojo: a lojinha vazia no shopping da quebrada, o quintal de casa ou o parque — os outros dojos já ocupam os lugares deles no Vale, o seu fica no que sobrou. O lugar escolhido aparece no menu e na arena, e dá pra trocar quando quiser.'},
+    {c:42, d:'09/12', t:'Equipe sem teto', x:'A equipe do dojo não tem mais teto de 6 alunos: dá para aceitar quantos candidatos quiser — o 6 é só o time do campeonato, e você escolhe quem vai quando ele chegar. Quem já tinha 6 alunos volta a receber candidatos.'}
     ];
-    var NEWS_LATEST=41;
+    var NEWS_LATEST=42;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1665,6 +1666,9 @@
     // entrar no dojo. Vencer lutas traz candidatos; o jogador avalia cada um
     // (força, velocidade, defesa e técnica) e aceita ou recusa. Quem é
     // recusado pode desistir de lutar ou entrar para um dojo rival.
+    // Correção do Isaac (ciclo 42): aceitar põe o aluno na equipe SEM teto —
+    // a equipe pode ter quantos alunos couberem; o 6 é só o time do
+    // campeonato, que o jogador escolhe quando o campeonato chegar.
     var NOMES_CANDIDATOS=['Miguel','Larissa','Kauã','Beatriz','Thiago','Camila','Enzo','Júlia','Pedro','Ana','Lucas','Mariana'];
     var TECNICAS_ALUNO=[
       {nome:'Soco giratório', desc:'Um soco que gira o corpo inteiro e pega o rival de surpresa.'},
@@ -1683,7 +1687,6 @@
       'Treino todo dia no campinho. Só falta um dojo pra eu crescer.',
       'Minha família diz que eu tenho futuro na luta. Deixa eu mostrar.'
     ];
-    var EQUIPE_MAX=6;
     var CANDIDATOS_MAX=3;
     function novoCandidato(){
       if(!save.equipe)save.equipe={alunos:[],candidatos:[],recusados:0,ultimoDestino:''};
@@ -1705,7 +1708,6 @@
     function gerarCandidato(){
       if(!save.equipe)save.equipe={alunos:[],candidatos:[],recusados:0,ultimoDestino:''};
       if((save.vitorias||0)<1)return false;
-      if(save.equipe.alunos.length>=EQUIPE_MAX)return false;
       if(save.equipe.candidatos.length>=CANDIDATOS_MAX)return false;
       var c=novoCandidato();
       if(!c)return false;
@@ -1717,7 +1719,6 @@
     function aceitarCandidato(i){
       var eq=save.equipe; if(!eq)return false;
       var c=eq.candidatos[i]; if(!c)return false;
-      if(eq.alunos.length>=EQUIPE_MAX)return false;
       eq.candidatos.splice(i,1);
       eq.alunos.push(c);
       storeSave();
@@ -1742,7 +1743,7 @@
       var n=(eq.alunos||[]).length, f=(eq.candidatos||[]).length;
       var espera=f>0?(' · '+f+(f===1?' candidato esperando':' candidatos esperando')):'';
       if(n===0)return 'Sua equipe: ainda vazia — vença lutas e os candidatos aparecem.'+espera;
-      return 'Sua equipe: '+n+'/'+EQUIPE_MAX+' alunos'+espera;
+      return 'Sua equipe: '+n+(n===1?' aluno':' alunos')+espera;
     }
     function updateTeamBadge(){
       var b=document.getElementById('teamBadge'); if(!b)return;
@@ -1754,6 +1755,12 @@
       var list=document.getElementById('teamList'); if(!list)return;
       list.innerHTML='';
       var eq=save.equipe||{alunos:[],candidatos:[],recusados:0,ultimoDestino:''};
+      if(!(eq.candidatos||[]).length){
+        var semCand=document.createElement('div');
+        semCand.className='moves-title';
+        semCand.textContent='Nenhum candidato agora — vença uma luta e alguém da quebrada vai querer entrar.';
+        list.appendChild(semCand);
+      }
       (eq.candidatos||[]).forEach(function(c,i){
         var item=document.createElement('div');
         item.className='cand-item';
@@ -1774,7 +1781,7 @@
       var tit=document.createElement('div');
       tit.className='moves-title';
       tit.style.marginTop='16px';
-      tit.textContent='Sua equipe ('+(eq.alunos||[]).length+'/'+EQUIPE_MAX+')';
+      tit.textContent='Sua equipe ('+(eq.alunos||[]).length+')';
       list.appendChild(tit);
       if(!(eq.alunos||[]).length){
         var vazio=document.createElement('div');
