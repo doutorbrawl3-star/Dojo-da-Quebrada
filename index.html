@@ -150,6 +150,7 @@
       #defRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #survRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #tournRecord{color:var(--gold);font-size:12px;margin-top:10px;}
+      #trophyLine{color:var(--gold);font-size:12px;margin-top:10px;}
       /* special meter */
       #meterWrap{
         position:absolute;left:10px;bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -399,6 +400,7 @@
         <button class="bigbtn ghost" id="btnSurv" type="button">Modo Sobrevivência</button>
         <button class="bigbtn ghost" id="btnTourn" type="button">Torneio da Quebrada</button>
         <p id="tournRecord"></p>
+        <p id="trophyLine"></p>
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
         <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/12</span></button>
         <button class="bigbtn ghost" id="btnCareer" type="button">Carreira<span class="news-badge" id="careerBadge">CAP. 1</span></button>
@@ -693,17 +695,52 @@
 
     /* ---------- troféus e faixas na parede ---------- */
     var goldMat=mat(0xe0aa4e,.35,.55);
+    var trofeuApagadoMat=mat(0x241f1a,.95);
     var shelf=box(3.6,.09,.5,darkWood,0,4.35,-5.05);
-    function trophy(x,s){
+    var trofeus=[];
+    function trophy(chave,nome,x,s){
       var g=new THREE.Group();
-      var cup=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.09*s,.3*s,12),goldMat); cup.position.y=.22*s; cup.castShadow=true; g.add(cup);
-      var stem=new THREE.Mesh(new THREE.CylinderGeometry(.035*s,.035*s,.12*s,8),goldMat); stem.position.y=.03*s; g.add(stem);
+      var pecas=[];
+      var cup=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.09*s,.3*s,12),goldMat); cup.position.y=.22*s; cup.castShadow=true; g.add(cup); pecas.push(cup);
+      var stem=new THREE.Mesh(new THREE.CylinderGeometry(.035*s,.035*s,.12*s,8),goldMat); stem.position.y=.03*s; g.add(stem); pecas.push(stem);
       var base=new THREE.Mesh(new THREE.BoxGeometry(.2*s,.05*s,.2*s),darkWood); base.position.y=-.05*s; g.add(base);
-      var h1=new THREE.Mesh(new THREE.TorusGeometry(.13*s,.02*s,6,14,Math.PI),goldMat); h1.position.set(-.16*s,.24*s,0); h1.rotation.z=Math.PI/2; g.add(h1);
-      var h2=h1.clone(); h2.position.x=.16*s; h2.rotation.z=-Math.PI/2; g.add(h2);
+      var h1=new THREE.Mesh(new THREE.TorusGeometry(.13*s,.02*s,6,14,Math.PI),goldMat); h1.position.set(-.16*s,.24*s,0); h1.rotation.z=Math.PI/2; g.add(h1); pecas.push(h1);
+      var h2=h1.clone(); h2.position.x=.16*s; h2.rotation.z=-Math.PI/2; g.add(h2); pecas.push(h2);
       g.position.set(x,4.45,-5.05); scene.add(g);
+      trofeus.push({chave:chave,nome:nome,pecas:pecas});
     }
-    trophy(-1.1,1); trophy(0,1.35); trophy(1.1,1);
+    trophy('diego','Diego',-1.5,.9);
+    trophy('rafael','Rafael',-.75,.9);
+    trophy('rui','Rui',0,1.25);
+    trophy('torneio','Torneio',.75,.9);
+    trophy('sobrevivencia','Sobrevivência',1.5,.9);
+    function trofeuGanho(chave){
+      if(chave==='diego')return !!save.beaten.diego;
+      if(chave==='rafael')return !!save.beaten.rafael;
+      if(chave==='rui')return !!save.beaten.rui;
+      if(chave==='torneio')return !!save.torneio&&(save.torneio.titulos||0)>=1;
+      if(chave==='sobrevivencia')return !!((save.sobrevivencia&&save.sobrevivencia.melhorOnda>=3)||(save.medalhas&&save.medalhas.sobrevivente));
+      return false;
+    }
+    function trofeusGanhos(){
+      var n=0;
+      trofeus.forEach(function(t){ if(trofeuGanho(t.chave))n++; });
+      return n;
+    }
+    function atualizarTrofeus(){
+      trofeus.forEach(function(t){
+        var m=trofeuGanho(t.chave)?goldMat:trofeuApagadoMat;
+        t.pecas.forEach(function(p){ p.material=m; });
+      });
+    }
+    function textoTrofeus(){
+      var n=trofeusGanhos();
+      if(n===0)return '🏆 Troféus do dojo: a prateleira está vazia — vença um mestre para ganhar o primeiro.';
+      if(n>=5)return '🏆 Troféus do dojo: 5/5 — prateleira completa! Você é uma lenda da quebrada.';
+      var faltam=[];
+      trofeus.forEach(function(t){ if(!trofeuGanho(t.chave))faltam.push(t.nome); });
+      return '🏆 Troféus do dojo: '+n+'/5 — faltam: '+faltam.join(', ');
+    }
     // faixas coloridas penduradas
     [0x2b4c9b,0xb3312a,0x2e7d32,0xe8b64c,0x20242c].forEach(function(c,i){
       box(.62,.13,.06,mat(c,.6),-1.5+i*.75,3.78,-5.08);
@@ -947,9 +984,10 @@
     {c:25, d:'09/12', t:'Instale o jogo no celular', x:'O Dojo da Quebrada agora instala na tela inicial: ícone próprio com o sol vermelho e a faixa preta, tela de abertura na cor do dojo e jogo offline — no navegador do celular, use "Adicionar à tela inicial". O jogo continua igual por dentro: nada de luta, IA, dano ou save mudou.'},
     {c:26, d:'09/12', t:'Registro da carreira', x:'O painel Seu lutador agora mostra o seu registro de verdade: lutas, vitórias, derrotas e aproveitamento. Cada derrota conta — a carreira não escondia mais o placar, e a sobrevivência não entra na conta (lá vale o recorde da corrida, não a luta).'},
     {c:27, d:'09/12', t:'Histórico contra cada mestre', x:'Cada rival agora mostra o seu placar contra você — vitórias e derrotas — no cartão do menu e na tela de confronto: vença o Diego 2 vezes e perca 1 e fica registrado "Confrontos: 2V · 1D". A sobrevivência não entra na conta.'},
-    {c:28,d:'09/12',t:'Torneio da Quebrada',x:'Novo modo no menu (desbloqueia ao vencer o Diego): o Torneio da Quebrada é um chaveamento com os 3 mestres — semifinal contra o Diego, a outra semifinal entre Rafael e Rui, e a final contra o vencedor. Vença o torneio e o título fica guardado no seu registro. As lutas do torneio não contam vitória, sequência nem ensinam golpe — os golpes continuam sendo aprendidos nas lutas normais.'}
+    {c:28,d:'09/12',t:'Torneio da Quebrada',x:'Novo modo no menu (desbloqueia ao vencer o Diego): o Torneio da Quebrada é um chaveamento com os 3 mestres — semifinal contra o Diego, a outra semifinal entre Rafael e Rui, e a final contra o vencedor. Vença o torneio e o título fica guardado no seu registro. As lutas do torneio não contam vitória, sequência nem ensinam golpe — os golpes continuam sendo aprendidos nas lutas normais.'},
+    {c:29, d:'09/12', t:'Troféus no dojo', x:'A prateleira da parede do dojo agora guarda as suas conquistas: um troféu por cada mestre vencido (Diego, Rafael e Rui), um pelo título do Torneio da Quebrada e um por limpar as 3 ondas da Sobrevivência. O troféu que falta aparece apagado na prateleira — e a linha no menu diz quantos faltam. Vença uma luta e volte ao menu para ver o ouro acender.'}
     ];
-    var NEWS_LATEST=28;
+    var NEWS_LATEST=29;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1376,6 +1414,11 @@
       if(trn){
         trn.textContent=textoTorneio();
       }
+      var tl=document.getElementById('trophyLine');
+      if(tl){
+        tl.textContent=textoTrofeus();
+      }
+      atualizarTrofeus();
       updateSpecialBtn();
       updateNewsBadge();
       updateMedalBadge();
@@ -1438,6 +1481,7 @@
       });
       player.meter=0; enemy.meter=35; enemy.aiCd=1; enemy.specCd=4; enemy.specTotal=4;
       G.time=99; G.elapsed=0; G.roundOver=false; G.hitstop=0; G.shake=0; G.koSlow=0; koZoomCur=0;
+      atualizarTrofeus();
     }
     /* ================= TELA DE CONFRONTO (VS) ================= */
     function openVersus(id){
@@ -1516,6 +1560,7 @@
     function endSurvivalRun(champion){
       var ondas=champion?3:(surv.wave-1);
       var recordeAntigo=save.sobrevivencia.melhorOnda;
+      var trofeusAntesS=trofeusGanhos();
       save.sobrevivencia.sessoes++;
       var novoRecorde=ondas>recordeAntigo;
       if(novoRecorde)save.sobrevivencia.melhorOnda=ondas;
@@ -1536,6 +1581,7 @@
         t.textContent='Fim da sobrevivência'; t.className='lose';
         x.textContent='Você caiu na onda '+surv.wave+' ('+(R.name+(R.nick?' "'+R.nick+'"':''))+'). Sobreviveu a '+ondas+(ondas===1?' onda.':' ondas.')+(novoRecorde?' Novo recorde!':'');
       }
+      if(champion&&trofeusGanhos()>trofeusAntesS)x.textContent+=' Novo troféu no dojo!';
       var mbox=document.getElementById('medalBox');
       if(novasMedalhas.length){
         document.getElementById('medalNames').textContent=novasMedalhas.map(function(m){return m.t;}).join(' · ');
@@ -1639,6 +1685,7 @@
       updateHUD();
     }
     function endTournRun(champion){
+      var trofeusAntesT=trofeusGanhos();
       var chegouFinal=tourn.etapa==='final';
       if(!save.torneio||typeof save.torneio!=='object')save.torneio={titulos:0,finais:0,melhor:0};
       if(champion)save.torneio.titulos++;
@@ -1662,6 +1709,7 @@
         t.textContent='Fim do torneio'; t.className='lose';
         x.textContent='Você caiu na '+(chegouFinal?'final':'semifinal')+' contra o '+rivalNome+'. O chaveamento continua lá — tenta de novo.';
       }
+      if(champion&&trofeusGanhos()>trofeusAntesT)x.textContent+=' Novo troféu no dojo!';
       var subiuT=champion?ganharXP(50):0;
       if(subiuT>0)tourn.nvNovo=subiuT;
       subiuT=tourn.nvNovo||0;
@@ -1895,6 +1943,7 @@
         if(playerWon){
           tb.style.display='none'; bte.style.display='none';
           var firstWin=!save.beaten[G.rival];
+          var trofeusAntes=trofeusGanhos();
           var faixaAntes=faixaDe(save.vitorias||0);
           save.vitorias=(save.vitorias||0)+1;
           save.streak=(save.streak||0)+1;
@@ -1913,6 +1962,7 @@
           }
           storeSave();
           if(faixaDepois.wins>faixaAntes.wins)x.textContent+=' Nova faixa conquistada: '+faixaDepois.name+'!';
+          if(trofeusGanhos()>trofeusAntes)x.textContent+=' Novo troféu no dojo!';
           document.getElementById('learnedName').textContent=mv.name;
           document.getElementById('learnedDesc').textContent=mv.desc;
           lb.style.display='block';
