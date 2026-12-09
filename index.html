@@ -530,7 +530,7 @@
     <div class="overlay hidden" id="medalCard"><div class="card"><div class="belt" id="beltBarMedals"></div><h1>Medalhas <em>do dojo</em></h1><p class="sub">As conquistas do seu caminho no dojo — as douradas você já tem; as apagadas mostram o que falta.</p><div id="medalList"></div><button class="bigbtn ghost" id="btnMedalsBack" type="button">Voltar</button></div></div>
 
     <!-- Carreira -->
-    <div class="overlay hidden" id="careerCard"><div class="card"><div class="belt" id="beltBarCareer"></div><h1>Carreira <em>no dojo</em></h1><p class="sub">A história do seu dojo em 4 capítulos — cada um fecha quando os 3 objetivos estão cumpridos de verdade.</p><div id="careerList"></div><button class="bigbtn ghost" id="btnCareerBack" type="button">Voltar</button></div></div>
+    <div class="overlay hidden" id="careerCard"><div class="card"><div class="belt" id="beltBarCareer"></div><h1>Carreira <em>no dojo</em></h1><p class="sub">A história do seu dojo em 5 capítulos — cada um fecha quando os 3 objetivos estão cumpridos de verdade.</p><div id="careerList"></div><button class="bigbtn ghost" id="btnCareerBack" type="button">Voltar</button></div></div>
 
     <!-- Seu lutador -->
     <div class="overlay hidden" id="fighterCard"><div class="card"><div class="belt" id="beltBarFighter"></div><h1>Seu <em>lutador</em></h1><p class="sub">Lute e treine para ganhar XP. Cada nível deixa você mais forte — de verdade, dentro da luta.</p><div id="fighterList"></div><button class="bigbtn ghost" id="btnFighterBack" type="button">Voltar</button></div></div>
@@ -1119,9 +1119,10 @@
     {c:32, d:'09/12', t:'Estilos de luta', x:'Você agora escolhe o seu estilo no painel Seu lutador: Equilibrado (o de sempre), Veloz (vença o Rafael: +12% de velocidade, −10% de dano) e Defensivo (vença o Rui: −15% de dano recebido, −10% de dano). O estilo muda o seu kimono, aparece no HUD e na tela de confronto — e vale na luta, no treino e nos modos.'},
     {c:33, d:'09/12', t:'Treino de combos', x:'Novo treino no menu: o saco mostra uma sequência de socos e chutes para você repetir na ordem — cada sequência completa fica mais longa, até 6 golpes, e vale +5 XP. Golpe errado ou tempo zerado recomeça a sequência. Recorde salvo e medalha Mestre dos combos para quem fechar a sequência de 6.'},
     {c:34, d:'09/12', t:'Seu dojo se reconstrói', x:'O dojo agora acompanha as suas vitórias: ele começa falido, com uma lanterna só acesa, e a cada mestre vencido a obra anda — vence o Diego e acende outra lanterna e sobe a placa com o emblema do dojo na parede; vence o Rafael e as três lanternas acendem, com um cantinho de treino novo no fundo; vence o Rui e o dojo fica renovado, com moldura dourada na placa e as lanternas brilhando no máximo. O menu mostra o nível do seu dojo e o próximo passo da obra.'},
-    {c:35, d:'09/12', t:'Dandara "Fênix" chegou', x:'Quarta rival no Dojo da Fênix: vença o Rui para desafiá-la e aprenda as Asas da Fênix — dois chutes giratórios de capoeira. Novo troféu no dojo e nova medalha Além da lenda para quem vencer os quatro mestres.'}
+    {c:35, d:'09/12', t:'Dandara "Fênix" chegou', x:'Quarta rival no Dojo da Fênix: vença o Rui para desafiá-la e aprenda as Asas da Fênix — dois chutes giratórios de capoeira. Novo troféu no dojo e nova medalha Além da lenda para quem vencer os quatro mestres.'},
+    {c:36, d:'09/12', t:'Capítulo 5 — A Fênix', x:'A carreira ganhou o capítulo final: A Fênix. Derrote a Dandara, aprenda as Asas da Fênix e vença os 4 mestres da quebrada para fechar a história do dojo. O capítulo 4 continua como estava — quem já o completou não perde nada.'}
     ];
-    var NEWS_LATEST=35;
+    var NEWS_LATEST=36;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1222,6 +1223,13 @@
          {t:'Aprenda os 3 golpes dos mestres', ok:function(){ return save.learned.length>=3; }},
          {t:'Some 10 vitórias', ok:function(){ return (save.vitorias||0)>=10; }},
          {t:'Limpe o Modo Sobrevivência', ok:function(){ return !!save.medalhas.sobrevivente||(save.sobrevivencia&&save.sobrevivencia.melhorOnda>=3); }}
+       ]},
+      {n:5, t:'A Fênix',
+       x:'Três mestres caíram e a quebrada inteira fala do seu nome. Mas a Dandara, do Dojo da Fênix, veio calar o morro: ela é a mais rápida da quebrada — e a última mestra entre você e a lenda.',
+       objs:[
+         {t:'Vença a Dandara', ok:function(){ return !!save.beaten.dandara; }},
+         {t:'Aprenda as Asas da Fênix', ok:function(){ return save.learned.indexOf('fenix')>=0; }},
+         {t:'Vença os 4 mestres da quebrada', ok:function(){ return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui&&save.beaten.dandara); }}
        ]}
     ];
     function capituloCompleto(c){ for(var i=0;i<c.objs.length;i++){ if(!c.objs[i].ok())return false; } return true; }
