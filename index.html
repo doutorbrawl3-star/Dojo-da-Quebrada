@@ -147,14 +147,9 @@
       .cand-frase{font-size:12.5px;color:#e8d9ba;font-style:italic;margin:6px 0 0;line-height:1.45;}
       .cand-btns{display:flex;gap:10px;margin-top:10px;}
       .cand-btns .bigbtn{flex:1;margin-top:0;padding:12px 10px;font-size:15px;min-height:48px;}
-      /* ---------- treino com o aluno (ciclo 45) ---------- */
-      .attr-chips{display:flex;gap:10px;margin-top:10px;}
-      .attr-chip{flex:1;padding:12px 6px;font-size:14px;font-weight:800;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#e8d9ba;cursor:pointer;}
-      .attr-chip.sel{border-color:var(--gold);background:rgba(232,182,76,.18);color:#fff;box-shadow:0 0 10px rgba(232,182,76,.25);}
-      .attr-chip:disabled{opacity:.45;cursor:default;}
-      .treino-tipo{width:100%;margin-top:10px;text-align:left;}
-      .treino-tipo .tt-desc{display:block;font-size:12px;font-weight:400;color:#e8d9ba;margin-top:4px;line-height:1.4;}
-      .treino-tipo:disabled{opacity:.5;}
+      #alunoBody .bigbtn{width:100%;}
+      #alunoBody .bigbtn:disabled{opacity:.55;}
+      .move-chip:disabled{cursor:default;}
       .attr-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid rgba(255,255,255,.10);text-align:left;}
       .attr-row .av{font-weight:900;color:var(--gold);font-size:14.5px;white-space:nowrap;}
       .attr-row .av.max{color:#aee97e;}
@@ -471,7 +466,7 @@
         <div class="learned" id="trainLevelBox" style="display:none"><div class="lk">Nível novo</div><b id="trainLevelNames"></b></div>
         <div class="learned" id="defResultBox" style="display:none"><div class="lk">Treino de defesa</div><b id="defResultHead"></b><p id="defResultText"></p></div>
         <div class="learned" id="comboResultBox" style="display:none"><div class="lk">Treino de combos</div><b id="comboResultHead"></b><p id="comboResultText"></p></div>
-        <div class="learned" id="trainAlunoResultBox" style="display:none"><div class="lk">Treino com o aluno</div><b id="trainAlunoResultHead"></b><p id="trainAlunoResultText"></p></div>
+        <div class="learned" id="alunoResultBox" style="display:none"><div class="lk">Treino com o aluno</div><b id="alunoResultHead"></b><p id="alunoResultText"></p></div>
         <div class="howto">
           <div><b>Joystick</b> — andar pelo tatame</div>
           <div><b>SOCO</b> — rápido, enche o especial</div>
@@ -485,7 +480,7 @@
           <div><b>Sobrevivência</b> — vença os 4 mestres em sequência; +30 de vida entre as ondas</div>
           <div><b>Torneio</b> — chaveamento com os 3 mestres: semifinal, final e o título de campeão</div>
           <div><b>Candidatos</b> — vença lutas e gente da quebrada vai querer entrar no seu dojo: aceite ou recuse cada um</div>
-          <div><b>Treino com o aluno</b> — no painel da equipe, treine com cada aluno: técnica no saco ou sparring no dojo; cada sessão concluída dá +1 no atributo escolhido (até 5)</div>
+          <div><b>Treinar aluno</b> — no painel da equipe, cada aluno tem o botão Treinar: técnica no saco ou sparring para subir a força, a velocidade ou a defesa dele até 5</div>
           <div><b>Dinheiro</b> — vitória em luta normal paga R$100; cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias) e o aluguel do dojo é R$400</div>
           <div><b>Lugar do dojo</b> — escolha onde fica o seu dojo: a loja, o quintal ou o parque; o lugar aparece na arena</div>
           <div><b>Instalar</b> — no celular, adicione à tela inicial no menu do navegador e jogue até sem internet</div>
@@ -577,9 +572,10 @@
     <div class="overlay hidden" id="fighterCard"><div class="card"><div class="belt" id="beltBarFighter"></div><h1>Seu <em>lutador</em></h1><p class="sub">Lute e treine para ganhar XP. Cada nível deixa você mais forte — de verdade, dentro da luta.</p><div id="fighterList"></div><button class="bigbtn ghost" id="btnFighterBack" type="button">Voltar</button></div></div>
 
     <!-- Sua equipe -->
-    <div class="overlay hidden" id="teamCard"><div class="card"><div class="belt" id="beltBarTeam"></div><h1>Sua <em>equipe</em></h1><p class="sub">Gente da quebrada quer entrar no seu dojo — vença lutas e mais candidatos aparecem. Avalie a força, a velocidade, a defesa e a técnica de cada um e aceite ou recuse. A equipe não tem teto — aceite quantos quiser. Quando o campeonato chegar, o time leva só 6 e você escolhe quem vai. Quanto maior a fama do dojo, mais candidatos aparecem por vitória — a partir de Famoso, cada vitória traz 2. Cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias em luta normal) e o aluguel do dojo é R$400 por mês; a vitória em luta normal paga R$100 de prêmio e o título do Torneio da Quebrada vale R$300. Treine com cada aluno: escolha o atributo e o tipo de treino — técnica no saco ou sparring no dojo — e cada sessão concluída dá +1 no atributo dele (até 5).</p><div id="teamList"></div><button class="bigbtn ghost" id="btnTeamBack" type="button">Voltar</button></div></div>
+    <div class="overlay hidden" id="teamCard"><div class="card"><div class="belt" id="beltBarTeam"></div><h1>Sua <em>equipe</em></h1><p class="sub">Gente da quebrada quer entrar no seu dojo — vença lutas e mais candidatos aparecem. Avalie a força, a velocidade, a defesa e a técnica de cada um e aceite ou recuse. A equipe não tem teto — aceite quantos quiser. Quando o campeonato chegar, o time leva só 6 e você escolhe quem vai. Quanto maior a fama do dojo, mais candidatos aparecem por vitória — a partir de Famoso, cada vitória traz 2. Cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias em luta normal) e o aluguel do dojo é R$400 por mês; a vitória em luta normal paga R$100 de prêmio e o título do Torneio da Quebrada vale R$300.</p><div id="teamList"></div><button class="bigbtn ghost" id="btnTeamBack" type="button">Voltar</button></div></div>
+
     <!-- Treinar com o aluno -->
-    <div class="overlay hidden" id="trainAlunoCard"><div class="card"><div class="belt" id="beltBarTrainAluno"></div><h1>Treinar com <em id="trainAlunoNome">aluno</em></h1><p class="sub" id="trainAlunoSub"></p><div class="moves-title">O que treinar com ele?</div><div class="attr-chips" id="trainAlunoAttrs"></div><div class="moves-title" style="margin-top:14px">Como treinar?</div><div id="trainAlunoTipos"></div><button class="bigbtn ghost" id="btnTrainAlunoBack" type="button">Voltar</button></div></div>
+    <div class="overlay hidden" id="alunoCard"><div class="card"><div class="belt" id="beltBarAluno"></div><h1>Treinar com <em id="alunoNome">aluno</em></h1><p class="sub" id="alunoSub"></p><div id="alunoBody"></div><button class="bigbtn ghost" id="btnAlunoBack" type="button">Voltar</button></div></div>
 
     <!-- Lugar do dojo -->
     <div class="overlay hidden" id="placeCard"><div class="card"><div class="belt" id="beltBarPlace"></div><h1>O lugar do <em>seu dojo</em></h1><p class="sub">Os outros dojos já ocupam os lugares deles no Vale — o seu fica no lugar que sobrou. Escolha onde ele fica; dá pra trocar quando quiser.</p><div id="placeList"></div><button class="bigbtn ghost" id="btnPlaceBack" type="button">Voltar</button></div></div>
@@ -1286,7 +1282,7 @@
     {c:42, d:'09/12', t:'Equipe sem teto', x:'A equipe do dojo não tem mais teto de 6 alunos: dá para aceitar quantos candidatos quiser — o 6 é só o time do campeonato, e você escolhe quem vai quando ele chegar. Quem já tinha 6 alunos volta a receber candidatos.'},
     {c:43, d:'09/12', t:'A fama do dojo', x:'O dojo agora tem fama, calculada do que você já conquistou: cada vitória em luta normal vale 1 ponto, cada título do Torneio da Quebrada vale 3 e limpar o Modo Sobrevivência vale 2 — quem já jogava entra com os pontos que já tinha. São 5 níveis: Desconhecido (0 pontos), Conhecido na quebrada (3), Respeitado (6), Famoso (10) e Lenda da quebrada (15), e o menu mostra o seu nível e quanto falta para o próximo. A fama tem efeito de verdade: a partir de Famoso, cada vitória traz 2 candidatos ao dojo de uma vez.'},
     {c:44, d:'09/12', t:'Mensalidade e aluguel', x:'O dojo agora tem caixa: vitória em luta normal paga R$100 de prêmio e o título do Torneio da Quebrada vale R$300. Cada aluno da equipe paga R$50 de mensalidade por mês — o mês vira a cada 5 vitórias em luta normal — e quando o mês vira, o aluguel do dojo de R$400 é cobrado. Se a grana não cobrir o aluguel, o que falta vira dívida, aparece no menu como aluguel atrasado e é cobrado primeiro no mês seguinte. O menu mostra o seu dinheiro e quantas vitórias faltam para virar o mês.'},
-    {c:45, d:'09/12', t:'Treino com o aluno', x:'No painel da equipe, cada aluno agora tem o botão Treinar: escolha o atributo (Força, Velocidade ou Defesa) e o tipo — técnica no saco (30 s, acerte os golpes da técnica dele) ou sparring (30 s de luta no dojo contra o seu aluno). Cada sessão concluída dá +1 no atributo escolhido, até 5 — e o aluno fica mais forte no sparring a cada treino.'}
+    {c:45, d:'09/12', t:'Treino com o aluno', x:'Cada aluno da equipe agora tem o botão Treinar no painel da equipe: escolha o atributo (Força, Velocidade ou Defesa) e o tipo de treino — técnica no saco por 30 s, acertando a meta de golpes do tipo da técnica dele (10/12/14/16 conforme o nível do atributo), ou sparring de 30 s contra o aluno no dojo, com vida, velocidade, bloqueio e dano pelos atributos dele e sem especial. Sessão concluída sobe +1 no atributo, até 5, e o painel mostra quantos treinos cada aluno já fez; aluno 5/5/5 está no auge. Perder o sparring não rende nada ao aluno, e o sparring não conta vitória, sequência nem confronto.'}
     ];
     var NEWS_LATEST=45;
     var NEWS_KEY='dojoQuebradaNewsVistas';
@@ -1698,14 +1694,14 @@
     // campeonato, que o jogador escolhe quando o campeonato chegar.
     var NOMES_CANDIDATOS=['Miguel','Larissa','Kauã','Beatriz','Thiago','Camila','Enzo','Júlia','Pedro','Ana','Lucas','Mariana'];
     var TECNICAS_ALUNO=[
-      {nome:'Soco giratório', golpe:'punch', desc:'Um soco que gira o corpo inteiro e pega o rival de surpresa.'},
-      {nome:'Chute alto', golpe:'kick', desc:'Chute mirando a cabeça: rápido, alto e perigoso.'},
-      {nome:'Rasteira', golpe:'kick', desc:'Varre as pernas do rival e derruba sem dó.'},
-      {nome:'Joelhada', golpe:'kick', desc:'Joelho no corpo a corpo, bem de perto.'},
-      {nome:'Palma aberta', golpe:'punch', desc:'Empurrão com a palma que desequilibra o rival.'},
-      {nome:'Defesa de ferro', golpe:'punch', desc:'Guarda fechada que quase nada atravessa.'},
-      {nome:'Chute voador', golpe:'kick', desc:'Salta e chuta no ar, do jeito que a quebrada gosta.'},
-      {nome:'Cotovelada', golpe:'punch', desc:'Cotovelada curta e seca no meio da guarda.'}
+      {nome:'Soco giratório', desc:'Um soco que gira o corpo inteiro e pega o rival de surpresa.'},
+      {nome:'Chute alto', desc:'Chute mirando a cabeça: rápido, alto e perigoso.'},
+      {nome:'Rasteira', desc:'Varre as pernas do rival e derruba sem dó.'},
+      {nome:'Joelhada', desc:'Joelho no corpo a corpo, bem de perto.'},
+      {nome:'Palma aberta', desc:'Empurrão com a palma que desequilibra o rival.'},
+      {nome:'Defesa de ferro', desc:'Guarda fechada que quase nada atravessa.'},
+      {nome:'Chute voador', desc:'Salta e chuta no ar, do jeito que a quebrada gosta.'},
+      {nome:'Cotovelada', desc:'Cotovelada curta e seca no meio da guarda.'}
     ];
     var DOJOS_DESTINO=['Dojo do Morro','Dojo do Trovão','Dojo da Fênix','Dojo Rival'];
     var FRASES_CANDIDATO=[
@@ -1905,10 +1901,10 @@
         it.className='team-item';
         var b=document.createElement('b'); b.textContent=a.nome+' — '+a.tecnica;
         var st=document.createElement('div'); st.className='cand-stats';
-        st.textContent='Força '+a.forca+' · Velocidade '+a.velocidade+' · Defesa '+a.defesa+' · Treinos: '+(a.treinos||0);
+        st.textContent='Força '+a.forca+' · Velocidade '+a.velocidade+' · Defesa '+a.defesa+' · Treinos '+(a.treinos||0);
         var btns=document.createElement('div'); btns.className='cand-btns';
         var bt=document.createElement('button'); bt.type='button'; bt.className='bigbtn'; bt.textContent='Treinar';
-        bt.addEventListener('click',function(){ openTreinoAluno(ai); });
+        bt.addEventListener('click',function(){ openAlunoTrain(ai); });
         btns.appendChild(bt);
         it.appendChild(b); it.appendChild(st); it.appendChild(btns);
         list.appendChild(it);
@@ -1923,129 +1919,130 @@
     function openTeam(){ renderTeam(); document.getElementById('startCard').classList.add('hidden'); document.getElementById('teamCard').classList.remove('hidden'); }
     function closeTeam(){ document.getElementById('teamCard').classList.add('hidden'); document.getElementById('startCard').classList.remove('hidden'); renderMenu(); }
     /* ================= TREINO COM O ALUNO (ciclo 45 — fatia 6, itens 30–31) ================= */
-    // Sexta fatia do "montar o dojo e a equipe": treinar com cada aluno.
-    // O jogador escolhe o atributo (Força, Velocidade ou Defesa) e o tipo:
-    // treino de técnica no saco (estilo Miyagi-Do: o aluno pratica a técnica
-    // dele — o jogador acerta a meta de golpes do tipo da técnica em 30 s)
-    // ou sparring (luta de 30 s contra o aluno no dojo). Sessão concluída
-    // dá +1 no atributo escolhido, até 5 (a mesma escala da geração).
-    var ATRIBUTOS_ALUNO=[
-      {id:'forca', nome:'Força'},
-      {id:'velocidade', nome:'Velocidade'},
-      {id:'defesa', nome:'Defesa'}
-    ];
-    var ATRIBUTO_MAX=5;
-    var TREINO_TECNICA_TEMPO=30;
-    var TREINO_SPARRING_TEMPO=30;
-    var treinoAlunoSel={idx:0, atributo:'forca'};
-    var treinoAluno=null; // sessão de técnica em andamento
-    var spar=null; // sparring em andamento
-    // o golpe que a técnica do aluno treina no saco: soco ou chute
-    function golpeDaTecnica(a){
-      var t=null;
-      for(var i=0;i<TECNICAS_ALUNO.length;i++)if(TECNICAS_ALUNO[i].nome===a.tecnica)t=TECNICAS_ALUNO[i];
-      if(t&&t.golpe==='kick')return {kind:'kick', nome:'chute', plural:'chutes'};
-      return {kind:'punch', nome:'soco', plural:'socos'};
-    }
-    // meta de golpes da técnica: 10 no nível 1, +2 por nível (até 16 no nível 4)
-    function metaTreinoTecnica(a,atributo){ return 10+2*(Math.max(1,Math.min(ATRIBUTO_MAX-1,a[atributo]||1))-1); }
-    // aplica o +1 do treino no aluno (teto 5); devolve true se cresceu
-    function darTreinoAluno(aluno,atributo){
-      if(!aluno||typeof aluno[atributo]!=='number')return false;
-      if(aluno[atributo]>=ATRIBUTO_MAX)return false;
-      aluno[atributo]++;
-      aluno.treinos=(aluno.treinos||0)+1;
-      storeSave();
-      return true;
-    }
-    function nomeAtributo(id){ for(var i=0;i<ATRIBUTOS_ALUNO.length;i++)if(ATRIBUTOS_ALUNO[i].id===id)return ATRIBUTOS_ALUNO[i].nome; return id; }
-    function alunoNoAuge(a){ return (a.forca||1)>=ATRIBUTO_MAX&&(a.velocidade||1)>=ATRIBUTO_MAX&&(a.defesa||1)>=ATRIBUTO_MAX; }
-    function openTreinoAluno(i){
-      var eq=save.equipe; if(!eq||!eq.alunos||!eq.alunos[i])return;
-      treinoAlunoSel={idx:i, atributo:'forca'};
-      var a=eq.alunos[i];
-      if(a[treinoAlunoSel.atributo]>=ATRIBUTO_MAX){
-        // começa no primeiro atributo que ainda pode crescer
-        for(var k=0;k<ATRIBUTOS_ALUNO.length;k++)if(a[ATRIBUTOS_ALUNO[k].id]<ATRIBUTO_MAX){ treinoAlunoSel.atributo=ATRIBUTOS_ALUNO[k].id; break; }
-      }
-      renderTreinoAluno();
+    // No painel da equipe, cada aluno ganha o botão Treinar, que abre o
+    // painel "Treinar com <nome>": o jogador escolhe o atributo (Força,
+    // Velocidade ou Defesa — até 5, a mesma escala da geração de
+    // candidatos) e o tipo de treino:
+    //  (1) Técnica no saco, 30 s: o aluno pratica a técnica dele e o
+    //      jogador acerta a meta de golpes do tipo da técnica (soco ou
+    //      chute) no saco — meta = 10 + 2×(nível do atributo − 1).
+    //  (2) Sparring, 30 s: luta contra o aluno no dojo pelo motor de luta,
+    //      com os números dele — vida 30 + 15×defesa, velocidade
+    //      1,4 + 0,2×velocidade, bloqueio 0,005×defesa, dano
+    //      (0,5 + 0,1×força)× o normal, sem especial.
+    // Sessão concluída: +1 no atributo escolhido e treinos + 1. Perder o
+    // sparring não rende nada ao aluno. O sparring NÃO conta vitória,
+    // sequência nem confronto e não ensina golpe.
+    var TECNICA_TIPO={'Soco giratório':'punch','Chute alto':'kick','Rasteira':'kick','Joelhada':'kick','Palma aberta':'punch','Defesa de ferro':'punch','Chute voador':'kick','Cotovelada':'punch'};
+    var ATRIB_ALUNO=[{id:'forca',nome:'Força'},{id:'velocidade',nome:'Velocidade'},{id:'defesa',nome:'Defesa'}];
+    var alunoTreino={idx:-1, atributo:'forca'};
+    var tecTrain={tipo:'punch', meta:10, acertos:0};
+    var spar=null;
+    function tipoTecnica(a){ return TECNICA_TIPO[a.tecnica]==='kick'?'kick':'punch'; }
+    function nomeAtributoAluno(id){ for(var i=0;i<ATRIB_ALUNO.length;i++)if(ATRIB_ALUNO[i].id===id)return ATRIB_ALUNO[i].nome; return id; }
+    function alunoDoTreino(){ var eq=save.equipe; if(!eq||!eq.alunos)return null; return eq.alunos[alunoTreino.idx]||null; }
+    function alunoNoAuge(a){ return (a.forca||1)>=5&&(a.velocidade||1)>=5&&(a.defesa||1)>=5; }
+    function openAlunoTrain(idx){
+      var eq=save.equipe; if(!eq||!eq.alunos||!eq.alunos[idx])return;
+      alunoTreino.idx=idx;
+      var a=eq.alunos[idx];
+      alunoTreino.atributo='forca';
+      for(var i=0;i<ATRIB_ALUNO.length;i++){ if((a[ATRIB_ALUNO[i].id]||1)<5){ alunoTreino.atributo=ATRIB_ALUNO[i].id; break; } }
+      renderAlunoTrain();
       document.getElementById('teamCard').classList.add('hidden');
-      document.getElementById('trainAlunoCard').classList.remove('hidden');
+      document.getElementById('alunoCard').classList.remove('hidden');
     }
-    function renderTreinoAluno(){
-      var eq=save.equipe; if(!eq||!eq.alunos||!eq.alunos[treinoAlunoSel.idx])return;
-      var a=eq.alunos[treinoAlunoSel.idx];
-      document.getElementById('trainAlunoNome').textContent=a.nome;
-      document.getElementById('trainAlunoSub').textContent=a.tecnica+' · Força '+a.forca+' · Velocidade '+a.velocidade+' · Defesa '+a.defesa+' · Treinos feitos: '+(a.treinos||0)+(alunoNoAuge(a)?' — ele já está no auge!':'');
-      var attrs=document.getElementById('trainAlunoAttrs'); attrs.innerHTML='';
-      ATRIBUTOS_ALUNO.forEach(function(at){
-        var val=a[at.id]||1, maxed=val>=ATRIBUTO_MAX;
-        var chip=document.createElement('button');
-        chip.type='button';
-        chip.className='attr-chip'+(treinoAlunoSel.atributo===at.id?' sel':'');
-        chip.textContent=at.nome+' '+val+(maxed?' · máx':'');
-        chip.disabled=maxed;
-        chip.addEventListener('click',function(){ treinoAlunoSel.atributo=at.id; renderTreinoAluno(); });
-        attrs.appendChild(chip);
-      });
-      var tipos=document.getElementById('trainAlunoTipos'); tipos.innerHTML='';
-      var g=golpeDaTecnica(a), meta=metaTreinoTecnica(a,treinoAlunoSel.atributo);
-      var auge=alunoNoAuge(a);
-      var b1=document.createElement('button'); b1.type='button'; b1.className='bigbtn treino-tipo';
-      b1.textContent='Treino de técnica';
-      var d1=document.createElement('span'); d1.className='tt-desc';
-      d1.textContent=TREINO_TECNICA_TEMPO+' s no saco: acerte '+meta+' '+g.plural+' de '+a.tecnica+' para '+a.nome+' ganhar +1 '+nomeAtributo(treinoAlunoSel.atributo)+'.';
-      b1.appendChild(d1);
-      b1.disabled=auge;
-      b1.addEventListener('click',function(){ startTecnicaAluno(); });
-      var b2=document.createElement('button'); b2.type='button'; b2.className='bigbtn treino-tipo';
-      b2.textContent='Sparring';
-      var d2=document.createElement('span'); d2.className='tt-desc';
-      d2.textContent=TREINO_SPARRING_TEMPO+' s de luta no dojo: vença o seu aluno e ele ganha +1 '+nomeAtributo(treinoAlunoSel.atributo)+'.';
-      b2.appendChild(d2);
-      b2.disabled=auge;
-      b2.addEventListener('click',function(){ startSparring(treinoAlunoSel.idx,treinoAlunoSel.atributo); });
-      tipos.appendChild(b1); tipos.appendChild(b2);
-    }
-    function closeTreinoAluno(){
-      document.getElementById('trainAlunoCard').classList.add('hidden');
+    function closeAlunoTrain(){
+      document.getElementById('alunoCard').classList.add('hidden');
       document.getElementById('teamCard').classList.remove('hidden');
       renderTeam();
     }
-    function startTecnicaAluno(){
-      var eq=save.equipe; if(!eq||!eq.alunos||!eq.alunos[treinoAlunoSel.idx])return false;
-      var a=eq.alunos[treinoAlunoSel.idx];
-      if(a[treinoAlunoSel.atributo]>=ATRIBUTO_MAX)return false;
+    function renderAlunoTrain(){
+      var a=alunoDoTreino(); if(!a)return;
+      document.getElementById('alunoNome').textContent=a.nome;
+      var auge=alunoNoAuge(a);
+      var sub=document.getElementById('alunoSub');
+      if(sub){
+        sub.textContent='Técnica: '+a.tecnica+' — '+(a.desc||'')+' Treinos: '+(a.treinos||0)+'.'+
+          (auge?(' 🏆 '+a.nome+' está no auge (5/5/5) — não há mais o que treinar.'):(' Escolha o atributo e o tipo de treino: sessão concluída sobe +1 no atributo, até 5.'));
+      }
+      var body=document.getElementById('alunoBody'); if(!body)return;
+      body.innerHTML='';
+      var tit=document.createElement('div'); tit.className='moves-title'; tit.textContent='Atributo do treino'; body.appendChild(tit);
+      var wrap=document.createElement('div'); wrap.className='moves-list';
+      ATRIB_ALUNO.forEach(function(at){
+        var v=a[at.id]||1;
+        var chip=document.createElement('button'); chip.type='button';
+        chip.className='move-chip'+(alunoTreino.atributo===at.id?' equipped':'')+(v>=5?' locked':'');
+        chip.innerHTML='<b>'+at.nome+'</b><span class="move-seal">'+(v>=5?'Máximo · 5':('Nv. '+v))+'</span>';
+        chip.disabled=v>=5;
+        if(v<5)chip.addEventListener('click',function(){ alunoTreino.atributo=at.id; renderAlunoTrain(); });
+        wrap.appendChild(chip);
+      });
+      body.appendChild(wrap);
+      var valor=a[alunoTreino.atributo]||1;
+      var tipo=tipoTecnica(a);
+      var meta=10+2*(valor-1);
+      var d1=document.createElement('p'); d1.className='style-desc';
+      d1.textContent='Técnica no saco (30 s): '+a.nome+' pratica '+a.tecnica+' — acerte '+meta+' '+(tipo==='kick'?'chutes':'socos')+' no saco antes do tempo acabar e o atributo sobe.';
+      body.appendChild(d1);
+      var b1=document.createElement('button'); b1.type='button'; b1.className='bigbtn'; b1.textContent='Treino de técnica no saco'; b1.disabled=auge;
+      b1.addEventListener('click',startTecTraining);
+      body.appendChild(b1);
+      var d2=document.createElement('p'); d2.className='style-desc';
+      d2.textContent='Sparring (30 s): lute contra '+a.nome+' no dojo — vida '+(30+15*(a.defesa||1))+', velocidade e dano pelos atributos dele, sem especial. Venceu, o atributo sobe; perdeu, ele não ganha nada.';
+      body.appendChild(d2);
+      var b2=document.createElement('button'); b2.type='button'; b2.className='bigbtn ghost'; b2.textContent='Sparring no dojo'; b2.disabled=auge;
+      b2.addEventListener('click',startSparring);
+      body.appendChild(b2);
+    }
+    function startTecTraining(){
+      var a=alunoDoTreino(); if(!a)return;
+      var valor=a[alunoTreino.atributo]||1;
+      if(valor>=5)return;
+      tecTrain.tipo=tipoTecnica(a);
+      tecTrain.meta=10+2*(valor-1);
+      tecTrain.acertos=0;
       audio();
-      treinoAluno={idx:treinoAlunoSel.idx, atributo:treinoAlunoSel.atributo, golpe:golpeDaTecnica(a).kind, meta:metaTreinoTecnica(a,treinoAlunoSel.atributo), acertos:0, nome:a.nome, tecnica:a.tecnica};
       resetPositions();
-      G.mode='traint';
-      G.time=TREINO_TECNICA_TEMPO;
+      G.mode='tectrain';
+      G.time=30;
       train.hits=0; train.dmg=0;
       bag.ang=0; bag.angVel=0; bagPivot.rotation.z=0;
       enemy.root.visible=false;
       bagPivot.visible=true;
-      document.getElementById('trainAlunoCard').classList.add('hidden');
       document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('alunoCard').classList.add('hidden');
       document.getElementById('endCard').classList.add('hidden');
       hudEl.classList.add('on'); hudEl.classList.add('train'); hudEl.classList.remove('deftrain'); hudEl.classList.remove('combotrain'); ctrlEl.classList.add('on'); ctrlEl.classList.remove('deftrain');
-      trHitsL.textContent='GOLPES DA TÉCNICA'; trComboL.textContent='COMBO MÁX'; trDmgL.textContent='DANO';
+      trHitsL.textContent='DA TÉCNICA'; trComboL.textContent='META'; trDmgL.textContent='DANO';
       announce('TREINE A TÉCNICA!'); SFX.bell();
       updateHUD();
-      return true;
     }
-    function endTecnicaAluno(motivo){
-      var ctx=treinoAluno; treinoAluno=null;
-      var eq=save.equipe, a=eq&&eq.alunos?eq.alunos[ctx?ctx.idx:-1]:null;
-      // os golpes e o dano somam no recorde do treino no saco, como no treino livre
+    // chamado de dentro de applyBagHit, só no modo tectrain: conta os golpes do tipo da técnica do aluno
+    function registrarGolpeTecnica(kind){
+      if(kind!==tecTrain.tipo)return;
+      tecTrain.acertos++;
+      if(tecTrain.acertos>=tecTrain.meta)endTecTraining(true);
+    }
+    function endTecTraining(concluido, motivo){
+      if(G.mode!=='tectrain')return;
+      var a=alunoDoTreino();
+      var nome=a?a.nome:'Aluno';
+      var atrId=alunoTreino.atributo, atrNome=nomeAtributoAluno(atrId);
+      var antes=a?(a[atrId]||1):1, depois=antes;
+      // os golpes e o dano somam no recorde do saco, como no treino livre
       save.treino.golpes+=train.hits;
       save.treino.dano+=train.dmg;
       if(player.maxCombo>save.treino.melhorCombo)save.treino.melhorCombo=player.maxCombo;
-      var metaBatida=!!(ctx&&motivo==='tempo'&&ctx.acertos>=ctx.meta);
-      var cresceu=metaBatida&&a?darTreinoAluno(a,ctx.atributo):false;
+      if(concluido&&a){
+        depois=Math.min(5,antes+1);
+        a[atrId]=depois;
+        a.treinos=(a.treinos||0)+1;
+      }
       storeSave();
-      var novasMedalhas=checarMedalhas({});
-      var novosCaps=checarCapitulos();
+      var novasMedalhasTec=checarMedalhas({});
+      var novosCapsTec=checarCapitulos();
       bagPivot.visible=false;
       enemy.root.visible=true;
       hudEl.classList.remove('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain'); hudEl.classList.remove('combotrain');
@@ -2054,122 +2051,69 @@
       G.mode='menu';
       resetPositions();
       player.root.position.x=player.x; enemy.root.position.x=enemy.x;
-      var subiu=ganharXP(Math.min(30, train.hits));
+      var subiuTec=ganharXP(Math.min(30, train.hits));
       renderMenu();
-      var tmb=document.getElementById('trainMedalBox');
-      if(tmb){
-        if(novasMedalhas&&novasMedalhas.length){
-          document.getElementById('trainMedalNames').textContent=novasMedalhas.map(function(m){return m.t;}).join(' · ');
-          tmb.style.display='block';
-        }else tmb.style.display='none';
+      // caixa dourada com o resultado do treino de técnica
+      var arb=document.getElementById('alunoResultBox');
+      if(arb){
+        document.getElementById('alunoResultHead').textContent=concluido?'Treino concluído!':(motivo==='sair'?'Treino interrompido':'Tempo esgotado');
+        document.getElementById('alunoResultText').textContent=concluido
+          ?(nome+' treinou '+(a?a.tecnica:'')+': '+tecTrain.acertos+'/'+tecTrain.meta+' '+(tecTrain.tipo==='kick'?'chutes':'socos')+' no saco — '+atrNome+' '+antes+' → '+depois+'! Treinos: '+(a?(a.treinos||0):0)+'.')
+          :(motivo==='sair'
+            ?(nome+' saiu antes de terminar o treino de técnica — o treino foi interrompido e o atributo não subiu.')
+            :(nome+' acertou '+tecTrain.acertos+' de '+tecTrain.meta+' '+(tecTrain.tipo==='kick'?'chutes':'socos')+' — o atributo não subiu. Treine de novo!'));
+        arb.style.display='block';
       }
-      var tcb=document.getElementById('trainChapterBox');
-      if(tcb){
-        if(novosCaps&&novosCaps.length){
-          document.getElementById('trainChapterNames').textContent=nomesCapitulos(novosCaps);
-          tcb.style.display='block';
-        }else tcb.style.display='none';
+      var tmbTec=document.getElementById('trainMedalBox');
+      if(tmbTec){
+        if(novasMedalhasTec&&novasMedalhasTec.length){
+          document.getElementById('trainMedalNames').textContent=novasMedalhasTec.map(function(m){return m.t;}).join(' · ');
+          tmbTec.style.display='block';
+        }else tmbTec.style.display='none';
       }
-      var tlb=document.getElementById('trainLevelBox');
-      if(tlb){
-        if(subiu>0){
-          document.getElementById('trainLevelNames').textContent='Nível '+subiu+' — '+resumoAtributos(atrJogador());
-          tlb.style.display='block';
-        }else tlb.style.display='none';
+      var tcbTec=document.getElementById('trainChapterBox');
+      if(tcbTec){
+        if(novosCapsTec&&novosCapsTec.length){
+          document.getElementById('trainChapterNames').textContent=nomesCapitulos(novosCapsTec);
+          tcbTec.style.display='block';
+        }else tcbTec.style.display='none';
       }
-      var rb=document.getElementById('trainAlunoResultBox');
-      if(rb&&ctx){
-        var g2=golpeDaTecnica(a||{tecnica:ctx.tecnica});
-        document.getElementById('trainAlunoResultHead').textContent=motivo==='tempo'?(cresceu?'Treino concluído!':(metaBatida?'Ele já está no máximo':'Meta não batida')):'Treino interrompido';
-        document.getElementById('trainAlunoResultText').textContent=
-          motivo==='tempo'
-            ? (ctx.nome+' treinou '+ctx.tecnica+': '+ctx.acertos+'/'+ctx.meta+' '+g2.plural+(cresceu?(' — +1 '+nomeAtributo(ctx.atributo)+'! Agora '+(a?a[ctx.atributo]:'?')+'.'):(metaBatida?(' — ele já está no máximo em '+nomeAtributo(ctx.atributo)+'.'):(' — faltaram '+(ctx.meta-ctx.acertos)+' '+g2.plural+'; o treino não contou.'))))
-            : (ctx.nome+' parou no meio do treino de '+ctx.tecnica+' ('+ctx.acertos+'/'+ctx.meta+' '+g2.plural+') — sem +1 desta vez.');
-        rb.style.display='block';
+      var tlbTec=document.getElementById('trainLevelBox');
+      if(tlbTec){
+        if(subiuTec>0){
+          document.getElementById('trainLevelNames').textContent='Nível '+subiuTec+' — '+resumoAtributos(atrJogador());
+          tlbTec.style.display='block';
+        }else tlbTec.style.display='none';
       }
     }
-    function startSparring(idx,atributo){
-      var eq=save.equipe; if(!eq||!eq.alunos||!eq.alunos[idx])return false;
-      var a=eq.alunos[idx];
-      // se o atributo escolhido já está no máximo, treina outro que ainda pode crescer
-      if(a[atributo]>=ATRIBUTO_MAX){
-        for(var k=0;k<ATRIBUTOS_ALUNO.length;k++)if(a[ATRIBUTOS_ALUNO[k].id]<ATRIBUTO_MAX){ atributo=ATRIBUTOS_ALUNO[k].id; break; }
-      }
-      if(a[atributo]>=ATRIBUTO_MAX)return false;
+    function startSparring(){
+      var a=alunoDoTreino(); if(!a)return;
+      if((a[alunoTreino.atributo]||1)>=5)return;
+      spar={ idx:alunoTreino.idx, atributo:alunoTreino.atributo, nome:a.nome, tecnica:a.tecnica,
+        forca:a.forca||1, velocidade:a.velocidade||1, defesa:a.defesa||1, over:false };
       audio();
-      // o aluno luta com os atributos dele: vida da defesa, velocidade da
-      // velocidade, bloqueio da defesa e dano da força — sempre mais fraco
-      // que um mestre, mas mais forte a cada treino que completa.
-      var aiAluno={speed:1.4+0.2*(a.velocidade||1), atkMin:.6, atkMax:1.4, specChance:0, blockChance:.005*(a.defesa||1), specMin:6, specMax:10};
-      spar={idx:idx, atributo:atributo, nome:a.nome, tecnica:a.tecnica, over:false, cresceu:false,
-        rival:{ai:aiAluno, special:'punch'}};
-      applyTheme(RIVALS.diego.theme);
-      scene.remove(enemy.root);
-      enemy=createFighter({skin:0x8a5a34, gi:0xf2f2f2, giDark:0xd8d8d8, belt:0x2b4c9b, hair:0x1a1a1a, hairStyle:'curto', bodyScale:[1,1,1]});
-      enemy.maxHp=30+15*(a.defesa||1);
-      enemy.dmgMul=0.5+0.1*(a.forca||1);
-      enemyName.textContent=a.nome;
-      enemyBelt.textContent='Aluno do seu dojo · '+a.tecnica;
-      resetPositions();
       revNvAtual=1;
-      enemy.specCd=9999; enemy.specTotal=9999;
-      G.time=TREINO_SPARRING_TEMPO;
+      // o corpo do rival sai de cena e entra o corpo do aluno (restaurado ao sair do sparring)
+      scene.remove(enemy.root);
+      enemy=createFighter({skin:0xd9a066, gi:0x2b4c9b, giDark:0x1d3468, belt:0xf2ede2, hair:0x1a0f06, hairStyle:'curto', bodyScale:[0.95,0.97,0.95]});
+      enemy.maxHp=30+15*spar.defesa;
+      resetPositions();
+      enemy.hp=enemy.maxHp;
+      enemy.specCd=9999; enemy.specTotal=9999; // o aluno não tem especial
+      enemyName.textContent=a.nome+' · aluno';
+      enemyBelt.textContent='Seu aluno · '+a.tecnica;
       fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
       G.mode='fight';
+      G.time=30;
       bagPivot.visible=false;
       enemy.root.visible=true;
-      document.getElementById('trainAlunoCard').classList.add('hidden');
       document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('alunoCard').classList.add('hidden');
       document.getElementById('vsCard').classList.add('hidden');
       document.getElementById('endCard').classList.add('hidden');
       hudEl.classList.add('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain'); hudEl.classList.remove('combotrain'); ctrlEl.classList.add('on'); ctrlEl.classList.remove('deftrain');
       announce('SPARRING!'); SFX.bell();
       updateHUD();
-      return true;
-    }
-    function endSparring(playerWon){
-      var ctx=spar; if(!ctx)return;
-      var eq=save.equipe, a=eq&&eq.alunos?eq.alunos[ctx.idx]:null;
-      var cresceu=false;
-      if(playerWon&&a)cresceu=darTreinoAluno(a,ctx.atributo);
-      ctx.cresceu=cresceu;
-      storeSave();
-      hudEl.classList.remove('on'); ctrlEl.classList.remove('on');
-      document.getElementById('learnedBox').style.display='none';
-      document.getElementById('tipBox').style.display='none';
-      document.getElementById('btnTrainEnd').style.display='none';
-      document.getElementById('medalBox').style.display='none';
-      document.getElementById('chapterBox').style.display='none';
-      var t=document.getElementById('endTitle'), x=document.getElementById('endText');
-      if(playerWon){
-        t.textContent='Treino concluído!'; t.className='win';
-        x.textContent=cresceu
-          ? ('Você venceu o sparring contra '+ctx.nome+' — ele treinou '+nomeAtributo(ctx.atributo)+' com você: +1 '+nomeAtributo(ctx.atributo)+'! Agora '+(a?a[ctx.atributo]:'?')+'.')
-          : (ctx.nome+' já está no máximo em '+nomeAtributo(ctx.atributo)+' — o sparring foi só para manter o ritmo.');
-      }else{
-        t.textContent='O aluno venceu o treino'; t.className='lose';
-        x.textContent=ctx.nome+' levou o sparring — ele não aprendeu nada hoje. Treine de novo quando estiver pronto.';
-      }
-      var subiu=ganharXP(playerWon?25:10);
-      aplicarFaixaJogador();
-      var lbox=document.getElementById('levelBox');
-      if(subiu>0){
-        document.getElementById('levelNames').textContent='Nível '+subiu+' — '+resumoAtributos(atrJogador());
-        lbox.style.display='block';
-      }else lbox.style.display='none';
-      var mm=Math.floor(G.elapsed/60), ss=Math.floor(G.elapsed%60);
-      document.getElementById('stTime').textContent=mm+':'+(ss<10?'0':'')+ss;
-      document.getElementById('stCombo').textContent=player.maxCombo;
-      document.getElementById('stHp').textContent=Math.max(0,Math.round(player.hp/player.maxHp*100))+'%';
-      document.getElementById('stDano').textContent=fightStats.dano;
-      document.getElementById('stPrec').textContent=(fightStats.golpes>0?Math.round(fightStats.acertos/fightStats.golpes*100):0)+'%';
-      document.getElementById('stBloq').textContent=fightStats.bloqueios;
-      document.getElementById('stPerf').textContent=fightStats.perfeitos;
-      document.getElementById('stStreak').textContent=save.streak||0;
-      document.getElementById('btnAgain').textContent='Treinar de novo';
-      document.getElementById('endCard').classList.remove('hidden');
-      spar.over=true;
-      renderMenu();
     }
     /* ================= LUGAR DO DOJO (ciclo 41 — fatia 2, itens 30–31) ================= */
     // O jogador escolhe onde fica o seu dojo: os outros dojos já ocupam os
@@ -2299,7 +2243,7 @@
       var tmbHide=document.getElementById('trainMedalBox'); if(tmbHide)tmbHide.style.display='none';
       var drbHide=document.getElementById('defResultBox'); if(drbHide)drbHide.style.display='none';
       var crbHide=document.getElementById('comboResultBox'); if(crbHide)crbHide.style.display='none';
-      var tarbHide=document.getElementById('trainAlunoResultBox'); if(tarbHide)tarbHide.style.display='none';
+      var arbHide=document.getElementById('alunoResultBox'); if(arbHide)arbHide.style.display='none';
       var tcbHide=document.getElementById('trainChapterBox'); if(tcbHide)tcbHide.style.display='none';
       var tlbHide=document.getElementById('trainLevelBox'); if(tlbHide)tlbHide.style.display='none';
       var fbadge=document.getElementById('fighterBadge'); if(fbadge)fbadge.textContent='NV. '+nivelDe(save.xp||0);
@@ -2327,7 +2271,7 @@
           sl.style.display='none';
         }
       }
-      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause','beltBarCareer','beltBarFighter','beltBarTourn','beltBarTeam','beltBarPlace','beltBarTrainAluno'].forEach(function(bid){
+      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause','beltBarCareer','beltBarFighter','beltBarTourn','beltBarTeam','beltBarPlace','beltBarAluno'].forEach(function(bid){
         var bb=document.getElementById(bid); if(bb)bb.style.background=f.css;
       });
       var bm=document.getElementById('beltBarMedals'); if(bm)bm.style.background=f.css;
@@ -3010,7 +2954,7 @@
     }
     /* ================= PAUSA ================= */
     function openPause(){
-      if(G.mode!=='fight'&&G.mode!=='train'&&G.mode!=='deftrain'&&G.mode!=='combotrain'&&G.mode!=='traint')return;
+      if(G.mode!=='fight'&&G.mode!=='train'&&G.mode!=='deftrain'&&G.mode!=='combotrain'&&G.mode!=='tectrain')return;
       if(G.paused)return;
       input.block=false; joyVec.x=0; joyVec.y=0; joyId=null;
       knob.style.transform='translate(-50%,-50%)';
@@ -3027,13 +2971,14 @@
       }else if(G.mode==='combotrain'){
         info.textContent='Treino de combos · '+comboTrain.feitas+' sequências · '+Math.max(0,Math.ceil(comboTrain.tempo))+' s restantes';
         rb.textContent='Recomeçar combos'; qb.textContent='Sair dos combos';
-      }else if(G.mode==='traint'){
-        info.textContent='Treino de técnica · '+(treinoAluno?treinoAluno.nome:'')+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
-        rb.textContent='Recomeçar técnica'; qb.textContent='Sair da técnica';
+      }else if(G.mode==='tectrain'){
+        var aTecP=alunoDoTreino();
+        info.textContent='Treino de técnica com '+(aTecP?aTecP.nome:'aluno')+' · '+tecTrain.acertos+'/'+tecTrain.meta+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
+        rb.textContent='Recomeçar treino'; qb.textContent='Sair do treino';
       }else{
         var R=RIVALS[G.rival];
         if(spar){
-          info.textContent='Sparring · '+spar.nome+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
+          info.textContent='Sparring com '+spar.nome+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
           rb.textContent='Recomeçar sparring'; qb.textContent='Sair do sparring';
         }else if(tourn){
           info.textContent='Torneio · '+(tourn.etapa==='final'?'final':'semifinal')+' · '+(R.name+(R.nick?' "'+R.nick+'"':''))+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
@@ -3060,8 +3005,8 @@
       if(G.mode==='train'){ startTraining(); return; }
       if(G.mode==='deftrain'){ startDefTraining(); return; }
       if(G.mode==='combotrain'){ startComboTraining(); return; }
-      if(G.mode==='traint'){ startTecnicaAluno(); return; }
-      if(spar){ G.mode='menu'; startSparring(spar.idx,spar.atributo); return; }
+      if(G.mode==='tectrain'){ startTecTraining(); return; }
+      if(spar){ startSparring(); return; }
       if(surv){ G.mode='menu'; startSurvWave(); return; }
       if(tourn){ G.mode='menu'; startTournFight(); return; }
       G.mode='menu'; startFight();
@@ -3073,7 +3018,8 @@
       if(G.mode==='train'){ endTraining(); return; }
       if(G.mode==='deftrain'){ endDefTraining(); return; }
       if(G.mode==='combotrain'){ endComboTraining(); return; }
-      if(G.mode==='traint'){ endTecnicaAluno('sair'); return; }
+      if(G.mode==='tectrain'){ endTecTraining(false,'sair'); return; }
+      // sair do sparring restaura o lutador rival (nunca lutar com o corpo do aluno)
       if(spar){ spar=null; setRival(G.rival); }
       surv=null; tourn=null;
       document.getElementById('endCard').classList.add('hidden');
@@ -3119,7 +3065,55 @@
           if(playerWon){ endTournRun(true); return; }
           endTournRun(false); return;
         }
-        if(spar){ endSparring(playerWon); return; }
+        if(spar&&!spar.over){
+          // sparring com o aluno: NÃO conta vitória normal, sequência nem
+          // confronto e não ensina golpe — só o treino do aluno e o XP
+          tb.style.display='none'; bte.style.display='none'; lb.style.display='none';
+          var alunoS=(save.equipe&&save.equipe.alunos)?save.equipe.alunos[spar.idx]:null;
+          var sparAtrNome=nomeAtributoAluno(spar.atributo);
+          var sparAntes=alunoS?(alunoS[spar.atributo]||1):1;
+          var sparDepois=sparAntes;
+          if(playerWon&&alunoS){
+            sparDepois=Math.min(5,sparAntes+1);
+            alunoS[spar.atributo]=sparDepois;
+            alunoS.treinos=(alunoS.treinos||0)+1;
+            storeSave();
+          }
+          var sparTempo=G.elapsed, sparComboF=player.maxCombo;
+          var sparHpPct=Math.max(0,Math.round(player.hp/player.maxHp*100));
+          var sparDanoF=fightStats.dano, sparGolpesF=fightStats.golpes, sparAcertosF=fightStats.acertos, sparBloqF=fightStats.bloqueios, sparPerfF=fightStats.perfeitos;
+          var subiuNvSpar=ganharXP(playerWon?25:10);
+          aplicarFaixaJogador();
+          spar.over=true;
+          // restaura o lutador rival: nunca lutar depois com o corpo do aluno
+          setRival(G.rival);
+          if(playerWon){
+            t.textContent='Treino concluído!'; t.className='win';
+            x.textContent='Você venceu o sparring com '+spar.nome+'! '+sparAtrNome+' dele: '+sparAntes+' → '+sparDepois+'. Treinos do aluno: '+(alunoS?(alunoS.treinos||0):0)+'.';
+          }else{
+            t.textContent='O aluno venceu o treino'; t.className='lose';
+            x.textContent=spar.nome+' venceu o sparring dessa vez — ele não ganha nada. Ajuste a guarda e treine de novo.';
+          }
+          var mboxS=document.getElementById('medalBox'); if(mboxS)mboxS.style.display='none';
+          var cboxS=document.getElementById('chapterBox'); if(cboxS)cboxS.style.display='none';
+          var lboxS=document.getElementById('levelBox');
+          if(subiuNvSpar>0){
+            document.getElementById('levelNames').textContent='Nível '+subiuNvSpar+' — '+resumoAtributos(atrJogador());
+            lboxS.style.display='block';
+          }else lboxS.style.display='none';
+          btnAgain.textContent='Treinar de novo';
+          var mmSp=Math.floor(sparTempo/60), ssSp=Math.floor(sparTempo%60);
+          document.getElementById('stTime').textContent=mmSp+':'+(ssSp<10?'0':'')+ssSp;
+          document.getElementById('stCombo').textContent=sparComboF;
+          document.getElementById('stHp').textContent=sparHpPct+'%';
+          document.getElementById('stDano').textContent=sparDanoF;
+          document.getElementById('stPrec').textContent=(sparGolpesF>0?Math.round(sparAcertosF/sparGolpesF*100):0)+'%';
+          document.getElementById('stBloq').textContent=sparBloqF;
+          document.getElementById('stPerf').textContent=sparPerfF;
+          document.getElementById('stStreak').textContent=save.streak||0;
+          document.getElementById('endCard').classList.remove('hidden');
+          return;
+        }
         if(playerWon){
           tb.style.display='none'; bte.style.display='none';
           var firstWin=!save.beaten[G.rival];
@@ -3241,8 +3235,9 @@
         if(desdeBlock>=0&&desdeBlock<=PERFECT_WINDOW)perfect=true;
       }
       var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
-      if(att===enemy&&att.dmgMul)dmg=Math.round(dmg*att.dmgMul); // sparring: o dano do aluno vem da força dele
       if(att===player)dmg=Math.round(dmg*estiloJogador().dmg);
+      // sparring: o dano do aluno é (0,5 + 0,1×força)× o dano normal
+      if(att===enemy&&spar&&!spar.over)dmg=Math.max(1,Math.round(dmg*(0.5+0.1*spar.forca)));
       if(!second&&att===player&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
       if(perfect)dmg=0;
       else if(blocked)dmg=(G.mode==='deftrain'&&def===player)?0:Math.max(1,Math.round(dmg*.18));
@@ -3307,8 +3302,8 @@
       train.hits++; train.dmg+=dmg;
       // treino de combos: cada golpe no saco é conferido contra a sequência
       if(G.mode==='combotrain')registrarGolpeCombo(kind);
-      // treino de técnica com o aluno: só o golpe da técnica dele conta para a meta
-      if(G.mode==='traint'&&treinoAluno&&kind===treinoAluno.golpe)treinoAluno.acertos++;
+      // treino de técnica com o aluno: conta os golpes do tipo da técnica dele
+      if(G.mode==='tectrain')registrarGolpeTecnica(kind);
       var dir=bag.x>=att.x?1:-1;
       bag.angVel+=dir*a.kb*.9;
     }
@@ -3318,10 +3313,10 @@
     var keys={};
     window.addEventListener('keydown',function(e){
       keys[e.code]=true;
-      if(e.code==='Escape'||e.code==='KeyP'){ if(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'||G.mode==='combotrain'||G.mode==='traint'){ if(G.paused)closePause(); else openPause(); } e.preventDefault(); return; }
+      if(e.code==='Escape'||e.code==='KeyP'){ if(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'||G.mode==='combotrain'||G.mode==='tectrain'){ if(G.paused)closePause(); else openPause(); } e.preventDefault(); return; }
       if(G.mode==='versus'&&(e.code==='Enter'||e.code==='Space')){ var ae=document.activeElement; if(ae&&ae.tagName==='BUTTON')return; startFight(); e.preventDefault(); return; }
       if(G.mode==='tourn'&&(e.code==='Enter'||e.code==='Space')){ var ae2=document.activeElement; if(ae2&&ae2.tagName==='BUTTON')return; startTournFight(); e.preventDefault(); return; }
-      if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='traint'){
+      if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'){
         if(e.code==='KeyJ')tryPunch();
         if(e.code==='KeyK')tryKick();
         if(e.code==='Space'){ trySpecial(); e.preventDefault(); }
@@ -3351,14 +3346,41 @@
       el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); el.addEventListener('pointerleave',end);
       el.addEventListener('contextmenu',function(e){e.preventDefault();});
     }
-    function tryPunch(){ if(G.paused)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='traint')startAttack(player,'punch'); }
-    function tryKick(){ if(G.paused)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='traint')startAttack(player,'kick'); }
-    function trySpecial(){ if(G.paused)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='traint')startAttack(player, save.equipped||'special'); }
+    function tryPunch(){ if(G.paused)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,'punch'); }
+    function tryKick(){ if(G.paused)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,'kick'); }
+    function trySpecial(){ if(G.paused)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player, save.equipped||'special'); }
     bindBtn('btnPunch',tryPunch);
     bindBtn('btnKick',tryKick);
     bindBtn('btnSpecial',trySpecial);
     bindBtn('btnBlock',function(){ if(!G.paused)input.block=true; },function(){ input.block=false; });
-    function btnAgainClick(){ if(tourn&&tourn.over)startTournament(); else if(surv&&surv.over)startSurvival(); else if(spar&&spar.over){ if(!startSparring(spar.idx,spar.atributo)){ spar=null; document.getElementById('endCard').classList.add('hidden'); setRival(G.rival); document.getElementById('startCard').classList.remove('hidden'); G.mode='menu'; resetPositions(); player.root.position.x=player.x; enemy.root.position.x=enemy.x; renderMenu(); openTeam(); } } else startFight(); }
+    function btnAgainClick(){
+      if(spar&&spar.over){
+        var sparIdx=spar.idx;
+        alunoTreino.idx=sparIdx; alunoTreino.atributo=spar.atributo;
+        var alunoSpar=(save.equipe&&save.equipe.alunos)?save.equipe.alunos[sparIdx]:null;
+        if(alunoSpar&&(alunoSpar[spar.atributo]||1)>=5){
+          // o atributo treinado chegou a 5: se outro ainda não chegou, o
+          // próximo sparring treina o primeiro atributo abaixo de 5
+          if(alunoNoAuge(alunoSpar)){
+            // aluno 5/5/5: não há sparring novo — volta ao menu e abre o
+            // painel de treino dele (que mostra o aviso de auge)
+            spar=null;
+            document.getElementById('endCard').classList.add('hidden');
+            hudEl.classList.remove('on'); ctrlEl.classList.remove('on');
+            document.getElementById('startCard').classList.remove('hidden');
+            G.mode='menu';
+            resetPositions();
+            player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+            renderMenu();
+            openAlunoTrain(sparIdx);
+            return;
+          }
+          for(var bi=0;bi<ATRIB_ALUNO.length;bi++){ if((alunoSpar[ATRIB_ALUNO[bi].id]||1)<5){ alunoTreino.atributo=ATRIB_ALUNO[bi].id; break; } }
+        }
+        spar=null; startSparring(); return;
+      }
+      if(tourn&&tourn.over)startTournament(); else if(surv&&surv.over)startSurvival(); else startFight();
+    }
     document.getElementById('btnAgain').addEventListener('click',btnAgainClick);
     document.getElementById('btnSurv').addEventListener('click',startSurvival);
     document.getElementById('btnTourn').addEventListener('click',startTournament);
@@ -3380,17 +3402,16 @@
     document.getElementById('btnFighterBack').addEventListener('click',closeFighter);
     document.getElementById('btnTeam').addEventListener('click',openTeam);
     document.getElementById('btnTeamBack').addEventListener('click',closeTeam);
-    document.getElementById('btnTrainAlunoBack').addEventListener('click',closeTreinoAluno);
+    document.getElementById('btnAlunoBack').addEventListener('click',closeAlunoTrain);
     document.getElementById('btnPlace').addEventListener('click',openPlace);
     document.getElementById('btnPlaceBack').addEventListener('click',closePlace);
-    document.getElementById('btnExitTrain').addEventListener('click',function(){ if(G.mode==='deftrain')endDefTraining(); else if(G.mode==='combotrain')endComboTraining(); else if(G.mode==='traint')endTecnicaAluno('sair'); else endTraining(); });
+    document.getElementById('btnExitTrain').addEventListener('click',function(){ if(G.mode==='deftrain')endDefTraining(); else if(G.mode==='combotrain')endComboTraining(); else if(G.mode==='tectrain')endTecTraining(false,'sair'); else endTraining(); });
     document.getElementById('btnPause').addEventListener('click',openPause);
     document.getElementById('btnResume').addEventListener('click',closePause);
     document.getElementById('btnRestartPause').addEventListener('click',restartFromPause);
     document.getElementById('btnQuitPause').addEventListener('click',quitFromPause);
     document.getElementById('btnMenu').addEventListener('click',function(){
-      if(spar){ spar=null; setRival(G.rival); }
-      surv=null; tourn=null;
+      surv=null; tourn=null; spar=null;
       document.getElementById('endCard').classList.add('hidden');
       document.getElementById('startCard').classList.remove('hidden');
       G.mode='menu';
@@ -3401,7 +3422,9 @@
 
     /* ================= IA DO RIVAL ================= */
     function enemyAI(dt){
-      var f=enemy, d=dist(f,player), R=spar?spar.rival:RIVALS[G.rival], A=R.ai;
+      var f=enemy, d=dist(f,player), R=RIVALS[G.rival];
+      // sparring com o aluno: a IA usa os números dele (e nunca o especial)
+      var A=(spar&&!spar.over)?{speed:1.4+0.2*spar.velocidade, atkMin:.55, atkMax:1.3, specChance:0, blockChance:0.005*spar.defesa, specMin:6, specMax:10}:R.ai;
       f.aiCd-=dt; f.specCd-=dt; f.aiThink-=dt;
       f.blockHeld=false;
       if(f.state==='hit'||f.state==='ko'||f.state==='attack')return;
@@ -3564,7 +3587,7 @@
 
     /* ================= HUD ================= */
     function updateHUD(){
-      if(btnPause)btnPause.style.display=(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'||G.mode==='combotrain'||G.mode==='traint')?'':'none';
+      if(btnPause)btnPause.style.display=(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'||G.mode==='combotrain'||G.mode==='tectrain')?'':'none';
       hpP.style.width=Math.max(0,player.hp/player.maxHp*100)+'%';
       hpE.style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+'%';
       hpP.classList.toggle('low',player.hp<=player.maxHp*.25);
@@ -3603,16 +3626,16 @@
         trHits.textContent=comboTrain.feitas;
         trCombo.textContent=comboTrain.melhor;
         trDmg.textContent=comboTrain.seq.length?(comboTrain.passo+1)+'/'+comboTrain.seq.length:'0/0';
-      }else if(G.mode==='traint'){
-        // treino de técnica com o aluno: o relógio é o tempo da sessão e o placar é a meta
+      }else if(G.mode==='tectrain'){
+        // treino de técnica com o aluno: o relógio é a sessão de 30 s e o placar é a meta da técnica
         timeNum.textContent=Math.max(0,Math.ceil(G.time));
         timeLabel.textContent='TÉCNICA';
-        trHits.textContent=treinoAluno?treinoAluno.acertos:0;
-        trCombo.textContent=player.maxCombo;
+        trHits.textContent=tecTrain.acertos;
+        trCombo.textContent=tecTrain.meta;
         trDmg.textContent=train.dmg;
       }else{
         timeNum.textContent=Math.max(0,Math.ceil(G.time));
-        timeLabel.textContent=tourn?('TORNEIO · '+(tourn.etapa==='final'?'FINAL':'SEMIFINAL')):(surv?('ONDA '+surv.wave+'/4'):(spar?('SPARRING · '+spar.nome):'TEMPO'));
+        timeLabel.textContent=tourn?('TORNEIO · '+(tourn.etapa==='final'?'FINAL':'SEMIFINAL')):(surv?('ONDA '+surv.wave+'/4'):(spar?'SPARRING':'TEMPO'));
       }
       if(player.combo>1){ comboEl.classList.add('on'); comboNum.textContent=player.combo; }
       else comboEl.classList.remove('on');
@@ -3656,11 +3679,11 @@
           s.lookAt(camera.position);
         }
 
-        if(G.mode==='fight'||G.mode==='over'||G.mode==='train'||G.mode==='deftrain'||G.mode==='combotrain'||G.mode==='traint'){
+        if(G.mode==='fight'||G.mode==='over'||G.mode==='train'||G.mode==='deftrain'||G.mode==='combotrain'||G.mode==='tectrain'){
           G.elapsed+=dt; if(G.mode!=='train'&&G.mode!=='combotrain')G.time-=dt;
           if(G.time<=0&&G.mode==='fight'){ G.time=0; endFight(player.hp>=enemy.hp); }
           if(G.time<=0&&G.mode==='deftrain'){ G.time=0; endDefTraining('tempo'); }
-          if(G.time<=0&&G.mode==='traint'){ G.time=0; endTecnicaAluno('tempo'); }
+          if(G.time<=0&&G.mode==='tectrain'){ G.time=0; endTecTraining(false,'tempo'); }
           // treino de combos: o tempo da sequência corre à parte — zerou, recomeça a sequência
           if(G.mode==='combotrain'){
             comboTrain.tempo-=dt;
@@ -3687,7 +3710,7 @@
             if(Math.abs(f.vx)<.01)f.vx=0;
             clampArena(f);
           });
-          if(G.mode==='train'||G.mode==='combotrain'||G.mode==='traint'){
+          if(G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'){
             // colisão com o saco: o jogador não atravessa o saco
             var db=dist(player,bag);
             if(db<.85&&db>0.001){
@@ -3718,7 +3741,7 @@
               var a=ATK[f.atk];
               if(!f.atkHitDone&&f.stateT>=a.dur*a.hitAt){
                 f.atkHitDone=true;
-                if(G.mode==='train'||G.mode==='combotrain'||G.mode==='traint'){
+                if(G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'){
                   if(dist(f,bag)<=a.range)applyBagHit(f,f.atk);
                   else if(f.atk==='spin'||f.atk==='special')burst(f.x+f.face*1.2,1.2,f.z,0xffdf8a,5,.7);
                 }
@@ -3727,12 +3750,12 @@
               }
               if(a.hitAt2&&!f.atkHit2Done&&f.stateT>=a.dur*a.hitAt2){
                 f.atkHit2Done=true;
-                if(G.mode==='train'||G.mode==='combotrain'||G.mode==='traint'){ if(dist(f,bag)<=a.range)applyBagHit(f,f.atk,true); }
+                if(G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'){ if(dist(f,bag)<=a.range)applyBagHit(f,f.atk,true); }
                 else if(dist(f,opp)<=a.range&&opp.state!=='ko')applyHit(f,opp,f.atk,true);
               }
               if(a.hitAt3&&!f.atkHit3Done&&f.stateT>=a.dur*a.hitAt3){
                 f.atkHit3Done=true;
-                if(G.mode==='train'||G.mode==='combotrain'||G.mode==='traint'){ if(dist(f,bag)<=a.range)applyBagHit(f,f.atk,3); }
+                if(G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'){ if(dist(f,bag)<=a.range)applyBagHit(f,f.atk,3); }
                 else if(dist(f,opp)<=a.range&&opp.state!=='ko')applyHit(f,opp,f.atk,3);
               }
               if(f.stateT>=a.dur){ f.state='idle'; f.stateT=0; f.atk=null; if(f.body)f.body.rotation.y=0; }
