@@ -335,6 +335,8 @@
       .move-chip b{display:block;font-size:14px;}
       .move-chip .move-seal{display:block;margin-top:3px;font-size:9.5px;font-weight:800;letter-spacing:.14em;color:var(--gold2);text-transform:uppercase;}
       .move-chip.equipped{background:rgba(232,182,76,.14);border-color:var(--gold);}
+      .move-chip.locked{opacity:.45;cursor:default;}
+      .style-desc{margin:10px 0 2px;font-size:12.5px;color:#e8d9ba;line-height:1.45;text-align:left;}
       #endTitle.win{color:var(--gold);}
       #endTitle.lose{color:#ff8a76;}
       #errbox{
@@ -352,7 +354,7 @@
     <div id="hud">
       <div class="topbar">
         <div class="fighter-tag">
-          <div class="fname">Você <small><span id="playerBelt">Faixa azul</span> · <span id="playerLevel">Nv. 1</span></small></div>
+          <div class="fname">Você <small><span id="playerBelt">Faixa azul</span> · <span id="playerLevel">Nv. 1</span> · <span id="playerStyle">Estilo Equilibrado</span></small></div>
           <div class="hpwrap"><div class="hpfill p" id="hpP"></div></div>
         </div>
         <div id="timer"><b id="timeNum">99</b><span id="timeLabel">TEMPO</span></div>
@@ -437,7 +439,7 @@
         <div class="belt" id="beltBarVs"></div>
         <h1>Confronto</h1>
         <div class="versus">
-          <div class="who"><b>Você</b><span id="vsPlayerBelt">Faixa azul</span><span class="wins" id="vsPlayerWins">0 vitórias</span><span class="wins" id="vsPlayerLevel">Nv. 1</span></div>
+          <div class="who"><b>Você</b><span id="vsPlayerBelt">Faixa azul</span><span class="wins" id="vsPlayerWins">0 vitórias</span><span class="wins" id="vsPlayerLevel">Nv. 1</span><span class="wins" id="vsPlayerStyle">Estilo Equilibrado</span></div>
           <div class="vs">VS</div>
           <div class="who"><b id="vsRivalName">Diego</b><span id="vsRivalInfo">Faixa vermelha · Dojo Rival</span><span class="wins" id="vsRivalHist">Sem confrontos ainda</span><span class="wins" id="vsRevanche" style="display:none;color:var(--gold);font-weight:700"></span></div>
         </div>
@@ -851,7 +853,7 @@
       var aL=arm(-1), aR=arm(1), lL=leg(-1), lR=leg(1);
       scene.add(root);
       return {
-        root:root, body:body, headG:headG, beltM:beltM,
+        root:root, body:body, headG:headG, beltM:beltM, giM:gi,
         armL:aL, armR:aR, legL:lL, legR:lR,
         x:0,z:0, face:1, hp:100, maxHp:100,
         state:'idle', stateT:0, atk:null, atkHitDone:false, atkHit2Done:false, atkHit3Done:false,
@@ -992,9 +994,10 @@
     {c:28,d:'09/12',t:'Torneio da Quebrada',x:'Novo modo no menu (desbloqueia ao vencer o Diego): o Torneio da Quebrada é um chaveamento com os 3 mestres — semifinal contra o Diego, a outra semifinal entre Rafael e Rui, e a final contra o vencedor. Vença o torneio e o título fica guardado no seu registro. As lutas do torneio não contam vitória, sequência nem ensinam golpe — os golpes continuam sendo aprendidos nas lutas normais.'},
     {c:29, d:'09/12', t:'Troféus no dojo', x:'A prateleira da parede do dojo agora guarda as suas conquistas: um troféu por cada mestre vencido (Diego, Rafael e Rui), um pelo título do Torneio da Quebrada e um por limpar as 3 ondas da Sobrevivência. O troféu que falta aparece apagado na prateleira — e a linha no menu diz quantos faltam. Vença uma luta e volte ao menu para ver o ouro acender.'},
     {c:30, d:'09/12', t:'Rivais que voltam mais fortes', x:'Venceu um mestre? Na revanche ele volta mais forte: cada vitória contra ele soma +15 de vida e +5% de velocidade, até o Nv. 5 — e vencer a revanche vale +25 XP por nível. O cartão do rival, a tela VS e o HUD mostram o nível da revanche.'},
-    {c:31, d:'09/12', t:'A rivalidade tem voz', x:'Cada mestre agora provoca de um jeito diferente a cada revanche: a provocação dele muda com o nível — o Diego, o Rafael e o Trovão lembram das lutas passadas e prometem a próxima. A provocação atual também aparece no cartão do rival no menu.'}
+    {c:31, d:'09/12', t:'A rivalidade tem voz', x:'Cada mestre agora provoca de um jeito diferente a cada revanche: a provocação dele muda com o nível — o Diego, o Rafael e o Trovão lembram das lutas passadas e prometem a próxima. A provocação atual também aparece no cartão do rival no menu.'},
+    {c:32, d:'09/12', t:'Estilos de luta', x:'Você agora escolhe o seu estilo no painel Seu lutador: Equilibrado (o de sempre), Veloz (vença o Rafael: +12% de velocidade, −10% de dano) e Defensivo (vença o Rui: −15% de dano recebido, −10% de dano). O estilo muda o seu kimono, aparece no HUD e na tela de confronto — e vale na luta, no treino e nos modos.'}
     ];
-    var NEWS_LATEST=31;
+    var NEWS_LATEST=32;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1160,6 +1163,7 @@
         var s=JSON.parse(localStorage.getItem(SAVE_KEY));
         if(s&&s.v===1&&s.beaten&&Object.prototype.toString.call(s.learned)==='[object Array]')
           return {v:1, beaten:s.beaten, learned:s.learned, equipped:s.equipped||null,
+            estilo:(typeof s.estilo==='string'&&s.estilo)?s.estilo:'equilibrado',
             vitorias:(typeof s.vitorias==='number')?s.vitorias:Object.keys(s.beaten||{}).length,
             derrotas:(typeof s.derrotas==='number')?s.derrotas:0,
             historico:migrarHistorico(s),
@@ -1182,7 +1186,7 @@
               ?{titulos:Math.max(0,(typeof s.torneio.titulos==='number')?s.torneio.titulos:0),finais:Math.max(0,(typeof s.torneio.finais==='number')?s.torneio.finais:0),melhor:Math.max(0,Math.min(3,(typeof s.torneio.melhor==='number')?s.torneio.melhor:0))}
               :{titulos:0,finais:0,melhor:0}};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0}, torneio:{titulos:0,finais:0,melhor:0}};
+      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0}, torneio:{titulos:0,finais:0,melhor:0}};
     }
     var save=loadSave();
     function storeSave(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
@@ -1222,6 +1226,47 @@
       {nome:'Defesa', valor:function(a){ return '−'+a.def+'% de dano'; }, desc:'Todo golpe que entra em você dói menos.'},
       {nome:'Energia especial', valor:function(a){ return '+'+a.ene+'% de carga'; }, desc:'Seus golpes enchem o especial mais rápido.'}
     ];
+    /* ================= ESTILOS DE LUTA (NOVA ERA — C) ================= */
+    var ESTILOS={
+      equilibrado:{ nome:'Equilibrado', cor:'#e8d9ba', gi:0xf2ede2, vel:1, dmg:1, tomado:1,
+        efeito:'Vel. e dano normais',
+        desc:'O estilo do seu dojo: sem fraqueza, sem truque. Velocidade e dano normais.',
+        unlock:null, trava:'' },
+      veloz:{ nome:'Veloz', cor:'#7fb2ff', gi:0xcfe4f5, vel:1.12, dmg:0.9, tomado:1,
+        efeito:'+12% de velocidade · −10% de dano',
+        desc:'A escola da Cobra: +12% de velocidade, mas os seus golpes tiram 10% menos dano. Rápido demais para acertar.',
+        unlock:'rafael', trava:'Vença o Rafael para aprender' },
+      defensivo:{ nome:'Defensivo', cor:'#e8b64d', gi:0xf5e6c8, vel:1, dmg:0.9, tomado:0.85,
+        efeito:'−15% de dano recebido · −10% de dano',
+        desc:'A escola do Trovão: você recebe 15% menos dano, mas os seus golpes tiram 10% menos. A tempestade não te derruba.',
+        unlock:'rui', trava:'Vença o Rui para aprender' }
+    };
+    var ESTILOS_ORDEM=['equilibrado','veloz','defensivo'];
+    function estiloJogador(){
+      var e=ESTILOS[save.estilo];
+      return e?e:ESTILOS.equilibrado;
+    }
+    function estiloDesbloqueado(id){
+      var e=ESTILOS[id];
+      if(!e)return false;
+      if(!e.unlock)return true;
+      return !!(save.beaten&&save.beaten[e.unlock]);
+    }
+    function equiparEstilo(id){
+      if(!ESTILOS[id])return;
+      if(!estiloDesbloqueado(id))return;
+      if(save.estilo===id)return;
+      save.estilo=id;
+      storeSave();
+      aplicarEstilo();
+      renderFighter();
+    }
+    function aplicarEstilo(){
+      var e=estiloJogador();
+      if(player&&player.giM)player.giM.color.setHex(e.gi);
+      var ps=document.getElementById('playerStyle');
+      if(ps){ ps.textContent='Estilo '+e.nome; ps.style.color=e.cor; }
+    }
     function renderFighter(){
       var list=document.getElementById('fighterList'); if(!list)return;
       list.innerHTML='';
@@ -1246,6 +1291,33 @@
       recD.textContent=lutas+(lutas===1?' luta':' lutas')+' · '+vits+(vits===1?' vitória':' vitórias')+' · '+ders+(ders===1?' derrota':' derrotas')+' · '+aprov+'% de aproveitamento';
       rec.appendChild(recT); rec.appendChild(recD);
       list.appendChild(rec);
+      var atualId=ESTILOS[save.estilo]?save.estilo:'equilibrado';
+      var atual=estiloJogador();
+      var stWrap=document.createElement('div');
+      var stT=document.createElement('div');
+      stT.className='moves-title';
+      stT.style.marginTop='14px';
+      stT.textContent='Estilo de luta — toque para equipar';
+      stWrap.appendChild(stT);
+      var stList=document.createElement('div');
+      stList.className='moves-list';
+      ESTILOS_ORDEM.forEach(function(id){
+        var e=ESTILOS[id];
+        var eq=id===atualId, un=estiloDesbloqueado(id);
+        var chip=document.createElement('button');
+        chip.type='button';
+        chip.className='move-chip'+(eq?' equipped':(!un?' locked':''));
+        chip.innerHTML='<b>'+e.nome+'</b><span class="move-seal">'+(eq?('Em uso · '+e.efeito):(un?e.efeito:e.trava))+'</span>';
+        if(!un){ chip.disabled=true; }
+        else chip.addEventListener('click',function(){ equiparEstilo(id); });
+        stList.appendChild(chip);
+      });
+      stWrap.appendChild(stList);
+      var stDesc=document.createElement('p');
+      stDesc.className='style-desc';
+      stDesc.textContent=atual.desc;
+      stWrap.appendChild(stDesc);
+      list.appendChild(stWrap);
       ATRIBUTOS.forEach(function(at){
         var row=document.createElement('div');
         row.className='attr-row';
@@ -1267,7 +1339,7 @@
       });
     }
     function openFighter(){ renderFighter(); document.getElementById('startCard').classList.add('hidden'); document.getElementById('fighterCard').classList.remove('hidden'); }
-    function closeFighter(){ document.getElementById('fighterCard').classList.add('hidden'); document.getElementById('startCard').classList.remove('hidden'); }
+    function closeFighter(){ document.getElementById('fighterCard').classList.add('hidden'); document.getElementById('startCard').classList.remove('hidden'); renderMenu(); }
     function aplicarFaixaJogador(){
       var f=faixaDe(save.vitorias||0);
       if(player&&player.beltM)player.beltM.color.setHex(f.hex);
@@ -1333,6 +1405,7 @@
       var fbadge=document.getElementById('fighterBadge'); if(fbadge)fbadge.textContent='NV. '+nivelDe(save.xp||0);
       var f=faixaDe(save.vitorias||0);
       aplicarFaixaJogador();
+      aplicarEstilo();
       var bl=document.getElementById('beltLine');
       if(bl){
         var nomeCor=f.name.replace('Faixa ','').toLowerCase();
@@ -1342,6 +1415,7 @@
           var falta=prox.wins-save.vitorias;
           btxt+=' — falta '+falta+(falta===1?' vitória':' vitórias')+' para a '+prox.name.replace('Faixa ','').toLowerCase();
         }else btxt+=' — faixa máxima!';
+        btxt+=' · estilo '+estiloJogador().nome.toLowerCase();
         bl.innerHTML=btxt;
       }
       var sl=document.getElementById('streakLine');
@@ -1504,6 +1578,7 @@
       document.getElementById('vsPlayerBelt').textContent=f.name;
       document.getElementById('vsPlayerWins').textContent=save.vitorias+(save.vitorias===1?' vitória':' vitórias');
       document.getElementById('vsPlayerLevel').textContent='Nv. '+nivelDe(save.xp||0);
+      document.getElementById('vsPlayerStyle').textContent='Estilo '+estiloJogador().nome;
       document.getElementById('vsRivalName').textContent=R.name+(R.nick?' "'+R.nick+'"':'');
       document.getElementById('vsRivalInfo').textContent=R.beltName+' · '+R.dojo;
       document.getElementById('vsRivalHist').textContent=textoConfronto(id);
@@ -2079,10 +2154,11 @@
         if(desdeBlock>=0&&desdeBlock<=PERFECT_WINDOW)perfect=true;
       }
       var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
+      if(att===player)dmg=Math.round(dmg*estiloJogador().dmg);
       if(!second&&att===player&&kind!=='punch'&&Math.random()<atrJogador().crit/100){ dmg=Math.round(dmg*1.5); crit=true; }
       if(perfect)dmg=0;
       else if(blocked)dmg=(G.mode==='deftrain'&&def===player)?0:Math.max(1,Math.round(dmg*.18));
-      if(def===player&&!perfect&&dmg>0)dmg=Math.max(blocked?1:0,Math.round(dmg*(1-atrJogador().def/100)));
+      if(def===player&&!perfect&&dmg>0)dmg=Math.max(blocked?1:0,Math.round(dmg*(1-atrJogador().def/100)*estiloJogador().tomado));
       // treino de defesa: golpe no jogador conta bloqueio ou falha
       if(G.mode==='deftrain'&&def===player){
         if(blocked){ defTrain.bloq++; defTrain.seq++; if(defTrain.seq>defTrain.bestSeq)defTrain.bestSeq=defTrain.seq; }
@@ -2131,6 +2207,7 @@
     function applyBagHit(att,kind,second){
       var a=ATK[kind];
       var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
+      dmg=Math.round(dmg*estiloJogador().dmg);
       if(!second&&kind!=='punch'&&Math.random()<atrJogador().crit/100){ dmg=Math.round(dmg*1.5); crit=true; }
       burst(bag.x,1.45,bag.z, crit?0xff8a4d:0xffdf8a, kind==='punch'?8:13, kind==='punch'?.8:1.2);
       SFX.hit(kind!=='punch');
@@ -2467,7 +2544,8 @@
           if(!player.blockHeld)player.blockStart=-1;
           player.movingFlag=false;
           if(player.state==='idle'&&!player.blockHeld&&(Math.abs(kx)>.12||Math.abs(kz)>.12)){
-            player.x+=kx*atrJogador().vel*dt; player.z+=kz*atrJogador().vel*dt; player.movingFlag=true;
+            var velJ=atrJogador().vel*estiloJogador().vel;
+            player.x+=kx*velJ*dt; player.z+=kz*velJ*dt; player.movingFlag=true;
           }
           // knockback decay
           [player,enemy].forEach(function(f){
