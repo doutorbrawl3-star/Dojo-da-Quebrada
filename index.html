@@ -203,6 +203,7 @@
       .card h1 em{color:var(--gold);font-style:italic;}
       .card .sub{margin:6px 0 0;font-size:14px;line-height:1.45;color:#e8d9ba;}
       #beltLine{color:var(--gold);font-size:13px;margin:10px 0 0;line-height:1.45;} #beltLine b{color:#fff;}
+      #streakLine{color:#ff9a3d;font-size:13px;margin:6px 0 0;line-height:1.45;}
       .versus{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0 4px;}
       .versus .who{flex:1;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 6px;}
       .versus .who b{display:block;font-size:15px;}
@@ -333,11 +334,12 @@
         <h1>Dojo da <em>Quebrada</em></h1>
         <p class="sub">O Diego, do dojo rival, invadiu seu tatame pra tirar onda. Mostra quem manda aqui — e se vencer, você aprende o golpe dele.</p>
         <p id="beltLine"></p>
+        <p id="streakLine"></p>
         <div id="rivalList"></div>
         <button class="bigbtn ghost" id="btnTrain" type="button">Treinar no saco</button>
         <button class="bigbtn ghost" id="btnTrainDef" type="button">Treino de defesa</button>
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
-        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/8</span></button>
+        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/9</span></button>
         <p id="trainRecord"></p>
         <p id="defRecord"></p>
         <div class="learned" id="trainMedalBox" style="display:none"><div class="lk">Medalha conquistada</div><b id="trainMedalNames"></b></div>
@@ -396,6 +398,7 @@
           <div><b id="stDano">0</b><span>Dano causado</span></div>
           <div><b id="stPrec">0%</b><span>Precisão</span></div>
           <div><b id="stBloq">0</b><span>Bloqueios</span></div>
+          <div><b id="stStreak">0</b><span>Sequência</span></div>
         </div>
         <button class="bigbtn" id="btnAgain" type="button">Jogar de novo</button>
         <button class="bigbtn ghost" id="btnTrainEnd" type="button" style="display:none">Treinar no saco</button>
@@ -797,9 +800,10 @@
     {c:12,d:'09/12',t:'Você não some mais na borda',x:'Em retrato a câmera agora segue os dois lutadores até a borda do tatame e afasta o bastante para os dois caberem no quadro — antes o jogador sumia da tela encostado na borda.'},
     {c:13,d:'09/12',t:'Pausa na luta',x:'Botão de pausa no topo da luta (ou Esc/P no teclado): continuar, recomeçar ou sair da luta sem perder o progresso. No treino também funciona.'},
     {c:14,d:'09/12',t:'Treino de defesa',x:'Botão Treino de defesa no menu: o rival ataca por 30 segundos e você pontua bloqueando — cada bloqueio soma 1, a sequência conta os bloqueios seguidos e a vida só cai quando o golpe entra. O recorde fica salvo e aparece no menu.'},
-    {c:15,d:'09/12',t:'Estatísticas do fim de luta',x:'A tela de fim de luta agora mostra o dano causado, a precisão dos seus golpes e quantos bloqueios você fez — para ver o que melhorar na próxima luta.'}
+    {c:15,d:'09/12',t:'Estatísticas do fim de luta',x:'A tela de fim de luta agora mostra o dano causado, a precisão dos seus golpes e quantos bloqueios você fez — para ver o que melhorar na próxima luta.'},
+    {c:16,d:'09/12',t:'Sequência de vitórias',x:'Vencer em sequência agora vale: cada vitória seguida soma 1 na sequência, que aparece no menu e na tela de fim de luta — perder zera tudo. Vença 3 seguidas e ganhe a medalha Embalado.'}
     ];
-    var NEWS_LATEST=15;
+    var NEWS_LATEST=16;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -816,7 +820,8 @@
       {id:'saco100', t:'Saco de pancadas', x:'Acerte 100 golpes no saco de treino.'},
       {id:'dano500', t:'Punho pesado', x:'Some 500 de dano no saco de treino.'},
       {id:'faixapreta', t:'Faixa preta', x:'Alcance a faixa preta: 6 vitórias.'},
-      {id:'dez', t:'Dez vitórias', x:'Some 10 vitórias no dojo.'}
+      {id:'dez', t:'Dez vitórias', x:'Some 10 vitórias no dojo.'},
+      {id:'streak3', t:'Embalado', x:'Vença 3 lutas seguidas, sem perder nenhuma.'}
     ];
     function medalhaCumprida(m,ctx){
       ctx=ctx||{};
@@ -829,11 +834,12 @@
         case 'dano500': return save.treino.dano>=500;
         case 'faixapreta': return save.vitorias>=6;
         case 'dez': return save.vitorias>=10;
+        case 'streak3': return (save.streak||0)>=3;
       }
       return false;
     }
     function medalhasCount(){ var n=0; MEDALHAS.forEach(function(m){ if(save.medalhas&&save.medalhas[m.id])n++; }); return n; }
-    function updateMedalBadge(){ var b=document.getElementById('medalBadge'); if(b)b.textContent=medalhasCount()+'/8'; }
+    function updateMedalBadge(){ var b=document.getElementById('medalBadge'); if(b)b.textContent=medalhasCount()+'/9'; }
     function checarMedalhas(ctx){
       var novas=[];
       MEDALHAS.forEach(function(m){
@@ -866,6 +872,7 @@
         if(s&&s.v===1&&s.beaten&&Object.prototype.toString.call(s.learned)==='[object Array]')
           return {v:1, beaten:s.beaten, learned:s.learned, equipped:s.equipped||null,
             vitorias:(typeof s.vitorias==='number')?s.vitorias:Object.keys(s.beaten||{}).length,
+            streak:(typeof s.streak==='number')?s.streak:0,
             medalhas:(s.medalhas&&typeof s.medalhas==='object')?s.medalhas:{},
             melhorCombo:(typeof s.melhorCombo==='number')?s.melhorCombo:0,
             dicas:(s.dicas&&typeof s.dicas==='object')?s.dicas:{},
@@ -876,7 +883,7 @@
               ?{melhor:s.defesa.melhor||0,melhorSeq:s.defesa.melhorSeq||0,sessoes:s.defesa.sessoes||0}
               :{melhor:0,melhorSeq:0,sessoes:0}};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, vitorias:0, medalhas:{}, melhorCombo:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}};
+      return {v:1, beaten:{}, learned:[], equipped:null, vitorias:0, streak:0, medalhas:{}, melhorCombo:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}};
     }
     var save=loadSave();
     function storeSave(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
@@ -950,6 +957,15 @@
           btxt+=' — falta '+falta+(falta===1?' vitória':' vitórias')+' para a '+prox.name.replace('Faixa ','').toLowerCase();
         }else btxt+=' — faixa máxima!';
         bl.innerHTML=btxt;
+      }
+      var sl=document.getElementById('streakLine');
+      if(sl){
+        if((save.streak||0)>=1){
+          sl.textContent='🔥 Sequência: '+save.streak+(save.streak===1?' vitória seguida':' vitórias seguidas');
+          sl.style.display='block';
+        }else{
+          sl.style.display='none';
+        }
       }
       ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause'].forEach(function(bid){
         var bb=document.getElementById(bid); if(bb)bb.style.background=f.css;
@@ -1250,6 +1266,7 @@
           var firstWin=!save.beaten[G.rival];
           var faixaAntes=faixaDe(save.vitorias||0);
           save.vitorias=(save.vitorias||0)+1;
+          save.streak=(save.streak||0)+1;
           var faixaDepois=faixaDe(save.vitorias);
           t.textContent='Vitória!'; t.className='win';
           if(firstWin){
@@ -1277,6 +1294,7 @@
           }else lb.style.display='none';
           if(!save.dicas||typeof save.dicas!=='object')save.dicas={};
           save.dicas[R.id]=(typeof save.dicas[R.id]==='number'?save.dicas[R.id]:0)+1;
+          save.streak=0;
           storeSave();
           document.getElementById('tipText').textContent=R.tips[(save.dicas[R.id]-1)%R.tips.length];
           tb.style.display='block';
@@ -1298,6 +1316,7 @@
         document.getElementById('stDano').textContent=fightStats.dano;
         document.getElementById('stPrec').textContent=(fightStats.golpes>0?Math.round(fightStats.acertos/fightStats.golpes*100):0)+'%';
         document.getElementById('stBloq').textContent=fightStats.bloqueios;
+        document.getElementById('stStreak').textContent=save.streak||0;
         document.getElementById('endCard').classList.remove('hidden');
       },1500);
     }
