@@ -423,7 +423,7 @@
         <p id="trophyLine"></p>
         <p id="dojoLine"></p>
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
-        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/12</span></button>
+        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/14</span></button>
         <button class="bigbtn ghost" id="btnCareer" type="button">Carreira<span class="news-badge" id="careerBadge">CAP. 1</span></button>
         <button class="bigbtn ghost" id="btnFighter" type="button">Seu lutador<span class="news-badge" id="fighterBadge">NV. 1</span></button>
         <p id="trainRecord"></p>
@@ -734,14 +734,16 @@
       trofeus.push({chave:chave,nome:nome,pecas:pecas});
     }
     trophy('diego','Diego',-1.5,.9);
-    trophy('rafael','Rafael',-.75,.9);
-    trophy('rui','Rui',0,1.25);
-    trophy('torneio','Torneio',.75,.9);
+    trophy('rafael','Rafael',-.9,.9);
+    trophy('rui','Rui',-.3,1.25);
+    trophy('dandara','Dandara',.3,.9);
+    trophy('torneio','Torneio',.9,.9);
     trophy('sobrevivencia','Sobrevivência',1.5,.9);
     function trofeuGanho(chave){
       if(chave==='diego')return !!save.beaten.diego;
       if(chave==='rafael')return !!save.beaten.rafael;
       if(chave==='rui')return !!save.beaten.rui;
+      if(chave==='dandara')return !!save.beaten.dandara;
       if(chave==='torneio')return !!save.torneio&&(save.torneio.titulos||0)>=1;
       if(chave==='sobrevivencia')return !!((save.sobrevivencia&&save.sobrevivencia.melhorOnda>=3)||(save.medalhas&&save.medalhas.sobrevivente));
       return false;
@@ -760,10 +762,10 @@
     function textoTrofeus(){
       var n=trofeusGanhos();
       if(n===0)return '🏆 Troféus do dojo: a prateleira está vazia — vença um mestre para ganhar o primeiro.';
-      if(n>=5)return '🏆 Troféus do dojo: 5/5 — prateleira completa! Você é uma lenda da quebrada.';
+      if(n>=6)return '🏆 Troféus do dojo: 6/6 — prateleira completa! Você é uma lenda da quebrada.';
       var faltam=[];
       trofeus.forEach(function(t){ if(!trofeuGanho(t.chave))faltam.push(t.nome); });
-      return '🏆 Troféus do dojo: '+n+'/5 — faltam: '+faltam.join(', ');
+      return '🏆 Troféus do dojo: '+n+'/6 — faltam: '+faltam.join(', ');
     }
     // faixas coloridas penduradas
     [0x2b4c9b,0xb3312a,0x2e7d32,0xe8b64c,0x20242c].forEach(function(c,i){
@@ -925,6 +927,8 @@
         var longHair=new THREE.Mesh(new THREE.BoxGeometry(.3,.34,.07),hairM); longHair.position.set(0,.02,-.17); longHair.castShadow=true; headG.add(longHair);
       }else if(opt.hairStyle==='mestre'){
         var beard=new THREE.Mesh(new THREE.BoxGeometry(.18,.12,.04),hairM); beard.position.set(0,-.03,.15); headG.add(beard);
+      }else if(opt.hairStyle==='coque'){
+        var bun=new THREE.Mesh(new THREE.SphereGeometry(.1,12,10),hairM); bun.position.set(0,.36,-.12); bun.castShadow=true; headG.add(bun);
       }
       var band=new THREE.Mesh(new THREE.TorusGeometry(.2,.028,8,20),beltM);
       band.rotation.x=Math.PI/2; band.position.y=.24; headG.add(band);
@@ -1041,7 +1045,23 @@
         theme:{bg:0x0b0d1a, hemiSky:0xb9c8ff, hemiGround:0x14101e, key:0xd6e0ff, rim:0x8a7bff, lamp:0xffc44d,
           lantern:0xffb52e, shoji:0x9db4ff, wall:0x4a3a5e, beam:0x241a33, darkWood:0x2e2140,
           woodTint:0xcfc8e0, tatamiTint:0xffffff, edge:0x3d2a6e, dust:0xc9b8ff,
-          banners:[['TROVÃO','#4b2e83'],['RAIO','#b8860b']]} }
+          banners:[['TROVÃO','#4b2e83'],['RAIO','#b8860b']]} },
+      dandara:{ id:'dandara', name:'Dandara', nick:'Fênix', beltName:'Faixa preta e dourada', beltCss:'#9a7b1e',
+        dojo:'Dojo da Fênix', hp:160, special:'fenix', move:'fenix', needs:'rui',
+        taunt:'A fênix não cai, garoto. Ela renasce — e queima quem ficou no caminho.',
+        taunts:['A fênix não cai, garoto. Ela renasce — e queima quem ficou no caminho.','Você apagou o trovão, mas a fênix é fogo. Fogo não se apaga com soco.','Duas vezes no chão e eu levantei duas vezes. A terceira é você quem cai.','O morro inteiro fala do seu nome. A fênix veio para calar o morro.','No auge, a fênix não tem sombra. Mostre-me se você é mesmo a lenda — ou só a faísca.'],
+        skin:0x7a4a28, gi:0x7a1f1f, giDark:0x4a1212, belt:0x9a7b1e, hair:0x1a0d08, hairStyle:'coque', bodyScale:[0.95,1.06,0.95],
+        ai:{speed:3.0, atkMin:.38, atkMax:.9, specChance:.40, blockChance:.032, specMin:4, specMax:6},
+        tips:[
+          'As Asas da Fênix são dois chutes giratórios: o segundo vem girando — afaste-se depois do primeiro ou segure a DEFESA até o fim.',
+          'A Dandara é a mais rápida da quebrada: não persiga, espere ela girar e revide no fim do giro.',
+          'Treine no saco antes da revanche: dois chutes seguidos pedem combo, e combo enche o especial.',
+          'Bloqueio perfeito no segundo chute da fênix: ela fica aberta e o seu especial enche +15.'
+        ],
+        theme:{bg:0x1a0d12, hemiSky:0xffb27a, hemiGround:0x241016, key:0xffc07a, rim:0xff6a3c, lamp:0xffc44d,
+          lantern:0xff7a2e, shoji:0xff9a5c, wall:0x6b3a2a, beam:0x33150e, darkWood:0x3d1c10,
+          woodTint:0xe8c8b0, tatamiTint:0xffffff, edge:0x8a2e1f, dust:0xffb27a,
+          banners:[['FÊNIX','#a32a12'],['RENASCER','#7a3b12']]} }
     };
     var MOVES={
       spin:{ label:'GIRATÓRIO', name:'Chute Giratório', art:'o',
@@ -1049,7 +1069,9 @@
       cobra:{ label:'COBRA', name:'Mordida da Cobra', art:'a',
         desc:'Dois socos rápidos em sequência com avanço — a mordida da cobra do Rafael, agora no seu punho. Aperte ESPECIAL com a barra cheia e acerte os dois golpes.' },
       rajada:{ label:'RAJADA', name:'Rajada do Trovão', art:'a',
-        desc:'Três golpes em sequência com avanço — soco, soco e o chute final do trovão. Aperte ESPECIAL com a barra cheia e acerte os três.' }
+        desc:'Três golpes em sequência com avanço — soco, soco e o chute final do trovão. Aperte ESPECIAL com a barra cheia e acerte os três.' },
+      fenix:{ label:'FÊNIX', name:'Asas da Fênix', art:'a',
+        desc:'Dois chutes giratórios em sequência — a rasteira e a meia-lua da capoeira da Dandara. Aperte ESPECIAL com a barra cheia e acerte os dois.' }
     };
     var FAIXAS=[
       {wins:0, name:'Faixa azul', css:'#2b4c9b', hex:0x2b4c9b},
@@ -1096,9 +1118,10 @@
     {c:31, d:'09/12', t:'A rivalidade tem voz', x:'Cada mestre agora provoca de um jeito diferente a cada revanche: a provocação dele muda com o nível — o Diego, o Rafael e o Trovão lembram das lutas passadas e prometem a próxima. A provocação atual também aparece no cartão do rival no menu.'},
     {c:32, d:'09/12', t:'Estilos de luta', x:'Você agora escolhe o seu estilo no painel Seu lutador: Equilibrado (o de sempre), Veloz (vença o Rafael: +12% de velocidade, −10% de dano) e Defensivo (vença o Rui: −15% de dano recebido, −10% de dano). O estilo muda o seu kimono, aparece no HUD e na tela de confronto — e vale na luta, no treino e nos modos.'},
     {c:33, d:'09/12', t:'Treino de combos', x:'Novo treino no menu: o saco mostra uma sequência de socos e chutes para você repetir na ordem — cada sequência completa fica mais longa, até 6 golpes, e vale +5 XP. Golpe errado ou tempo zerado recomeça a sequência. Recorde salvo e medalha Mestre dos combos para quem fechar a sequência de 6.'},
-    {c:34, d:'09/12', t:'Seu dojo se reconstrói', x:'O dojo agora acompanha as suas vitórias: ele começa falido, com uma lanterna só acesa, e a cada mestre vencido a obra anda — vence o Diego e acende outra lanterna e sobe a placa com o emblema do dojo na parede; vence o Rafael e as três lanternas acendem, com um cantinho de treino novo no fundo; vence o Rui e o dojo fica renovado, com moldura dourada na placa e as lanternas brilhando no máximo. O menu mostra o nível do seu dojo e o próximo passo da obra.'}
+    {c:34, d:'09/12', t:'Seu dojo se reconstrói', x:'O dojo agora acompanha as suas vitórias: ele começa falido, com uma lanterna só acesa, e a cada mestre vencido a obra anda — vence o Diego e acende outra lanterna e sobe a placa com o emblema do dojo na parede; vence o Rafael e as três lanternas acendem, com um cantinho de treino novo no fundo; vence o Rui e o dojo fica renovado, com moldura dourada na placa e as lanternas brilhando no máximo. O menu mostra o nível do seu dojo e o próximo passo da obra.'},
+    {c:35, d:'09/12', t:'Dandara "Fênix" chegou', x:'Quarta rival no Dojo da Fênix: vença o Rui para desafiá-la e aprenda as Asas da Fênix — dois chutes giratórios de capoeira. Novo troféu no dojo e nova medalha Além da lenda para quem vencer os quatro mestres.'}
     ];
-    var NEWS_LATEST=34;
+    var NEWS_LATEST=35;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1120,7 +1143,8 @@
       {id:'muralha', t:'Muralha', x:'Faça 3 bloqueios perfeitos numa luta.'},
       {id:'lenda', t:'Lenda da quebrada', x:'Vença os três mestres da quebrada.'},
       {id:'sobrevivente', t:'Sobrevivente da quebrada', x:'Vença os 3 mestres em sequência no Modo Sobrevivência.'},
-      {id:'combos', t:'Mestre dos combos', x:'Complete uma sequência de 6 golpes no treino de combos.'}
+      {id:'combos', t:'Mestre dos combos', x:'Complete uma sequência de 6 golpes no treino de combos.'},
+      {id:'alemdalenda', t:'Além da lenda', x:'Vença os quatro mestres da quebrada.'}
     ];
     function medalhaCumprida(m,ctx){
       ctx=ctx||{};
@@ -1138,6 +1162,7 @@
         case 'lenda': return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui);
         case 'sobrevivente': return !!ctx.survivedAll;
         case 'combos': return !!ctx.combo6||(save.combos&&save.combos.melhorSeq>=6);
+        case 'alemdalenda': return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui&&save.beaten.dandara);
       }
       return false;
     }
@@ -1293,7 +1318,7 @@
               ?{titulos:Math.max(0,(typeof s.torneio.titulos==='number')?s.torneio.titulos:0),finais:Math.max(0,(typeof s.torneio.finais==='number')?s.torneio.finais:0),melhor:Math.max(0,Math.min(3,(typeof s.torneio.melhor==='number')?s.torneio.melhor:0))}
               :{titulos:0,finais:0,melhor:0}};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0}, torneio:{titulos:0,finais:0,melhor:0}};
+      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0}, torneio:{titulos:0,finais:0,melhor:0}};
     }
     var save=loadSave();
     function storeSave(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
@@ -1641,7 +1666,8 @@
       special:{dmg:22,range:1.75,dur:.62, hitAt:.55, kb:1.7, meter:0,  name:'especial'},
       spin:   {dmg:20,range:1.8, dur:.66, hitAt:.5,  kb:1.6, meter:0,  name:'giratório'},
       cobra:  {dmg:9, dmg2:9, range:1.8, dur:.60, hitAt:.35, hitAt2:.62, kb:1.0, meter:0, name:'cobra'},
-      rajada: {dmg:8, dmg2:8, dmg3:10, range:1.8, dur:.72, hitAt:.30, hitAt2:.55, hitAt3:.80, kb:1.0, meter:0, name:'rajada'}
+      rajada: {dmg:8, dmg2:8, dmg3:10, range:1.8, dur:.72, hitAt:.30, hitAt2:.55, hitAt3:.80, kb:1.0, meter:0, name:'rajada'},
+      fenix:  {dmg:12, dmg2:14, range:1.8, dur:.68, hitAt:.38, hitAt2:.68, kb:1.3, meter:0, name:'fênix'}
     };
 
     var hudEl=document.getElementById('hud'), ctrlEl=document.getElementById('controls');
@@ -2382,7 +2408,7 @@
     function startAttack(f,kind){
       if(f.state==='attack'||f.state==='hit'||f.state==='ko')return false;
       var a=ATK[kind]; if(!a)return false;
-      if(f===player&&(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada')&&f.meter<100)return false;
+      if(f===player&&(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix')&&f.meter<100)return false;
       f.state='attack'; f.stateT=0; f.atk=kind; f.atkHitDone=false; f.atkHit2Done=false; f.atkHit3Done=false;
       if(f===player&&G.mode==='fight')fightStats.golpes++;
       if(kind==='punch')SFX.swing();
@@ -2658,6 +2684,20 @@
           f.body.rotation.y=(-.35*rje1+.28*rjr1+.35*rje2-.28*rjr2)*f.faceVisual;
           f.body.rotation.x=.1*rjr3-.14*rje3;
           f.body.position.y=.97+.1*rje3;
+          f.x+=f.face*2.1*dt;
+        }else if(f.atk==='fenix'){ // asas da fênix: rasteira baixa e meia-lua giratória
+          var fx1=curvaGolpe(p,.15,.42,0), fx2=curvaGolpe(p,.50,.72,.42);
+          var fxe1=Math.max(0,fx1), fxr1=Math.max(0,-fx1), fxe2=Math.max(0,fx2), fxr2=Math.max(0,-fx2);
+          // rasteira: o corpo abaixa e a perna esquerda varre baixa
+          f.legL.hip.rotation.x=.22-1.5*fxe1+.9*fxr1; f.legL.kn.rotation.x=.28+.15*fxe1;
+          f.legR.hip.rotation.x=-.3+.4*fxe1; f.legR.kn.rotation.x=.42-.2*fxe1;
+          // meia-lua: meio giro do corpo com a perna direita alta
+          f.legR.hip.rotation.x+=-1.6*fxe2+.5*fxr2; f.legR.kn.rotation.x+=-.1*fxe2;
+          f.body.rotation.y=fxe2*Math.PI*f.faceVisual;
+          f.armR.sh.rotation.x=-.7-.9*fxe1-.6*fxe2; f.armL.sh.rotation.x=-.7+.5*fxe1-.6*fxe2;
+          f.armR.el.rotation.x=-.9; f.armL.el.rotation.x=-1.05;
+          f.body.position.y=.97-.14*fxe1+.06*fxe2;
+          f.body.rotation.x=.12*fxe1-.1*fxe2;
           f.x+=f.face*2.1*dt;
         }else if(f.atk==='spin'){ // chute giratório
           var spin=p*Math.PI*2;
