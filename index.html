@@ -130,6 +130,8 @@
       #btnPlace{width:100%;position:relative;}
       #teamLine{color:var(--gold);font-size:12px;margin-top:10px;}
       #famaLine{color:var(--gold);font-size:12px;margin-top:6px;}
+      #dinheiroLine{color:var(--gold);font-size:12px;margin-top:6px;}
+      #mesLine{color:var(--gold);font-size:12px;margin-top:6px;}
       #lugarLine{color:var(--gold);font-size:12px;margin-top:10px;}
       .place-item{text-align:left;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:11px 13px;margin-top:10px;}
       .place-item.chosen{border-color:var(--gold);background:rgba(232,182,76,.12);}
@@ -448,6 +450,8 @@
         <button class="bigbtn ghost" id="btnTeam" type="button">Candidatos ao dojo<span class="news-badge hidden" id="teamBadge">1 novo</span></button>
         <p id="teamLine"></p>
         <p id="famaLine"></p>
+        <p id="dinheiroLine"></p>
+        <p id="mesLine"></p>
         <button class="bigbtn ghost" id="btnPlace" type="button">Lugar do dojo</button>
         <p id="lugarLine"></p>
         <p id="trainRecord"></p>
@@ -472,6 +476,8 @@
           <div><b>Sobrevivência</b> — vença os 4 mestres em sequência; +30 de vida entre as ondas</div>
           <div><b>Torneio</b> — chaveamento com os 3 mestres: semifinal, final e o título de campeão</div>
           <div><b>Candidatos</b> — vença lutas e gente da quebrada vai querer entrar no seu dojo: aceite ou recuse cada um</div>
+          <div><b>Dinheiro</b> — vitória em luta normal paga R$100; cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias) e o aluguel do dojo é R$400</div>
+          <div><b>Lugar do dojo</b> — escolha onde fica o seu dojo: a loja, o quintal ou o parque; o lugar aparece na arena</div>
           <div><b>Instalar</b> — no celular, adicione à tela inicial no menu do navegador e jogue até sem internet</div>
         </div>
         <p id="movesLine"></p>
@@ -561,7 +567,7 @@
     <div class="overlay hidden" id="fighterCard"><div class="card"><div class="belt" id="beltBarFighter"></div><h1>Seu <em>lutador</em></h1><p class="sub">Lute e treine para ganhar XP. Cada nível deixa você mais forte — de verdade, dentro da luta.</p><div id="fighterList"></div><button class="bigbtn ghost" id="btnFighterBack" type="button">Voltar</button></div></div>
 
     <!-- Sua equipe -->
-    <div class="overlay hidden" id="teamCard"><div class="card"><div class="belt" id="beltBarTeam"></div><h1>Sua <em>equipe</em></h1><p class="sub">Gente da quebrada quer entrar no seu dojo — vença lutas e mais candidatos aparecem. Avalie a força, a velocidade, a defesa e a técnica de cada um e aceite ou recuse. A equipe não tem teto — aceite quantos quiser. Quando o campeonato chegar, o time leva só 6 e você escolhe quem vai. Quanto maior a fama do dojo, mais candidatos aparecem por vitória — a partir de Famoso, cada vitória traz 2.</p><div id="teamList"></div><button class="bigbtn ghost" id="btnTeamBack" type="button">Voltar</button></div></div>
+    <div class="overlay hidden" id="teamCard"><div class="card"><div class="belt" id="beltBarTeam"></div><h1>Sua <em>equipe</em></h1><p class="sub">Gente da quebrada quer entrar no seu dojo — vença lutas e mais candidatos aparecem. Avalie a força, a velocidade, a defesa e a técnica de cada um e aceite ou recuse. A equipe não tem teto — aceite quantos quiser. Quando o campeonato chegar, o time leva só 6 e você escolhe quem vai. Quanto maior a fama do dojo, mais candidatos aparecem por vitória — a partir de Famoso, cada vitória traz 2. Cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias em luta normal) e o aluguel do dojo é R$400 por mês; a vitória em luta normal paga R$100 de prêmio e o título do Torneio da Quebrada vale R$300.</p><div id="teamList"></div><button class="bigbtn ghost" id="btnTeamBack" type="button">Voltar</button></div></div>
 
     <!-- Lugar do dojo -->
     <div class="overlay hidden" id="placeCard"><div class="card"><div class="belt" id="beltBarPlace"></div><h1>O lugar do <em>seu dojo</em></h1><p class="sub">Os outros dojos já ocupam os lugares deles no Vale — o seu fica no lugar que sobrou. Escolha onde ele fica; dá pra trocar quando quiser.</p><div id="placeList"></div><button class="bigbtn ghost" id="btnPlaceBack" type="button">Voltar</button></div></div>
@@ -1266,9 +1272,10 @@
     {c:40, d:'09/12', t:'Candidatos ao dojo', x:'Gente da quebrada agora quer entrar no seu dojo: vença uma luta e um candidato aparece no menu — avalie a força, a velocidade, a defesa e a técnica dele e aceite ou recuse. Quem você recusa pode desistir de lutar ou entrar para outro dojo. A equipe não tem teto — aceite quantos quiser.'},
     {c:41, d:'09/12', t:'O lugar do seu dojo', x:'Você agora escolhe onde fica o seu dojo: a lojinha vazia no shopping da quebrada, o quintal de casa ou o parque — os outros dojos já ocupam os lugares deles no Vale, o seu fica no que sobrou. O lugar escolhido aparece no menu e na arena, e dá pra trocar quando quiser.'},
     {c:42, d:'09/12', t:'Equipe sem teto', x:'A equipe do dojo não tem mais teto de 6 alunos: dá para aceitar quantos candidatos quiser — o 6 é só o time do campeonato, e você escolhe quem vai quando ele chegar. Quem já tinha 6 alunos volta a receber candidatos.'},
-    {c:43, d:'09/12', t:'A fama do dojo', x:'O dojo agora tem fama, calculada do que você já conquistou: cada vitória em luta normal vale 1 ponto, cada título do Torneio da Quebrada vale 3 e limpar o Modo Sobrevivência vale 2 — quem já jogava entra com os pontos que já tinha. São 5 níveis: Desconhecido (0 pontos), Conhecido na quebrada (3), Respeitado (6), Famoso (10) e Lenda da quebrada (15), e o menu mostra o seu nível e quanto falta para o próximo. A fama tem efeito de verdade: a partir de Famoso, cada vitória traz 2 candidatos ao dojo de uma vez.'}
+    {c:43, d:'09/12', t:'A fama do dojo', x:'O dojo agora tem fama, calculada do que você já conquistou: cada vitória em luta normal vale 1 ponto, cada título do Torneio da Quebrada vale 3 e limpar o Modo Sobrevivência vale 2 — quem já jogava entra com os pontos que já tinha. São 5 níveis: Desconhecido (0 pontos), Conhecido na quebrada (3), Respeitado (6), Famoso (10) e Lenda da quebrada (15), e o menu mostra o seu nível e quanto falta para o próximo. A fama tem efeito de verdade: a partir de Famoso, cada vitória traz 2 candidatos ao dojo de uma vez.'},
+    {c:44, d:'09/12', t:'Mensalidade e aluguel', x:'O dojo agora tem caixa: vitória em luta normal paga R$100 de prêmio e o título do Torneio da Quebrada vale R$300. Cada aluno da equipe paga R$50 de mensalidade por mês — o mês vira a cada 5 vitórias em luta normal — e quando o mês vira, o aluguel do dojo de R$400 é cobrado. Se a grana não cobrir o aluguel, o que falta vira dívida, aparece no menu como aluguel atrasado e é cobrado primeiro no mês seguinte. O menu mostra o seu dinheiro e quantas vitórias faltam para virar o mês.'}
     ];
-    var NEWS_LATEST=43;
+    var NEWS_LATEST=44;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1474,9 +1481,12 @@
             // equipe do dojo (ciclo 40): saves antigos migram com a equipe vazia
             equipe:migrarEquipe(s),
             // lugar do dojo (ciclo 41): saves antigos migram sem lugar ('')
-            lugar:(typeof s.lugar==='string')?s.lugar:''};
+            lugar:(typeof s.lugar==='string')?s.lugar:'',
+            // dinheiro do dojo (ciclo 44): saves antigos migram com 0
+            dinheiro:(typeof s.dinheiro==='number')?s.dinheiro:0,
+            divida:(typeof s.divida==='number')?s.divida:0};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:''};
+      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0};
     }
     var save=loadSave();
     function storeSave(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
@@ -1738,6 +1748,56 @@
       if(idx>=FAMA_NIVEIS.length-1)return '⭐ Fama do dojo: Lenda da quebrada — a quebrada inteira conhece o seu dojo!';
       var falta=FAMA_NIVEIS[idx+1].pontos-pontosFama();
       return '⭐ Fama do dojo: '+FAMA_NIVEIS[idx].nome+' — '+(falta===1?'falta 1 ponto':'faltam '+falta+' pontos')+' para '+FAMA_NIVEIS[idx+1].nome;
+    }
+    /* ================= DINHEIRO DO DOJO (ciclo 44) ================= */
+    // Quinta fatia do "montar o dojo e a equipe": o caixa do dojo.
+    // Vitória em luta normal paga R$100 de prêmio; cada aluno paga R$50
+    // de mensalidade por mês; o mês vira a cada 5 vitórias em luta normal
+    // (progresso derivado de save.vitorias % 5, sem campo novo) e o
+    // aluguel de R$400 é cobrado na virada. Se a grana não cobrir o
+    // aluguel + a dívida antiga, paga o que tem e o resto vira dívida,
+    // cobrada primeiro no mês seguinte. O título do Torneio vale R$300.
+    var PREMIO_LUTA=100, MENSALIDADE_ALUNO=50, ALUGUEL_MES=400, PREMIO_TORNEIO=300, VITORIAS_POR_MES=5;
+    function formataReais(n){
+      n=Math.round(n||0);
+      return 'R$ '+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+    }
+    function textoDinheiro(){
+      var t='💰 Dinheiro: '+formataReais(save.dinheiro||0);
+      if((save.divida||0)>0)t+=' · ⚠️ Aluguel atrasado: '+formataReais(save.divida);
+      return t;
+    }
+    function textoMes(){
+      var noMes=(save.vitorias||0)%VITORIAS_POR_MES;
+      var faltam=VITORIAS_POR_MES-noMes;
+      return '📅 Mês do dojo: '+noMes+'/5 vitórias — '+(faltam===1?'falta 1 vitória':'faltam '+faltam+' vitórias')+' para virar o mês';
+    }
+    // Chamado na vitória em luta normal, DEPOIS de save.vitorias somar:
+    // paga o prêmio e, se a vitória virou o mês, cobra mensalidade e
+    // aluguel. Devolve o texto para anunciar no fim da luta.
+    function processarPremioLuta(){
+      save.dinheiro=(save.dinheiro||0)+PREMIO_LUTA;
+      var txt=' Prêmio da luta: +'+formataReais(PREMIO_LUTA)+'.';
+      if((save.vitorias||0)%VITORIAS_POR_MES!==0)return txt;
+      var alunos=(save.equipe&&save.equipe.alunos)?save.equipe.alunos.length:0;
+      var mensalidade=alunos*MENSALIDADE_ALUNO;
+      save.dinheiro+=mensalidade;
+      var dividaAntiga=save.divida||0;
+      var devido=ALUGUEL_MES+dividaAntiga;
+      var pago=Math.min(save.dinheiro,devido);
+      save.dinheiro-=pago;
+      var faltou=devido-pago;
+      save.divida=faltou;
+      txt+=' Virou o mês! ';
+      if(alunos>0)txt+='Mensalidade: +'+formataReais(mensalidade)+' ('+alunos+(alunos===1?' aluno':' alunos')+') · ';
+      else txt+='Nenhum aluno ainda — sem mensalidade. ';
+      txt+='Aluguel: −'+formataReais(pago);
+      if(faltou>0)txt+=' de '+formataReais(devido)+' devidos';
+      if(dividaAntiga>0)txt+=' ('+formataReais(ALUGUEL_MES)+' de aluguel + '+formataReais(dividaAntiga)+' da dívida atrasada)';
+      if(faltou>0)txt+='. Faltaram '+formataReais(faltou)+' para o aluguel — a dívida fica para o próximo mês.';
+      else txt+='.';
+      txt+=' Saldo: '+formataReais(save.dinheiro)+'.';
+      return txt;
     }
     function gerarCandidato(){
       if(!save.equipe)save.equipe={alunos:[],candidatos:[],recusados:0,ultimoDestino:''};
@@ -2095,6 +2155,14 @@
       if(fline){
         fline.textContent=textoFama();
       }
+      var dline=document.getElementById('dinheiroLine');
+      if(dline){
+        dline.textContent=textoDinheiro();
+      }
+      var mline=document.getElementById('mesLine');
+      if(mline){
+        mline.textContent=textoMes();
+      }
       updateTeamBadge();
       atualizarTrofeus();
       atualizarDojo();
@@ -2386,7 +2454,7 @@
       var trofeusAntesT=trofeusGanhos();
       var chegouFinal=tourn.etapa==='final';
       if(!save.torneio||typeof save.torneio!=='object')save.torneio={titulos:0,finais:0,melhor:0};
-      if(champion)save.torneio.titulos++;
+      if(champion){ save.torneio.titulos++; save.dinheiro=(save.dinheiro||0)+PREMIO_TORNEIO; }
       if(chegouFinal)save.torneio.finais++;
       var novoMelhor=champion?3:(chegouFinal?2:1);
       if(novoMelhor>(save.torneio.melhor||0))save.torneio.melhor=novoMelhor;
@@ -2402,7 +2470,7 @@
       var rivalNome=R?R.name:'';
       if(champion){
         t.textContent='Campeão do Torneio!'; t.className='win';
-        x.textContent='Você venceu o Torneio da Quebrada — semifinal contra o Diego e final contra o '+rivalNome+'. O título é seu: '+save.torneio.titulos+(save.torneio.titulos===1?' título':' títulos')+' no registro.';
+        x.textContent='Você venceu o Torneio da Quebrada — semifinal contra o Diego e final contra o '+rivalNome+'. O título é seu: '+save.torneio.titulos+(save.torneio.titulos===1?' título':' títulos')+' no registro. Prêmio do título: +'+formataReais(PREMIO_TORNEIO)+'.';
       }else{
         t.textContent='Fim do torneio'; t.className='lose';
         x.textContent='Você caiu na '+(chegouFinal?'final':'semifinal')+' contra o '+rivalNome+'. O chaveamento continua lá — tenta de novo.';
@@ -2780,6 +2848,7 @@
           var faixaAntes=faixaDe(save.vitorias||0);
           var famaAntes=indiceFama();
           save.vitorias=(save.vitorias||0)+1;
+          var textoGrana=processarPremioLuta();
           save.streak=(save.streak||0)+1;
           registrarConfronto(G.rival,true);
           var faixaDepois=faixaDe(save.vitorias);
@@ -2804,6 +2873,7 @@
           if(nivelDojo()>nivelDojoAntes)x.textContent+=' Seu dojo subiu de nível: '+NIVEIS_DOJO[nivelDojo()].nome+'!';
           if(revNvAtual>=5)x.textContent+=' Ele já está no auge: Nv. 5.';
           else x.textContent+=' Ele volta ainda mais forte na próxima: Nv. '+(revNvAtual+1)+'.';
+          x.textContent+=textoGrana;
           document.getElementById('learnedName').textContent=mv.name;
           document.getElementById('learnedDesc').textContent=mv.desc;
           lb.style.display='block';
