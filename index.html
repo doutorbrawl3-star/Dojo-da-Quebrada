@@ -52,6 +52,12 @@
       }
       #timer b{display:block;font-size:22px;line-height:1;font-variant-numeric:tabular-nums;color:#fff;}
       #timer span{font-size:9px;letter-spacing:.2em;color:var(--gold2);}
+      #btnPause{
+        flex:0 0 auto;pointer-events:auto;cursor:pointer;width:40px;height:40px;
+        background:rgba(0,0,0,.55);border:1px solid var(--gold);color:var(--txt);
+        border-radius:8px;font-family:inherit;font-weight:900;font-size:15px;
+      }
+      #pauseCard .bigbtn{display:block;width:100%;}
       /* ---------- treino ---------- */
       #hud.train .fighter-tag.right{display:none;}
       #trainStats{
@@ -286,6 +292,7 @@
           <div class="hpwrap"><div class="hpfill p" id="hpP"></div></div>
         </div>
         <div id="timer"><b id="timeNum">99</b><span id="timeLabel">TEMPO</span></div>
+        <button id="btnPause" type="button" title="Pausar (Esc)">II</button>
         <div class="fighter-tag right">
           <div class="fname"><span id="enemyName">Diego</span> <small id="enemyBelt">Faixa vermelha</small></div>
           <div class="hpwrap"><div class="hpfill e" id="hpE"></div></div>
@@ -383,6 +390,9 @@
         <button class="bigbtn ghost" id="btnMenu" type="button">Escolher rival</button>
       </div>
     </div>
+
+    <!-- Pausa -->
+    <div class="overlay hidden" id="pauseCard"><div class="card"><div class="belt" id="beltBarPause"></div><h1>Pausa</h1><p class="sub" id="pauseInfo"></p><button class="bigbtn" id="btnResume" type="button">Continuar</button><button class="bigbtn ghost" id="btnRestartPause" type="button">Recomeçar luta</button><button class="bigbtn ghost" id="btnQuitPause" type="button">Sair da luta</button></div></div>
 
     <!-- Novidades -->
     <div class="overlay hidden" id="newsCard"><div class="card"><div class="belt" id="beltBarNews"></div><h1>O que mudou <em>no dojo</em></h1><p class="sub">Cada melhoria do jogo, ciclo a ciclo — a mais recente primeiro.</p><div id="newsList"></div><button class="bigbtn ghost" id="btnNewsBack" type="button">Voltar</button></div></div>
@@ -772,9 +782,10 @@
     {c:9,d:'09/12',t:'Medalhas do dojo',x:'Oito conquistas para perseguir: primeira vitória, caçador de mestres, combo de 8, vencer quase intacto, treino no saco e a faixa preta. O painel Medalhas mostra as suas.'},
     {c:10,d:'09/12',t:'Tela de confronto antes da luta',x:'Antes de cada luta, a tela VS mostra você contra o rival, a provocação dele e o golpe em jogo: vença para aprender o golpe dele. Enter ou Espaço também começam a luta.'},
     {c:11,d:'09/12',t:'Medalha do treino na hora',x:'Ao sair do saco, as medalhas conquistadas no treino aparecem numa caixa dourada no menu — antes elas só apareciam dentro do painel Medalhas.'},
-    {c:12,d:'09/12',t:'Você não some mais na borda',x:'Em retrato a câmera agora segue os dois lutadores até a borda do tatame e afasta o bastante para os dois caberem no quadro — antes o jogador sumia da tela encostado na borda.'}
+    {c:12,d:'09/12',t:'Você não some mais na borda',x:'Em retrato a câmera agora segue os dois lutadores até a borda do tatame e afasta o bastante para os dois caberem no quadro — antes o jogador sumia da tela encostado na borda.'},
+    {c:13,d:'09/12',t:'Pausa na luta',x:'Botão de pausa no topo da luta (ou Esc/P no teclado): continuar, recomeçar ou sair da luta sem perder o progresso. No treino também funciona.'}
     ];
-    var NEWS_LATEST=12;
+    var NEWS_LATEST=13;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -922,7 +933,7 @@
         }else btxt+=' — faixa máxima!';
         bl.innerHTML=btxt;
       }
-      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs'].forEach(function(bid){
+      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause'].forEach(function(bid){
         var bb=document.getElementById(bid); if(bb)bb.style.background=f.css;
       });
       var bm=document.getElementById('beltBarMedals'); if(bm)bm.style.background=f.css;
@@ -974,7 +985,7 @@
       updateMedalBadge();
     }
 
-    var G={ mode:'menu', time:99, elapsed:0, rival:'diego', hitstop:0, shake:0, roundOver:false, koSlow:0 };
+    var G={ mode:'menu', time:99, elapsed:0, rival:'diego', hitstop:0, shake:0, roundOver:false, koSlow:0, paused:false };
     var ATK={
       punch:  {dmg:6, range:1.3, dur:.30, hitAt:.45, kb:.5, meter:9,  name:'soco'},
       kick:   {dmg:11,range:1.62,dur:.46, hitAt:.5,  kb:.9, meter:13, name:'chute'},
@@ -992,6 +1003,7 @@
     var comboEl=document.getElementById('combo'), comboNum=document.getElementById('comboNum');
     var announceEl=document.getElementById('announce');
     var btnSpecial=document.getElementById('btnSpecial');
+    var btnPause=document.getElementById('btnPause');
     var enemyName=document.getElementById('enemyName'), enemyBelt=document.getElementById('enemyBelt');
 
     function announce(txt){
@@ -1103,6 +1115,51 @@
           tmb.style.display='none';
         }
       }
+    }
+    /* ================= PAUSA ================= */
+    function openPause(){
+      if(G.mode!=='fight'&&G.mode!=='train')return;
+      if(G.paused)return;
+      input.block=false; joyVec.x=0; joyVec.y=0; joyId=null;
+      knob.style.transform='translate(-50%,-50%)';
+      G.paused=true;
+      var info=document.getElementById('pauseInfo');
+      var rb=document.getElementById('btnRestartPause'), qb=document.getElementById('btnQuitPause');
+      if(G.mode==='train'){
+        var em=Math.floor(G.elapsed/60), es=Math.floor(G.elapsed%60);
+        info.textContent='Treino no saco · '+em+':'+(es<10?'0':'')+es;
+        rb.textContent='Recomeçar treino'; qb.textContent='Sair do treino';
+      }else{
+        var R=RIVALS[G.rival];
+        info.textContent=(R.name+(R.nick?' "'+R.nick+'"':''))+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
+        rb.textContent='Recomeçar luta'; qb.textContent='Sair da luta';
+      }
+      document.getElementById('pauseCard').classList.remove('hidden');
+    }
+    function closePause(){
+      if(!G.paused)return;
+      G.paused=false;
+      document.getElementById('pauseCard').classList.add('hidden');
+    }
+    function restartFromPause(){
+      if(!G.paused)return;
+      document.getElementById('pauseCard').classList.add('hidden');
+      G.paused=false;
+      if(G.mode==='train'){ startTraining(); return; }
+      G.mode='menu'; startFight();
+    }
+    function quitFromPause(){
+      if(!G.paused)return;
+      document.getElementById('pauseCard').classList.add('hidden');
+      G.paused=false;
+      if(G.mode==='train'){ endTraining(); return; }
+      document.getElementById('endCard').classList.add('hidden');
+      hudEl.classList.remove('on'); ctrlEl.classList.remove('on');
+      document.getElementById('startCard').classList.remove('hidden');
+      G.mode='menu';
+      resetPositions();
+      player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+      renderMenu();
     }
     function endFight(playerWon){
       if(G.roundOver)return; G.roundOver=true; G.mode='over';
@@ -1238,6 +1295,7 @@
     var keys={};
     window.addEventListener('keydown',function(e){
       keys[e.code]=true;
+      if(e.code==='Escape'||e.code==='KeyP'){ if(G.mode==='fight'||G.mode==='train'){ if(G.paused)closePause(); else openPause(); } e.preventDefault(); return; }
       if(G.mode==='versus'&&(e.code==='Enter'||e.code==='Space')){ var ae=document.activeElement; if(ae&&ae.tagName==='BUTTON')return; startFight(); e.preventDefault(); return; }
       if(G.mode==='fight'||G.mode==='train'){
         if(e.code==='KeyJ')tryPunch();
@@ -1269,13 +1327,13 @@
       el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); el.addEventListener('pointerleave',end);
       el.addEventListener('contextmenu',function(e){e.preventDefault();});
     }
-    function tryPunch(){ if(G.mode==='fight'||G.mode==='train')startAttack(player,'punch'); }
-    function tryKick(){ if(G.mode==='fight'||G.mode==='train')startAttack(player,'kick'); }
-    function trySpecial(){ if(G.mode==='fight'||G.mode==='train')startAttack(player, save.equipped||'special'); }
+    function tryPunch(){ if(G.paused)return; if(G.mode==='fight'||G.mode==='train')startAttack(player,'punch'); }
+    function tryKick(){ if(G.paused)return; if(G.mode==='fight'||G.mode==='train')startAttack(player,'kick'); }
+    function trySpecial(){ if(G.paused)return; if(G.mode==='fight'||G.mode==='train')startAttack(player, save.equipped||'special'); }
     bindBtn('btnPunch',tryPunch);
     bindBtn('btnKick',tryKick);
     bindBtn('btnSpecial',trySpecial);
-    bindBtn('btnBlock',function(){ input.block=true; },function(){ input.block=false; });
+    bindBtn('btnBlock',function(){ if(!G.paused)input.block=true; },function(){ input.block=false; });
     document.getElementById('btnAgain').addEventListener('click',startFight);
     document.getElementById('btnVsFight').addEventListener('click',startFight);
     document.getElementById('btnVsBack').addEventListener('click',closeVersus);
@@ -1286,6 +1344,10 @@
     document.getElementById('btnMedals').addEventListener('click',openMedals);
     document.getElementById('btnMedalsBack').addEventListener('click',closeMedals);
     document.getElementById('btnExitTrain').addEventListener('click',endTraining);
+    document.getElementById('btnPause').addEventListener('click',openPause);
+    document.getElementById('btnResume').addEventListener('click',closePause);
+    document.getElementById('btnRestartPause').addEventListener('click',restartFromPause);
+    document.getElementById('btnQuitPause').addEventListener('click',quitFromPause);
     document.getElementById('btnMenu').addEventListener('click',function(){
       document.getElementById('endCard').classList.add('hidden');
       document.getElementById('startCard').classList.remove('hidden');
@@ -1425,6 +1487,7 @@
 
     /* ================= HUD ================= */
     function updateHUD(){
+      if(btnPause)btnPause.style.display=(G.mode==='fight'||G.mode==='train')?'':'none';
       hpP.style.width=Math.max(0,player.hp/player.maxHp*100)+'%';
       hpE.style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+'%';
       hpP.classList.toggle('low',player.hp<=player.maxHp*.25);
@@ -1463,6 +1526,7 @@
       requestAnimationFrame(step);
       var rawDt=Math.min(clock.getDelta(),.05);
       var t=clock.elapsedTime;
+      if(G.paused){ try{ renderer.render(scene,camera); }catch(err){ showErr(err.message); } return; }
       try{
         var dt=rawDt;
         if(G.hitstop>0){ G.hitstop-=rawDt; dt=rawDt*.12; }
