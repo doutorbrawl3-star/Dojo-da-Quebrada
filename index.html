@@ -313,6 +313,7 @@
       .rival-card .rival-info b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
       .rival-card .rival-info span{font-size:11px;color:var(--gold2);letter-spacing:.06em;text-transform:uppercase;}
       .rival-card .rival-info span.rival-hist{display:block;font-size:11px;color:#cbbd97;letter-spacing:.02em;text-transform:none;margin-top:2px;}
+      .rival-card .rival-info span.rival-rev{display:block;font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.02em;text-transform:none;margin-top:2px;}
       .rival-card .rival-seal{
         flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
         color:#2e1c02;background:linear-gradient(180deg,#ffc44d,#d9930d);border-radius:6px;padding:7px 11px;
@@ -437,7 +438,7 @@
         <div class="versus">
           <div class="who"><b>Você</b><span id="vsPlayerBelt">Faixa azul</span><span class="wins" id="vsPlayerWins">0 vitórias</span><span class="wins" id="vsPlayerLevel">Nv. 1</span></div>
           <div class="vs">VS</div>
-          <div class="who"><b id="vsRivalName">Diego</b><span id="vsRivalInfo">Faixa vermelha · Dojo Rival</span><span class="wins" id="vsRivalHist">Sem confrontos ainda</span></div>
+          <div class="who"><b id="vsRivalName">Diego</b><span id="vsRivalInfo">Faixa vermelha · Dojo Rival</span><span class="wins" id="vsRivalHist">Sem confrontos ainda</span><span class="wins" id="vsRevanche" style="display:none;color:var(--gold);font-weight:700"></span></div>
         </div>
         <p id="vsTaunt"><span class="tq" id="vsTauntWho">Diego provoca:</span><span id="vsTauntText"></span></p>
         <p id="vsStake"></p>
@@ -985,9 +986,10 @@
     {c:26, d:'09/12', t:'Registro da carreira', x:'O painel Seu lutador agora mostra o seu registro de verdade: lutas, vitórias, derrotas e aproveitamento. Cada derrota conta — a carreira não escondia mais o placar, e a sobrevivência não entra na conta (lá vale o recorde da corrida, não a luta).'},
     {c:27, d:'09/12', t:'Histórico contra cada mestre', x:'Cada rival agora mostra o seu placar contra você — vitórias e derrotas — no cartão do menu e na tela de confronto: vença o Diego 2 vezes e perca 1 e fica registrado "Confrontos: 2V · 1D". A sobrevivência não entra na conta.'},
     {c:28,d:'09/12',t:'Torneio da Quebrada',x:'Novo modo no menu (desbloqueia ao vencer o Diego): o Torneio da Quebrada é um chaveamento com os 3 mestres — semifinal contra o Diego, a outra semifinal entre Rafael e Rui, e a final contra o vencedor. Vença o torneio e o título fica guardado no seu registro. As lutas do torneio não contam vitória, sequência nem ensinam golpe — os golpes continuam sendo aprendidos nas lutas normais.'},
-    {c:29, d:'09/12', t:'Troféus no dojo', x:'A prateleira da parede do dojo agora guarda as suas conquistas: um troféu por cada mestre vencido (Diego, Rafael e Rui), um pelo título do Torneio da Quebrada e um por limpar as 3 ondas da Sobrevivência. O troféu que falta aparece apagado na prateleira — e a linha no menu diz quantos faltam. Vença uma luta e volte ao menu para ver o ouro acender.'}
+    {c:29, d:'09/12', t:'Troféus no dojo', x:'A prateleira da parede do dojo agora guarda as suas conquistas: um troféu por cada mestre vencido (Diego, Rafael e Rui), um pelo título do Torneio da Quebrada e um por limpar as 3 ondas da Sobrevivência. O troféu que falta aparece apagado na prateleira — e a linha no menu diz quantos faltam. Vença uma luta e volte ao menu para ver o ouro acender.'},
+    {c:30, d:'09/12', t:'Rivais que voltam mais fortes', x:'Venceu um mestre? Na revanche ele volta mais forte: cada vitória contra ele soma +15 de vida e +5% de velocidade, até o Nv. 5 — e vencer a revanche vale +25 XP por nível. O cartão do rival, a tela VS e o HUD mostram o nível da revanche.'}
     ];
-    var NEWS_LATEST=29;
+    var NEWS_LATEST=30;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1183,6 +1185,11 @@
     function hist(id){ var h=save.historico&&save.historico[id]; return (h&&typeof h.v==='number'&&typeof h.d==='number')?h:{v:0,d:0}; }
     function registrarConfronto(id,venceu){ if(!save.historico||typeof save.historico!=='object')save.historico={}; var h=hist(id); if(venceu)h.v++; else h.d++; save.historico[id]=h; }
     function textoConfronto(id){ var h=hist(id); if(h.v===0&&h.d===0)return 'Sem confrontos ainda'; return 'Confrontos: '+h.v+'V · '+h.d+'D'; }
+    /* ================= REVANCHE: RIVAIS QUE VOLTAM MAIS FORTES (NOVA ERA — B) ================= */
+    var revNvAtual=1;
+    function nivelRevanche(id){ return Math.min(5, 1 + hist(id).v); }
+    function hpRevanche(id){ return RIVALS[id].hp + 15*(nivelRevanche(id)-1); }
+    function textoRevanche(id){ return 'Revanche Nv. '+nivelRevanche(id)+' · '+hpRevanche(id)+' de vida, mais rápido'; }
     var TOURN_MELHOR=['—','Semifinalista','Finalista','Campeão do Torneio'];
     function melhorTorneioTxt(){ var m=(save.torneio&&typeof save.torneio.melhor==='number')?save.torneio.melhor:0; return TOURN_MELHOR[m]||'—'; }
     function textoTorneio(){ if(!save.torneio||((save.torneio.titulos||0)===0&&(save.torneio.finais||0)===0))return ''; return 'Torneio: '+save.torneio.titulos+(save.torneio.titulos===1?' título':' títulos')+' · '+save.torneio.finais+(save.torneio.finais===1?' final':' finais')+' · melhor: '+melhorTorneioTxt(); }
@@ -1355,7 +1362,7 @@
         card.innerHTML='<span class="rival-belt" style="background:'+R.beltCss+'"></span>'+
           '<span class="rival-info"><b>'+R.name+(R.nick?' "'+R.nick+'"':'')+'</b><span>'+
           (locked?('Vença o '+RIVALS[R.needs].name+' primeiro'):(R.beltName+' · '+R.dojo))+'</span>'+
-          (locked?'':'<span class="rival-hist">'+textoConfronto(id)+'</span>')+'</span>'+
+          (locked?'':'<span class="rival-hist">'+textoConfronto(id)+'</span>'+(nivelRevanche(id)>1?'<span class="rival-rev">'+textoRevanche(id)+'</span>':''))+'</span>'+
           '<span class="rival-seal">'+(locked?'Bloqueado':(beaten?'Vencido':'Lutar'))+'</span>';
         if(locked){ card.disabled=true; }
         else card.addEventListener('click',function(){ openVersus(id); });
@@ -1494,6 +1501,8 @@
       document.getElementById('vsRivalName').textContent=R.name+(R.nick?' "'+R.nick+'"':'');
       document.getElementById('vsRivalInfo').textContent=R.beltName+' · '+R.dojo;
       document.getElementById('vsRivalHist').textContent=textoConfronto(id);
+      var vsRev=document.getElementById('vsRevanche');
+      if(vsRev){ if(nivelRevanche(id)>1){ vsRev.textContent=textoRevanche(id); vsRev.style.display='block'; } else vsRev.style.display='none'; }
       document.getElementById('vsTauntWho').textContent=R.name+' provoca:';
       document.getElementById('vsTauntText').textContent='“'+R.taunt+'”';
       var stake=document.getElementById('vsStake');
@@ -1518,6 +1527,12 @@
       if(G.mode==='fight')return;
       audio();
       resetPositions();
+      // revanche: na luta normal o rival escala com as vitórias contra ele (+15 de vida e +5% de velocidade por nível, até o Nv. 5)
+      revNvAtual=nivelRevanche(G.rival);
+      var RR=RIVALS[G.rival];
+      enemy.maxHp=RR.hp+15*(revNvAtual-1);
+      enemy.hp=enemy.maxHp;
+      enemyName.textContent=RR.name+(RR.nick?' "'+RR.nick+'"':'')+(revNvAtual>1?' · Nv. '+revNvAtual:'');
       fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
       G.mode='fight';
       bagPivot.visible=false;
@@ -1541,6 +1556,7 @@
     }
     function startSurvWave(){
       audio();
+      revNvAtual=1;
       var R=RIVALS[surv.ordem[surv.wave-1]];
       setRival(R.id);
       fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
@@ -1668,6 +1684,7 @@
       var rivalId=tourn.etapa==='semi'?'diego':tourn.semi2;
       if(!rivalId)return;
       audio();
+      revNvAtual=1;
       setRival(rivalId);
       resetPositions();
       fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
@@ -1800,6 +1817,10 @@
     var defTrain={bloq:0, falhas:0, seq:0, bestSeq:0};
     function startDefTraining(){
       audio();
+      revNvAtual=1;
+      var RD=RIVALS[G.rival];
+      enemy.maxHp=RD.hp;
+      enemyName.textContent=RD.name+(RD.nick?' "'+RD.nick+'"':'');
       resetPositions();
       G.mode='deftrain';
       G.time=30;
@@ -1963,6 +1984,8 @@
           storeSave();
           if(faixaDepois.wins>faixaAntes.wins)x.textContent+=' Nova faixa conquistada: '+faixaDepois.name+'!';
           if(trofeusGanhos()>trofeusAntes)x.textContent+=' Novo troféu no dojo!';
+          if(revNvAtual>=5)x.textContent+=' Ele já está no auge: Nv. 5.';
+          else x.textContent+=' Ele volta ainda mais forte na próxima: Nv. '+(revNvAtual+1)+'.';
           document.getElementById('learnedName').textContent=mv.name;
           document.getElementById('learnedDesc').textContent=mv.desc;
           lb.style.display='block';
@@ -2002,7 +2025,7 @@
           document.getElementById('chapterText').textContent=textoProximoCapitulo();
           cbox.style.display='block';
         }else cbox.style.display='none';
-        var subiu=ganharXP(playerWon?100:25);
+        var subiu=ganharXP(playerWon?100+25*(revNvAtual-1):25);
         aplicarFaixaJogador();
         var lbox=document.getElementById('levelBox');
         if(subiu>0){
@@ -2207,7 +2230,7 @@
       else if(d<.8){ mvx=-(player.x-f.x)/d*.6; mvz=-(player.z-f.z)/d*.6; }
       else if(f.aiThink<=0){ f.aiThink=.5+Math.random()*.7; f.userDataStrafe=(Math.random()-.5); }
       mvz+=(f.userDataStrafe||0)*.5;
-      var sp=A.speed;
+      var sp=A.speed*(1+.05*(revNvAtual-1));
       f.x+=mvx*sp*dt; f.z+=mvz*sp*dt;
       if(f.aiCd<=0&&d<1.85){
         var r=Math.random();
