@@ -180,6 +180,27 @@
       .stats div{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:7px 12px;min-width:86px;}
       .stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums;color:#fff;}
       .stats span{font-size:9.5px;letter-spacing:.16em;color:var(--gold2);text-transform:uppercase;}
+      /* ---------- seleção de rival ---------- */
+      #rivalList{display:flex;flex-direction:column;gap:8px;margin:16px 0 4px;}
+      .rival-card{
+        display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;width:100%;
+        background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);border-radius:10px;
+        padding:10px 12px;color:var(--txt);font-family:inherit;
+      }
+      .rival-card:active{transform:scale(.98);}
+      .rival-card .rival-belt{flex:0 0 auto;width:10px;align-self:stretch;border-radius:5px;border:1px solid rgba(255,255,255,.25);}
+      .rival-card .rival-info{flex:1;min-width:0;}
+      .rival-card .rival-info b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .rival-card .rival-info span{font-size:11px;color:var(--gold2);letter-spacing:.06em;text-transform:uppercase;}
+      .rival-card .rival-seal{
+        flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+        color:#2e1c02;background:linear-gradient(180deg,#ffc44d,#d9930d);border-radius:6px;padding:7px 11px;
+      }
+      .rival-card.beaten .rival-seal{background:rgba(126,211,33,.16);color:#aee97e;border:1px solid rgba(126,211,33,.55);}
+      .rival-card.locked{opacity:.55;cursor:default;}
+      .rival-card.locked:active{transform:none;}
+      .rival-card.locked .rival-seal{background:rgba(255,255,255,.1);color:#d8c9a6;border:1px solid rgba(255,255,255,.2);}
+      #movesLine{margin:12px auto 0;max-width:350px;font-size:12.5px;color:#d9c9a4;line-height:1.45;}
       #endTitle.win{color:var(--gold);}
       #endTitle.lose{color:#ff8a76;}
       #errbox{
@@ -202,7 +223,7 @@
         </div>
         <div id="timer"><b id="timeNum">99</b><span>TEMPO</span></div>
         <div class="fighter-tag right">
-          <div class="fname">Diego <small>Faixa vermelha</small></div>
+          <div class="fname"><span id="enemyName">Diego</span> <small id="enemyBelt">Faixa vermelha</small></div>
           <div class="hpwrap"><div class="hpfill e" id="hpE"></div></div>
         </div>
       </div>
@@ -232,11 +253,7 @@
         <div class="belt"></div>
         <h1>Dojo da <em>Quebrada</em></h1>
         <p class="sub">O Diego, do dojo rival, invadiu seu tatame pra tirar onda. Mostra quem manda aqui — e se vencer, você aprende o golpe dele.</p>
-        <div class="versus">
-          <div class="who"><b>VOCÊ</b><span>Faixa azul</span></div>
-          <div class="vs">VS</div>
-          <div class="who"><b>DIEGO</b><span>Faixa vermelha</span></div>
-        </div>
+        <div id="rivalList"></div>
         <div class="howto">
           <div><b>Joystick</b> — andar pelo tatame</div>
           <div><b>SOCO</b> — rápido, enche o especial</div>
@@ -245,7 +262,7 @@
           <div><b>ESP</b> — especial quando a barra encher</div>
           <div><b>Combo</b> — acerte sem parar pra somar hits</div>
         </div>
-        <button class="bigbtn" id="btnStart" type="button">Entrar no tatame</button>
+        <p id="movesLine"></p>
       </div>
     </div>
 
@@ -257,8 +274,8 @@
         <p class="sub" id="endText"></p>
         <div class="learned" id="learnedBox">
           <div class="lk">Golpe aprendido</div>
-          <b>Chute Giratório</b>
-          <p>O golpe assinatura do Diego agora é seu: na revanche, seu <b>ESPECIAL</b> vira o chute giratório — um giro completo com a perna esticada que varre o tatame.</p>
+          <b id="learnedName">Chute Giratório</b>
+          <p id="learnedDesc">O golpe assinatura do Diego agora é seu: na revanche, seu ESPECIAL vira o chute giratório — um giro completo com a perna esticada que varre o tatame.</p>
         </div>
         <div class="stats">
           <div><b id="stTime">0:00</b><span>Tempo</span></div>
@@ -266,6 +283,7 @@
           <div><b id="stHp">0%</b><span>Sua vida</span></div>
         </div>
         <button class="bigbtn" id="btnAgain" type="button">Jogar de novo</button>
+        <button class="bigbtn ghost" id="btnMenu" type="button">Escolher rival</button>
       </div>
     </div>
 
@@ -551,7 +569,7 @@
         root:root, body:body, headG:headG,
         armL:aL, armR:aR, legL:lL, legR:lR,
         x:0,z:0, face:1, hp:100, maxHp:100,
-        state:'idle', stateT:0, atk:null, atkHitDone:false,
+        state:'idle', stateT:0, atk:null, atkHitDone:false, atkHit2Done:false,
         vx:0, vz:0, meter:0, combo:0, comboT:0, maxCombo:0,
         blockHeld:false, flashT:0, koT:0, aiCd:0, aiThink:0, specCd:0
       };
@@ -573,12 +591,86 @@
     }
 
     /* ================= ESTADO DO JOGO ================= */
-    var G={ mode:'menu', time:99, elapsed:0, learned:false, hitstop:0, shake:0, roundOver:false };
+    /* ================= RIVAIS, GOLPES E SAVE ================= */
+    var RIVALS={
+      diego:{ id:'diego', name:'Diego', nick:null, beltName:'Faixa vermelha', beltCss:'#b3312a',
+        dojo:'Dojo Rival', hp:100, special:'spin', move:'spin', needs:null,
+        skin:0x8a5a34, gi:0x33383f, giDark:0x22252b, belt:0xb3312a, hair:0x0d0d0d,
+        ai:{speed:2.15, atkMin:.55, atkMax:1.3, specChance:.30, blockChance:.012, specMin:6, specMax:10} },
+      rafael:{ id:'rafael', name:'Rafael', nick:'Cobra', beltName:'Faixa marrom', beltCss:'#6b4423',
+        dojo:'Dojo do Morro', hp:120, special:'cobra', move:'cobra', needs:'diego',
+        skin:0xd9a066, gi:0x2e4d2a, giDark:0x1e3319, belt:0x6b4423, hair:0x1a1a1a,
+        ai:{speed:2.5, atkMin:.45, atkMax:1.05, specChance:.35, blockChance:.02, specMin:5, specMax:8} }
+    };
+    var MOVES={
+      spin:{ label:'GIRATÓRIO', name:'Chute Giratório',
+        desc:'O golpe assinatura do Diego agora é seu: na revanche, seu ESPECIAL vira o chute giratório — um giro completo com a perna esticada que varre o tatame.' },
+      cobra:{ label:'COBRA', name:'Mordida da Cobra',
+        desc:'Dois socos rápidos em sequência com avanço — a mordida da cobra do Rafael, agora no seu punho. Aperte ESPECIAL com a barra cheia e acerte os dois golpes.' }
+    };
+    var SAVE_KEY='dojoQuebradaSaveV1';
+    function loadSave(){
+      try{
+        var s=JSON.parse(localStorage.getItem(SAVE_KEY));
+        if(s&&s.v===1&&s.beaten&&Object.prototype.toString.call(s.learned)==='[object Array]')
+          return {v:1, beaten:s.beaten, learned:s.learned, equipped:s.equipped||null};
+      }catch(e){}
+      return {v:1, beaten:{}, learned:[], equipped:null};
+    }
+    var save=loadSave();
+    function storeSave(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
+    function hasMove(m){ return save.learned.indexOf(m)>=0; }
+    function learnMove(m){
+      if(!hasMove(m))save.learned.push(m);
+      save.equipped=m; storeSave(); updateSpecialBtn();
+    }
+    function updateSpecialBtn(){
+      btnSpecial.firstChild.textContent = save.equipped&&MOVES[save.equipped] ? MOVES[save.equipped].label : 'ESP';
+    }
+    function setRival(id){
+      var R=RIVALS[id]; if(!R)return;
+      G.rival=id;
+      scene.remove(enemy.root);
+      enemy=createFighter({skin:R.skin, gi:R.gi, giDark:R.giDark, belt:R.belt, hair:R.hair});
+      enemy.maxHp=R.hp; enemy.hp=R.hp;
+      enemyName.textContent=R.name+(R.nick?' "'+R.nick+'"':'');
+      enemyBelt.textContent=R.beltName;
+      resetPositions();
+    }
+    function renderMenu(){
+      var list=document.getElementById('rivalList'); list.innerHTML='';
+      Object.keys(RIVALS).forEach(function(id){
+        var R=RIVALS[id];
+        var locked=!!(R.needs&&!save.beaten[R.needs]);
+        var beaten=!!save.beaten[id];
+        var card=document.createElement('button');
+        card.type='button';
+        card.className='rival-card'+(locked?' locked':'')+(beaten?' beaten':'');
+        card.innerHTML='<span class="rival-belt" style="background:'+R.beltCss+'"></span>'+
+          '<span class="rival-info"><b>'+R.name+(R.nick?' "'+R.nick+'"':'')+'</b><span>'+
+          (locked?('Vença o '+RIVALS[R.needs].name+' primeiro'):(R.beltName+' · '+R.dojo))+'</span></span>'+
+          '<span class="rival-seal">'+(locked?'Bloqueado':(beaten?'Vencido':'Lutar'))+'</span>';
+        if(locked){ card.disabled=true; }
+        else card.addEventListener('click',function(){ setRival(id); startFight(); });
+        list.appendChild(card);
+      });
+      var ml=document.getElementById('movesLine');
+      if(save.learned.length){
+        ml.textContent='Seus golpes: '+save.learned.map(function(m){ return MOVES[m].name; }).join(' · ')+
+          ' — o ESPECIAL usa o último aprendido.';
+      }else{
+        ml.textContent='Você ainda não aprendeu nenhum golpe especial. Vença um mestre para aprender o dele.';
+      }
+      updateSpecialBtn();
+    }
+
+    var G={ mode:'menu', time:99, elapsed:0, rival:'diego', hitstop:0, shake:0, roundOver:false };
     var ATK={
       punch:  {dmg:6, range:1.3, dur:.30, hitAt:.45, kb:.5, meter:9,  name:'soco'},
       kick:   {dmg:11,range:1.62,dur:.46, hitAt:.5,  kb:.9, meter:13, name:'chute'},
       special:{dmg:22,range:1.75,dur:.62, hitAt:.55, kb:1.7, meter:0,  name:'especial'},
-      spin:   {dmg:20,range:1.8, dur:.66, hitAt:.5,  kb:1.6, meter:0,  name:'giratório'}
+      spin:   {dmg:20,range:1.8, dur:.66, hitAt:.5,  kb:1.6, meter:0,  name:'giratório'},
+      cobra:  {dmg:9, dmg2:9, range:1.8, dur:.60, hitAt:.35, hitAt2:.62, kb:1.0, meter:0, name:'cobra'}
     };
 
     var hudEl=document.getElementById('hud'), ctrlEl=document.getElementById('controls');
@@ -588,6 +680,7 @@
     var comboEl=document.getElementById('combo'), comboNum=document.getElementById('comboNum');
     var announceEl=document.getElementById('announce');
     var btnSpecial=document.getElementById('btnSpecial');
+    var enemyName=document.getElementById('enemyName'), enemyBelt=document.getElementById('enemyBelt');
 
     function announce(txt){
       announceEl.textContent=txt;
@@ -634,24 +727,39 @@
       setTimeout(function(){
         hudEl.classList.remove('on'); ctrlEl.classList.remove('on');
         var t=document.getElementById('endTitle'), x=document.getElementById('endText'), lb=document.getElementById('learnedBox');
+        var R=RIVALS[G.rival], mv=MOVES[R.move];
+        var btnAgain=document.getElementById('btnAgain');
         if(playerWon){
+          var firstWin=!save.beaten[G.rival];
           t.textContent='Vitória!'; t.className='win';
-          x.textContent = G.learned
-            ? 'De novo por cima do Diego! O chute giratório já é parte do seu jogo.'
-            : 'Você defendeu o dojo! O Diego caiu no tatame — e o golpe dele agora é seu.';
-          if(!G.learned){ G.learned=true; btnSpecial.firstChild.textContent='GIRATÓRIO'; }
+          if(firstWin){
+            save.beaten[G.rival]=true;
+            learnMove(R.move);
+            storeSave();
+            x.textContent='Você venceu o '+R.name+'! O golpe dele agora é seu.'+
+              (R.id==='diego'?' Novo rival desbloqueado: Rafael, o Cobra, do Dojo do Morro!':'');
+          }else{
+            x.textContent='De novo por cima do '+R.name+'! O golpe '+mv.name+' já é parte do seu jogo.';
+          }
+          document.getElementById('learnedName').textContent=mv.name;
+          document.getElementById('learnedDesc').textContent=mv.desc;
           lb.style.display='block';
-          document.getElementById('btnAgain').textContent='Revanche — testar o giratório';
+          btnAgain.textContent='Revanche — testar '+(R.move==='spin'?'o giratório':'a cobra');
+          renderMenu();
         }else{
           t.textContent='Derrota…'; t.className='lose';
-          x.textContent='O Diego levou essa. Levanta, sacode o kimono e tenta de novo — defesa na hora certa muda a luta.';
-          lb.style.display = G.learned?'block':'none';
-          document.getElementById('btnAgain').textContent='Jogar de novo';
+          x.textContent='O '+R.name+' levou essa. Levanta, sacode o kimono e tenta de novo — defesa na hora certa muda a luta.';
+          if(hasMove(R.move)){
+            document.getElementById('learnedName').textContent=mv.name;
+            document.getElementById('learnedDesc').textContent=mv.desc;
+            lb.style.display='block';
+          }else lb.style.display='none';
+          btnAgain.textContent='Jogar de novo';
         }
         var mm=Math.floor(G.elapsed/60), ss=Math.floor(G.elapsed%60);
         document.getElementById('stTime').textContent=mm+':'+(ss<10?'0':'')+ss;
         document.getElementById('stCombo').textContent=player.maxCombo;
-        document.getElementById('stHp').textContent=Math.max(0,Math.round(player.hp))+'%';
+        document.getElementById('stHp').textContent=Math.max(0,Math.round(player.hp/player.maxHp*100))+'%';
         document.getElementById('endCard').classList.remove('hidden');
       },1500);
     }
@@ -660,9 +768,8 @@
     function startAttack(f,kind){
       if(f.state==='attack'||f.state==='hit'||f.state==='ko')return false;
       var a=ATK[kind]; if(!a)return false;
-      if(kind==='special'&&f===player&&f.meter<100)return false;
-      if(kind==='spin'&&f===player&&f.meter<100)return false;
-      f.state='attack'; f.stateT=0; f.atk=kind; f.atkHitDone=false;
+      if(f===player&&(kind==='special'||kind==='spin'||kind==='cobra')&&f.meter<100)return false;
+      f.state='attack'; f.stateT=0; f.atk=kind; f.atkHitDone=false; f.atkHit2Done=false;
       if(kind==='punch')SFX.swing();
       else if(kind==='kick')SFX.swingBig();
       else { SFX.special(); if(f===player)f.meter=0; }
@@ -670,11 +777,11 @@
     }
     function dist(a,b){ var dx=a.x-b.x,dz=a.z-b.z; return Math.sqrt(dx*dx+dz*dz); }
 
-    function applyHit(att,def,kind){
+    function applyHit(att,def,kind,second){
       var a=ATK[kind];
       var blocked=def.blockHeld&&def.state!=='attack'&&def.state!=='hit';
-      var dmg=a.dmg, crit=false;
-      if(att===player&&kind!=='punch'&&Math.random()<.12){ dmg=Math.round(dmg*1.5); crit=true; }
+      var dmg=second?(a.dmg2||a.dmg):a.dmg, crit=false;
+      if(!second&&att===player&&kind!=='punch'&&Math.random()<.12){ dmg=Math.round(dmg*1.5); crit=true; }
       if(blocked)dmg=Math.max(1,Math.round(dmg*.18));
       def.hp=Math.max(0,def.hp-dmg);
       var dir=def.x>=att.x?1:-1;
@@ -734,35 +841,42 @@
     }
     function tryPunch(){ if(G.mode==='fight')startAttack(player,'punch'); }
     function tryKick(){ if(G.mode==='fight')startAttack(player,'kick'); }
-    function trySpecial(){ if(G.mode==='fight')startAttack(player, G.learned?'spin':'special'); }
+    function trySpecial(){ if(G.mode==='fight')startAttack(player, save.equipped||'special'); }
     bindBtn('btnPunch',tryPunch);
     bindBtn('btnKick',tryKick);
     bindBtn('btnSpecial',trySpecial);
     bindBtn('btnBlock',function(){ input.block=true; },function(){ input.block=false; });
-    document.getElementById('btnStart').addEventListener('click',startFight);
     document.getElementById('btnAgain').addEventListener('click',startFight);
+    document.getElementById('btnMenu').addEventListener('click',function(){
+      document.getElementById('endCard').classList.add('hidden');
+      document.getElementById('startCard').classList.remove('hidden');
+      G.mode='menu';
+      resetPositions();
+      player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+      renderMenu();
+    });
 
     /* ================= IA DO RIVAL ================= */
     function enemyAI(dt){
-      var f=enemy, d=dist(f,player);
+      var f=enemy, d=dist(f,player), R=RIVALS[G.rival], A=R.ai;
       f.aiCd-=dt; f.specCd-=dt; f.aiThink-=dt;
       f.blockHeld=false;
       if(f.state==='hit'||f.state==='ko'||f.state==='attack')return;
       // defesa reativa: às vezes bloqueia quando o jogador ataca perto
-      if(player.state==='attack'&&d<2&&Math.random()<.012){ f.blockHeld=true; return; }
+      if(player.state==='attack'&&d<2&&Math.random()<A.blockChance){ f.blockHeld=true; return; }
       var mvx=0,mvz=0;
       if(d>1.25){ mvx=(player.x-f.x)/d; mvz=(player.z-f.z)/d; }
       else if(d<.8){ mvx=-(player.x-f.x)/d*.6; mvz=-(player.z-f.z)/d*.6; }
       else if(f.aiThink<=0){ f.aiThink=.5+Math.random()*.7; f.userDataStrafe=(Math.random()-.5); }
       mvz+=(f.userDataStrafe||0)*.5;
-      var sp=2.15;
+      var sp=A.speed;
       f.x+=mvx*sp*dt; f.z+=mvz*sp*dt;
       if(f.aiCd<=0&&d<1.85){
         var r=Math.random();
-        if(f.specCd<=0&&d<1.9&&r<.3){ if(startAttack(f,'spin'))f.specCd=6+Math.random()*4; }
+        if(f.specCd<=0&&d<1.9&&r<A.specChance){ if(startAttack(f,R.special))f.specCd=A.specMin+Math.random()*(A.specMax-A.specMin); }
         else if(r<.62)startAttack(f,'kick');
         else startAttack(f,'punch');
-        f.aiCd=.55+Math.random()*.75;
+        f.aiCd=A.atkMin+Math.random()*(A.atkMax-A.atkMin);
       }
     }
 
@@ -817,6 +931,15 @@
           f.armL.sh.rotation.x=-.4+.9*lunge; f.armL.el.rotation.x=-.4;
           f.body.rotation.x=.22*lunge; f.body.position.y=.95;
           if(p<.5)f.x+=f.face*7*dt*(p<.3?1:.4);
+        }else if(f.atk==='cobra'){ // mordida da cobra: dois socos alternados com avanço
+          var cq1=p<.7?Math.sin((p/.7)*Math.PI):0;
+          var cq2=p>=.35?Math.sin(Math.min(1,(p-.35)/.6)*Math.PI):0;
+          f.armR.sh.rotation.x=-.4-1.55*cq1; f.armR.el.rotation.x=-.12-.05*cq1;
+          f.armL.sh.rotation.x=-.4-1.55*cq2; f.armL.el.rotation.x=-.12-.05*cq2;
+          if(cq1<.05&&cq2<.05){ f.armR.sh.rotation.x=-.8; f.armR.el.rotation.x=-1.2; }
+          f.body.rotation.y=(cq1-cq2)*.32*f.faceVisual;
+          f.body.position.y=.97;
+          f.x+=f.face*2.1*dt;
         }else if(f.atk==='spin'){ // chute giratório
           var spin=p*Math.PI*2;
           f.body.rotation.y=spin;
@@ -863,10 +986,10 @@
 
     /* ================= HUD ================= */
     function updateHUD(){
-      hpP.style.width=Math.max(0,player.hp)+'%';
-      hpE.style.width=Math.max(0,enemy.hp)+'%';
-      hpP.classList.toggle('low',player.hp<=25);
-      hpE.classList.toggle('low',enemy.hp<=25);
+      hpP.style.width=Math.max(0,player.hp/player.maxHp*100)+'%';
+      hpE.style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+'%';
+      hpP.classList.toggle('low',player.hp<=player.maxHp*.25);
+      hpE.classList.toggle('low',enemy.hp<=enemy.maxHp*.25);
       meterFill.style.width=player.meter+'%';
       var full=player.meter>=100;
       meterWrap.classList.toggle('full',full);
@@ -955,6 +1078,10 @@
                 if(dist(f,opp)<=a.range&&opp.state!=='ko')applyHit(f,opp,f.atk);
                 else if(f.atk==='spin'||f.atk==='special')burst(f.x+f.face*1.2,1.2,f.z,0xffdf8a,5,.7);
               }
+              if(a.hitAt2&&!f.atkHit2Done&&f.stateT>=a.dur*a.hitAt2){
+                f.atkHit2Done=true;
+                if(dist(f,opp)<=a.range&&opp.state!=='ko')applyHit(f,opp,f.atk,true);
+              }
               if(f.stateT>=a.dur){ f.state='idle'; f.stateT=0; f.atk=null; if(f.body)f.body.rotation.y=0; }
             }else if(f.state==='hit'){
               f.stateT+=dt; if(f.flashT<=0)f.flashT=.12;
@@ -1000,6 +1127,7 @@
     resize();
     resetPositions();
     player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+    renderMenu();
     // primeiro quadro só no próximo frame: não trava o carregamento da página
     requestAnimationFrame(step);
     })();
