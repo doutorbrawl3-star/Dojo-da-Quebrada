@@ -41,6 +41,16 @@
         box-shadow:0 2px 10px rgba(0,0,0,.5);
       }
       .fighter-tag.right .hpwrap{direction:rtl;}
+      /* ---------- especial do rival ---------- */
+      .espec-row{display:flex;align-items:center;gap:6px;margin-top:4px;}
+      .espec-lab{font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--gold2);white-space:nowrap;}
+      .espec-bar{flex:1;height:6px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.25);border-radius:3px;overflow:hidden;}
+      .fighter-tag.right .espec-bar{direction:rtl;}
+      .espec-fill{height:100%;width:0%;background:linear-gradient(90deg,#8fb8ff,#5a8fe0);transition:width .15s linear;}
+      .espec-row.ready .espec-lab{color:#ffe259;}
+      .espec-row.ready .espec-fill{background:linear-gradient(90deg,#ffb03a,#ffe259);}
+      .espec-row.ready .espec-bar{animation:especPulse .55s infinite alternate;}
+      @keyframes especPulse{from{box-shadow:0 0 2px rgba(255,226,89,.4)}to{box-shadow:0 0 10px rgba(255,226,89,.95)}}
       .hpfill{height:100%;width:100%;transition:width .18s ease-out;}
       .hpfill.p{background:linear-gradient(180deg,#7fd0ff,#2b6fd6 60%,#1d4f9e);}
       .hpfill.e{background:linear-gradient(180deg,#ff9a7a,#d63a2b 60%,#9e241d);}
@@ -78,6 +88,8 @@
       #hud.train #btnExitTrain{display:block;}
       /* ---------- treino de defesa ---------- */
       #hud.deftrain #meterWrap{display:none;}
+      #hud.train.deftrain .fighter-tag.right{display:block;}
+      #hud.train.deftrain .fighter-tag.right .hpwrap{display:none;}
       #controls.deftrain #btnPunch,#controls.deftrain #btnKick,#controls.deftrain #btnSpecial{display:none;}
       #controls.deftrain #btnBlock{width:84px;height:84px;right:24px;bottom:24px;}
       #btnTrain{width:100%;}
@@ -307,6 +319,10 @@
         <div class="fighter-tag right">
           <div class="fname"><span id="enemyName">Diego</span> <small id="enemyBelt">Faixa vermelha</small></div>
           <div class="hpwrap"><div class="hpfill e" id="hpE"></div></div>
+          <div class="espec-row" id="especRow">
+            <span class="espec-lab" id="especLab">ESP. RIVAL</span>
+            <div class="espec-bar"><div class="espec-fill" id="especFill"></div></div>
+          </div>
         </div>
       </div>
       <div id="meterWrap">
@@ -357,6 +373,7 @@
           <div><b>DEFESA</b> — segure pra bloquear</div>
           <div><b>PERFEITO!</b> — aperte DEFESA bem na hora do golpe: sem dano e o rival fica aberto</div>
           <div><b>ESP</b> — especial quando a barra encher</div>
+          <div><b>ESP. RIVAL</b> — a barrinha sob a vida do rival enche quando o especial dele está quase pronto: afaste ou segure a defesa</div>
           <div><b>Combo</b> — acerte sem parar pra somar hits</div>
           <div><b>Sobrevivência</b> — vença os 3 mestres em sequência; +30 de vida entre as ondas</div>
         </div>
@@ -712,7 +729,7 @@
         x:0,z:0, face:1, hp:100, maxHp:100,
         state:'idle', stateT:0, atk:null, atkHitDone:false, atkHit2Done:false, atkHit3Done:false,
         vx:0, vz:0, meter:0, combo:0, comboT:0, maxCombo:0,
-        blockHeld:false, blockStart:-1, flashT:0, koT:0, aiCd:0, aiThink:0, specCd:0
+        blockHeld:false, blockStart:-1, flashT:0, koT:0, aiCd:0, aiThink:0, specCd:0, specTotal:1
       };
     }
     var player=createFighter({skin:0xc98a5e,gi:0xf2ede2,giDark:0xd9d2c0,belt:0x2b4c9b,hair:0x241207});
@@ -833,9 +850,10 @@
     {c:16,d:'09/12',t:'Sequência de vitórias',x:'Vencer em sequência agora vale: cada vitória seguida soma 1 na sequência, que aparece no menu e na tela de fim de luta — perder zera tudo. Vença 3 seguidas e ganhe a medalha Embalado.'},
     {c:17,d:'09/12',t:'Bloqueio perfeito',x:'Aperte DEFESA bem na hora do golpe (até 0,18 s antes de ele conectar): bloqueio perfeito — sem dano nenhum, o rival cambaleia aberto para o contra-ataque e o seu especial enche +15. Segurar a defesa o tempo todo não conta. Nova medalha: Muralha — faça 3 bloqueios perfeitos numa luta.'},
     {c:18,d:'09/12',t:'Rui "Trovão" chegou',x:'Terceiro rival no Dojo do Trovão, faixa preta: vença o Rafael para desafiá-lo e aprenda a Rajada do Trovão — três golpes em sequência. Nova medalha: Lenda da quebrada.'},
-    {c:19,d:'09/12',t:'Modo Sobrevivência',x:'Novo modo no menu (desbloqueia ao vencer o Diego): vença os 3 mestres em sequência — Diego, Rafael e Trovão — com +30 de vida e o especial carregado entre as ondas. Os golpes continuam sendo aprendidos nas lutas normais. Recorde salvo e medalha Sobrevivente da quebrada para quem limpar as 3 ondas.'}
+    {c:19,d:'09/12',t:'Modo Sobrevivência',x:'Novo modo no menu (desbloqueia ao vencer o Diego): vença os 3 mestres em sequência — Diego, Rafael e Trovão — com +30 de vida e o especial carregado entre as ondas. Os golpes continuam sendo aprendidos nas lutas normais. Recorde salvo e medalha Sobrevivente da quebrada para quem limpar as 3 ondas.'},
+    {c:20,d:'09/12',t:'Especial do rival à vista',x:'A barrinha sob a vida do rival agora mostra o especial dele carregando — quando ela enche e fica dourada, com o selo PRONTO!, o especial pode sair a qualquer momento: afaste ou segure a defesa. Vale na luta e no treino de defesa.'}
     ];
-    var NEWS_LATEST=19;
+    var NEWS_LATEST=20;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1095,6 +1113,7 @@
     var trHits=document.getElementById('trHits'), trCombo=document.getElementById('trCombo'), trDmg=document.getElementById('trDmg');
     var trHitsL=document.getElementById('trHitsL'), trComboL=document.getElementById('trComboL'), trDmgL=document.getElementById('trDmgL');
     var meterFill=document.getElementById('meterFill'), meterWrap=document.getElementById('meterWrap'), meterState=document.getElementById('meterState');
+    var especRow=document.getElementById('especRow'), especFill=document.getElementById('especFill'), especLab=document.getElementById('especLab');
     var comboEl=document.getElementById('combo'), comboNum=document.getElementById('comboNum');
     var announceEl=document.getElementById('announce');
     var btnSpecial=document.getElementById('btnSpecial');
@@ -1128,7 +1147,7 @@
         f.blockStart=-1;
         f.vx=0; f.vz=0; f.flashT=0; f.koT=0; f.root.rotation.set(0,0,0); f.body.rotation.set(0,0,0);
       });
-      player.meter=0; enemy.meter=35; enemy.aiCd=1; enemy.specCd=4;
+      player.meter=0; enemy.meter=35; enemy.aiCd=1; enemy.specCd=4; enemy.specTotal=4;
       G.time=99; G.elapsed=0; G.roundOver=false; G.hitstop=0; G.shake=0; G.koSlow=0; koZoomCur=0;
     }
     /* ================= TELA DE CONFRONTO (VS) ================= */
@@ -1646,7 +1665,7 @@
       f.x+=mvx*sp*dt; f.z+=mvz*sp*dt;
       if(f.aiCd<=0&&d<1.85){
         var r=Math.random();
-        if(f.specCd<=0&&d<1.9&&r<A.specChance){ if(startAttack(f,R.special))f.specCd=A.specMin+Math.random()*(A.specMax-A.specMin); }
+        if(f.specCd<=0&&d<1.9&&r<A.specChance){ if(startAttack(f,R.special)){ var ncd=A.specMin+Math.random()*(A.specMax-A.specMin); f.specCd=ncd; f.specTotal=ncd; } }
         else if(r<.62)startAttack(f,'kick');
         else startAttack(f,'punch');
         f.aiCd=A.atkMin+Math.random()*(A.atkMax-A.atkMin);
@@ -1783,6 +1802,14 @@
       meterState.textContent=full?'PRONTO!':Math.floor(player.meter)+'%';
       btnSpecial.disabled=!full;
       btnSpecial.classList.toggle('ready',full);
+      // medidor do especial do rival (só leitura do cooldown)
+      var especFrac=enemy.specTotal>0?1-enemy.specCd/enemy.specTotal:1;
+      if(especFrac<0)especFrac=0; if(especFrac>1)especFrac=1;
+      var especReady=enemy.specCd<=0;
+      if(especReady)especFrac=1;
+      especFill.style.width=(especFrac*100)+'%';
+      especRow.classList.toggle('ready',especReady);
+      especLab.textContent=especReady?'PRONTO!':'ESP. RIVAL';
       if(G.mode==='deftrain'){
         timeNum.textContent=Math.max(0,Math.ceil(G.time));
         timeLabel.textContent='DEFESA';
