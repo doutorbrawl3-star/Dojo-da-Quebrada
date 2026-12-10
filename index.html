@@ -229,6 +229,7 @@
       #reacRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #comboRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #grupoRecord{color:var(--gold);font-size:12px;margin-top:10px;}
+      #freeRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #survRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #tournRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #trophyLine{color:var(--gold);font-size:12px;margin-top:10px;}
@@ -518,6 +519,7 @@
         <p id="reacRecord"></p>
         <p id="comboRecord"></p>
         <p id="grupoRecord"></p>
+        <p id="freeRecord"></p>
         <p id="survRecord"></p>
         <div class="learned" id="trainMedalBox" style="display:none"><div class="lk">Medalha conquistada</div><b id="trainMedalNames"></b></div>
         <div class="learned" id="trainChapterBox" style="display:none"><div class="lk">Capítulo concluído</div><b id="trainChapterNames"></b></div>
@@ -541,7 +543,7 @@
           <div><b>ESP. RIVAL</b> — a barrinha sob a vida do rival enche quando o especial dele está quase pronto: afaste ou segure a defesa</div>
           <div><b>Combo</b> — acerte sem parar pra somar hits</div>
           <div><b>Combos</b> — siga a sequência no saco: só soco e chute valem; golpe errado ou tempo zerado recomeça a sequência</div>
-          <div><b>Treino livre</b> — sparring sem timer contra o rival: pratique soco, chute, pulo, rasteira e especial à vontade; cair só recomeça o round, sem contar vitória, derrota, XP ou dia</div>
+          <div><b>Treino livre</b> — sparring sem timer contra o rival: pratique soco, chute, pulo, rasteira e especial à vontade; cair só recomeça o round, sem contar vitória, derrota, XP ou dia — e o melhor placar da sessão fica salvo no menu</div>
           <div><b>Sobrevivência</b> — vença os 4 mestres em sequência; +30 de vida entre as ondas</div>
           <div><b>Torneio</b> — chaveamento com os mestres: semifinal, final e o título de campeão — e a finalíssima contra a Dandara "Fênix", campeã defensora, quando ela já é sua rival</div>
           <div><b>Candidatos</b> — vença lutas e gente da quebrada vai querer entrar no seu dojo: aceite ou recuse cada um</div>
@@ -1696,9 +1698,10 @@
     {c:60, d:'10/12', t:'Mais medalhas no dojo', x:'O painel Medalhas agora tem 18 conquistas: 3 novas — Campeão da Quebrada (ganhe o título do Campeonato da Quebrada), Mestre de equipe (complete 3 treinos em grupo) e Lenda viva (alcance a fama Lenda da quebrada). O menu mostra o seu recorde de treinos em grupo e a caixa dourada anuncia a medalha nova na hora.'},
     {c:61, d:'10/12', t:'Treino livre', x:'Novo treino no menu: sparring sem timer contra o rival — soco, chute, pulo, rasteira e especial à vontade, com bloqueio perfeito. Cair só recomeça o round na hora, sem contar vitória, derrota, XP ou dia no calendário. É o lugar para praticar tudo sem pressão.'},
     {c:62, d:'10/12', t:'Construir no dojo', x:'O dinheiro do dojo agora tem onde ir: o menu ganhou Construir no dojo — 4 melhorias compráveis (banco de descanso, saco de treino novo, cantinho zen e vitrine de faixas) que aparecem de verdade na arena e valem +1 ponto de fama cada. Compre com o prêmio das vitórias e a mensalidade dos alunos.'},
-    {c:63, d:'10/12', t:'Mais construções no dojo', x:'O dojo agora tem 8 melhorias para construir: quadro do mestre, espelho de treino, armário de kimonos e mesa de chá chegam junto com as 4 que já existiam — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dinheiro do caixa tem destino de novo.'}
+    {c:63, d:'10/12', t:'Mais construções no dojo', x:'O dojo agora tem 8 melhorias para construir: quadro do mestre, espelho de treino, armário de kimonos e mesa de chá chegam junto com as 4 que já existiam — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dinheiro do caixa tem destino de novo.'},
+    {c:64, d:'10/12', t:'Recorde do treino livre', x:'O treino livre agora guarda o seu melhor placar: a melhor sessão (mais quedas no rival — empatando, mais dano) e quantas sessões você já treinou ficam salvos e aparecem numa linha no menu. Quando você bate o recorde, o resumo da sessão anuncia recorde novo! Nada muda no resto: o treino livre continua sem contar vitória, derrota, XP ou dia.'}
     ];
-    var NEWS_LATEST=63;
+    var NEWS_LATEST=64;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1908,6 +1911,7 @@
             reacao:(s.reacao&&typeof s.reacao==='object')
               ?{melhor:s.reacao.melhor||0,melhorSeq:s.reacao.melhorSeq||0,sessoes:s.reacao.sessoes||0}
               :{melhor:0,melhorSeq:0,sessoes:0},
+            livre:(s.livre&&typeof s.livre==='object') ?{melhorQuedas:s.livre.melhorQuedas||0,melhorDano:s.livre.melhorDano||0,melhorGolpes:s.livre.melhorGolpes||0,sessoes:s.livre.sessoes||0} :{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0},
             sobrevivencia:(s.sobrevivencia&&typeof s.sobrevivencia==='object')
               ?{melhorOnda:Math.max(0,Math.min(4,(typeof s.sobrevivencia.melhorOnda==='number')?s.sobrevivencia.melhorOnda:0)),sessoes:Math.max(0,(typeof s.sobrevivencia.sessoes==='number')?s.sobrevivencia.sessoes:0),campeao:(typeof s.sobrevivencia.campeao==='boolean')?s.sobrevivencia.campeao:((typeof s.sobrevivencia.melhorOnda==='number')?s.sobrevivencia.melhorOnda>=3:false)}
               :{melhorOnda:0,sessoes:0,campeao:false},
@@ -1931,7 +1935,7 @@
             // construir no dojo (ciclo 62): saves antigos migram sem construções
             construcoes:(s.construcoes&&typeof s.construcoes==='object')?s.construcoes:{}};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[]}, construcoes:{}};
+      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, livre:{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[]}, construcoes:{}};
     }
     var save=loadSave();
     storeSave(); // persiste já no boot o save migrado (ex.: o recorde do campeonato na escala de 8 dojos)
@@ -3701,6 +3705,13 @@
           gr.textContent='Treino em grupo: '+save.grupo.sessoes+(save.grupo.sessoes===1?' sessão concluída':' sessões concluídas');
         }else gr.textContent='';
       }
+      // linha de recorde do treino livre (só depois da primeira sessão)
+      var fr=document.getElementById('freeRecord');
+      if(fr){
+        if(save.livre&&save.livre.sessoes>0){
+          fr.textContent='Treino livre: melhor '+save.livre.melhorQuedas+(save.livre.melhorQuedas===1?' queda':' quedas')+' · '+save.livre.melhorDano+' de dano · '+save.livre.sessoes+(save.livre.sessoes===1?' sessão':' sessões');
+        }else fr.textContent='';
+      }
       var bs=document.getElementById('btnSurv');
       if(bs){
         var survOk=!!save.beaten.diego;
@@ -4554,7 +4565,12 @@
       updateHUD();
     }
     function endFreeTraining(){
-      // o treino livre não conta nada: sem dia, sem XP, sem medalha, sem save
+      // o treino livre não conta vitória nem derrota: sem dia, sem XP e sem medalha — mas grava o recorde da sessão
+      if(!save.livre||typeof save.livre!=='object')save.livre={melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0};
+      save.livre.sessoes++;
+      var recorde=false;
+      if(freeTrain.quedas>save.livre.melhorQuedas||(freeTrain.quedas===save.livre.melhorQuedas&&freeTrain.dano>save.livre.melhorDano)){ save.livre.melhorQuedas=freeTrain.quedas; save.livre.melhorDano=freeTrain.dano; save.livre.melhorGolpes=freeTrain.golpes; recorde=true; }
+      storeSave();
       var tempo=G.elapsed; // capturar ANTES do resetPositions zerar o relógio
       hudEl.classList.remove('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain'); hudEl.classList.remove('combotrain');
       ctrlEl.classList.remove('on'); ctrlEl.classList.remove('deftrain');
@@ -4567,7 +4583,7 @@
       if(frb){
         var em=Math.floor(tempo/60), es=Math.floor(tempo%60);
         document.getElementById('freeResultHead').textContent='Fim do treino livre!';
-        document.getElementById('freeResultText').textContent=em+':'+(es<10?'0':'')+es+' de sparring · '+freeTrain.golpes+' golpes · '+freeTrain.dano+' de dano · '+freeTrain.quedas+(freeTrain.quedas===1?' queda':' quedas');
+        document.getElementById('freeResultText').textContent=em+':'+(es<10?'0':'')+es+' de sparring · '+freeTrain.golpes+' golpes · '+freeTrain.dano+' de dano · '+freeTrain.quedas+(freeTrain.quedas===1?' queda':' quedas')+(recorde?' — recorde novo!':'');
         frb.style.display='block';
       }
     }
