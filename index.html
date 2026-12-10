@@ -1264,6 +1264,73 @@
       if(typeof propBau!=='undefined'&&propBau)propBau.visible=construcaoFeita('bau');
       if(typeof propFonte!=='undefined'&&propFonte)propFonte.visible=construcaoFeita('fonte');
     }
+
+    /* ---------- adereços 3D por tema do dojo (item 26) ---------- */
+    // Um grupo por tema, todos ancorados em (-7.3,0,4.6): os adereços de chão
+    // ficam nos cantos da frente (local x=0 e x=14.6) e os astros no céu atrás
+    // da parede (local z=-13.1). Só o grupo do tema ativo fica visível.
+    // Diego (casa): tambor taiko à esquerda e estante de bokkens à direita.
+    var temaDiego=new THREE.Group(); temaDiego.position.set(-7.3,0,4.6); scene.add(temaDiego);
+    var taikoPe1=box(.14,1.0,.14,darkWood,-.42,.5,0,temaDiego); taikoPe1.rotation.z=.1;
+    var taikoPe2=box(.14,1.0,.14,darkWood,.42,.5,0,temaDiego); taikoPe2.rotation.z=-.1;
+    box(1.0,.12,.12,darkWood,0,.95,0,temaDiego);
+    var taikoCorpo=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.72,20),mat(0x8a2a1e,.7));
+    taikoCorpo.rotation.x=Math.PI/2; taikoCorpo.position.set(0,.95,0); taikoCorpo.castShadow=true; temaDiego.add(taikoCorpo);
+    var taikoPele1=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.03,20),mat(0xe8dcc0,.9));
+    taikoPele1.rotation.x=Math.PI/2; taikoPele1.position.set(0,.95,.37); temaDiego.add(taikoPele1);
+    var taikoPele2=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.03,20),mat(0xe8dcc0,.9));
+    taikoPele2.rotation.x=Math.PI/2; taikoPele2.position.set(0,.95,-.37); temaDiego.add(taikoPele2);
+    box(.12,1.1,.12,darkWood,14.18,.55,0,temaDiego);
+    box(.12,1.1,.12,darkWood,14.98,.55,0,temaDiego);
+    box(.95,.08,.08,darkWood,14.58,1.05,0,temaDiego);
+    box(.95,.08,.08,darkWood,14.58,.6,0,temaDiego);
+    var bokkenMat=mat(0xd8c49a,.7);
+    var bok1=box(.05,.85,.02,bokkenMat,14.35,1.28,.06,temaDiego); bok1.rotation.z=(14.35-14.58)*.5;
+    var bok2=box(.05,.85,.02,bokkenMat,14.58,1.32,.06,temaDiego); bok2.rotation.z=(14.58-14.58)*.5;
+    var bok3=box(.05,.85,.02,bokkenMat,14.81,1.28,.06,temaDiego); bok3.rotation.z=(14.81-14.58)*.5;
+    // Morro (Rafael): lanternas de pedra e a lua fria no céu.
+    var temaMorro=new THREE.Group(); temaMorro.position.set(-7.3,0,4.6); temaMorro.visible=false; scene.add(temaMorro);
+    function lanternaPedra(g,lx){
+      box(.5,.15,.5,mat(0x8a8a86,.9),lx,.08,0,g);
+      box(.18,.5,.18,mat(0x6a6a66,.9),lx,.4,0,g);
+      box(.42,.3,.42,mat(0xbfd4ff,.6,0,{emissive:0x8fb8ff,emissiveIntensity:.6}),lx,.8,0,g);
+      var telhado=new THREE.Mesh(new THREE.ConeGeometry(.38,.25,4),mat(0x5a5a56,.9));
+      telhado.rotation.y=Math.PI/4; telhado.position.set(lx,1.08,0); telhado.castShadow=true; g.add(telhado);
+    }
+    lanternaPedra(temaMorro,0); lanternaPedra(temaMorro,14.6);
+    var luaDisco=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,.06,28),mat(0xdfe8f5,.4,.1,{emissive:0xbfd4ff,emissiveIntensity:.5}));
+    luaDisco.rotation.x=Math.PI/2; luaDisco.position.set(11.8,6.6,-13.1); temaMorro.add(luaDisco);
+    // Trovão (Rui): totens com raios dourados e nuvens de tempestade.
+    var temaTrovao=new THREE.Group(); temaTrovao.position.set(-7.3,0,4.6); temaTrovao.visible=false; scene.add(temaTrovao);
+    function totemTrovao(g,tx){
+      box(.6,.5,.6,mat(0x2e2a3a,.85),tx,.25,0,g);
+      box(.45,.4,.45,mat(0x2e2a3a,.85),tx,.7,0,g);
+      box(.3,.35,.3,mat(0x2e2a3a,.85),tx,1.05,0,g);
+      var raio1=box(.05,.3,.02,mat(0xc9a227,.4,.6),tx,.72,.24,g); raio1.rotation.z=.6;
+      var raio2=box(.05,.3,.02,mat(0xc9a227,.4,.6),tx,.5,.24,g); raio2.rotation.z=-.6;
+    }
+    totemTrovao(temaTrovao,0); totemTrovao(temaTrovao,14.6);
+    box(2.6,.5,1.2,mat(0x232838,.95),7.3,7.4,-13.1,temaTrovao);
+    box(1.9,.45,1.0,mat(0x2a3040,.95),4.3,7.9,-13.6,temaTrovao);
+    box(2.1,.45,1.0,mat(0x1e2333,.95),10.3,7.0,-12.6,temaTrovao);
+    // Fênix (Dandara): braseiros acesos e o sol poente no céu.
+    var temaFenix=new THREE.Group(); temaFenix.position.set(-7.3,0,4.6); temaFenix.visible=false; scene.add(temaFenix);
+    function braseiro(g,bx){
+      var pedestal=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,.5,10),mat(0x3a3a3a,.8));
+      pedestal.position.set(bx,.25,0); pedestal.castShadow=true; g.add(pedestal);
+      var taca=new THREE.Mesh(new THREE.CylinderGeometry(.42,.24,.2,14),mat(0x2e2e2e,.8));
+      taca.position.set(bx,.6,0); taca.castShadow=true; g.add(taca);
+      var chama=new THREE.Mesh(new THREE.ConeGeometry(.26,.55,10),mat(0xff7a2e,.6,0,{emissive:0xff6a1e,emissiveIntensity:.9}));
+      chama.position.set(bx,.95,0); g.add(chama);
+    }
+    braseiro(temaFenix,0); braseiro(temaFenix,14.6);
+    var solDisco=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,.06,28),mat(0xff8a3c,.5,.1,{emissive:0xff7a2e,emissiveIntensity:.6}));
+    solDisco.rotation.x=Math.PI/2; solDisco.position.set(2.8,6.6,-13.1); temaFenix.add(solDisco);
+    var solNucleo=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,.07,28),mat(0xffc46a,.5,.1,{emissive:0xffb54d,emissiveIntensity:.7}));
+    solNucleo.rotation.x=Math.PI/2; solNucleo.position.set(2.8,6.6,-13.06); temaFenix.add(solNucleo);
+    var temaAtual='diego';
+    var relampagoT=5, relampagoFlash=0;
+
     function atualizarDojo(){
       var n=nivelDojo();
       var forca=n>=4?1.8:n>=3?1.5:1.15;
@@ -1522,6 +1589,21 @@
     var dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({size:.07,map:dustTex,transparent:true,opacity:.5,depthWrite:false,color:0xffdf9e}));
     scene.add(dust);
 
+    /* ---------- brasas da Fênix (só visíveis no tema fenix) ---------- */
+    var brasasGeo=new THREE.BufferGeometry();
+    var brasasPos=new Float32Array(36*3), brasasSeed=[];
+    for(var bei=0;bei<36;bei++){
+      var ladoBei=bei%2?7.3:-7.3;
+      brasasPos[bei*3]=ladoBei+(Math.random()-.5)*1.1;
+      brasasPos[bei*3+1]=.7+Math.random()*2.4;
+      brasasPos[bei*3+2]=4.6+(Math.random()-.5)*1.1;
+      brasasSeed.push(Math.random()*10);
+    }
+    brasasGeo.setAttribute('position',new THREE.BufferAttribute(brasasPos,3));
+    var brasas=new THREE.Points(brasasGeo,new THREE.PointsMaterial({size:.09,map:dustTex,transparent:true,opacity:.85,depthWrite:false,color:0xff8a3c}));
+    brasas.visible=false;
+    scene.add(brasas);
+
     /* ================= LUTADORES ================= */
     function limb(r,len,m){
       var geo=new THREE.CapsuleGeometry(r,len,4,10);
@@ -1656,7 +1738,7 @@
           'Treine no saco antes da revanche: lá você pega o ritmo do soco e do chute sem tomar dano.',
           'Bloqueio no tempo certo é PERFEITO!: aperte DEFESA bem na hora do golpe — sem dano, o Diego cambaleia aberto e o seu especial enche.'
         ],
-        theme:{bg:0x1a110a, hemiSky:0xffe3b3, hemiGround:0x2a1a10, key:0xffd9a0, rim:0xff9a5c, lamp:0xffb45e,
+        theme:{tema:'diego', bg:0x1a110a, hemiSky:0xffe3b3, hemiGround:0x2a1a10, key:0xffd9a0, rim:0xff9a5c, lamp:0xffb45e,
           lantern:0xff9d3c, shoji:0xffbe6e, wall:0x8a6a44, beam:0x3c2410, darkWood:0x4a2d15,
           woodTint:0xffffff, tatamiTint:0xffffff, edge:0x2e4a2e, dust:0xffdf9e,
           banners:[['FORÇA','#8e2320'],['RESPEITO','#274b33']]} },
@@ -1672,7 +1754,7 @@
           'Treine no saco antes da revanche: acerte sem parar e veja seu combo crescer.',
           'Aperte DEFESA no tempo certo no segundo soco da cobra: o bloqueio perfeito deixa o Rafael aberto para o contra-ataque.'
         ],
-        theme:{bg:0x0d1218, hemiSky:0x9db8d6, hemiGround:0x14100c, key:0xcfe0ff, rim:0x7fb2ff, lamp:0xff9a3c,
+        theme:{tema:'morro', bg:0x0d1218, hemiSky:0x9db8d6, hemiGround:0x14100c, key:0xcfe0ff, rim:0x7fb2ff, lamp:0xff9a3c,
           lantern:0xff8a2a, shoji:0x8fb8ff, wall:0x5e4a38, beam:0x2e1c0c, darkWood:0x33220f,
           woodTint:0xbfb4c8, tatamiTint:0xffffff, edge:0x6e1f1f, dust:0x9fc2ff,
           banners:[['GARRA','#7a2418'],['COBRA','#1f4d2e']]} },
@@ -1688,7 +1770,7 @@
           'Treine no saco antes da revanche: a rajada é forte, mas o seu combo também enche o especial.',
           'Bloqueio perfeito no último golpe da rajada: o Trovão fica aberto e o seu especial enche +15.'
         ],
-        theme:{bg:0x0b0d1a, hemiSky:0xb9c8ff, hemiGround:0x14101e, key:0xd6e0ff, rim:0x8a7bff, lamp:0xffc44d,
+        theme:{tema:'trovao', bg:0x0b0d1a, hemiSky:0xb9c8ff, hemiGround:0x14101e, key:0xd6e0ff, rim:0x8a7bff, lamp:0xffc44d,
           lantern:0xffb52e, shoji:0x9db4ff, wall:0x4a3a5e, beam:0x241a33, darkWood:0x2e2140,
           woodTint:0xcfc8e0, tatamiTint:0xffffff, edge:0x3d2a6e, dust:0xc9b8ff,
           banners:[['TROVÃO','#4b2e83'],['RAIO','#b8860b']]} },
@@ -1704,7 +1786,7 @@
           'Treine no saco antes da revanche: dois chutes seguidos pedem combo, e combo enche o especial.',
           'Bloqueio perfeito no segundo chute da fênix: ela fica aberta e o seu especial enche +15.'
         ],
-        theme:{bg:0x1a0d12, hemiSky:0xffb27a, hemiGround:0x241016, key:0xffc07a, rim:0xff6a3c, lamp:0xffc44d,
+        theme:{tema:'fenix', bg:0x1a0d12, hemiSky:0xffb27a, hemiGround:0x241016, key:0xffc07a, rim:0xff6a3c, lamp:0xffc44d,
           lantern:0xff7a2e, shoji:0xff9a5c, wall:0x6b3a2a, beam:0x33150e, darkWood:0x3d1c10,
           woodTint:0xe8c8b0, tatamiTint:0xffffff, edge:0x8a2e1f, dust:0xffb27a,
           banners:[['FÊNIX','#a32a12'],['RENASCER','#7a3b12']]} }
@@ -1797,9 +1879,10 @@
     {c:64, d:'10/12', t:'Recorde do treino livre', x:'O treino livre agora guarda o seu melhor placar: a melhor sessão (mais quedas no rival — empatando, mais dano) e quantas sessões você já treinou ficam salvos e aparecem numa linha no menu. Quando você bate o recorde, o resumo da sessão anuncia recorde novo! Nada muda no resto: o treino livre continua sem contar vitória, derrota, XP ou dia.'},
     {c:65, d:'10/12', t:'Catálogo de golpes com 2 slots', x:'Seus golpes especiais agora têm um catálogo: o menu ganhou Catálogo de golpes, com os 5 golpes (o inicial e os 4 dos mestres), quem ensina cada um, o dano e os acertos — e 2 slots: o SLOT A sai no botão ESP e o SLOT B fica na reserva. No meio da luta, toque no chip acima do ESP ou aperte C para trocar o especial na hora, sem gastar o medidor. O golpe da reserva pode ser qualquer um que você já aprendeu.'},
     {c:66, d:'10/12', t:'Desafio do dia', x:'Todo dia um desafio novo no menu: vença lutas, treine no saco, bloqueie no treino de defesa, complete sequências de combos ou faça bloqueios perfeitos — complete e ganhe dinheiro e XP na hora. O desafio de hoje já está no menu, com o seu progresso.'},
-    {c:67, d:'10/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Gongo do dojo, Quadro de honra, Baú de equipamentos e Fonte de água — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 12 construções no total.'}
+    {c:67, d:'10/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Gongo do dojo, Quadro de honra, Baú de equipamentos e Fonte de água — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 12 construções no total.'},
+    {c:68, d:'10/12', t:'Cada dojo rival tem a sua cara', x:'Lutar no Dojo do Morro, do Trovão ou da Fênix agora é entrar num lugar diferente: a lua fria do Morro com lanternas de pedra, as nuvens de tempestade do Trovão com relâmpagos que riscam a arena, o sol poente da Fênix com braseiros e brasas subindo — e em casa o tambor taiko e a estante de bokkens. Escolha um rival no menu e veja a arena mudar.'}
     ];
-    var NEWS_LATEST=67;
+    var NEWS_LATEST=68;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -3839,6 +3922,14 @@
         if(oldMap)oldMap.dispose();
         b.material.needsUpdate=true;
       });
+      if(typeof temaDiego!=='undefined'&&temaDiego)temaDiego.visible=t.tema==='diego';
+      if(typeof temaMorro!=='undefined'&&temaMorro)temaMorro.visible=t.tema==='morro';
+      if(typeof temaTrovao!=='undefined'&&temaTrovao)temaTrovao.visible=t.tema==='trovao';
+      if(typeof temaFenix!=='undefined'&&temaFenix)temaFenix.visible=t.tema==='fenix';
+      if(typeof brasas!=='undefined'&&brasas)brasas.visible=t.tema==='fenix';
+      temaAtual=t.tema||'diego';
+      key.intensity=1.15;
+      relampagoT=4; relampagoFlash=0;
     }
     function setRival(id){
       var R=RIVALS[id]; if(!R)return;
@@ -5940,6 +6031,23 @@
         var dp=dust.geometry.attributes.position;
         for(var i=0;i<dp.count;i++){ dp.array[i*3+1]+=Math.sin(t*.4+dustSeed[i])*.0009; dp.array[i*3]+=Math.cos(t*.25+dustSeed[i])*.0007; }
         dp.needsUpdate=true;
+        // relâmpago do Trovão: clarão breve na luz principal, sem luz nova
+        if(temaAtual==='trovao'){
+          relampagoT-=rawDt;
+          if(relampagoT<=0){ relampagoFlash=.16; relampagoT=3.5+Math.random()*4.5; }
+          if(relampagoFlash>0){ key.intensity=2.6; relampagoFlash-=rawDt; }
+          else key.intensity=1.15;
+        }
+        // brasas da Fênix subindo dos braseiros
+        if(temaAtual==='fenix'&&typeof brasas!=='undefined'&&brasas){
+          var bp=brasas.geometry.attributes.position;
+          for(var bei2=0;bei2<bp.count;bei2++){
+            bp.array[bei2*3+1]+=dt*.55;
+            bp.array[bei2*3]+=Math.sin(t*.9+brasasSeed[bei2])*.0012;
+            if(bp.array[bei2*3+1]>3.4){ bp.array[bei2*3+1]=.6; bp.array[bei2*3]=(bei2%2?7.3:-7.3)+(Math.random()-.5)*1.1; }
+          }
+          bp.needsUpdate=true;
+        }
         banners.forEach(function(b,i){ b.rotation.y=Math.sin(t*.7+i*2)*.06; });
         // faíscas (usam dt: ficam suspensas no slow-motion do KO)
         for(var si=sparks.length-1;si>=0;si--){
