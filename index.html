@@ -605,6 +605,7 @@
         <div class="learned" id="medalBox" style="display:none"><div class="lk">Medalha conquistada</div><b id="medalNames"></b></div>
         <div class="learned" id="chapterBox" style="display:none"><div class="lk">Capítulo concluído</div><b id="chapterNames"></b><p id="chapterText"></p></div>
         <div class="learned" id="levelBox" style="display:none"><div class="lk">Nível novo</div><b id="levelNames"></b></div>
+        <div class="learned" id="survRecordBox" style="display:none"><div class="lk">Recorde da sobrevivência</div><b id="survRecordText"></b></div>
         <div class="learned" id="tipBox" style="display:none">
           <div class="lk">Dica do mestre</div>
           <p id="tipText"></p>
@@ -1514,9 +1515,10 @@
     {c:52, d:'10/12', t:'Lutadores remodelados', x:'Os bonecos ganharam cara nova de verdade: tronco afunilado com ombros mais largos que a cintura, saia do kimono que abre para baixo, nó da faixa arredondado, cabeça menor e mais proporcional, olhos com branco e pupila, sobrancelhas, nariz, boca e orelhas, ombros arredondados e pés redondos. O cabelo comprido do Rafael agora desce pelas costas e a barba do Rui ficou cheia e arredondada. Vale para todo mundo — você, os mestres, os alunos do sparring, do treino em grupo e do campeonato.'},
     {c:53, d:'10/12', t:'Cada lugar do dojo único', x:'Cada lugar do seu dojo agora é um lugar de verdade: o Parque virou mata — grama no chão inteiro, seis árvores, arbustos e flores; o Shopping ganhou piso de cerâmica, segunda vitrine, placa SHOPPING na parede, banco e quiosque; o Quintal tem chão de terra batida, mangueira com mangas, dois varais com roupa, mais vasos, churrasqueira e cantos de grama. Troque o lugar no menu e veja a arena mudar.'},
     {c:54, d:'10/12', t:'Pulo, rasteira e golpe no ar', x:'Agora dá para pular, varrer a perna do rival e atacar no ar: deslize rápido para cima no joystick para pular (E no teclado), deslize para baixo para a rasteira (Q) — ela passa por baixo da defesa — e no ar o SOCO e o CHUTE viram golpes aéreos. Golpe de chão não alcança quem está no alto: pule para desviar do soco, do chute e do especial do rival.'},
-    {c:55, d:'10/12', t:'A finalíssima do Torneio', x:'A Dandara "Fênix" entrou no Torneio da Quebrada: depois de vencer o Rui e desbloquear a Dandara, o torneio ganha uma terceira luta — a finalíssima contra a campeã defensora. Vença a semifinal contra o Diego, a final contra o vencedor de Rafael × Rui e a finalíssima contra a Fênix para levar o título. Quem ainda não venceu o Rui joga o torneio de sempre, com duas lutas.'}
+    {c:55, d:'10/12', t:'A finalíssima do Torneio', x:'A Dandara "Fênix" entrou no Torneio da Quebrada: depois de vencer o Rui e desbloquear a Dandara, o torneio ganha uma terceira luta — a finalíssima contra a campeã defensora. Vença a semifinal contra o Diego, a final contra o vencedor de Rafael × Rui e a finalíssima contra a Fênix para levar o título. Quem ainda não venceu o Rui joga o torneio de sempre, com duas lutas.'},
+    {c:56, d:'10/12', t:'Recorde no fim da corrida', x:'O fim da corrida de sobrevivência mostrava os totais da luta, mas o recorde só aparecia no menu: agora a tela de fim da corrida mostra o seu recorde — melhor onda e quantas sessões você já jogou — com Novo recorde! quando você bate o seu melhor. A caixa só aparece no fim da corrida, nunca na luta normal.'}
     ];
-    var NEWS_LATEST=55;
+    var NEWS_LATEST=56;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2751,6 +2753,7 @@
       }else lboxG.style.display='none';
       document.getElementById('btnAgain').textContent='Voltar ao menu';
       fillGrupoStats();
+      document.getElementById('survRecordBox').style.display='none';
       document.getElementById('endCard').classList.remove('hidden');
       renderMenu();
     }
@@ -3247,6 +3250,7 @@
       }else lboxF.style.display='none';
       fillCampStats();
       document.getElementById('btnAgain').textContent='Voltar ao menu';
+      document.getElementById('survRecordBox').style.display='none';
       document.getElementById('endCard').classList.remove('hidden');
       camp.over=true;
       renderMenu();
@@ -3684,6 +3688,8 @@
         document.getElementById('levelNames').textContent='Nível '+subiuS+' — '+resumoAtributos(atrJogador());
         lboxS.style.display='block';
       }else lboxS.style.display='none';
+      document.getElementById('survRecordText').textContent='Melhor: '+save.sobrevivencia.melhorOnda+'/4 ondas · '+save.sobrevivencia.sessoes+(save.sobrevivencia.sessoes===1?' sessão':' sessões')+(novoRecorde?' — Novo recorde!':'');
+      document.getElementById('survRecordBox').style.display='block';
       var mm=Math.floor(surv.tempo/60), ss=Math.floor(surv.tempo%60);
       document.getElementById('stTime').textContent=mm+':'+(ss<10?'0':'')+ss;
       document.getElementById('stCombo').textContent=surv.maxCombo;
@@ -3833,6 +3839,7 @@
       document.getElementById('stPerf').textContent=tourn.perfeitos;
       document.getElementById('stStreak').textContent=save.streak||0;
       document.getElementById('btnAgain').textContent='Jogar outro torneio';
+      document.getElementById('survRecordBox').style.display='none';
       document.getElementById('endCard').classList.remove('hidden');
       tourn.over=true;
       renderMenu();
@@ -4234,6 +4241,7 @@
         var tb=document.getElementById('tipBox'), bte=document.getElementById('btnTrainEnd');
         var R=RIVALS[G.rival], mv=MOVES[R.move];
         var btnAgain=document.getElementById('btnAgain');
+        document.getElementById('survRecordBox').style.display='none';
         if(grupoBout&&grupo){
           // dupla do treino em grupo: soma as estatísticas da sessão e
           // restaura os lutadores ANTES de anunciar — o dia só passa no
