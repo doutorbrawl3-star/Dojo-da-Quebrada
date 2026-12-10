@@ -1031,6 +1031,36 @@
     },1,1);
     var toldoMat=new THREE.MeshStandardMaterial({map:toldoTex,roughness:.85,side:THREE.DoubleSide});
     var vidroMat=new THREE.MeshStandardMaterial({color:0x9fd4e8,roughness:.12,metalness:.1,transparent:true,opacity:.38});
+    // chão inteiro de cada lugar: plano 30x24 em y=-.05 (acima do piso de
+    // madeira em -.09, abaixo do topo da borda do tatame em .025)
+    var ceramicaTex=canvasTex(256,256,function(g,w,h){
+      g.fillStyle='#8a9296'; g.fillRect(0,0,w,h);
+      var t=w/8;
+      for(var y=0;y<8;y++)for(var x=0;x<8;x++){
+        g.fillStyle=(x+y)%2?'#ccd6d8':'#b7c4c7'; g.fillRect(x*t+2,y*t+2,t-4,t-4);
+        g.fillStyle='rgba(255,255,255,.16)'; g.fillRect(x*t+2,y*t+2,t-4,7);
+      }
+    },5,4);
+    var terraTex=canvasTex(256,256,function(g,w,h){
+      g.fillStyle='#7a5a36'; g.fillRect(0,0,w,h);
+      var tons=['#6b4c2c','#86643e','#5d4126','#7f5e39'];
+      for(var i=0;i<90;i++){
+        g.fillStyle=tons[i%4]; g.globalAlpha=.25+Math.random()*.3;
+        g.beginPath(); g.ellipse(Math.random()*w,Math.random()*h,8+Math.random()*26,5+Math.random()*16,Math.random()*3,0,Math.PI*2); g.fill();
+      }
+      g.globalAlpha=1;
+      for(var j=0;j<500;j++){ g.fillStyle='rgba(50,34,16,'+(Math.random()*.25)+')'; g.fillRect(Math.random()*w,Math.random()*h,2,2); }
+    },8,6);
+    var gramaTex=canvasTex(256,256,function(g,w,h){
+      g.fillStyle='#3f6e33'; g.fillRect(0,0,w,h);
+      var tons=['#4c7f3c','#35602a','#5c8f47','#2f5727'];
+      for(var i=0;i<1600;i++){ g.fillStyle=tons[i%4]; g.globalAlpha=.35+Math.random()*.4; g.fillRect(Math.random()*w,Math.random()*h,3,2); }
+      g.globalAlpha=1;
+    },8,6);
+    function chaoLugar(textura,grupo){
+      var p=new THREE.Mesh(new THREE.PlaneGeometry(30,24),new THREE.MeshStandardMaterial({map:textura,roughness:.95}));
+      p.rotation.x=-Math.PI/2; p.position.y=-.05; p.receiveShadow=true; grupo.add(p); return p;
+    }
     var lugarLoja=new THREE.Group(); scene.add(lugarLoja);
     (function(){
       // toldo listrado inclinado na parede do fundo
@@ -1046,6 +1076,47 @@
       box(.12,.12,3.6,darkWood,-7.42,.32,-.6,lugarLoja);
       // faixa de cerâmica no chão, na entrada da loja
       var ceramica=box(3.4,.02,1.1,mat(0xb8c4c8,.35),-2.6,.02,3.9,lugarLoja); ceramica.castShadow=false;
+      // piso de cerâmica no chão inteiro da loja
+      chaoLugar(ceramicaTex,lugarLoja);
+      // segunda vitrine de vidro na parede lateral direita
+      var vitrine2=new THREE.Mesh(new THREE.BoxGeometry(.08,2.3,3.4),vidroMat);
+      vitrine2.position.set(7.42,1.55,-.6); lugarLoja.add(vitrine2);
+      box(.12,2.5,.12,darkWood,7.42,1.55,-2.35,lugarLoja);
+      box(.12,2.5,.12,darkWood,7.42,1.55,1.15,lugarLoja);
+      box(.12,.12,3.6,darkWood,7.42,2.78,-.6,lugarLoja);
+      box(.12,.12,3.6,darkWood,7.42,.32,-.6,lugarLoja);
+      // placa SHOPPING na parede do fundo, pendurada por duas hastes
+      var shoppingTex=canvasTex(512,128,function(g,w,h){
+        g.fillStyle='#8e2320'; g.fillRect(0,0,w,h);
+        g.strokeStyle='#e8b64c'; g.lineWidth=10; g.strokeRect(10,10,w-20,h-20);
+        g.fillStyle='#f7ead2'; g.font='bold 62px Georgia,serif'; g.textAlign='center'; g.textBaseline='middle';
+        g.fillText('SHOPPING',w/2,h/2+3);
+      },1,1);
+      var placa=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.9),new THREE.MeshStandardMaterial({map:shoppingTex,roughness:.7,side:THREE.DoubleSide}));
+      placa.position.set(-4.3,4.7,-5.0); placa.castShadow=true; lugarLoja.add(placa);
+      [-5.6,-3.0].forEach(function(hx){
+        var haste=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.5,8),mat(0x3a3a3a,.5,.6));
+        haste.position.set(hx,5.35,-5.0); lugarLoja.add(haste);
+      });
+      // banco de madeira no canto da frente
+      box(1.8,.12,.55,darkWood,-6.6,.45,3.9,lugarLoja);
+      box(.12,.4,.45,darkWood,-7.3,.22,3.9,lugarLoja);
+      box(.12,.4,.45,darkWood,-5.9,.22,3.9,lugarLoja);
+      // quiosque no canto da frente, com caixinhas de produto em cima
+      box(1.7,1.0,.8,mat(0x7a2e22,.7),6.6,.5,3.4,lugarLoja);
+      box(1.9,.08,1.0,darkWood,6.6,1.04,3.4,lugarLoja);
+      [0xe8b64c,0x2b6fd6,0x3d7a35].forEach(function(cor,i){
+        box(.28,.3,.28,mat(cor,.8),6.2+i*.4,1.23,3.4,lugarLoja);
+      });
+      // vaso com arvorezinha no fundo direito
+      var vasoL=new THREE.Mesh(new THREE.CylinderGeometry(.28,.2,.45,12),mat(0xa3542e,.85));
+      vasoL.position.set(6.9,.225,-3.8); vasoL.castShadow=true; vasoL.receiveShadow=true; lugarLoja.add(vasoL);
+      var troncoL=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,.6,8),mat(0x5a3a1e,.9));
+      troncoL.position.set(6.9,.75,-3.8); troncoL.castShadow=true; lugarLoja.add(troncoL);
+      [[6.9,1.3,-3.8,.5],[6.65,1.12,-3.7,.36]].forEach(function(o){
+        var copaL=new THREE.Mesh(new THREE.SphereGeometry(o[3],12,10),mat(0x3d7a35,.95));
+        copaL.position.set(o[0],o[1],o[2]); copaL.castShadow=true; lugarLoja.add(copaL);
+      });
     })();
     lugarLoja.visible=false;
     var lugarQuintal=new THREE.Group(); scene.add(lugarQuintal);
@@ -1072,6 +1143,52 @@
         var folha=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),mat(0x3d7a35,.9));
         folha.position.set(-6.6+o[0],.55+o[1],2.9+o[2]); folha.castShadow=true; lugarQuintal.add(folha);
       });
+      // chão de terra batida no quintal inteiro
+      chaoLugar(terraTex,lugarQuintal);
+      // mangueira (árvore) com mangas no fundo esquerdo
+      var mangArv=new THREE.Group(); mangArv.position.set(-6.2,0,-3.6); mangArv.scale.setScalar(1.25); lugarQuintal.add(mangArv);
+      var troncoM=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,1.9,9),mat(0x5a3a1e,.9));
+      troncoM.position.y=.95; troncoM.castShadow=true; mangArv.add(troncoM);
+      [[0,2.45,0,.95],[.5,2.1,.15,.62],[-.48,2.15,-.1,.58]].forEach(function(o){
+        var copaM=new THREE.Mesh(new THREE.SphereGeometry(o[3],12,10),mat(0x3d7a35,.95));
+        copaM.position.set(o[0],o[1],o[2]); copaM.castShadow=true; mangArv.add(copaM);
+      });
+      [[.35,1.85,.3],[-.4,1.9,.15],[.05,1.75,-.35]].forEach(function(o){
+        var manga=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),mat(0xe8862e,.7));
+        manga.position.set(o[0],o[1],o[2]); manga.castShadow=true; mangArv.add(manga);
+      });
+      // mais dois vasos de planta
+      function vasoPlanta(vx,vz){
+        var v=new THREE.Mesh(new THREE.CylinderGeometry(.3,.22,.5,12),mat(0xa3542e,.85));
+        v.position.set(vx,.25,vz); v.castShadow=true; v.receiveShadow=true; lugarQuintal.add(v);
+        var t=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.05,12),mat(0x2e1c0c,.95));
+        t.position.set(vx,.51,vz); lugarQuintal.add(t);
+        [[0,.42,0],[.16,.3,.08],[-.15,.32,-.06]].forEach(function(o){
+          var f=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),mat(0x3d7a35,.9));
+          f.position.set(vx+o[0],.55+o[1],vz+o[2]); f.castShadow=true; lugarQuintal.add(f);
+        });
+      }
+      vasoPlanta(6.8,-3.4);
+      vasoPlanta(-3.4,-4.4);
+      // segundo varal, mais baixo e um pouco à frente do primeiro
+      box(.09,1.8,.09,darkWood,2.1,.9,-4.35,lugarQuintal);
+      box(.09,1.8,.09,darkWood,5.3,.9,-4.35,lugarQuintal);
+      var corda2=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,3.2,6),mat(0xd9d2c0,.9));
+      corda2.rotation.z=Math.PI/2; corda2.position.set(3.7,1.72,-4.35); lugarQuintal.add(corda2);
+      [{x:2.95,c:0x3d7a35,w:.5,h:.6},{x:3.85,c:0xf2ede2,w:.55,h:.7},{x:4.75,c:0x2b6fd6,w:.45,h:.55}].forEach(function(r){
+        var p2=new THREE.Mesh(new THREE.BoxGeometry(r.w,r.h,.03),mat(r.c,.9));
+        p2.position.set(r.x,1.72-r.h/2,-4.35); p2.castShadow=true; lugarQuintal.add(p2);
+      });
+      // churrasqueira de tijolo no canto da frente
+      box(.95,.75,.65,mat(0x8a4a3a,.9),6.9,.375,3.4,lugarQuintal);
+      box(1.05,.06,.75,mat(0x3a3a3a,.5,.6),6.9,.78,3.4,lugarQuintal);
+      [3.22,3.4,3.58].forEach(function(bz){
+        box(.9,.03,.05,mat(0x222222,.45,.6),6.9,.83,bz,lugarQuintal);
+      });
+      // cantos de grama nas laterais
+      var gramaQ=mat(0x3f6e33,.95);
+      box(1.2,.05,2.6,gramaQ,-6.85,.02,.6,lugarQuintal).castShadow=false;
+      box(1.2,.05,2.6,gramaQ,6.85,.02,-.9,lugarQuintal).castShadow=false;
     })();
     lugarQuintal.visible=false;
     var lugarParque=new THREE.Group(); scene.add(lugarParque);
@@ -1092,6 +1209,25 @@
       var gramaMat=mat(0x3f6e33,.95);
       box(2.6,.05,1.0,gramaMat,-4.6,.02,-4.3,lugarParque).castShadow=false;
       box(2.6,.05,1.0,gramaMat,4.7,.02,-4.25,lugarParque).castShadow=false;
+      // grama no chão inteiro do parque
+      chaoLugar(gramaTex,lugarParque);
+      // mais quatro árvores: o parque vira mata
+      arvore(-7.0,-2.0,1.0);
+      arvore(7.0,-2.2,1.1);
+      arvore(-6.9,2.4,.85);
+      arvore(6.9,2.6,.95);
+      // arbustos espalhados pelo parque
+      var arbMat=mat(0x2f5e2a,.95);
+      [[-3.0,-4.6],[.2,-4.65],[3.2,-4.6],[5.9,-4.55],[-6.8,.6],[6.8,.4]].forEach(function(o){
+        var arb=new THREE.Mesh(new THREE.SphereGeometry(.55,12,10),arbMat);
+        arb.scale.y=.65; arb.position.set(o[0],.3,o[1]); arb.castShadow=true; lugarParque.add(arb);
+      });
+      // flores coloridas pelo parque
+      var florCores=[0xf2c94c,0xe86a92,0xf7ead2,0xe2483a];
+      [[-6.2,-3.2],[-6.0,1.2],[6.3,-3.4],[6.1,1.0],[-3.6,-4.6],[3.8,-4.6],[-7.0,-3.8],[7.0,-3.9]].forEach(function(o,i){
+        var flor=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),mat(florCores[i%4],.8));
+        flor.position.set(o[0],.12,o[1]); lugarParque.add(flor);
+      });
     })();
     lugarParque.visible=false;
 
@@ -1371,9 +1507,10 @@
     {c:49, d:'09/12', t:'Treino em grupo', x:'No painel da equipe, o novo botão Treinar todos juntos abre o Treino em grupo: com 2 ou mais alunos, eles lutam em duplas no tatame — você só assiste, a IA joga os dois lados — e a sessão concluída dá +1 no atributo escolhido para todo mundo (até 5) e +1 treino para cada aluno, inclusive o que ficou sem dupla e treinou no saco. A sessão inteira vale 1 dia no calendário e 10 de XP.'},
     {c:50, d:'09/12', t:'O time de 6 roda de verdade', x:'No campeonato, quem vencia ficava no tatame e um aluno forte varria tudo sozinho — os outros 5 nem entravam. Agora quem lutou, sai: cada luta usa um aluno diferente do time, e a final é do próximo da fila (só fica no tatame quem é o último do time).'},
     {c:51, d:'09/12', t:'Campeonato com 8 dojos', x:'O campeonato era só 2 lutas e acabava em 1 minuto: agora o chaveamento tem 8 dojos — quartas de final, semifinal e final — com 4 dojos novos de fora da quebrada (Ladeira, Beco, Praia e Mercado). O seu time pode lutar até 3 vezes numa noite, e o recorde agora passa pelas quartas até o título de Campeão do Campeonato.'},
-    {c:52, d:'10/12', t:'Lutadores remodelados', x:'Os bonecos ganharam cara nova de verdade: tronco afunilado com ombros mais largos que a cintura, saia do kimono que abre para baixo, nó da faixa arredondado, cabeça menor e mais proporcional, olhos com branco e pupila, sobrancelhas, nariz, boca e orelhas, ombros arredondados e pés redondos. O cabelo comprido do Rafael agora desce pelas costas e a barba do Rui ficou cheia e arredondada. Vale para todo mundo — você, os mestres, os alunos do sparring, do treino em grupo e do campeonato.'}
+    {c:52, d:'10/12', t:'Lutadores remodelados', x:'Os bonecos ganharam cara nova de verdade: tronco afunilado com ombros mais largos que a cintura, saia do kimono que abre para baixo, nó da faixa arredondado, cabeça menor e mais proporcional, olhos com branco e pupila, sobrancelhas, nariz, boca e orelhas, ombros arredondados e pés redondos. O cabelo comprido do Rafael agora desce pelas costas e a barba do Rui ficou cheia e arredondada. Vale para todo mundo — você, os mestres, os alunos do sparring, do treino em grupo e do campeonato.'},
+    {c:53, d:'10/12', t:'Cada lugar do dojo único', x:'Cada lugar do seu dojo agora é um lugar de verdade: o Parque virou mata — grama no chão inteiro, seis árvores, arbustos e flores; o Shopping ganhou piso de cerâmica, segunda vitrine, placa SHOPPING na parede, banco e quiosque; o Quintal tem chão de terra batida, mangueira com mangas, dois varais com roupa, mais vasos, churrasqueira e cantos de grama. Troque o lugar no menu e veja a arena mudar.'}
     ];
-    var NEWS_LATEST=52;
+    var NEWS_LATEST=53;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2618,13 +2755,13 @@
     var LUGARES_DOJO=[
       {id:'loja', nome:'Loja do shopping',
        desc:'A lojinha vazia no shopping da quebrada — porta de vidro, piso de cerâmica e o cheiro da lanchonete do lado; o dojo do Johnny começou assim.',
-       arena:'Na arena: toldo listrado na parede do fundo e vitrine de vidro na lateral.'},
+       arena:'Na arena: piso de cerâmica no chão inteiro, toldo listrado, duas vitrines de vidro, placa SHOPPING na parede, banco, quiosque com produtos e vaso com arvorezinha.'},
       {id:'quintal', nome:'Quintal de casa',
        desc:'Varal, mangueira e muro baixo; treino ao ar livre, do jeito do Daniel.',
-       arena:'Na arena: varal com roupa estendida no fundo e vaso de planta no canto.'},
+       arena:'Na arena: chão de terra batida, mangueira com mangas, dois varais com roupa, três vasos de planta, churrasqueira e cantos de grama.'},
       {id:'parque', nome:'Parque da quebrada',
        desc:'Sem parede e sem aluguel: só o tatame, as árvores e o céu, do jeito do Eagle Fang.',
-       arena:'Na arena: duas árvores no fundo do dojo.'}
+       arena:'Na arena: grama no chão inteiro, seis árvores, arbustos e flores por todo lado — mata de verdade.'}
     ];
     function lugarDojo(){
       if(!save||typeof save.lugar!=='string'||!save.lugar)return null;
