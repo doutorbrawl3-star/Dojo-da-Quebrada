@@ -2085,8 +2085,9 @@
     {c:70, d:'10/12', t:'Menu estilo jogo moderno', x:'O menu agora é o dos jogos de hoje: barra fixa no topo com o dinheiro, a fama, o nível e o dia sempre visíveis sem rolar, e o resto em 5 abas — Lutar, Treinar, Dojo, Progresso e Ajuda. Os avisos de medalha e de treino aparecem logo no topo do menu, sem precisar descer a lista.'},
     {c:71, d:'10/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Estandarte do dojo, Bebedouro do dojo, Armário de sapatos e Suporte de bokkens — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 20 construções no total.'},
     {c:72,d:'10/12',t:'Zé "Pedra" chegou',x:'Quinto rival no Dojo da Ladeira: vença a Dandara para desafiá-lo e aprenda o Martelo de Pedra — um golpe só de 30 de dano, o mais pesado do jogo. Novo troféu no dojo e nova medalha Cinco mestres para quem vencer os cinco mestres.'},
+    {c:73, d:'10/12', t:'Flash de dano corrigido', x:'O lutador ficava vermelho para sempre depois de apanhar — agora a cor volta ao normal quando o flash termina, e recomeçar a luta no meio do flash também devolve a cor.'},
     ];
-    var NEWS_LATEST=72;
+    var NEWS_LATEST=73;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4445,6 +4446,7 @@
         f.hp=f.maxHp; f.state='idle'; f.stateT=0; f.atk=null; f.combo=0; f.comboT=0; f.maxCombo=0;
         f.blockStart=-1; f.blockFlinchT=0;
         f.vx=0; f.vz=0; f.y=0; f.vy=0; f.flashT=0; f.koT=0; f.root.rotation.set(0,0,0); f.body.rotation.set(0,0,0);
+        restaurarFlash(f); // ciclo 73 — item 48: o reset zerava o flash sem devolver a cor
       });
       player.meter=0; enemy.meter=35; enemy.aiCd=1; enemy.specCd=4; enemy.specTotal=4;
       G.time=99; G.elapsed=0; G.roundOver=false; G.hitstop=0; G.shake=0; G.koSlow=0; koZoomCur=0;
@@ -5165,6 +5167,7 @@
         f.hp=f.maxHp; f.state='idle'; f.stateT=0; f.atk=null; f.combo=0; f.comboT=0; f.maxCombo=0;
         f.blockStart=-1; f.blockFlinchT=0;
         f.vx=0; f.vz=0; f.y=0; f.vy=0; f.flashT=0; f.koT=0; f.root.rotation.set(0,0,0); f.body.rotation.set(0,0,0);
+        restaurarFlash(f); // ciclo 73 — item 48: o reset zerava o flash sem devolver a cor
       });
       player.x=-2.3; player.z=0; enemy.x=2.3; enemy.z=0;
       player.root.position.x=player.x; player.root.position.z=player.z;
@@ -6022,6 +6025,15 @@
       if(p>=fim)return Math.max(0,1-(p-fim)/Math.max(.05,1-fim));
       var q=(p-ini)/(fim-ini); return -W+(1+W)*(1-Math.pow(1-q,3));
     }
+    // ciclo 73 — item 48: o flash de dano deixava o lutador vermelho para
+    // sempre. Causa raiz: vários meshes compartilham o mesmo material, e o
+    // passe único capturava a cor original DEPOIS de pintar — o 2º mesh lia
+    // o vermelho que o 1º acabou de pintar. A restauração agora é uma função
+    // só, chamada quando o flash termina e em todo reset; a captura é em
+    // dois passes (primeiro captura tudo, depois pinta).
+    function restaurarFlash(f){
+      f.root.traverse(function(o){ if(o.isMesh&&o.userData.em0!==undefined&&o.material.emissive)o.material.emissive.setHex(o.userData.em0); });
+    }
     function animateFighter(f,opp,t,dt){
       var moving=Math.abs(f.vx)>0.15||f.movingFlag;
       // reset suave
@@ -6163,8 +6175,14 @@
       if(f.flashT>0){
         f.flashT-=dt;
         var on=f.flashT>0;
-        f.root.traverse(function(o){ if(o.isMesh){ if(!o.userData.em0)o.userData.em0=o.material.emissive?o.material.emissive.getHex():0;
-          if(o.material.emissive)o.material.emissive.setHex(on?0x661111:o.userData.em0); }});
+        // ciclo 73 — item 48: a cor original é capturada ANTES de pintar.
+        // Vários meshes do lutador compartilham o mesmo material: capturar e
+        // pintar no mesmo passe fazia o 2º mesh ler o vermelho que o 1º acabou
+        // de pintar e guardar vermelho como cor original — o lutador ficava
+        // vermelho para sempre. A guarda `!o.userData.em0` tinha o mesmo
+        // defeito nos materiais com emissive 0: agora é `===undefined`.
+        f.root.traverse(function(o){ if(o.isMesh&&o.userData.em0===undefined)o.userData.em0=o.material.emissive?o.material.emissive.getHex():0; });
+        f.root.traverse(function(o){ if(o.isMesh&&o.material.emissive)o.material.emissive.setHex(on?0x661111:o.userData.em0); });
       }
       // posição e direção
       f.root.position.x=f.x; f.root.position.z=f.z;
