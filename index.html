@@ -196,6 +196,15 @@
         padding:14px 26px;min-height:52px;box-shadow:0 10px 24px rgba(0,0,0,.55);
       }
       #btnFalar:active{transform:translateX(-50%) scale(.97);}
+      #btnTreinoMundo{
+        position:fixed;left:50%;transform:translateX(-50%);z-index:15;display:none;
+        bottom:118px;
+        pointer-events:auto;cursor:pointer;font-family:inherit;font-weight:900;
+        font-size:16px;letter-spacing:.03em;color:#2e1c02;
+        background:linear-gradient(180deg,#ffc44d,#d9930d);border:0;border-radius:12px;
+        padding:14px 26px;min-height:52px;box-shadow:0 10px 24px rgba(0,0,0,.55);
+      }
+      #btnTreinoMundo:active{transform:translateX(-50%) scale(.97);}
       #controls.explorar #btns{display:none;}
       #controls.explorar #keysHint{display:none;}
       #portaCard .bigbtn{display:block;width:100%;}
@@ -549,6 +558,7 @@
       <button id="btnSairExplorar" type="button">Sair do dojo</button>
     </div>
     <button id="btnFalar" type="button">💬 Falar</button>
+    <button id="btnTreinoMundo" type="button">🥊 Treinar no saco</button>
 
     <!-- Start -->
     <div class="overlay" id="startCard">
@@ -653,7 +663,7 @@
           <div><b>Sobrevivência</b> — vença os 4 mestres em sequência; +30 de vida entre as ondas</div>
           <div><b>Torneio</b> — chaveamento com os mestres: semifinal, final e o título de campeão — e a finalíssima contra a Dandara "Fênix", campeã defensora, quando ela já é sua rival</div>
           <div><b>Candidatos</b> — vença lutas e gente da quebrada vai querer entrar no seu dojo: aceite ou recuse cada um</div>
-          <div><b>Andar pelo dojo</b> — na aba Dojo, o botão Andar pelo dojo abre o salão em 3D: ande livre com o joystick ou o WASD, com a câmera seguindo por trás. Quem está esperando na porta aparece em pessoa, logo dentro da entrada — chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo</div>
+          <div><b>Andar pelo dojo</b> — na aba Dojo, o botão Andar pelo dojo abre o salão em 3D: ande livre com o joystick ou o WASD, com a câmera seguindo por trás. Quem está esperando na porta aparece em pessoa, logo dentro da entrada — chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo; o saco de treino fica à direita do salão, no anel dourado — chegue perto dele para treinar sem abrir o menu</div>
           <div><b>Outros dojos</b> — os dojos rivais também têm gente treinando: cada dia que passa eles ficam mais fortes, e quem você recusa pode aparecer por lá</div>
           <div><b>Treinar aluno</b> — no painel da equipe, cada aluno tem o botão Treinar: técnica no saco ou sparring para subir a força, a velocidade ou a defesa dele até 5</div>
           <div><b>Treino em grupo</b> — com 2 ou mais alunos, treine todo mundo junto: eles lutam em duplas no tatame, você só assiste, e a sessão concluída dá +1 no atributo escolhido para todos (até 5) e +1 treino para cada um</div>
@@ -1934,6 +1944,15 @@
       strap.position.y=sy; strap.rotation.x=Math.PI/2; bagPivot.add(strap);
     });
     var bag={root:bagPivot,x:2.3,z:0,ang:0,angVel:0};
+    // ciclo 76 — item 50, fatia 1: o saco vira estação de treino do modo
+    // explorar, marcada por um anel dourado no chão, visível só no passeio
+    var SACO_X=2.3, SACO_Z=0;
+    var anelTreino=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.05,8,32),new THREE.MeshBasicMaterial({color:0xd9a441}));
+    anelTreino.rotation.x=-Math.PI/2;
+    anelTreino.position.set(SACO_X,0.03,SACO_Z);
+    anelTreino.visible=false;
+    scene.add(anelTreino);
+    var treinoPerto=false, treinoDoExplorar=false;
 
     var sparkTex=dustTex;
     var sparks=[];
@@ -2131,8 +2150,9 @@
     {c:73, d:'10/12', t:'Flash de dano corrigido', x:'O lutador ficava vermelho para sempre depois de apanhar — agora a cor volta ao normal quando o flash termina, e recomeçar a luta no meio do flash também devolve a cor.'},
     {c:74, d:'10/12', t:'Nome do aluno no HUD', x:'Quando um aluno seu luta no campeonato ou no treino em grupo, o HUD agora mostra o nome dele lá em cima — antes ficava "Você" mesmo com o aluno no tatame. O terceiro dado do HUD vira os atributos do aluno (Força, Velocidade e Defesa).'},
     {c:75, d:'10/12', t:'Andar pelo dojo', x:'O dojo virou um lugar de verdade: o novo botão Andar pelo dojo, na aba Dojo, abre o salão em 3D — ande livre com o joystick ou o WASD, com a câmera seguindo por trás e de cima. A porta da frente ganhou mourões, porta de correr shoji entreaberta e tapete vermelho, e quem está esperando para entrar aparece em pessoa, logo dentro da entrada: chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo, sem abrir painel.'},
+    {c:76, d:'10/12', t:'Sala de treino em 3D', x:'O treino virou lugar: no modo Andar pelo dojo o saco de treino agora fica à vista, marcado por um anel dourado no chão à direita do salão. Chegue perto dele e treine no saco sem abrir o menu — e quando o treino acaba você volta para o dojo, ao lado do saco, em vez de cair no menu.'},
     ];
-    var NEWS_LATEST=75;
+    var NEWS_LATEST=76;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2847,8 +2867,8 @@
     // ciclo 75 — item 49, fatia 1: a linha da porta no menu (aba Dojo)
     function textoExplorar(){
       var f=(save.equipe&&save.equipe.candidatos)?save.equipe.candidatos.length:0;
-      if(f===0)return '🚪 Na porta do dojo: ninguém esperando';
-      return '🚪 Na porta do dojo: '+f+(f===1?' candidato esperando':' candidatos esperando');
+      if(f===0)return '🚪 Na porta do dojo: ninguém esperando 🥊 A sala de treino fica no salão — ande até o saco, à direita.';
+      return '🚪 Na porta do dojo: '+f+(f===1?' candidato esperando':' candidatos esperando')+' 🥊 A sala de treino fica no salão — ande até o saco, à direita.';
     }
     function updateTeamBadge(){
       var b=document.getElementById('teamBadge'); if(!b)return;
@@ -2940,6 +2960,7 @@
     // da porta aceita ou recusa como no painel da equipe — o boneco some
     // da porta junto. O passeio é limitado ao salão.
     var portaGrupo=null, PORTA_FIGURAS=[], portaPerto=-1, portaAtual=-1;
+    var portaFiguras=PORTA_FIGURAS;
     function montarPorta(){
       portaGrupo=new THREE.Group(); scene.add(portaGrupo);
       // dois mourões de madeira e a viga em cima (2,7 de altura)
@@ -2973,9 +2994,11 @@
     }
     function textoHintExplorar(){
       var f=(save.equipe&&save.equipe.candidatos)?save.equipe.candidatos.length:0;
-      var t='Ande pelo dojo com o joystick ou o WASD.';
-      if(f>0)t+=' Tem gente esperando na porta — chegue perto e toque em Falar.';
-      return t;
+      if(f>0)return 'Ande pelo dojo com o joystick ou o WASD. Tem gente esperando na porta — chegue perto para falar. O saco de treino está à direita.';
+      return 'Ninguém na porta agora — o saco de treino está à direita, no anel dourado: chegue perto para treinar.';
+    }
+    function atualizarExplorarHint(){
+      var hint=document.getElementById('explorarHint'); if(hint)hint.textContent=textoHintExplorar();
     }
     function atualizarPorta(){
       var cands=(save.equipe&&save.equipe.candidatos)||[];
@@ -2985,7 +3008,7 @@
         PORTA_FIGURAS[i].root.visible=andando&&i<cands.length;
       }
       var el=document.getElementById('explorarLine'); if(el)el.textContent=textoExplorar();
-      var hint=document.getElementById('explorarHint'); if(hint)hint.textContent=textoHintExplorar();
+      atualizarExplorarHint();
     }
     function startExplorar(){
       audio();
@@ -2994,12 +3017,15 @@
       hudEl.classList.remove('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain'); hudEl.classList.remove('combotrain');
       ctrlEl.classList.add('on'); ctrlEl.classList.remove('deftrain'); ctrlEl.classList.add('explorar');
       enemy.root.visible=false;
-      bagPivot.visible=false;
+      // ciclo 76: no passeio o saco fica à vista, com o anel dourado no chão
+      bagPivot.visible=true;
+      anelTreino.visible=true;
       // o jogador entra pela porta da frente, de frente para o tatame
       player.x=-0.85; player.z=3.3; player.y=0; player.vy=0;
       player.state='idle'; player.stateT=0; player.atk=null; player.face=1; player.movingFlag=false; player.blockHeld=false;
-      portaPerto=-1;
+      portaPerto=-1; treinoPerto=false;
       var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
+      var bt=document.getElementById('btnTreinoMundo'); if(bt)bt.style.display='none';
       var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='flex';
       atualizarPorta();
     }
@@ -3009,6 +3035,10 @@
       ctrlEl.classList.remove('on'); ctrlEl.classList.remove('explorar');
       var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='none';
       var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
+      var bt=document.getElementById('btnTreinoMundo'); if(bt)bt.style.display='none';
+      bagPivot.visible=false;
+      anelTreino.visible=false;
+      treinoPerto=false;
       portaPerto=-1; portaAtual=-1;
       enemy.root.visible=true;
       document.getElementById('startCard').classList.remove('hidden');
@@ -3024,6 +3054,7 @@
       G.mode='porta';
       player.movingFlag=false;
       var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
+      var bt=document.getElementById('btnTreinoMundo'); if(bt)bt.style.display='none';
       document.getElementById('portaSub').textContent=c.nome+' está esperando na porta do seu dojo.';
       var body=document.getElementById('portaBody'); body.innerHTML='';
       var item=document.createElement('div');
@@ -4941,6 +4972,17 @@
     var train={hits:0,dmg:0};
     function startTraining(){
       audio();
+      // ciclo 76: treino vindo do passeio esconde o mundo e volta para ele no fim
+      treinoDoExplorar=(G.mode==='explorar');
+      if(treinoDoExplorar){
+        var ehT=document.getElementById('explorarHud'); if(ehT)ehT.style.display='none';
+        var bfT=document.getElementById('btnFalar'); if(bfT)bfT.style.display='none';
+        var btT=document.getElementById('btnTreinoMundo'); if(btT)btT.style.display='none';
+        ctrlEl.classList.remove('explorar');
+        if(portaGrupo)portaGrupo.visible=false;
+        portaFiguras.forEach(function(f){ f.root.visible=false; });
+        anelTreino.visible=false;
+      }
       resetPositions();
       G.mode='train';
       train.hits=0; train.dmg=0;
@@ -4955,6 +4997,7 @@
       updateHUD();
     }
     function endTraining(){
+      var voltaExplorar=treinoDoExplorar; treinoDoExplorar=false;
       save.treino.golpes+=train.hits;
       save.treino.dano+=train.dmg;
       if(player.maxCombo>save.treino.melhorCombo)save.treino.melhorCombo=player.maxCombo;
@@ -5013,6 +5056,31 @@
         }else{
           tlb.style.display='none';
         }
+      }
+      if(voltaExplorar){
+        // ciclo 76: o treino veio do passeio — em vez do menu, o jogador
+        // volta ao mundo, ao lado do saco; o anúncio mais importante do
+        // fim do treino vai para a dica do passeio
+        var avisoV='';
+        if(novasMedalhas&&novasMedalhas.length)avisoV='🏅 Medalha nova: '+novasMedalhas.map(function(m){return m.t;}).join(' · ');
+        else if(novosCapsT&&novosCapsT.length)avisoV='📖 Capítulo novo: '+nomesCapitulos(novosCapsT);
+        else if(subiuT>0)avisoV='⭐ Nível '+subiuT+' — '+resumoAtributos(atrJogador());
+        else if(desafioT&&desafioT.completo)avisoV='🎯 Desafio completo: '+desafioT.titulo+' — +R$'+desafioT.premio+' · +'+desafioT.xp+' XP';
+        else if(marcoCal)avisoV=marcoCal;
+        document.getElementById('startCard').classList.add('hidden');
+        G.mode='explorar';
+        player.x=SACO_X; player.z=1.2; player.y=0; player.vy=0;
+        player.state='idle'; player.stateT=0; player.atk=null; player.movingFlag=false; player.blockHeld=false;
+        player.root.position.x=player.x; player.root.position.z=player.z;
+        enemy.root.visible=false;
+        bagPivot.visible=true;
+        anelTreino.visible=true;
+        portaPerto=-1; treinoPerto=true;
+        atualizarPorta();
+        var ehV=document.getElementById('explorarHud'); if(ehV)ehV.style.display='flex';
+        ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
+        if(avisoV){ var hintV=document.getElementById('explorarHint'); if(hintV)hintV.textContent=avisoV; }
+        else atualizarExplorarHint();
       }
     }
     /* ================= TREINO DE DEFESA ================= */
@@ -6111,6 +6179,7 @@
     document.getElementById('btnExplorar').addEventListener('click',startExplorar);
     document.getElementById('btnSairExplorar').addEventListener('click',endExplorar);
     document.getElementById('btnFalar').addEventListener('click',function(){ if(portaPerto>=0)openPorta(portaPerto); });
+    document.getElementById('btnTreinoMundo').addEventListener('click',function(){ if(treinoPerto)startTraining(); });
     document.getElementById('btnPortaBack').addEventListener('click',closePorta);
     document.getElementById('btnOutros').addEventListener('click',openOutros);
     document.getElementById('btnOutrosBack').addEventListener('click',closeOutros);
@@ -6544,6 +6613,14 @@
                 if(pertoE>=0){ bfE.textContent='💬 Falar com '+candsE[pertoE].nome; bfE.style.display='block'; }
                 else bfE.style.display='none';
               }
+            }
+            // ciclo 76: perto do saco (menos de 1,4) aparece o botão de
+            // treinar no mundo — o candidato da porta tem prioridade
+            treinoPerto=dist(player,bag)<1.4;
+            var btE=document.getElementById('btnTreinoMundo');
+            if(btE){
+              if(treinoPerto&&portaPerto<0){ btE.textContent='🥊 Treinar no saco'; btE.style.display='block'; }
+              else btE.style.display='none';
             }
           }
           // os bonecos da porta respiram parados, de frente para o tatame
