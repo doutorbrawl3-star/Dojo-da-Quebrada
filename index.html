@@ -116,6 +116,14 @@
       #btnSurv:disabled{opacity:.55;}
       #btnTourn{width:100%;}
       #btnTourn:disabled{opacity:.55;}
+      #btnCamp{width:100%;}
+      #btnCamp:disabled{opacity:.55;}
+      #campLine{color:var(--gold);font-size:12px;margin-top:10px;}
+      #campRecord{color:var(--gold);font-size:12px;margin-top:6px;}
+      #campCard .bigbtn{display:block;width:100%;}
+      .team-item{cursor:pointer;}
+      .team-item.chosen{border-color:var(--gold);background:rgba(232,182,76,.12);}
+      #controls.camp #btnSpecial{display:none;}
       .bracket-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:11px 13px;margin-top:10px;text-align:left;}
       .bracket-row b{color:#fff;font-size:14px;}
       .bracket-row span{font-size:12.5px;color:#e8d9ba;white-space:nowrap;}
@@ -454,6 +462,9 @@
         <button class="bigbtn ghost" id="btnSurv" type="button">Modo Sobrevivência</button>
         <button class="bigbtn ghost" id="btnTourn" type="button">Torneio da Quebrada</button>
         <p id="tournRecord"></p>
+        <button class="bigbtn ghost" id="btnCamp" type="button">Campeonato da Quebrada</button>
+        <p id="campLine"></p>
+        <p id="campRecord"></p>
         <p id="trophyLine"></p>
         <p id="dojoLine"></p>
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
@@ -497,6 +508,7 @@
           <div><b>Dinheiro</b> — vitória em luta normal paga R$100; cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias) e o aluguel do dojo é R$400</div>
           <div><b>Lugar do dojo</b> — escolha onde fica o seu dojo: a loja, o quintal ou o parque; o lugar aparece na arena</div>
           <div><b>Calendário</b> — cada luta e cada treino passam 1 dia; o Campeonato da Quebrada é no dia 30 do mês</div>
+          <div><b>Campeonato</b> — a inscrição abre no dia 5: monte o time com até 6 alunos e no dia 30 lute contra os dojos rivais — controle o aluno ou assista; quem vence, fica no tatame</div>
           <div><b>Instalar</b> — no celular, adicione à tela inicial no menu do navegador e jogue até sem internet</div>
         </div>
         <p id="movesLine"></p>
@@ -532,6 +544,37 @@
         <div class="vs-btns">
           <button class="bigbtn" id="btnTournFight" type="button">Lutar semifinal — Você × Diego</button>
           <button class="bigbtn ghost" id="btnTournBack" type="button">Voltar ao menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Campeonato: inscrição -->
+    <div class="overlay hidden" id="campCard">
+      <div class="card">
+        <div class="belt" id="beltBarCamp"></div>
+        <h1>Campeonato da <em>Quebrada</em></h1>
+        <p class="sub">Quatro dojos entram no campeonato do dia 30. A inscrição abre no dia 5: monte o seu time com até 6 alunos da equipe. No grande dia, quem vence fica no tatame e quem cai dá lugar ao próximo do time. O título paga R$ 500 e vale 3 pontos de fama.</p>
+        <div id="campDojos"></div>
+        <div class="moves-title" style="margin-top:16px" id="campTeamTitle">Seu time: 0/6</div>
+        <div id="campTeam"></div>
+        <button class="bigbtn" id="btnCampInscrever" type="button">Inscrever o time</button>
+        <button class="bigbtn ghost" id="btnCampCancelar" type="button">Cancelar inscrição</button>
+        <button class="bigbtn ghost" id="btnCampBack" type="button">Voltar ao menu</button>
+      </div>
+    </div>
+
+    <!-- Campeonato: chaveamento -->
+    <div class="overlay hidden" id="campBracketCard">
+      <div class="card">
+        <div class="belt" id="beltBarCampBracket"></div>
+        <h1>Campeonato da <em>Quebrada</em></h1>
+        <p class="sub">É o grande dia! Quem vence, fica no tatame; quem cai, dá lugar ao próximo do time. Você controla o aluno no tatame ou assiste à luta dele.</p>
+        <div id="campBracket"></div>
+        <div id="campNext"></div>
+        <div class="vs-btns">
+          <button class="bigbtn" id="btnCampControlar" type="button">Controlar</button>
+          <button class="bigbtn ghost" id="btnCampAssistir" type="button">Assistir a luta</button>
+          <button class="bigbtn ghost" id="btnCampBracketBack" type="button">Voltar ao menu</button>
         </div>
       </div>
     </div>
@@ -1300,9 +1343,10 @@
     {c:43, d:'09/12', t:'A fama do dojo', x:'O dojo agora tem fama, calculada do que você já conquistou: cada vitória em luta normal vale 1 ponto, cada título do Torneio da Quebrada vale 3 e limpar o Modo Sobrevivência vale 2 — quem já jogava entra com os pontos que já tinha. São 5 níveis: Desconhecido (0 pontos), Conhecido na quebrada (3), Respeitado (6), Famoso (10) e Lenda da quebrada (15), e o menu mostra o seu nível e quanto falta para o próximo. A fama tem efeito de verdade: a partir de Famoso, cada vitória traz 2 candidatos ao dojo de uma vez.'},
     {c:44, d:'09/12', t:'Mensalidade e aluguel', x:'O dojo agora tem caixa: vitória em luta normal paga R$100 de prêmio e o título do Torneio da Quebrada vale R$300. Cada aluno da equipe paga R$50 de mensalidade por mês — o mês vira a cada 5 vitórias em luta normal — e quando o mês vira, o aluguel do dojo de R$400 é cobrado. Se a grana não cobrir o aluguel, o que falta vira dívida, aparece no menu como aluguel atrasado e é cobrado primeiro no mês seguinte. O menu mostra o seu dinheiro e quantas vitórias faltam para virar o mês.'},
     {c:45, d:'09/12', t:'Treino com o aluno', x:'Cada aluno da equipe agora tem o botão Treinar no painel da equipe: escolha o atributo (Força, Velocidade ou Defesa) e o tipo de treino — técnica no saco por 30 s, acertando a meta de golpes do tipo da técnica dele (10/12/14/16 conforme o nível do atributo), ou sparring de 30 s contra o aluno no dojo, com vida, velocidade, bloqueio e dano pelos atributos dele e sem especial. Sessão concluída sobe +1 no atributo, até 5, e o painel mostra quantos treinos cada aluno já fez; aluno 5/5/5 está no auge. Perder o sparring não rende nada ao aluno, e o sparring não conta vitória, sequência nem confronto.'},
-    {c:46, d:'09/12', t:'Calendário do dojo', x:'O dojo agora tem calendário — não é contagem regressiva: cada luta e cada treino passam 1 dia, o mês tem 30 dias e o Campeonato da Quebrada é no dia 30. O novo botão Calendário do dojo no menu abre a grade do mês com os marcos da agenda: dia 5 abre a inscrição do campeonato, dia 15 é o dia da foto do time e dia 30 é o campeonato. O menu mostra o dia de hoje e quantos dias faltam, e quando um marco chega ele é anunciado no fim da luta ou do treino. Sair da luta pela pausa não passa o dia — a luta não aconteceu.'}
+    {c:46, d:'09/12', t:'Calendário do dojo', x:'O dojo agora tem calendário — não é contagem regressiva: cada luta e cada treino passam 1 dia, o mês tem 30 dias e o Campeonato da Quebrada é no dia 30. O novo botão Calendário do dojo no menu abre a grade do mês com os marcos da agenda: dia 5 abre a inscrição do campeonato, dia 15 é o dia da foto do time e dia 30 é o campeonato. O menu mostra o dia de hoje e quantos dias faltam, e quando um marco chega ele é anunciado no fim da luta ou do treino. Sair da luta pela pausa não passa o dia — a luta não aconteceu.'},
+    {c:47, d:'09/12', t:'Campeonato da Quebrada', x:'O campeonato do seu dojo chegou: a inscrição abre no dia 5, você monta o time com até 6 alunos e no dia 30 o seu time luta contra os dojos do Morro, do Trovão e da Fênix — você controla o aluno ou assiste a luta. Quem vence, fica no tatame; quem cai, dá lugar ao próximo do time. O título paga R$500 e vale 3 pontos de fama.'}
     ];
-    var NEWS_LATEST=46;
+    var NEWS_LATEST=47;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1513,9 +1557,17 @@
             dinheiro:(typeof s.dinheiro==='number')?s.dinheiro:0,
             divida:(typeof s.divida==='number')?s.divida:0,
             // calendário do dojo (ciclo 46): saves antigos migram com dia 1; travado em 1..30
-            dia:(typeof s.dia==='number')?Math.max(1,Math.min(30,s.dia)):1};
+            dia:(typeof s.dia==='number')?Math.max(1,Math.min(30,s.dia)):1,
+            // campeonato da quebrada (ciclo 47): saves antigos migram sem inscrição e zerados
+            campeonato:(s.campeonato&&typeof s.campeonato==='object')
+              ?{inscrito:!!s.campeonato.inscrito,
+                time:(Object.prototype.toString.call(s.campeonato.time)==='[object Array]')?s.campeonato.time.filter(function(n){ return typeof n==='string'; }):[],
+                titulos:Math.max(0,(typeof s.campeonato.titulos==='number')?s.campeonato.titulos:0),
+                finais:Math.max(0,(typeof s.campeonato.finais==='number')?s.campeonato.finais:0),
+                melhor:Math.max(0,Math.min(3,(typeof s.campeonato.melhor==='number')?s.campeonato.melhor:0))}
+              :{inscrito:false,time:[],titulos:0,finais:0,melhor:0}};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1};
+      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0}};
     }
     var save=loadSave();
     function storeSave(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
@@ -1765,6 +1817,7 @@
     function pontosFama(){
       var p=save.vitorias||0;
       if(save.torneio)p+=3*(save.torneio.titulos||0);
+      if(save.campeonato)p+=3*(save.campeonato.titulos||0);
       if(save.sobrevivencia&&save.sobrevivencia.campeao)p+=2;
       return p;
     }
@@ -2247,7 +2300,14 @@
     // corrida/torneio mostrar depois.
     function avancarDia(){
       var d=diaAtual()+1, texto='';
-      if(d>MES_DIAS){ d=1; texto=MARCO_MES_NOVO; }
+      if(d>MES_DIAS){
+        d=1; texto=MARCO_MES_NOVO;
+        // mês novo sem jogar: a inscrição do campeonato expira — mas NÃO
+        // enquanto uma corrida do campeonato está ativa
+        if(!(typeof camp!=='undefined'&&camp&&!camp.over)&&save.campeonato&&save.campeonato.inscrito){
+          save.campeonato.inscrito=false; save.campeonato.time=[];
+        }
+      }
       else if(MARCOS_CAL[d])texto=MARCOS_CAL[d];
       save.dia=d;
       storeSave();
@@ -2286,6 +2346,329 @@
     }
     function openCalendario(){ renderCalendario(); document.getElementById('startCard').classList.add('hidden'); document.getElementById('calCard').classList.remove('hidden'); }
     function closeCalendario(){ document.getElementById('calCard').classList.add('hidden'); document.getElementById('startCard').classList.remove('hidden'); renderMenu(); }
+    /* ================= CAMPEONATO DA QUEBRADA (ciclo 47 — fatia 8, itens 30–31) ================= */
+    // O campeonato jogável: a inscrição abre no dia 5 do calendário, o
+    // jogador monta o time com até 6 alunos da equipe (CAMP_MAX_TIME é o
+    // TIME do campeonato — a equipe continua sem teto) e no dia 30 o time
+    // luta o chaveamento: semifinal contra o Dojo do Morro e final contra
+    // o vencedor de Dojo do Trovão × Dojo da Fênix. Cada luta é um aluno
+    // do time contra um aluno do dojo rival, em 30 s, com os números do
+    // aluno (vida 30 + 15×defesa, dano ×(0,5 + 0,1×força), sem especial):
+    // o jogador controla o aluno ou assiste (a IA joga os dois lados).
+    // Quem vence, fica no tatame; quem cai, dá lugar ao próximo do time.
+    // O título paga R$500 e vale 3 pontos de fama, como o do Torneio.
+    var CAMP_MAX_TIME=6, PREMIO_CAMPEONATO=500;
+    var CAMP_MELHOR=['—','Semifinalista','Finalista','Campeão do Campeonato'];
+    var CAMP_DOJOS=[
+      {id:'seu', nome:'Seu dojo', lider:'Você', cor:0x2b4c9b,
+       desc:'O seu dojo da quebrada, montado aluno a aluno — e o campeonato é em casa, no seu tatame.',
+       arena:'Arena: o seu tatame, com a sua torcida.'},
+      {id:'morro', nome:'Dojo do Morro', lider:'Diego', cor:0x7a2a1e,
+       desc:'O dojo do morro é o adversário da semifinal: gente dura, que não cai fácil.',
+       arena:'Semifinal: Seu dojo × Dojo do Morro.'},
+      {id:'trovao', nome:'Dojo do Trovão', lider:'Rui', cor:0x3a4a5a,
+       desc:'O trovão é rápido e preciso — quem vencer a outra semifinal espera o seu time na final.',
+       arena:'Pode aparecer na final.'},
+      {id:'fenix', nome:'Dojo da Fênix', lider:'Dandara', cor:0xb3541e,
+       desc:'A fênix renasce de cada queda — quem vencer a outra semifinal espera o seu time na final.',
+       arena:'Pode aparecer na final.'}
+    ];
+    function campDojo(id){ for(var i=0;i<CAMP_DOJOS.length;i++)if(CAMP_DOJOS[i].id===id)return CAMP_DOJOS[i]; return CAMP_DOJOS[0]; }
+    function melhorCampTxt(){ var m=(save.campeonato&&typeof save.campeonato.melhor==='number')?save.campeonato.melhor:0; return CAMP_MELHOR[m]||'—'; }
+    function textoCampeonato(){
+      if(!save.campeonato||((save.campeonato.titulos||0)===0&&(save.campeonato.finais||0)===0))return '';
+      return 'Campeonato: '+save.campeonato.titulos+(save.campeonato.titulos===1?' título':' títulos')+' · '+save.campeonato.finais+(save.campeonato.finais===1?' final':' finais')+' · melhor: '+melhorCampTxt();
+    }
+    function textoCampLine(){
+      var eq=save.equipe||{alunos:[]};
+      if(!(eq.alunos||[]).length)return '🏆 Campeonato da Quebrada: vença lutas para ter alunos.';
+      var c=save.campeonato||{inscrito:false,time:[]};
+      var d=diaAtual(), n=(c.time||[]).length;
+      if(c.inscrito){
+        if(d>=DIA_CAMPEONATO)return '🏆 Campeonato da Quebrada: é hoje! Seu time de '+n+(n===1?' aluno':' alunos')+' está inscrito.';
+        return '🏆 Campeonato da Quebrada: você está inscrito com '+n+(n===1?' aluno':' alunos')+' no time — o campeonato é no dia 30.';
+      }
+      if(d>=DIA_CAMPEONATO)return '🏆 Campeonato da Quebrada: é hoje! Inscreva o seu time e lute.';
+      if(d<DIA_INSCRICAO)return '🏆 Campeonato da Quebrada: a inscrição abre no dia 5 — o campeonato é no dia 30.';
+      return '🏆 Campeonato da Quebrada: inscrição aberta — monte o seu time de até '+CAMP_MAX_TIME+' alunos.';
+    }
+    // estado da corrida ativa (não vai para o save) e da luta atual
+    var camp=null;
+    var campBout=null;
+    var campPlayerOrig=null;
+    var campSel=[];
+    function gerarOponenteCamp(dojoId, minAtr, maxAtr){
+      var usados={};
+      ((save.equipe&&save.equipe.alunos)||[]).forEach(function(a){ usados[a.nome]=true; });
+      ((save.equipe&&save.equipe.candidatos)||[]).forEach(function(c){ usados[c.nome]=true; });
+      var livres=NOMES_CANDIDATOS.filter(function(n){ return !usados[n]; });
+      var nome=livres.length?livres[Math.floor(Math.random()*livres.length)]:'Lutador da quebrada';
+      var tec=TECNICAS_ALUNO[Math.floor(Math.random()*TECNICAS_ALUNO.length)];
+      function atr(){ return minAtr+Math.floor(Math.random()*(maxAtr-minAtr+1)); }
+      return {nome:nome, tecnica:tec.nome, desc:tec.desc, forca:atr(), velocidade:atr(), defesa:atr(), treinos:0, frase:''};
+    }
+    function openCamp(){
+      audio();
+      if(camp&&!camp.over){ openCampBracket(); return; }
+      if(save.campeonato&&save.campeonato.inscrito&&diaAtual()>=DIA_CAMPEONATO){ startCampRun(); return; }
+      openCampPanel();
+    }
+    function openCampPanel(){
+      campSel=(save.campeonato&&save.campeonato.inscrito)?(save.campeonato.time||[]).slice():[];
+      renderCampPanel();
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('endCard').classList.add('hidden');
+      document.getElementById('campBracketCard').classList.add('hidden');
+      document.getElementById('campCard').classList.remove('hidden');
+      G.mode='camp';
+    }
+    function closeCampPanel(){
+      document.getElementById('campCard').classList.add('hidden');
+      document.getElementById('startCard').classList.remove('hidden');
+      G.mode='menu';
+      renderMenu();
+    }
+    function toggleCampSel(nome){
+      var i=campSel.indexOf(nome);
+      if(i>=0)campSel.splice(i,1);
+      else{
+        if(campSel.length>=CAMP_MAX_TIME)return;
+        campSel.push(nome);
+      }
+      renderCampPanel();
+    }
+    function renderCampPanel(){
+      var dl=document.getElementById('campDojos'); if(!dl)return;
+      dl.innerHTML='';
+      CAMP_DOJOS.forEach(function(dj){
+        var item=document.createElement('div');
+        item.className='place-item';
+        var b=document.createElement('b'); b.textContent=dj.nome+' — '+dj.lider;
+        var p=document.createElement('p'); p.textContent=dj.desc;
+        var ar=document.createElement('div'); ar.className='place-arena'; ar.textContent=dj.arena;
+        item.appendChild(b); item.appendChild(p); item.appendChild(ar);
+        dl.appendChild(item);
+      });
+      var tl=document.getElementById('campTeam'); if(!tl)return;
+      tl.innerHTML='';
+      var alunos=(save.equipe&&save.equipe.alunos)||[];
+      if(!alunos.length){
+        var v=document.createElement('div');
+        v.className='moves-title';
+        v.textContent='Nenhum aluno ainda — vença lutas e aceite candidatos para montar o time.';
+        tl.appendChild(v);
+      }
+      alunos.forEach(function(a){
+        var sel=campSel.indexOf(a.nome)>=0;
+        var it=document.createElement('div');
+        it.className='team-item'+(sel?' chosen':'');
+        var b=document.createElement('b'); b.textContent=a.nome+' — '+a.tecnica+(sel?' · no time ✓':'');
+        var st=document.createElement('div'); st.className='cand-stats';
+        st.textContent='Força '+(a.forca||1)+' · Velocidade '+(a.velocidade||1)+' · Defesa '+(a.defesa||1);
+        it.appendChild(b); it.appendChild(st);
+        it.addEventListener('click',function(){ toggleCampSel(a.nome); });
+        tl.appendChild(it);
+      });
+      var tt=document.getElementById('campTeamTitle');
+      if(tt)tt.textContent='Seu time: '+campSel.length+'/'+CAMP_MAX_TIME+' — toque num aluno para entrar ou sair do time';
+      var bi=document.getElementById('btnCampInscrever');
+      if(bi){
+        bi.textContent=(save.campeonato&&save.campeonato.inscrito)?'Atualizar o time':'Inscrever o time';
+        bi.disabled=!alunos.length||!campSel.length||diaAtual()<DIA_INSCRICAO;
+      }
+      var bc=document.getElementById('btnCampCancelar');
+      if(bc)bc.style.display=(save.campeonato&&save.campeonato.inscrito)?'':'none';
+    }
+    function inscreverCamp(){
+      if(!campSel.length||diaAtual()<DIA_INSCRICAO)return;
+      if(!save.campeonato||typeof save.campeonato!=='object')save.campeonato={inscrito:false,time:[],titulos:0,finais:0,melhor:0};
+      save.campeonato.inscrito=true;
+      save.campeonato.time=campSel.slice();
+      storeSave();
+      renderMenu();
+      // dia 30: o campeonato começa na hora; senão, volta ao painel
+      if(diaAtual()>=DIA_CAMPEONATO){ startCampRun(); return; }
+      renderCampPanel();
+    }
+    function cancelarCamp(){
+      if(!save.campeonato||typeof save.campeonato!=='object')save.campeonato={inscrito:false,time:[],titulos:0,finais:0,melhor:0};
+      save.campeonato.inscrito=false;
+      save.campeonato.time=[];
+      campSel=[];
+      storeSave();
+      renderMenu();
+      renderCampPanel();
+    }
+    function startCampRun(){
+      var nomes=(save.campeonato&&save.campeonato.time)||[];
+      var alunos=(save.equipe&&save.equipe.alunos)||[];
+      var time=[];
+      nomes.forEach(function(n){
+        for(var i=0;i<alunos.length;i++)if(alunos[i].nome===n){ time.push(alunos[i]); break; }
+      });
+      if(!time.length){ openCampPanel(); return; }
+      marcoPendente='';
+      camp={etapa:'semi', time:time, idx:0, oppDojo:'morro', finalDojo:null,
+        opp:gerarOponenteCamp('morro',1,4),
+        dano:0, golpes:0, acertos:0, bloqueios:0, perfeitos:0, maxCombo:0, tempo:0,
+        over:false, resultado:null, nvNovo:0, ultimoHpPct:100, assistir:false};
+      openCampBracket();
+    }
+    function openCampBracket(){
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('endCard').classList.add('hidden');
+      document.getElementById('campCard').classList.add('hidden');
+      document.getElementById('campBracketCard').classList.remove('hidden');
+      G.mode='camp';
+      audio();
+      renderCampBracket();
+    }
+    function closeCampBracket(){
+      document.getElementById('campBracketCard').classList.add('hidden');
+      document.getElementById('startCard').classList.remove('hidden');
+      G.mode='menu';
+      renderMenu();
+    }
+    function renderCampBracket(){
+      var wrap=document.getElementById('campBracket'); if(!wrap||!camp)return;
+      wrap.innerHTML='';
+      function row(nome,detalhe,extra){
+        var d=document.createElement('div');
+        d.className='bracket-row'+(extra?' '+extra:'');
+        var b=document.createElement('b'); b.textContent=nome;
+        var s=document.createElement('span'); s.textContent=detalhe;
+        d.appendChild(b); d.appendChild(s);
+        wrap.appendChild(d);
+      }
+      var semiRes=camp.etapa==='final'?'Você venceu':(camp.over?'Você caiu':'a definir');
+      row('Semifinal — Seu dojo × Dojo do Morro', semiRes);
+      row('Semifinal — Dojo do Trovão × Dojo da Fênix', camp.finalDojo?(campDojo(camp.finalDojo).nome+' venceu'):'a definir');
+      if(camp.etapa==='final')row('Final — Seu dojo × '+campDojo(camp.finalDojo).nome, camp.over?(camp.resultado==='campeao'?'Você venceu':'Você caiu'):'a definir','final');
+      else row('Final','a definir','final');
+      row('Campeão', (camp.over&&camp.resultado==='campeao')?'Seu dojo':'a definir','champ');
+      var nx=document.getElementById('campNext');
+      if(nx){
+        nx.innerHTML='';
+        if(!camp.over&&camp.time[camp.idx]&&camp.opp){
+          var a=camp.time[camp.idx], o=camp.opp;
+          var item=document.createElement('div');
+          item.className='place-item';
+          var b=document.createElement('b'); b.textContent='Próxima luta — '+a.nome+' × '+o.nome;
+          var p=document.createElement('p');
+          p.textContent=a.nome+' ('+a.tecnica+') · Força '+(a.forca||1)+' · Velocidade '+(a.velocidade||1)+' · Defesa '+(a.defesa||1)+
+            ' — '+o.nome+' ('+o.tecnica+'), do '+campDojo(camp.oppDojo).nome+' · Força '+o.forca+' · Velocidade '+o.velocidade+' · Defesa '+o.defesa;
+          item.appendChild(b); item.appendChild(p);
+          nx.appendChild(item);
+        }
+      }
+      var bc=document.getElementById('btnCampControlar');
+      if(bc&&camp.time[camp.idx])bc.textContent='Controlar o '+camp.time[camp.idx].nome;
+    }
+    function fillCampStats(){
+      var mm=Math.floor(camp.tempo/60), ss=Math.floor(camp.tempo%60);
+      document.getElementById('stTime').textContent=mm+':'+(ss<10?'0':'')+ss;
+      document.getElementById('stCombo').textContent=camp.maxCombo;
+      document.getElementById('stHp').textContent=camp.ultimoHpPct+'%';
+      document.getElementById('stDano').textContent=camp.dano;
+      document.getElementById('stPrec').textContent=(camp.golpes>0?Math.round(camp.acertos/camp.golpes*100):0)+'%';
+      document.getElementById('stBloq').textContent=camp.bloqueios;
+      document.getElementById('stPerf').textContent=camp.perfeitos;
+      document.getElementById('stStreak').textContent=save.streak||0;
+    }
+    // restaura o lutador original depois de cada luta do time: o corpo do
+    // aluno sai de cena e o jogador (e o rival atual) voltam — nunca se
+    // luta depois com o corpo do aluno
+    function restaurarLutadoresCamp(){
+      ctrlEl.classList.remove('camp');
+      if(campPlayerOrig){
+        scene.remove(player.root);
+        player=campPlayerOrig;
+        campPlayerOrig=null;
+        scene.add(player.root);
+      }
+      setRival(G.rival);
+    }
+    function startCampBout(assistir){
+      if(!camp||camp.over)return;
+      var a=camp.time[camp.idx]; if(!a)return;
+      var o=camp.opp; if(!o)return;
+      camp.assistir=!!assistir;
+      audio();
+      revNvAtual=1;
+      // o aluno luta no lugar do jogador: o corpo do jogador sai de cena
+      if(!campPlayerOrig)campPlayerOrig=player;
+      scene.remove(player.root);
+      player=createFighter({skin:0xd9a066, gi:0x2b4c9b, giDark:0x1d3468, belt:0xf2ede2, hair:0x1a0f06, hairStyle:'curto', bodyScale:[0.95,0.97,0.95]});
+      scene.remove(enemy.root);
+      var corRival=campDojo(camp.oppDojo).cor;
+      var corRivalDark=(((corRival>>16&255)*0.6)<<16)|(((corRival>>8&255)*0.6)<<8)|((corRival&255)*0.6);
+      enemy=createFighter({skin:0x8a5a34, gi:corRival, giDark:corRivalDark, belt:0x111111, hair:0x0d0d0d, hairStyle:'curto', bodyScale:[1,1,1]});
+      applyTheme(RIVALS.diego.theme); // o campeonato é em casa, no tema do seu dojo
+      campBout={aluno:a, opp:o, assistir:camp.assistir,
+        aiP:{speed:1.4+0.2*(a.velocidade||1), atkMin:.55, atkMax:1.3, specChance:0, blockChance:0.005*(a.defesa||1), specMin:6, specMax:10},
+        aiE:{speed:1.4+0.2*(o.velocidade||1), atkMin:.55, atkMax:1.3, specChance:0, blockChance:0.005*(o.defesa||1), specMin:6, specMax:10}};
+      resetPositions();
+      // os números do aluno: vida 30 + 15×defesa dos dois lados, sem especial
+      player.maxHp=30+15*(a.defesa||1); player.hp=player.maxHp; player.meter=0;
+      enemy.maxHp=30+15*(o.defesa||1); enemy.hp=enemy.maxHp; enemy.meter=0;
+      enemy.specCd=9999; enemy.specTotal=9999;
+      enemyName.textContent=o.nome;
+      enemyBelt.textContent='Aluno do '+campDojo(camp.oppDojo).nome+' · '+o.tecnica;
+      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
+      G.mode='fight';
+      G.time=30;
+      bagPivot.visible=false;
+      enemy.root.visible=true;
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('campCard').classList.add('hidden');
+      document.getElementById('campBracketCard').classList.add('hidden');
+      document.getElementById('endCard').classList.add('hidden');
+      hudEl.classList.add('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain'); hudEl.classList.remove('combotrain');
+      ctrlEl.classList.add('camp'); ctrlEl.classList.remove('deftrain');
+      // no assistir, os controles somem e a IA joga os dois lados
+      if(camp.assistir)ctrlEl.classList.remove('on'); else ctrlEl.classList.add('on');
+      announce((camp.etapa==='semi'?'Semifinal':'Final')+' — '+a.nome+' × '+o.nome);
+      SFX.bell();
+      updateHUD();
+    }
+    function endCampRun(champion){
+      var famaAntesC=indiceFama();
+      var chegouFinal=camp.etapa==='final';
+      camp.resultado=champion?'campeao':(chegouFinal?'finalista':'semifinalista');
+      if(!save.campeonato||typeof save.campeonato!=='object')save.campeonato={inscrito:false,time:[],titulos:0,finais:0,melhor:0};
+      if(champion){ save.campeonato.titulos++; save.dinheiro=(save.dinheiro||0)+PREMIO_CAMPEONATO; }
+      if(chegouFinal)save.campeonato.finais++;
+      var novoMelhorC=champion?3:(chegouFinal?2:1);
+      if(novoMelhorC>(save.campeonato.melhor||0))save.campeonato.melhor=novoMelhorC;
+      save.campeonato.inscrito=false; save.campeonato.time=[];
+      storeSave();
+      hudEl.classList.remove('on'); ctrlEl.classList.remove('on'); ctrlEl.classList.remove('camp');
+      document.getElementById('learnedBox').style.display='none';
+      document.getElementById('tipBox').style.display='none';
+      document.getElementById('btnTrainEnd').style.display='none';
+      document.getElementById('medalBox').style.display='none';
+      document.getElementById('chapterBox').style.display='none';
+      var t=document.getElementById('endTitle'), x=document.getElementById('endText');
+      if(champion){
+        t.textContent='Campeão da Quebrada!'; t.className='win';
+        x.textContent='Seu dojo venceu o Campeonato da Quebrada — semifinal contra o Dojo do Morro e final contra o '+campDojo(camp.oppDojo).nome+'! Títulos do campeonato: '+save.campeonato.titulos+'. Prêmio do título: +'+formataReais(PREMIO_CAMPEONATO)+'.';
+      }else{
+        t.textContent='Fim do campeonato'; t.className='lose';
+        x.textContent='Seu time caiu '+(chegouFinal?'na final':'na semifinal')+' do Campeonato da Quebrada — o time inteiro lutou, mas o título ficou com outro dojo. Treine os alunos e volte no próximo mês.';
+      }
+      if(champion&&indiceFama()>famaAntesC)x.textContent+=' Sua fama subiu: '+famaNome()+'!';
+      if(marcoPendente){ x.textContent+=' '+marcoPendente; marcoPendente=''; }
+      var lboxF=document.getElementById('levelBox');
+      if(camp.nvNovo>0){
+        document.getElementById('levelNames').textContent='Nível '+camp.nvNovo+' — '+resumoAtributos(atrJogador());
+        lboxF.style.display='block';
+      }else lboxF.style.display='none';
+      fillCampStats();
+      document.getElementById('btnAgain').textContent='Voltar ao menu';
+      document.getElementById('endCard').classList.remove('hidden');
+      camp.over=true;
+      renderMenu();
+    }
     function aplicarFaixaJogador(){
       var f=faixaDe(save.vitorias||0);
       if(player&&player.beltM)player.beltM.color.setHex(f.hex);
@@ -2376,7 +2759,7 @@
           sl.style.display='none';
         }
       }
-      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause','beltBarCareer','beltBarFighter','beltBarTourn','beltBarTeam','beltBarPlace','beltBarAluno','beltBarCal'].forEach(function(bid){
+      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause','beltBarCareer','beltBarFighter','beltBarTourn','beltBarTeam','beltBarPlace','beltBarAluno','beltBarCal','beltBarCamp','beltBarCampBracket'].forEach(function(bid){
         var bb=document.getElementById(bid); if(bb)bb.style.background=f.css;
       });
       var bm=document.getElementById('beltBarMedals'); if(bm)bm.style.background=f.css;
@@ -2456,6 +2839,28 @@
       var trn=document.getElementById('tournRecord');
       if(trn){
         trn.textContent=textoTorneio();
+      }
+      var bcamp=document.getElementById('btnCamp');
+      if(bcamp){
+        var temAlunosC=((save.equipe&&save.equipe.alunos)||[]).length>0;
+        var inscritoC=!!(save.campeonato&&save.campeonato.inscrito);
+        var diaC=diaAtual();
+        bcamp.disabled=!temAlunosC;
+        var sufC;
+        if(!temAlunosC)sufC=' — vença lutas para ter alunos';
+        else if(inscritoC)sufC=diaC>=DIA_CAMPEONATO?' — hoje é o dia!':' — você está inscrito ✓';
+        else if(diaC>=DIA_CAMPEONATO)sufC=' — inscreva-se hoje!';
+        else if(diaC<DIA_INSCRICAO)sufC=' — inscrição abre no dia 5';
+        else sufC=' — inscrição aberta!';
+        bcamp.textContent='Campeonato da Quebrada'+sufC;
+      }
+      var cln=document.getElementById('campLine');
+      if(cln){
+        cln.textContent=textoCampLine();
+      }
+      var crc=document.getElementById('campRecord');
+      if(crc){
+        crc.textContent=textoCampeonato();
       }
       var tl=document.getElementById('trophyLine');
       if(tl){
@@ -3114,7 +3519,10 @@
         rb.textContent='Recomeçar treino'; qb.textContent='Sair do treino';
       }else{
         var R=RIVALS[G.rival];
-        if(spar){
+        if(campBout){
+          info.textContent='Campeonato · '+(camp.etapa==='final'?'final':'semifinal')+' · '+campBout.aluno.nome+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
+          rb.textContent='Recomeçar luta'; qb.textContent='Sair do campeonato';
+        }else if(spar){
           info.textContent='Sparring com '+spar.nome+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
           rb.textContent='Recomeçar sparring'; qb.textContent='Sair do sparring';
         }else if(tourn){
@@ -3143,6 +3551,8 @@
       if(G.mode==='deftrain'){ startDefTraining(); return; }
       if(G.mode==='combotrain'){ startComboTraining(); return; }
       if(G.mode==='tectrain'){ startTecTraining(); return; }
+      // recomeçar a luta do time refaz a MESMA luta, no mesmo modo (controlar/assistir)
+      if(campBout){ startCampBout(campBout.assistir); return; }
       if(spar){ startSparring(); return; }
       if(surv){ G.mode='menu'; startSurvWave(); return; }
       if(tourn){ G.mode='menu'; startTournFight(); return; }
@@ -3157,6 +3567,22 @@
       if(G.mode==='deftrain'){ suprimirDia=true; endDefTraining(); return; }
       if(G.mode==='combotrain'){ suprimirDia=true; endComboTraining(); return; }
       if(G.mode==='tectrain'){ suprimirDia=true; endTecTraining(false,'sair'); return; }
+      // sair da luta do time abandona o campeonato: restaura o lutador e
+      // limpa a inscrição do mês
+      if(campBout){
+        campBout=null;
+        restaurarLutadoresCamp();
+        if(save.campeonato){ save.campeonato.inscrito=false; save.campeonato.time=[]; storeSave(); }
+        camp=null;
+        document.getElementById('endCard').classList.add('hidden');
+        hudEl.classList.remove('on'); ctrlEl.classList.remove('on');
+        document.getElementById('startCard').classList.remove('hidden');
+        G.mode='menu';
+        resetPositions();
+        player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+        renderMenu();
+        return;
+      }
       // sair do sparring restaura o lutador rival (nunca lutar com o corpo do aluno)
       if(spar){ spar=null; setRival(G.rival); }
       surv=null; tourn=null; marcoPendente='';
@@ -3183,6 +3609,56 @@
         var tb=document.getElementById('tipBox'), bte=document.getElementById('btnTrainEnd');
         var R=RIVALS[G.rival], mv=MOVES[R.move];
         var btnAgain=document.getElementById('btnAgain');
+        if(campBout&&camp){
+          // luta do time do campeonato: soma as estatísticas da corrida,
+          // passa 1 dia no calendário e restaura o lutador original ANTES
+          // de mostrar o fim da luta — nunca se luta depois com o corpo do aluno
+          camp.dano+=fightStats.dano; camp.golpes+=fightStats.golpes; camp.acertos+=fightStats.acertos; camp.bloqueios+=fightStats.bloqueios; camp.perfeitos+=fightStats.perfeitos; camp.tempo+=G.elapsed; camp.maxCombo=Math.max(camp.maxCombo,player.maxCombo);
+          camp.ultimoHpPct=Math.max(0,Math.round(player.hp/player.maxHp*100));
+          var campVenceu=playerWon;
+          var campAlunoNome=campBout.aluno.nome, campOppNome=campBout.opp.nome;
+          var campEtapa=camp.etapa;
+          avancarDia(); // cada luta do campeonato passa 1 dia; com a corrida ativa, a inscrição não expira na virada do mês
+          campBout=null;
+          restaurarLutadoresCamp();
+          tb.style.display='none'; bte.style.display='none'; lb.style.display='none';
+          document.getElementById('medalBox').style.display='none';
+          document.getElementById('chapterBox').style.display='none';
+          if(campVenceu){ var nvCamp=ganharXP(25); if(nvCamp>0)camp.nvNovo=nvCamp; }
+          aplicarFaixaJogador();
+          var lboxCamp=document.getElementById('levelBox');
+          if(camp.nvNovo>0){
+            document.getElementById('levelNames').textContent='Nível '+camp.nvNovo+' — '+resumoAtributos(atrJogador());
+            lboxCamp.style.display='block';
+          }else lboxCamp.style.display='none';
+          if(campVenceu&&campEtapa==='semi'){
+            // venceu a semifinal: sorteia o vencedor da outra e gera o aluno da final
+            camp.etapa='final';
+            camp.finalDojo=Math.random()<0.5?'trovao':'fenix';
+            camp.oppDojo=camp.finalDojo;
+            camp.opp=gerarOponenteCamp(camp.finalDojo,3,5);
+            t.textContent='Seu time venceu a semifinal!'; t.className='win';
+            x.textContent=campAlunoNome+' venceu o aluno do Dojo do Morro e o seu dojo está na final! Na outra semifinal, o '+campDojo(camp.finalDojo).nome+' venceu — a final é Seu dojo × '+campDojo(camp.finalDojo).nome+'.';
+            if(marcoPendente){ x.textContent+=' '+marcoPendente; marcoPendente=''; }
+            btnAgain.textContent='Lutar a final';
+            fillCampStats();
+            document.getElementById('endCard').classList.remove('hidden');
+            return;
+          }
+          if(campVenceu){ endCampRun(true); return; }
+          // derrota: quem vence, fica — o próximo aluno do time entra
+          camp.idx++;
+          if(camp.idx<camp.time.length){
+            t.textContent='Seu aluno caiu'; t.className='lose';
+            x.textContent=campOppNome+' venceu essa. Quem vence, fica — o próximo do time entra: '+camp.time[camp.idx].nome+'.';
+            if(marcoPendente){ x.textContent+=' '+marcoPendente; marcoPendente=''; }
+            btnAgain.textContent='Lutar com o próximo';
+            fillCampStats();
+            document.getElementById('endCard').classList.remove('hidden');
+            return;
+          }
+          endCampRun(false); return;
+        }
         if(surv){
           surv.dano+=fightStats.dano; surv.golpes+=fightStats.golpes; surv.acertos+=fightStats.acertos; surv.bloqueios+=fightStats.bloqueios; surv.perfeitos+=fightStats.perfeitos; surv.tempo+=G.elapsed; surv.maxCombo=Math.max(surv.maxCombo,player.maxCombo);
           avancarDia(); // cada onda passa 1 dia; o marco fica pendente para o fim da corrida
@@ -3379,13 +3855,18 @@
         if(desdeBlock>=0&&desdeBlock<=PERFECT_WINDOW)perfect=true;
       }
       var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
-      if(att===player)dmg=Math.round(dmg*estiloJogador().dmg);
+      if(att===player&&!campBout)dmg=Math.round(dmg*estiloJogador().dmg);
       // sparring: o dano do aluno é (0,5 + 0,1×força)× o dano normal
       if(att===enemy&&spar&&!spar.over)dmg=Math.max(1,Math.round(dmg*(0.5+0.1*spar.forca)));
-      if(!second&&att===player&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
+      // luta do time do campeonato: o dano dos dois lados é (0,5 + 0,1×força)
+      // do aluno — e os bônus do jogador NÃO valem (sem crítico, sem redução
+      // de dano da Defesa e sem efeito de estilo: a defesa já virou vida)
+      if(att===player&&campBout)dmg=Math.max(1,Math.round(dmg*(0.5+0.1*(campBout.aluno.forca||1))));
+      if(att===enemy&&campBout)dmg=Math.max(1,Math.round(dmg*(0.5+0.1*(campBout.opp.forca||1))));
+      if(!campBout&&!second&&att===player&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
       if(perfect)dmg=0;
       else if(blocked)dmg=(G.mode==='deftrain'&&def===player)?0:Math.max(1,Math.round(dmg*.18));
-      if(def===player&&!perfect&&dmg>0)dmg=Math.max(blocked?1:0,Math.round(dmg*(1-atrJogador().def/100)*estiloJogador().tomado));
+      if(def===player&&!perfect&&dmg>0&&!campBout)dmg=Math.max(blocked?1:0,Math.round(dmg*(1-atrJogador().def/100)*estiloJogador().tomado));
       // treino de defesa: golpe no jogador conta bloqueio ou falha
       if(G.mode==='deftrain'&&def===player){
         if(blocked){ defTrain.bloq++; defTrain.seq++; if(defTrain.seq>defTrain.bestSeq)defTrain.bestSeq=defTrain.seq; }
@@ -3426,6 +3907,8 @@
       if(att===player)meterGanho=a.meter*(1+atrJogador().ene/100);
       att.meter=Math.min(100,att.meter+meterGanho+(blocked&&!perfect?3:0));
       def.meter=Math.min(100,def.meter+(perfect?15:5));
+      // na luta do time não há especial: os dois medidores ficam zerados
+      if(campBout){ att.meter=0; def.meter=0; }
       if(def.hp<=0){
         if(G.mode==='deftrain'&&def===player)endDefTraining('caiu');
         else{ endFight(def===enemy); koFinale(def,hx,hz); }
@@ -3490,14 +3973,26 @@
       el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); el.addEventListener('pointerleave',end);
       el.addEventListener('contextmenu',function(e){e.preventDefault();});
     }
-    function tryPunch(){ if(G.paused)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,'punch'); }
-    function tryKick(){ if(G.paused)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,'kick'); }
-    function trySpecial(){ if(G.paused)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player, save.equipped||'special'); }
+    function tryPunch(){ if(G.paused)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,'punch'); }
+    function tryKick(){ if(G.paused)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,'kick'); }
+    function trySpecial(){ if(G.paused)return; if(campBout)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player, save.equipped||'special'); }
     bindBtn('btnPunch',tryPunch);
     bindBtn('btnKick',tryKick);
     bindBtn('btnSpecial',trySpecial);
     bindBtn('btnBlock',function(){ if(!G.paused)input.block=true; },function(){ input.block=false; });
     function btnAgainClick(){
+      if(camp&&camp.over){
+        // fim do campeonato: o botão é "Voltar ao menu" e limpa a corrida
+        camp=null;
+        document.getElementById('endCard').classList.add('hidden');
+        document.getElementById('startCard').classList.remove('hidden');
+        G.mode='menu';
+        resetPositions();
+        player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+        renderMenu();
+        return;
+      }
+      if(camp){ openCampBracket(); return; }
       if(spar&&spar.over){
         var sparIdx=spar.idx;
         alunoTreino.idx=sparIdx; alunoTreino.atributo=spar.atributo;
@@ -3530,6 +4025,13 @@
     document.getElementById('btnTourn').addEventListener('click',startTournament);
     document.getElementById('btnTournFight').addEventListener('click',startTournFight);
     document.getElementById('btnTournBack').addEventListener('click',closeTournBracket);
+    document.getElementById('btnCamp').addEventListener('click',openCamp);
+    document.getElementById('btnCampInscrever').addEventListener('click',inscreverCamp);
+    document.getElementById('btnCampCancelar').addEventListener('click',cancelarCamp);
+    document.getElementById('btnCampBack').addEventListener('click',closeCampPanel);
+    document.getElementById('btnCampControlar').addEventListener('click',function(){ startCampBout(false); });
+    document.getElementById('btnCampAssistir').addEventListener('click',function(){ startCampBout(true); });
+    document.getElementById('btnCampBracketBack').addEventListener('click',closeCampBracket);
     document.getElementById('btnVsFight').addEventListener('click',startFight);
     document.getElementById('btnVsBack').addEventListener('click',closeVersus);
     document.getElementById('btnTrain').addEventListener('click',startTraining);
@@ -3558,6 +4060,7 @@
     document.getElementById('btnQuitPause').addEventListener('click',quitFromPause);
     document.getElementById('btnMenu').addEventListener('click',function(){
       surv=null; tourn=null; spar=null; marcoPendente='';
+      if(camp&&camp.over)camp=null;
       document.getElementById('endCard').classList.add('hidden');
       document.getElementById('startCard').classList.remove('hidden');
       G.mode='menu';
@@ -3567,29 +4070,39 @@
     });
 
     /* ================= IA DO RIVAL ================= */
-    function enemyAI(dt){
-      var f=enemy, d=dist(f,player), R=RIVALS[G.rival];
-      // sparring com o aluno: a IA usa os números dele (e nunca o especial)
-      var A=(spar&&!spar.over)?{speed:1.4+0.2*spar.velocidade, atkMin:.55, atkMax:1.3, specChance:0, blockChance:0.005*spar.defesa, specMin:6, specMax:10}:R.ai;
+    // A lógica da IA virou uma função compartilhada: os mesmos parâmetros
+    // e o mesmo comportamento de sempre para o inimigo nas lutas normais,
+    // no sparring e no treino de defesa — e, no modo assistir do
+    // campeonato, a mesma IA joga também pelo aluno do jogador.
+    function fighterAI(f,opp,dt,A,specialKind){
+      var d=dist(f,opp);
       f.aiCd-=dt; f.specCd-=dt; f.aiThink-=dt;
       f.blockHeld=false;
       if(f.state==='hit'||f.state==='ko'||f.state==='attack')return;
-      // defesa reativa: às vezes bloqueia quando o jogador ataca perto
-      if(player.state==='attack'&&d<2&&Math.random()<A.blockChance){ f.blockHeld=true; return; }
+      // defesa reativa: às vezes bloqueia quando o oponente ataca perto
+      if(opp.state==='attack'&&d<2&&Math.random()<A.blockChance){ f.blockHeld=true; return; }
       var mvx=0,mvz=0;
-      if(d>1.25){ mvx=(player.x-f.x)/d; mvz=(player.z-f.z)/d; }
-      else if(d<.8){ mvx=-(player.x-f.x)/d*.6; mvz=-(player.z-f.z)/d*.6; }
+      if(d>1.25){ mvx=(opp.x-f.x)/d; mvz=(opp.z-f.z)/d; }
+      else if(d<.8){ mvx=-(opp.x-f.x)/d*.6; mvz=-(opp.z-f.z)/d*.6; }
       else if(f.aiThink<=0){ f.aiThink=.5+Math.random()*.7; f.userDataStrafe=(Math.random()-.5); }
       mvz+=(f.userDataStrafe||0)*.5;
       var sp=A.speed*(1+.05*(revNvAtual-1));
       f.x+=mvx*sp*dt; f.z+=mvz*sp*dt;
       if(f.aiCd<=0&&d<1.85){
         var r=Math.random();
-        if(f.specCd<=0&&d<1.9&&r<A.specChance){ if(startAttack(f,R.special)){ var ncd=A.specMin+Math.random()*(A.specMax-A.specMin); f.specCd=ncd; f.specTotal=ncd; } }
+        if(specialKind&&f.specCd<=0&&d<1.9&&r<A.specChance){ if(startAttack(f,specialKind)){ var ncd=A.specMin+Math.random()*(A.specMax-A.specMin); f.specCd=ncd; f.specTotal=ncd; } }
         else if(r<.62)startAttack(f,'kick');
         else startAttack(f,'punch');
         f.aiCd=A.atkMin+Math.random()*(A.atkMax-A.atkMin);
       }
+    }
+    function enemyAI(dt){
+      // luta do time do campeonato: o aluno rival usa os números dele (e nunca o especial)
+      if(campBout){ fighterAI(enemy,player,dt,campBout.aiE,null); return; }
+      var R=RIVALS[G.rival];
+      // sparring com o aluno: a IA usa os números dele (e nunca o especial)
+      var A=(spar&&!spar.over)?{speed:1.4+0.2*spar.velocidade, atkMin:.55, atkMax:1.3, specChance:0, blockChance:0.005*spar.defesa, specMin:6, specMax:10}:R.ai;
+      fighterAI(enemy,player,dt,A,R.special);
     }
 
     /* ================= ANIMAÇÃO DOS LUTADORES ================= */
@@ -3781,7 +4294,7 @@
         trDmg.textContent=train.dmg;
       }else{
         timeNum.textContent=Math.max(0,Math.ceil(G.time));
-        timeLabel.textContent=tourn?('TORNEIO · '+(tourn.etapa==='final'?'FINAL':'SEMIFINAL')):(surv?('ONDA '+surv.wave+'/4'):(spar?'SPARRING':'TEMPO'));
+        timeLabel.textContent=campBout?('CAMPEONATO · '+(camp.etapa==='final'?'FINAL':'SEMIFINAL')):(tourn?('TORNEIO · '+(tourn.etapa==='final'?'FINAL':'SEMIFINAL')):(surv?('ONDA '+surv.wave+'/4'):(spar?'SPARRING':'TEMPO')));
       }
       if(player.combo>1){ comboEl.classList.add('on'); comboNum.textContent=player.combo; }
       else comboEl.classList.remove('on');
@@ -3837,16 +4350,22 @@
           }
 
           /* --- jogador: movimento --- */
-          var kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x;
-          var kz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyVec.y;
-          var kl=Math.sqrt(kx*kx+kz*kz); if(kl>1){ kx/=kl; kz/=kl; }
-          var wasBlockHeld=player.blockHeld;
-          player.blockHeld=(input.block||!!keys.KeyL)&&player.state!=='attack'&&player.state!=='hit';
-          if(player.blockHeld&&!wasBlockHeld)player.blockStart=G.elapsed;
-          if(!player.blockHeld)player.blockStart=-1;
+          // assistir a luta do time: a IA joga pelo aluno — o controle do jogador some
+          var campWatch=!!(campBout&&campBout.assistir);
+          var kx=0, kz=0;
+          if(!campWatch){
+            kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x;
+            kz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyVec.y;
+            var kl=Math.sqrt(kx*kx+kz*kz); if(kl>1){ kx/=kl; kz/=kl; }
+            var wasBlockHeld=player.blockHeld;
+            player.blockHeld=(input.block||!!keys.KeyL)&&player.state!=='attack'&&player.state!=='hit';
+            if(player.blockHeld&&!wasBlockHeld)player.blockStart=G.elapsed;
+            if(!player.blockHeld)player.blockStart=-1;
+          }
           player.movingFlag=false;
-          if(player.state==='idle'&&!player.blockHeld&&(Math.abs(kx)>.12||Math.abs(kz)>.12)){
-            var velJ=atrJogador().vel*estiloJogador().vel;
+          if(!campWatch&&player.state==='idle'&&!player.blockHeld&&(Math.abs(kx)>.12||Math.abs(kz)>.12)){
+            // na luta do time valem os números do aluno, não os bônus do jogador
+            var velJ=campBout?(1.4+0.2*(campBout.aluno.velocidade||1)):(atrJogador().vel*estiloJogador().vel);
             player.x+=kx*velJ*dt; player.z+=kz*velJ*dt; player.movingFlag=true;
           }
           // knockback decay
@@ -3878,6 +4397,8 @@
           enemy.face=-player.face;
 
           if(G.mode==='fight'||G.mode==='deftrain')enemyAI(dt);
+          // assistir a luta do time: a mesma IA joga pelo aluno do jogador
+          if(campWatch&&G.mode==='fight')fighterAI(player,enemy,dt,campBout.aiP,null);
 
           /* --- estados de ataque/dano --- */
           [player,enemy].forEach(function(f){
