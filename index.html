@@ -1130,42 +1130,49 @@
       var body=new THREE.Group(); body.position.y=.98; root.add(body);
 
       // tronco (kimono) + faixa
-      var torso=new THREE.Mesh(new THREE.BoxGeometry(.56,.68,.34),gi); torso.position.y=.32; torso.castShadow=true; body.add(torso);
-      var lapelL=new THREE.Mesh(new THREE.BoxGeometry(.1,.5,.36),giDark); lapelL.position.set(-.13,.36,0); lapelL.rotation.z=.18; body.add(lapelL);
-      var lapelR=lapelL.clone(); lapelR.position.x=.13; lapelR.rotation.z=-.18; body.add(lapelR);
+      var torso=new THREE.Mesh(new THREE.CylinderGeometry(.30,.25,.68,12),gi); torso.scale.z=.62; torso.position.y=.32; torso.castShadow=true; body.add(torso);
+      var lapelL=new THREE.Mesh(new THREE.BoxGeometry(.1,.5,.36),giDark); lapelL.position.set(-.12,.36,0); lapelL.rotation.z=.18; body.add(lapelL);
+      var lapelR=lapelL.clone(); lapelR.position.x=.12; lapelR.rotation.z=-.18; body.add(lapelR);
       var belt=new THREE.Mesh(new THREE.BoxGeometry(.59,.11,.37),beltM); belt.position.y=.02; belt.castShadow=true; body.add(belt);
-      var knot=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.05),beltM); knot.position.set(.1,.0,.2); body.add(knot);
+      var knot=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),beltM); knot.scale.set(1.3,.8,.6); knot.position.set(.1,.0,.2); body.add(knot);
       var tail1=new THREE.Mesh(new THREE.BoxGeometry(.05,.2,.02),beltM); tail1.position.set(.07,-.13,.19); tail1.rotation.z=.08; body.add(tail1);
       var tail2=new THREE.Mesh(new THREE.BoxGeometry(.05,.17,.02),beltM); tail2.position.set(.13,-.11,.19); tail2.rotation.z=-.1; body.add(tail2);
       // saia do kimono sobre o quadril
-      var skirt=new THREE.Mesh(new THREE.BoxGeometry(.52,.2,.34),gi); skirt.position.y=-.09; skirt.castShadow=true; body.add(skirt);
+      var skirt=new THREE.Mesh(new THREE.CylinderGeometry(.25,.30,.22,12),gi); skirt.scale.z=.62; skirt.position.y=-.09; skirt.castShadow=true; body.add(skirt);
       // colarinho na base do pescoço
       var collar=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,8,20),giDark); collar.rotation.x=Math.PI/2; collar.position.y=.64; body.add(collar);
       // cabeça
       var headG=new THREE.Group(); headG.position.y=.78; body.add(headG);
-      var head=new THREE.Mesh(new THREE.SphereGeometry(.21,18,14),skin); head.position.y=.14; head.castShadow=true; headG.add(head);
+      var head=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),skin); head.position.y=.14; head.castShadow=true; headG.add(head);
       var eyeM=mat(0x14100c,.5);
-      [-1,1].forEach(function(s){
-        var eye=new THREE.Mesh(new THREE.SphereGeometry(.028,8,8),eyeM); eye.position.set(.07*s,.17,.19); headG.add(eye);
-      });
-      var hair=new THREE.Mesh(new THREE.SphereGeometry(.215,18,12,0,Math.PI*2,0,Math.PI*.45),mat(opt.hair,.9));
-      hair.position.y=.17; headG.add(hair);
+      var eyeWhiteM=mat(0xf5f2ea,.4);
       var hairM=mat(opt.hair,.9);
+      [-1,1].forEach(function(s){
+        var eyeW=new THREE.Mesh(new THREE.SphereGeometry(.034,10,8),eyeWhiteM); eyeW.position.set(.07*s,.17,.165); headG.add(eyeW);
+        var eye=new THREE.Mesh(new THREE.SphereGeometry(.016,8,8),eyeM); eye.position.set(.07*s,.17,.185); headG.add(eye);
+        var brow=new THREE.Mesh(new THREE.BoxGeometry(.07,.015,.01),hairM); brow.position.set(.07*s,.235,.175); brow.rotation.z=-.12*s; headG.add(brow);
+        var ear=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),skin); ear.scale.set(.5,1,1); ear.position.set(.185*s,.14,0); headG.add(ear);
+      });
+      var nose=new THREE.Mesh(new THREE.ConeGeometry(.022,.07,8),skin); nose.rotation.x=Math.PI/2; nose.position.set(0,.115,.19); headG.add(nose);
+      var mouth=new THREE.Mesh(new THREE.BoxGeometry(.07,.014,.012),eyeM); mouth.position.set(0,.015,.14); headG.add(mouth);
+      var hair=new THREE.Mesh(new THREE.SphereGeometry(.195,18,12,0,Math.PI*2,0,Math.PI*.45),hairM);
+      hair.position.y=.17; headG.add(hair);
       if(opt.hairStyle==='comprido'){
-        var longHair=new THREE.Mesh(new THREE.BoxGeometry(.3,.34,.07),hairM); longHair.position.set(0,.02,-.17); longHair.castShadow=true; headG.add(longHair);
+        var longHair=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.30,4,10),hairM); longHair.position.set(0,-.02,-.17); longHair.castShadow=true; headG.add(longHair);
       }else if(opt.hairStyle==='mestre'){
-        var beard=new THREE.Mesh(new THREE.BoxGeometry(.18,.12,.04),hairM); beard.position.set(0,-.03,.15); headG.add(beard);
+        var beard=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),hairM); beard.scale.set(1,.75,.55); beard.position.set(0,-.05,.13); headG.add(beard);
       }else if(opt.hairStyle==='coque'){
         var bun=new THREE.Mesh(new THREE.SphereGeometry(.1,12,10),hairM); bun.position.set(0,.36,-.12); bun.castShadow=true; headG.add(bun);
       }
-      var band=new THREE.Mesh(new THREE.TorusGeometry(.2,.028,8,20),beltM);
-      band.rotation.x=Math.PI/2; band.position.y=.24; headG.add(band);
+      var band=new THREE.Mesh(new THREE.TorusGeometry(.18,.026,8,20),beltM);
+      band.rotation.x=Math.PI/2; band.position.y=.22; headG.add(band);
       [-1,1].forEach(function(s){
         var bt=new THREE.Mesh(new THREE.BoxGeometry(.045,.18,.02),beltM); bt.position.set(.045*s,.16,-.2); bt.rotation.x=.1; headG.add(bt);
       });
       // braços: ombro -> cotovelo
       function arm(side){
         var sh=new THREE.Group(); sh.position.set(.33*side,.58,0); body.add(sh);
+        var shPad=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),gi); shPad.castShadow=true; sh.add(shPad);
         var up=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.26,4,10),gi); up.position.y=-.17; up.castShadow=true; sh.add(up);
         var el=new THREE.Group(); el.position.y=-.36; sh.add(el);
         var fo=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.24,4,10),skin); fo.position.y=-.15; fo.castShadow=true; el.add(fo);
@@ -1178,7 +1185,7 @@
         var th=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.3,4,10),gi); th.position.y=-.22; th.castShadow=true; hip.add(th);
         var kn=new THREE.Group(); kn.position.y=-.48; hip.add(kn);
         var sn=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.3,4,10),giDark); sn.position.y=-.2; sn.castShadow=true; kn.add(sn);
-        var foot=new THREE.Mesh(new THREE.BoxGeometry(.11,.06,.24),skin); foot.position.set(0,-.44,.05); foot.castShadow=true; kn.add(foot);
+        var foot=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),skin); foot.scale.set(.55,.32,1.15); foot.position.set(0,-.44,.05); foot.castShadow=true; kn.add(foot);
         return {hip:hip,kn:kn};
       }
       var aL=arm(-1), aR=arm(1), lL=leg(-1), lR=leg(1);
@@ -1363,9 +1370,10 @@
     {c:48, d:'09/12', t:'Os outros dojos', x:'Os dojos rivais agora têm gente treinando de verdade: cada um dos 4 dojos tem 3 alunos com nome, técnica e atributos — e eles ficam mais fortes a cada dia que passa no calendário. Quem você recusa no seu dojo pode aparecer treinando por lá, marcado como recusado por você. Abra Os outros dojos no menu para ver o Vale treinando.'},
     {c:49, d:'09/12', t:'Treino em grupo', x:'No painel da equipe, o novo botão Treinar todos juntos abre o Treino em grupo: com 2 ou mais alunos, eles lutam em duplas no tatame — você só assiste, a IA joga os dois lados — e a sessão concluída dá +1 no atributo escolhido para todo mundo (até 5) e +1 treino para cada aluno, inclusive o que ficou sem dupla e treinou no saco. A sessão inteira vale 1 dia no calendário e 10 de XP.'},
     {c:50, d:'09/12', t:'O time de 6 roda de verdade', x:'No campeonato, quem vencia ficava no tatame e um aluno forte varria tudo sozinho — os outros 5 nem entravam. Agora quem lutou, sai: cada luta usa um aluno diferente do time, e a final é do próximo da fila (só fica no tatame quem é o último do time).'},
-    {c:51, d:'09/12', t:'Campeonato com 8 dojos', x:'O campeonato era só 2 lutas e acabava em 1 minuto: agora o chaveamento tem 8 dojos — quartas de final, semifinal e final — com 4 dojos novos de fora da quebrada (Ladeira, Beco, Praia e Mercado). O seu time pode lutar até 3 vezes numa noite, e o recorde agora passa pelas quartas até o título de Campeão do Campeonato.'}
+    {c:51, d:'09/12', t:'Campeonato com 8 dojos', x:'O campeonato era só 2 lutas e acabava em 1 minuto: agora o chaveamento tem 8 dojos — quartas de final, semifinal e final — com 4 dojos novos de fora da quebrada (Ladeira, Beco, Praia e Mercado). O seu time pode lutar até 3 vezes numa noite, e o recorde agora passa pelas quartas até o título de Campeão do Campeonato.'},
+    {c:52, d:'10/12', t:'Lutadores remodelados', x:'Os bonecos ganharam cara nova de verdade: tronco afunilado com ombros mais largos que a cintura, saia do kimono que abre para baixo, nó da faixa arredondado, cabeça menor e mais proporcional, olhos com branco e pupila, sobrancelhas, nariz, boca e orelhas, ombros arredondados e pés redondos. O cabelo comprido do Rafael agora desce pelas costas e a barba do Rui ficou cheia e arredondada. Vale para todo mundo — você, os mestres, os alunos do sparring, do treino em grupo e do campeonato.'}
     ];
-    var NEWS_LATEST=51;
+    var NEWS_LATEST=52;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
