@@ -100,7 +100,16 @@
       #controls.deftrain #btnBlock{width:84px;height:84px;right:24px;bottom:24px;}
       #btnTrain{width:100%;}
       #btnTrainDef{width:100%;}
+      #btnTrainReac{width:100%;}
       #btnCombo{width:100%;}
+      /* ---------- treino de reação ---------- */
+      #reacCue{
+        display:none;position:absolute;left:50%;transform:translateX(-50%);
+        top:calc(112px + env(safe-area-inset-top,0px));white-space:nowrap;
+        background:rgba(60,42,0,.85);border:1px solid var(--gold);border-radius:8px;
+        padding:7px 16px;font-size:17px;font-weight:800;letter-spacing:.14em;color:var(--gold);
+        box-shadow:0 0 18px rgba(232,182,76,.55);
+      }
       /* ---------- treino de combos ---------- */
       #comboSeq{
         display:none;position:absolute;left:50%;transform:translateX(-50%);
@@ -207,6 +216,7 @@
       .news-item p{margin:4px 0 0;font-size:12.5px;color:#e8d9ba;line-height:1.45;}
       #trainRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #defRecord{color:var(--gold);font-size:12px;margin-top:10px;}
+      #reacRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #comboRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #survRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #tournRecord{color:var(--gold);font-size:12px;margin-top:10px;}
@@ -435,6 +445,7 @@
       </div>
       <div id="trainStats"><b id="trHits">0</b> <span id="trHitsL">GOLPES</span> · <b id="trCombo">0</b> <span id="trComboL">COMBO MÁX</span> · <b id="trDmg">0</b> <span id="trDmgL">DANO</span></div>
       <div id="comboSeq"></div>
+      <div id="reacCue">OLHO NELE!</div>
       <button id="btnExitTrain" type="button">Sair do treino</button>
       <div id="combo"><b id="comboNum">0</b><span>HITS!</span></div>
       <div id="announce"></div>
@@ -463,6 +474,7 @@
         <div id="rivalList"></div>
         <button class="bigbtn ghost" id="btnTrain" type="button">Treinar no saco</button>
         <button class="bigbtn ghost" id="btnTrainDef" type="button">Treino de defesa</button>
+        <button class="bigbtn ghost" id="btnTrainReac" type="button">Treino de reação</button>
         <button class="bigbtn ghost" id="btnCombo" type="button">Treino de combos</button>
         <button class="bigbtn ghost" id="btnSurv" type="button">Modo Sobrevivência</button>
         <button class="bigbtn ghost" id="btnTourn" type="button">Torneio da Quebrada</button>
@@ -473,7 +485,7 @@
         <p id="trophyLine"></p>
         <p id="dojoLine"></p>
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
-        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/14</span></button>
+        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/15</span></button>
         <button class="bigbtn ghost" id="btnCareer" type="button">Carreira<span class="news-badge" id="careerBadge">CAP. 1</span></button>
         <button class="bigbtn ghost" id="btnFighter" type="button">Seu lutador<span class="news-badge" id="fighterBadge">NV. 1</span></button>
         <button class="bigbtn ghost" id="btnTeam" type="button">Candidatos ao dojo<span class="news-badge hidden" id="teamBadge">1 novo</span></button>
@@ -489,12 +501,14 @@
         <p id="calLine"></p>
         <p id="trainRecord"></p>
         <p id="defRecord"></p>
+        <p id="reacRecord"></p>
         <p id="comboRecord"></p>
         <p id="survRecord"></p>
         <div class="learned" id="trainMedalBox" style="display:none"><div class="lk">Medalha conquistada</div><b id="trainMedalNames"></b></div>
         <div class="learned" id="trainChapterBox" style="display:none"><div class="lk">Capítulo concluído</div><b id="trainChapterNames"></b></div>
         <div class="learned" id="trainLevelBox" style="display:none"><div class="lk">Nível novo</div><b id="trainLevelNames"></b></div>
         <div class="learned" id="defResultBox" style="display:none"><div class="lk">Treino de defesa</div><b id="defResultHead"></b><p id="defResultText"></p></div>
+        <div class="learned" id="reacResultBox" style="display:none"><div class="lk">Treino de reação</div><b id="reacResultHead"></b><p id="reacResultText"></p></div>
         <div class="learned" id="comboResultBox" style="display:none"><div class="lk">Treino de combos</div><b id="comboResultHead"></b><p id="comboResultText"></p></div>
         <div class="learned" id="alunoResultBox" style="display:none"><div class="lk">Treino com o aluno</div><b id="alunoResultHead"></b><p id="alunoResultText"></p></div>
         <div class="learned" id="calendarioBox" style="display:none"><div class="lk">📅 Calendário do dojo</div><p id="calendarioText"></p></div>
@@ -1517,9 +1531,10 @@
     {c:54, d:'10/12', t:'Pulo, rasteira e golpe no ar', x:'Agora dá para pular, varrer a perna do rival e atacar no ar: deslize rápido para cima no joystick para pular (E no teclado), deslize para baixo para a rasteira (Q) — ela passa por baixo da defesa — e no ar o SOCO e o CHUTE viram golpes aéreos. Golpe de chão não alcança quem está no alto: pule para desviar do soco, do chute e do especial do rival.'},
     {c:55, d:'10/12', t:'A finalíssima do Torneio', x:'A Dandara "Fênix" entrou no Torneio da Quebrada: depois de vencer o Rui e desbloquear a Dandara, o torneio ganha uma terceira luta — a finalíssima contra a campeã defensora. Vença a semifinal contra o Diego, a final contra o vencedor de Rafael × Rui e a finalíssima contra a Fênix para levar o título. Quem ainda não venceu o Rui joga o torneio de sempre, com duas lutas.'},
     {c:56, d:'10/12', t:'Recorde no fim da corrida', x:'O fim da corrida de sobrevivência mostrava os totais da luta, mas o recorde só aparecia no menu: agora a tela de fim da corrida mostra o seu recorde — melhor onda e quantas sessões você já jogou — com Novo recorde! quando você bate o seu melhor. A caixa só aparece no fim da corrida, nunca na luta normal.'},
-    {c:57, d:'10/12', t:'Estilo Especialista', x:'O 5º estilo chegou: vença o Torneio da Quebrada e aprenda o Especialista — o seu especial carrega 30% mais rápido e tira 15% mais dano, mas soco, chute, rasteira e golpes no ar tiram 10% menos. O kimono fica roxo e o estilo aparece no HUD, na tela de confronto e no painel Seu lutador.'}
+    {c:57, d:'10/12', t:'Estilo Especialista', x:'O 5º estilo chegou: vença o Torneio da Quebrada e aprenda o Especialista — o seu especial carrega 30% mais rápido e tira 15% mais dano, mas soco, chute, rasteira e golpes no ar tiram 10% menos. O kimono fica roxo e o estilo aparece no HUD, na tela de confronto e no painel Seu lutador.'},
+    {c:58, d:'10/12', t:'Treino de reação', x:'Novo treino no menu: o rival avisa com o sinal dourado OLHO NELE! 0,55 s antes de golpear — aperte a DEFESA bem na hora do golpe (na janela do perfeito, 0,18 s) para somar uma reação perfeita e manter a sequência. Segurar a defesa protege, mas não pontua; errar tira vida e zera a sequência. São 30 segundos contra o rival selecionado, o recorde fica salvo no menu e 8 reações perfeitas numa sessão valem a nova medalha Reflexo de mestre.'}
     ];
-    var NEWS_LATEST=57;
+    var NEWS_LATEST=58;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1542,7 +1557,8 @@
       {id:'lenda', t:'Lenda da quebrada', x:'Vença os três mestres da quebrada.'},
       {id:'sobrevivente', t:'Sobrevivente da quebrada', x:'Vença os 4 mestres em sequência no Modo Sobrevivência.'},
       {id:'combos', t:'Mestre dos combos', x:'Complete uma sequência de 6 golpes no treino de combos.'},
-      {id:'alemdalenda', t:'Além da lenda', x:'Vença os quatro mestres da quebrada.'}
+      {id:'alemdalenda', t:'Além da lenda', x:'Vença os quatro mestres da quebrada.'},
+      {id:'reflexo', t:'Reflexo de mestre', x:'Faça 8 reações perfeitas numa sessão do treino de reação.'}
     ];
     function medalhaCumprida(m,ctx){
       ctx=ctx||{};
@@ -1560,6 +1576,7 @@
         case 'lenda': return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui);
         case 'sobrevivente': return !!ctx.survivedAll;
         case 'combos': return !!ctx.combo6||(save.combos&&save.combos.melhorSeq>=6);
+        case 'reflexo': return !!ctx.reac8||(save.reacao&&save.reacao.melhor>=8);
         case 'alemdalenda': return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui&&save.beaten.dandara);
       }
       return false;
@@ -1716,6 +1733,10 @@
             combos:(s.combos&&typeof s.combos==='object')
               ?{melhorSeq:s.combos.melhorSeq||0,sequencias:s.combos.sequencias||0,sessoes:s.combos.sessoes||0}
               :{melhorSeq:0,sequencias:0,sessoes:0},
+            // treino de reação (ciclo 58): saves antigos migram com zeros
+            reacao:(s.reacao&&typeof s.reacao==='object')
+              ?{melhor:s.reacao.melhor||0,melhorSeq:s.reacao.melhorSeq||0,sessoes:s.reacao.sessoes||0}
+              :{melhor:0,melhorSeq:0,sessoes:0},
             sobrevivencia:(s.sobrevivencia&&typeof s.sobrevivencia==='object')
               ?{melhorOnda:Math.max(0,Math.min(4,(typeof s.sobrevivencia.melhorOnda==='number')?s.sobrevivencia.melhorOnda:0)),sessoes:Math.max(0,(typeof s.sobrevivencia.sessoes==='number')?s.sobrevivencia.sessoes:0),campeao:(typeof s.sobrevivencia.campeao==='boolean')?s.sobrevivencia.campeao:((typeof s.sobrevivencia.melhorOnda==='number')?s.sobrevivencia.melhorOnda>=3:false)}
               :{melhorOnda:0,sessoes:0,campeao:false},
@@ -1737,7 +1758,7 @@
             // os outros dojos (ciclo 48): saves antigos migram com os elencos vazios
             outrosDojos:migrarOutrosDojos(s)};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[]}};
+      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[]}};
     }
     var save=loadSave();
     storeSave(); // persiste já no boot o save migrado (ex.: o recorde do campeonato na escala de 8 dojos)
@@ -3321,6 +3342,7 @@
     function renderMenu(){
       var tmbHide=document.getElementById('trainMedalBox'); if(tmbHide)tmbHide.style.display='none';
       var drbHide=document.getElementById('defResultBox'); if(drbHide)drbHide.style.display='none';
+      var rrbHide=document.getElementById('reacResultBox'); if(rrbHide)rrbHide.style.display='none';
       var crbHide=document.getElementById('comboResultBox'); if(crbHide)crbHide.style.display='none';
       var arbHide=document.getElementById('alunoResultBox'); if(arbHide)arbHide.style.display='none';
       var calbHide=document.getElementById('calendarioBox'); if(calbHide)calbHide.style.display='none';
@@ -3403,6 +3425,13 @@
       if(save.defesa&&save.defesa.sessoes>0){
         dr.textContent='Sua defesa: '+save.defesa.melhor+' bloqueios · sequência '+save.defesa.melhorSeq+' · '+save.defesa.sessoes+(save.defesa.sessoes===1?' sessão':' sessões');
       }else dr.textContent='';
+      // linha de recorde do treino de reação (só depois da primeira sessão)
+      var rr=document.getElementById('reacRecord');
+      if(rr){
+        if(save.reacao&&save.reacao.sessoes>0){
+          rr.textContent='Seu reflexo: '+save.reacao.melhor+' reações perfeitas · sequência '+save.reacao.melhorSeq+' · '+save.reacao.sessoes+(save.reacao.sessoes===1?' sessão':' sessões');
+        }else rr.textContent='';
+      }
       // linha de recorde do treino de combos (só depois da primeira sessão)
       var cr=document.getElementById('comboRecord');
       if(cr){
@@ -3982,6 +4011,107 @@
         }
       }
     }
+    /* ================= TREINO DE REAÇÃO (NOVA ERA — C, ciclo 58) ================= */
+    // Sessão de 30 s contra o rival selecionado, no esqueleto do treino de
+    // defesa: o rival avisa 0,55 s antes de golpear (sinal dourado OLHO
+    // NELE!) e só o bloqueio apertado dentro da janela do perfeito
+    // (PERFECT_WINDOW, a mesma da luta) conta como reação perfeita.
+    // Segurar a defesa protege (0 de dano), mas não soma ponto nem quebra
+    // a sequência; errar conta falha, tira vida e zera a sequência.
+    // O jogador não ataca neste modo (tryPunch/tryKick/tryJump/trySweep/
+    // trySpecial não incluem reacTrain).
+    var reac={perf:0, falhas:0, seq:0, bestSeq:0, warn:0, pending:'punch'};
+    function mostrarAvisoReac(){
+      var cue=document.getElementById('reacCue');
+      if(cue)cue.style.display='block';
+      burst(enemy.x,1.7,enemy.z,0xffc44d,14,1.2);
+    }
+    function esconderAvisoReac(){
+      var cue=document.getElementById('reacCue');
+      if(cue)cue.style.display='none';
+    }
+    function startReacTraining(){
+      audio();
+      revNvAtual=1;
+      var RD=RIVALS[G.rival];
+      enemy.maxHp=RD.hp;
+      enemyName.textContent=RD.name+(RD.nick?' "'+RD.nick+'"':'');
+      resetPositions();
+      G.mode='reactrain';
+      G.time=30;
+      reac.perf=0; reac.falhas=0; reac.seq=0; reac.bestSeq=0; reac.warn=0; reac.pending='punch';
+      esconderAvisoReac();
+      bagPivot.visible=false;
+      enemy.root.visible=true;
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('endCard').classList.add('hidden');
+      hudEl.classList.add('on'); hudEl.classList.add('train'); hudEl.classList.add('deftrain'); ctrlEl.classList.add('on'); ctrlEl.classList.add('deftrain');
+      trHitsL.textContent='REAÇÕES'; trComboL.textContent='SEQUÊNCIA'; trDmgL.textContent='FALHAS';
+      announce('REAJA!'); SFX.bell();
+      updateHUD();
+    }
+    function endReacTraining(motivo){
+      if(!save.reacao||typeof save.reacao!=='object')save.reacao={melhor:0,melhorSeq:0,sessoes:0};
+      var recorde=false;
+      save.reacao.sessoes++;
+      if(reac.perf>save.reacao.melhor){ save.reacao.melhor=reac.perf; recorde=true; }
+      if(reac.bestSeq>save.reacao.melhorSeq)save.reacao.melhorSeq=reac.bestSeq;
+      storeSave();
+      var novasMedalhasR=checarMedalhas({reac8:reac.perf>=8});
+      var novosCapsR=checarCapitulos();
+      reac.warn=0;
+      esconderAvisoReac();
+      hudEl.classList.remove('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain'); hudEl.classList.remove('combotrain');
+      ctrlEl.classList.remove('on'); ctrlEl.classList.remove('deftrain');
+      document.getElementById('startCard').classList.remove('hidden');
+      G.mode='menu';
+      resetPositions();
+      player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+      var subiuR=ganharXP(Math.min(30, reac.perf*3));
+      var marcoCal=avancarDiaEvento(); // o treino passa 1 dia no calendário
+      renderMenu();
+      var calb=document.getElementById('calendarioBox');
+      if(calb){
+        if(marcoCal){
+          document.getElementById('calendarioText').textContent=marcoCal;
+          calb.style.display='block';
+        }else calb.style.display='none';
+      }
+      var rrb=document.getElementById('reacResultBox');
+      if(rrb){
+        var headR=motivo==='tempo'?'Tempo!':(motivo==='caiu'?'Você caiu!':'Fim do treino!');
+        document.getElementById('reacResultHead').textContent=headR;
+        document.getElementById('reacResultText').textContent=reac.perf+(reac.perf===1?' reação perfeita':' reações perfeitas')+' · sequência '+reac.bestSeq+' · '+reac.falhas+' falhas'+(recorde?' — recorde novo!':'');
+        rrb.style.display='block';
+      }
+      var tmbR=document.getElementById('trainMedalBox');
+      if(tmbR){
+        if(novasMedalhasR&&novasMedalhasR.length){
+          document.getElementById('trainMedalNames').textContent=novasMedalhasR.map(function(m){return m.t;}).join(' · ');
+          tmbR.style.display='block';
+        }else{
+          tmbR.style.display='none';
+        }
+      }
+      var tcbR=document.getElementById('trainChapterBox');
+      if(tcbR){
+        if(novosCapsR&&novosCapsR.length){
+          document.getElementById('trainChapterNames').textContent=nomesCapitulos(novosCapsR);
+          tcbR.style.display='block';
+        }else{
+          tcbR.style.display='none';
+        }
+      }
+      var tlbR=document.getElementById('trainLevelBox');
+      if(tlbR){
+        if(subiuR>0){
+          document.getElementById('trainLevelNames').textContent='Nível '+subiuR+' — '+resumoAtributos(atrJogador());
+          tlbR.style.display='block';
+        }else{
+          tlbR.style.display='none';
+        }
+      }
+    }
     /* ================= TREINO DE COMBOS (NOVA ERA — C, fatia 2) ================= */
     // Novo modo no saco: o HUD mostra uma sequência de socos e chutes e o
     // jogador repete na ordem, dentro do tempo. Reaproveita a cena do treino
@@ -4116,7 +4246,7 @@
     }
     /* ================= PAUSA ================= */
     function openPause(){
-      if(G.mode!=='fight'&&G.mode!=='train'&&G.mode!=='deftrain'&&G.mode!=='combotrain'&&G.mode!=='tectrain')return;
+      if(G.mode!=='fight'&&G.mode!=='train'&&G.mode!=='deftrain'&&G.mode!=='reactrain'&&G.mode!=='combotrain'&&G.mode!=='tectrain')return;
       if(G.paused)return;
       input.block=false; joyVec.x=0; joyVec.y=0; joyId=null;
       knob.style.transform='translate(-50%,-50%)';
@@ -4130,6 +4260,9 @@
       }else if(G.mode==='deftrain'){
         info.textContent='Treino de defesa · '+defTrain.bloq+' bloqueios · '+Math.max(0,Math.ceil(G.time))+' s restantes';
         rb.textContent='Recomeçar defesa'; qb.textContent='Sair da defesa';
+      }else if(G.mode==='reactrain'){
+        info.textContent='Treino de reação · '+reac.perf+' reações perfeitas · '+Math.max(0,Math.ceil(G.time))+' s restantes';
+        rb.textContent='Recomeçar reação'; qb.textContent='Sair da reação';
       }else if(G.mode==='combotrain'){
         info.textContent='Treino de combos · '+comboTrain.feitas+' sequências · '+Math.max(0,Math.ceil(comboTrain.tempo))+' s restantes';
         rb.textContent='Recomeçar combos'; qb.textContent='Sair dos combos';
@@ -4172,6 +4305,7 @@
       G.paused=false;
       if(G.mode==='train'){ startTraining(); return; }
       if(G.mode==='deftrain'){ startDefTraining(); return; }
+      if(G.mode==='reactrain'){ startReacTraining(); return; }
       if(G.mode==='combotrain'){ startComboTraining(); return; }
       if(G.mode==='tectrain'){ startTecTraining(); return; }
       if(grupoBout){ startGrupoBout(); return; }
@@ -4189,6 +4323,7 @@
       // sair pela pausa: a luta/treino não aconteceu — o dia NÃO avança
       if(G.mode==='train'){ suprimirDia=true; endTraining(); return; }
       if(G.mode==='deftrain'){ suprimirDia=true; endDefTraining(); return; }
+      if(G.mode==='reactrain'){ suprimirDia=true; endReacTraining(); return; }
       if(G.mode==='combotrain'){ suprimirDia=true; endComboTraining(); return; }
       if(G.mode==='tectrain'){ suprimirDia=true; endTecTraining(false,'sair'); return; }
       // sair do treino em grupo abandona a sessão: restaura os
@@ -4555,7 +4690,7 @@
       // a rasteira passa por baixo da defesa
       if(kind==='sweep')blocked=false;
       var perfect=false;
-      if(blocked&&G.mode==='fight'&&def===player&&def.blockStart>=0){
+      if(blocked&&(G.mode==='fight'||G.mode==='reactrain')&&def===player&&def.blockStart>=0){
         var desdeBlock=G.elapsed-def.blockStart;
         if(desdeBlock>=0&&desdeBlock<=PERFECT_WINDOW)perfect=true;
       }
@@ -4576,12 +4711,18 @@
       if(att===enemy&&grupoBout)dmg=Math.max(1,Math.round(dmg*(0.5+0.1*(grupoBout.b.forca||1))));
       if(!campBout&&!grupoBout&&!second&&att===player&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
       if(perfect)dmg=0;
-      else if(blocked)dmg=(G.mode==='deftrain'&&def===player)?0:Math.max(1,Math.round(dmg*.18));
+      else if(blocked)dmg=((G.mode==='deftrain'||G.mode==='reactrain')&&def===player)?0:Math.max(1,Math.round(dmg*.18));
       if(def===player&&!perfect&&dmg>0&&!campBout&&!grupoBout)dmg=Math.max(blocked?1:0,Math.round(dmg*(1-atrJogador().def/100)*estiloJogador().tomado));
       // treino de defesa: golpe no jogador conta bloqueio ou falha
       if(G.mode==='deftrain'&&def===player){
         if(blocked){ defTrain.bloq++; defTrain.seq++; if(defTrain.seq>defTrain.bestSeq)defTrain.bestSeq=defTrain.seq; }
         else{ defTrain.falhas++; defTrain.seq=0; }
+      }
+      // treino de reação: só o bloqueio perfeito pontua; a defesa segurada
+      // protege (0 de dano) sem somar nem quebrar a sequência; errar é falha
+      if(G.mode==='reactrain'&&def===player){
+        if(perfect){ reac.perf++; reac.seq++; if(reac.seq>reac.bestSeq)reac.bestSeq=reac.seq; }
+        else if(!blocked){ reac.falhas++; reac.seq=0; }
       }
       def.hp=Math.max(0,def.hp-dmg);
       // estatísticas da luta (só no modo fight)
@@ -4622,6 +4763,7 @@
       if(campBout||grupoBout){ att.meter=0; def.meter=0; }
       if(def.hp<=0){
         if(G.mode==='deftrain'&&def===player)endDefTraining('caiu');
+        else if(G.mode==='reactrain'&&def===player)endReacTraining('caiu');
         else{ endFight(def===enemy); koFinale(def,hx,hz); }
       }
     }
@@ -4652,7 +4794,7 @@
     var keys={};
     window.addEventListener('keydown',function(e){
       keys[e.code]=true;
-      if(e.code==='Escape'||e.code==='KeyP'){ if(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'||G.mode==='combotrain'||G.mode==='tectrain'){ if(G.paused)closePause(); else openPause(); } e.preventDefault(); return; }
+      if(e.code==='Escape'||e.code==='KeyP'){ if(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'||G.mode==='reactrain'||G.mode==='combotrain'||G.mode==='tectrain'){ if(G.paused)closePause(); else openPause(); } e.preventDefault(); return; }
       if(G.mode==='versus'&&(e.code==='Enter'||e.code==='Space')){ var ae=document.activeElement; if(ae&&ae.tagName==='BUTTON')return; startFight(); e.preventDefault(); return; }
       if(G.mode==='tourn'&&(e.code==='Enter'||e.code==='Space')){ var ae2=document.activeElement; if(ae2&&ae2.tagName==='BUTTON')return; startTournFight(); e.preventDefault(); return; }
       if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'){
@@ -4781,6 +4923,7 @@
     document.getElementById('btnVsBack').addEventListener('click',closeVersus);
     document.getElementById('btnTrain').addEventListener('click',startTraining);
     document.getElementById('btnTrainDef').addEventListener('click',startDefTraining);
+    document.getElementById('btnTrainReac').addEventListener('click',startReacTraining);
     document.getElementById('btnCombo').addEventListener('click',startComboTraining);
     document.getElementById('btnTrainEnd').addEventListener('click',startTraining);
     document.getElementById('btnNews').addEventListener('click',openNews);
@@ -4801,7 +4944,7 @@
     document.getElementById('btnPlaceBack').addEventListener('click',closePlace);
     document.getElementById('btnCal').addEventListener('click',openCalendario);
     document.getElementById('btnCalBack').addEventListener('click',closeCalendario);
-    document.getElementById('btnExitTrain').addEventListener('click',function(){ if(G.mode==='deftrain')endDefTraining(); else if(G.mode==='combotrain')endComboTraining(); else if(G.mode==='tectrain')endTecTraining(false,'sair'); else endTraining(); });
+    document.getElementById('btnExitTrain').addEventListener('click',function(){ if(G.mode==='deftrain')endDefTraining(); else if(G.mode==='reactrain')endReacTraining(); else if(G.mode==='combotrain')endComboTraining(); else if(G.mode==='tectrain')endTecTraining(false,'sair'); else endTraining(); });
     document.getElementById('btnPause').addEventListener('click',openPause);
     document.getElementById('btnResume').addEventListener('click',closePause);
     document.getElementById('btnRestartPause').addEventListener('click',restartFromPause);
@@ -4838,9 +4981,20 @@
       f.x+=mvx*sp*dt; f.z+=mvz*sp*dt;
       if(f.aiCd<=0&&d<1.85){
         var r=Math.random();
-        if(specialKind&&f.specCd<=0&&d<1.9&&r<A.specChance){ if(startAttack(f,specialKind)){ var ncd=A.specMin+Math.random()*(A.specMax-A.specMin); f.specCd=ncd; f.specTotal=ncd; } }
-        else if(r<.62)startAttack(f,'kick');
-        else startAttack(f,'punch');
+        var kind=null;
+        if(specialKind&&f.specCd<=0&&d<1.9&&r<A.specChance)kind=specialKind;
+        else if(r<.62)kind='kick';
+        else kind='punch';
+        if(G.mode==='reactrain'&&f===enemy){
+          // treino de reação: o rival ESCOLHE o golpe aqui, mas só avisa —
+          // o golpe sai quando o aviso zera, na contagem do enemyAI
+          if(reac.warn<=0){
+            reac.warn=0.55; reac.pending=kind;
+            mostrarAvisoReac();
+          }
+        }else if(startAttack(f,kind)){
+          if(kind===specialKind){ var ncd=A.specMin+Math.random()*(A.specMax-A.specMin); f.specCd=ncd; f.specTotal=ncd; }
+        }
         f.aiCd=A.atkMin+Math.random()*(A.atkMax-A.atkMin);
       }
     }
@@ -4849,6 +5003,16 @@
       if(campBout){ fighterAI(enemy,player,dt,campBout.aiE,null); return; }
       // treino em grupo: o segundo aluno da dupla usa os números dele (e nunca o especial)
       if(grupoBout){ fighterAI(enemy,player,dt,grupoBout.aiE,null); return; }
+      // treino de reação: a contagem do aviso roda aqui — enquanto avisa o
+      // rival fica parado, de olho; zerou, o golpe escolhido no lutadorAI sai
+      if(G.mode==='reactrain'&&reac.warn>0){
+        reac.warn-=dt;
+        if(reac.warn<=0){
+          reac.warn=0;
+          esconderAvisoReac();
+          if(enemy.state!=='hit'&&enemy.state!=='ko')startAttack(enemy,reac.pending||'punch');
+        }
+      }
       var R=RIVALS[G.rival];
       // sparring com o aluno: a IA usa os números dele (e nunca o especial)
       var A=(spar&&!spar.over)?{speed:1.4+0.2*spar.velocidade, atkMin:.55, atkMax:1.3, specChance:0, blockChance:0.005*spar.defesa, specMin:6, specMax:10}:R.ai;
@@ -5025,7 +5189,7 @@
 
     /* ================= HUD ================= */
     function updateHUD(){
-      if(btnPause)btnPause.style.display=(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'||G.mode==='combotrain'||G.mode==='tectrain')?'':'none';
+      if(btnPause)btnPause.style.display=(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'||G.mode==='reactrain'||G.mode==='combotrain'||G.mode==='tectrain')?'':'none';
       hpP.style.width=Math.max(0,player.hp/player.maxHp*100)+'%';
       hpE.style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+'%';
       hpP.classList.toggle('low',player.hp<=player.maxHp*.25);
@@ -5050,6 +5214,12 @@
         trHits.textContent=defTrain.bloq;
         trCombo.textContent=defTrain.seq;
         trDmg.textContent=defTrain.falhas;
+      }else if(G.mode==='reactrain'){
+        timeNum.textContent=Math.max(0,Math.ceil(G.time));
+        timeLabel.textContent='REAÇÃO';
+        trHits.textContent=reac.perf;
+        trCombo.textContent=reac.seq;
+        trDmg.textContent=reac.falhas;
       }else if(G.mode==='train'){
         var em=Math.floor(G.elapsed/60), es=Math.floor(G.elapsed%60);
         timeNum.textContent=em+':'+(es<10?'0':'')+es;
@@ -5117,10 +5287,11 @@
           s.lookAt(camera.position);
         }
 
-        if(G.mode==='fight'||G.mode==='over'||G.mode==='train'||G.mode==='deftrain'||G.mode==='combotrain'||G.mode==='tectrain'){
+        if(G.mode==='fight'||G.mode==='over'||G.mode==='train'||G.mode==='deftrain'||G.mode==='reactrain'||G.mode==='combotrain'||G.mode==='tectrain'){
           G.elapsed+=dt; if(G.mode!=='train'&&G.mode!=='combotrain')G.time-=dt;
           if(G.time<=0&&G.mode==='fight'){ G.time=0; endFight(player.hp>=enemy.hp); }
           if(G.time<=0&&G.mode==='deftrain'){ G.time=0; endDefTraining('tempo'); }
+          if(G.time<=0&&G.mode==='reactrain'){ G.time=0; endReacTraining('tempo'); }
           if(G.time<=0&&G.mode==='tectrain'){ G.time=0; endTecTraining(false,'tempo'); }
           // treino de combos: o tempo da sequência corre à parte — zerou, recomeça a sequência
           if(G.mode==='combotrain'){
@@ -5185,7 +5356,7 @@
           }
           enemy.face=-player.face;
 
-          if(G.mode==='fight'||G.mode==='deftrain')enemyAI(dt);
+          if(G.mode==='fight'||G.mode==='deftrain'||G.mode==='reactrain')enemyAI(dt);
           // assistir a luta do time: a mesma IA joga pelo aluno do jogador
           if(campWatch&&G.mode==='fight')fighterAI(player,enemy,dt,campBout.aiP,null);
           // treino em grupo: a mesma IA joga pelo primeiro aluno da dupla
