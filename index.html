@@ -517,7 +517,7 @@
           <div><b>Dinheiro</b> — vitória em luta normal paga R$100; cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias) e o aluguel do dojo é R$400</div>
           <div><b>Lugar do dojo</b> — escolha onde fica o seu dojo: a loja, o quintal ou o parque; o lugar aparece na arena</div>
           <div><b>Calendário</b> — cada luta e cada treino passam 1 dia; o Campeonato da Quebrada é no dia 30 do mês</div>
-          <div><b>Campeonato</b> — a inscrição abre no dia 5: monte o time com até 6 alunos e no dia 30 lute contra os dojos rivais — controle o aluno ou assista; quem vence, fica no tatame</div>
+          <div><b>Campeonato</b> — a inscrição abre no dia 5: monte o time com até 6 alunos e no dia 30 lute contra os dojos rivais — controle o aluno ou assista; quem lutou, sai — entra o próximo do time</div>
           <div><b>Instalar</b> — no celular, adicione à tela inicial no menu do navegador e jogue até sem internet</div>
         </div>
         <p id="movesLine"></p>
@@ -562,7 +562,7 @@
       <div class="card">
         <div class="belt" id="beltBarCamp"></div>
         <h1>Campeonato da <em>Quebrada</em></h1>
-        <p class="sub">Quatro dojos entram no campeonato do dia 30. A inscrição abre no dia 5: monte o seu time com até 6 alunos da equipe. No grande dia, quem vence fica no tatame e quem cai dá lugar ao próximo do time. O título paga R$ 500 e vale 3 pontos de fama.</p>
+        <p class="sub">Quatro dojos entram no campeonato do dia 30. A inscrição abre no dia 5: monte o seu time com até 6 alunos da equipe. No grande dia, quem lutou sai do tatame e dá lugar ao próximo do time — cada luta usa um aluno diferente. O título paga R$ 500 e vale 3 pontos de fama.</p>
         <div id="campDojos"></div>
         <div class="moves-title" style="margin-top:16px" id="campTeamTitle">Seu time: 0/6</div>
         <div id="campTeam"></div>
@@ -577,7 +577,7 @@
       <div class="card">
         <div class="belt" id="beltBarCampBracket"></div>
         <h1>Campeonato da <em>Quebrada</em></h1>
-        <p class="sub">É o grande dia! Quem vence, fica no tatame; quem cai, dá lugar ao próximo do time. Você controla o aluno no tatame ou assiste à luta dele.</p>
+        <p class="sub">É o grande dia! Quem lutou, sai do tatame e dá lugar ao próximo do time. Você controla o aluno no tatame ou assiste à luta dele.</p>
         <div id="campBracket"></div>
         <div id="campNext"></div>
         <div class="vs-btns">
@@ -1361,9 +1361,10 @@
     {c:46, d:'09/12', t:'Calendário do dojo', x:'O dojo agora tem calendário — não é contagem regressiva: cada luta e cada treino passam 1 dia, o mês tem 30 dias e o Campeonato da Quebrada é no dia 30. O novo botão Calendário do dojo no menu abre a grade do mês com os marcos da agenda: dia 5 abre a inscrição do campeonato, dia 15 é o dia da foto do time e dia 30 é o campeonato. O menu mostra o dia de hoje e quantos dias faltam, e quando um marco chega ele é anunciado no fim da luta ou do treino. Sair da luta pela pausa não passa o dia — a luta não aconteceu.'},
     {c:47, d:'09/12', t:'Campeonato da Quebrada', x:'O campeonato do seu dojo chegou: a inscrição abre no dia 5, você monta o time com até 6 alunos e no dia 30 o seu time luta contra os dojos do Morro, do Trovão e da Fênix — você controla o aluno ou assiste a luta. Quem vence, fica no tatame; quem cai, dá lugar ao próximo do time. O título paga R$500 e vale 3 pontos de fama.'},
     {c:48, d:'09/12', t:'Os outros dojos', x:'Os dojos rivais agora têm gente treinando de verdade: cada um dos 4 dojos tem 3 alunos com nome, técnica e atributos — e eles ficam mais fortes a cada dia que passa no calendário. Quem você recusa no seu dojo pode aparecer treinando por lá, marcado como recusado por você. Abra Os outros dojos no menu para ver o Vale treinando.'},
-    {c:49, d:'09/12', t:'Treino em grupo', x:'No painel da equipe, o novo botão Treinar todos juntos abre o Treino em grupo: com 2 ou mais alunos, eles lutam em duplas no tatame — você só assiste, a IA joga os dois lados — e a sessão concluída dá +1 no atributo escolhido para todo mundo (até 5) e +1 treino para cada aluno, inclusive o que ficou sem dupla e treinou no saco. A sessão inteira vale 1 dia no calendário e 10 de XP.'}
+    {c:49, d:'09/12', t:'Treino em grupo', x:'No painel da equipe, o novo botão Treinar todos juntos abre o Treino em grupo: com 2 ou mais alunos, eles lutam em duplas no tatame — você só assiste, a IA joga os dois lados — e a sessão concluída dá +1 no atributo escolhido para todo mundo (até 5) e +1 treino para cada aluno, inclusive o que ficou sem dupla e treinou no saco. A sessão inteira vale 1 dia no calendário e 10 de XP.'},
+    {c:50, d:'09/12', t:'O time de 6 roda de verdade', x:'No campeonato, quem vencia ficava no tatame e um aluno forte varria tudo sozinho — os outros 5 nem entravam. Agora quem lutou, sai: cada luta usa um aluno diferente do time, e a final é do próximo da fila (só fica no tatame quem é o último do time).'}
     ];
-    var NEWS_LATEST=49;
+    var NEWS_LATEST=50;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2748,7 +2749,7 @@
     // do time contra um aluno do dojo rival, em 30 s, com os números do
     // aluno (vida 30 + 15×defesa, dano ×(0,5 + 0,1×força), sem especial):
     // o jogador controla o aluno ou assiste (a IA joga os dois lados).
-    // Quem vence, fica no tatame; quem cai, dá lugar ao próximo do time.
+    // Quem lutou, sai do tatame e dá lugar ao próximo do time — cada luta usa um aluno diferente.
     // O título paga R$500 e vale 3 pontos de fama, como o do Torneio.
     var CAMP_MAX_TIME=6, PREMIO_CAMPEONATO=500;
     var CAMP_MELHOR=['—','Semifinalista','Finalista','Campeão do Campeonato'];
@@ -4080,8 +4081,12 @@
             camp.finalDojo=Math.random()<0.5?'trovao':'fenix';
             camp.oppDojo=camp.finalDojo;
             camp.opp=gerarOponenteCamp(camp.finalDojo,3,5);
+            // item 46 (ciclo 50): quem vence, sai — o próximo do time luta a final; só fica no tatame quem é o último do time
+            var proxFinal=(camp.idx+1<camp.time.length)?camp.time[camp.idx+1]:null;
+            if(proxFinal)camp.idx++;
+            var lutaFinal=camp.time[camp.idx];
             t.textContent='Seu time venceu a semifinal!'; t.className='win';
-            x.textContent=campAlunoNome+' venceu o aluno do Dojo do Morro e o seu dojo está na final! Na outra semifinal, o '+campDojo(camp.finalDojo).nome+' venceu — a final é Seu dojo × '+campDojo(camp.finalDojo).nome+'.';
+            x.textContent=campAlunoNome+' venceu o aluno do Dojo do Morro e o seu dojo está na final! Na outra semifinal, o '+campDojo(camp.finalDojo).nome+' venceu — a final é Seu dojo × '+campDojo(camp.finalDojo).nome+'.'+' '+((lutaFinal&&lutaFinal.nome!==campAlunoNome)?lutaFinal.nome+' entra no tatame para a final.':campAlunoNome+' é o último do time e fica no tatame para a final.');
             if(marcoPendente){ x.textContent+=' '+marcoPendente; marcoPendente=''; }
             btnAgain.textContent='Lutar a final';
             fillCampStats();
@@ -4093,7 +4098,7 @@
           camp.idx++;
           if(camp.idx<camp.time.length){
             t.textContent='Seu aluno caiu'; t.className='lose';
-            x.textContent=campOppNome+' venceu essa. Quem vence, fica — o próximo do time entra: '+camp.time[camp.idx].nome+'.';
+            x.textContent=campOppNome+' venceu essa. Quem lutou, sai — o próximo do time entra: '+camp.time[camp.idx].nome+'.';
             if(marcoPendente){ x.textContent+=' '+marcoPendente; marcoPendente=''; }
             btnAgain.textContent='Lutar com o próximo';
             fillCampStats();
