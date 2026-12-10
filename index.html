@@ -564,10 +564,10 @@
         </div>
         <div class="menu-sec hidden" id="abaProgresso">
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
-        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/18</span></button>
+        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/19</span></button>
         <button class="bigbtn ghost" id="btnCareer" type="button">Carreira<span class="news-badge" id="careerBadge">CAP. 1</span></button>
         <button class="bigbtn ghost" id="btnFighter" type="button">Seu lutador<span class="news-badge" id="fighterBadge">NV. 1</span></button>
-        <button class="bigbtn ghost" id="btnCatalog" type="button">Catálogo de golpes<span class="news-badge" id="catalogBadge">0/4</span></button>
+        <button class="bigbtn ghost" id="btnCatalog" type="button">Catálogo de golpes<span class="news-badge" id="catalogBadge">0/5</span></button>
         <button class="bigbtn ghost" id="btnDesafio" type="button">Desafio do dia<span class="news-badge" id="desafioBadge">0/2</span></button>
         <p id="desafioLine"></p>
         <p id="trainRecord"></p>
@@ -970,17 +970,19 @@
       g.position.set(x,4.45,-5.05); scene.add(g);
       trofeus.push({chave:chave,nome:nome,pecas:pecas});
     }
-    trophy('diego','Diego',-1.5,.9);
-    trophy('rafael','Rafael',-.9,.9);
-    trophy('rui','Rui',-.3,1.25);
-    trophy('dandara','Dandara',.3,.9);
-    trophy('torneio','Torneio',.9,.9);
-    trophy('sobrevivencia','Sobrevivência',1.5,.9);
+    trophy('diego','Diego',-1.5,.8);
+    trophy('rafael','Rafael',-1,.8);
+    trophy('rui','Rui',-.5,1.05);
+    trophy('dandara','Dandara',0,.8);
+    trophy('ze','Zé',.5,.8);
+    trophy('torneio','Torneio',1,.8);
+    trophy('sobrevivencia','Sobrevivência',1.5,.8);
     function trofeuGanho(chave){
       if(chave==='diego')return !!save.beaten.diego;
       if(chave==='rafael')return !!save.beaten.rafael;
       if(chave==='rui')return !!save.beaten.rui;
       if(chave==='dandara')return !!save.beaten.dandara;
+      if(chave==='ze')return !!save.beaten.ze;
       if(chave==='torneio')return !!save.torneio&&(save.torneio.titulos||0)>=1;
       if(chave==='sobrevivencia')return !!((save.sobrevivencia&&(save.sobrevivencia.campeao||save.sobrevivencia.melhorOnda>=4))||(save.medalhas&&save.medalhas.sobrevivente));
       return false;
@@ -999,10 +1001,10 @@
     function textoTrofeus(){
       var n=trofeusGanhos();
       if(n===0)return '🏆 Troféus do dojo: a prateleira está vazia — vença um mestre para ganhar o primeiro.';
-      if(n>=6)return '🏆 Troféus do dojo: 6/6 — prateleira completa! Você é uma lenda da quebrada.';
+      if(n>=7)return '🏆 Troféus do dojo: 7/7 — prateleira completa! Você é uma lenda da quebrada.';
       var faltam=[];
       trofeus.forEach(function(t){ if(!trofeuGanho(t.chave))faltam.push(t.nome); });
-      return '🏆 Troféus do dojo: '+n+'/6 — faltam: '+faltam.join(', ');
+      return '🏆 Troféus do dojo: '+n+'/7 — faltam: '+faltam.join(', ');
     }
     // faixas coloridas penduradas
     [0x2b4c9b,0xb3312a,0x2e7d32,0xe8b64c,0x20242c].forEach(function(c,i){
@@ -1499,6 +1501,14 @@
     solDisco.rotation.x=Math.PI/2; solDisco.position.set(2.8,6.6,-13.1); temaFenix.add(solDisco);
     var solNucleo=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,.07,28),mat(0xffc46a,.5,.1,{emissive:0xffb54d,emissiveIntensity:.7}));
     solNucleo.rotation.x=Math.PI/2; solNucleo.position.set(2.8,6.6,-13.06); temaFenix.add(solNucleo);
+    // Ladeira (Zé): degraus de pedra subindo nos dois cantos da frente.
+    var temaLadeira=new THREE.Group(); temaLadeira.position.set(-7.3,0,4.6); temaLadeira.visible=false; scene.add(temaLadeira);
+    function degrausPedra(g,dx){
+      box(1.1,.28,1.1,mat(0x6a6a66,.95),dx,.14,0,g);
+      box(.85,.28,.85,mat(0x6a6a66,.95),dx,.42,0,g);
+      box(.6,.28,.6,mat(0x6a6a66,.95),dx,.7,0,g);
+    }
+    degrausPedra(temaLadeira,0); degrausPedra(temaLadeira,14.6);
     var temaAtual='diego';
     var relampagoT=5, relampagoFlash=0;
 
@@ -1821,6 +1831,7 @@
       var mouth=new THREE.Mesh(new THREE.BoxGeometry(.07,.014,.012),eyeM); mouth.position.set(0,.015,.14); headG.add(mouth);
       var hair=new THREE.Mesh(new THREE.SphereGeometry(.195,18,12,0,Math.PI*2,0,Math.PI*.45),hairM);
       hair.position.y=.17; headG.add(hair);
+      if(opt.hairStyle==='careca')hair.visible=false; // careca: sem a calota de cabelo (a bandana continua)
       if(opt.hairStyle==='comprido'){
         var longHair=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.30,4,10),hairM); longHair.position.set(0,-.02,-.17); longHair.castShadow=true; headG.add(longHair);
       }else if(opt.hairStyle==='mestre'){
@@ -1960,7 +1971,23 @@
         theme:{tema:'fenix', bg:0x1a0d12, hemiSky:0xffb27a, hemiGround:0x241016, key:0xffc07a, rim:0xff6a3c, lamp:0xffc44d,
           lantern:0xff7a2e, shoji:0xff9a5c, wall:0x6b3a2a, beam:0x33150e, darkWood:0x3d1c10,
           woodTint:0xe8c8b0, tatamiTint:0xffffff, edge:0x8a2e1f, dust:0xffb27a,
-          banners:[['FÊNIX','#a32a12'],['RENASCER','#7a3b12']]} }
+          banners:[['FÊNIX','#a32a12'],['RENASCER','#7a3b12']]} },
+      ze:{ id:'ze', name:'Zé', nick:'Pedra', beltName:'Faixa preta', beltCss:'#111111',
+        dojo:'Dojo da Ladeira', hp:180, special:'pedra', move:'pedra', needs:'dandara',
+        taunt:'A ladeira é minha, garoto. Pedra não se move — pedra esmaga.',
+        taunts:['A ladeira é minha, garoto. Pedra não se move — pedra esmaga.','Você me derrubou uma vez. Pedra rachada ainda é pedra — e agora eu sei onde você pisa.','Duas vezes no chão da ladeira. O morro inteiro tá vendo você se levantar — eu vou acabar com isso.','Três derrotas. A ladeira não perdoa quem volta — mas eu volto mais forte que você.','No auge, a pedra não quebra. Essa é a minha última cartada — e a sua.'],
+        skin:0x9a6a42, gi:0x5e4a38, giDark:0x3a2e22, belt:0x111111, hair:0x1a1a1a, hairStyle:'careca', bodyScale:[1.16,1,1.12],
+        ai:{speed:2.2, atkMin:.5, atkMax:1.2, specChance:.42, blockChance:.035, specMin:4, specMax:6},
+        tips:[
+          'O Martelo de Pedra é um golpe só, mas pesado: quando o Zé levantar os dois punhos, segure a DEFESA ou saia do alcance.',
+          'O Zé é o mais lento dos mestres, mas cada golpe dele dói: não troque soco por soco, desvie e revide.',
+          'Treine no saco antes da revanche: o martelo tira 30 de vida — um erro custa caro.',
+          'Bloqueio perfeito no martelo: o Zé fica aberto e o seu especial enche +15.'
+        ],
+        theme:{tema:'ladeira', bg:0x1c1410, hemiSky:0xffc98a, hemiGround:0x241a12, key:0xffb36a, rim:0xd98a4a, lamp:0xff9a3c,
+          lantern:0xff8a2a, shoji:0xffb27a, wall:0x6b4a34, beam:0x33200f, darkWood:0x3d2412,
+          woodTint:0xd8b89a, tatamiTint:0xffffff, edge:0x5e3a1a, dust:0xffc98a,
+          banners:[['LADEIRA','#5a3a6e'],['PEDRA','#3a3a3a']]} }
     };
     var MOVES={
       spin:{ label:'GIRATÓRIO', name:'Chute Giratório', art:'o',
@@ -1970,7 +1997,9 @@
       rajada:{ label:'RAJADA', name:'Rajada do Trovão', art:'a',
         desc:'Três golpes em sequência com avanço — soco, soco e o chute final do trovão. Aperte ESPECIAL com a barra cheia e acerte os três.' },
       fenix:{ label:'FÊNIX', name:'Asas da Fênix', art:'a',
-        desc:'Dois chutes giratórios em sequência — a rasteira e a meia-lua da capoeira da Dandara. Aperte ESPECIAL com a barra cheia e acerte os dois.' }
+        desc:'Dois chutes giratórios em sequência — a rasteira e a meia-lua da capoeira da Dandara. Aperte ESPECIAL com a barra cheia e acerte os dois.' },
+      pedra:{ label:'PEDRA', name:'Martelo de Pedra', art:'o',
+        desc:'Um golpe só, o mais pesado do jogo: os dois punhos sobem juntos e descem como um martelo — 30 de dano de uma vez. Aperte ESPECIAL com a barra cheia.' }
     };
     var FAIXAS=[
       {wins:0, name:'Faixa azul', css:'#2b4c9b', hex:0x2b4c9b},
@@ -2055,8 +2084,9 @@
     {c:69, d:'10/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Cantinho de pesos, Pneu de treino, Quadro de treinos e Cesto de bolas — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 16 construções no total.'},
     {c:70, d:'10/12', t:'Menu estilo jogo moderno', x:'O menu agora é o dos jogos de hoje: barra fixa no topo com o dinheiro, a fama, o nível e o dia sempre visíveis sem rolar, e o resto em 5 abas — Lutar, Treinar, Dojo, Progresso e Ajuda. Os avisos de medalha e de treino aparecem logo no topo do menu, sem precisar descer a lista.'},
     {c:71, d:'10/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Estandarte do dojo, Bebedouro do dojo, Armário de sapatos e Suporte de bokkens — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 20 construções no total.'},
+    {c:72,d:'10/12',t:'Zé "Pedra" chegou',x:'Quinto rival no Dojo da Ladeira: vença a Dandara para desafiá-lo e aprenda o Martelo de Pedra — um golpe só de 30 de dano, o mais pesado do jogo. Novo troféu no dojo e nova medalha Cinco mestres para quem vencer os cinco mestres.'},
     ];
-    var NEWS_LATEST=71;
+    var NEWS_LATEST=72;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2080,6 +2110,7 @@
       {id:'sobrevivente', t:'Sobrevivente da quebrada', x:'Vença os 4 mestres em sequência no Modo Sobrevivência.'},
       {id:'combos', t:'Mestre dos combos', x:'Complete uma sequência de 6 golpes no treino de combos.'},
       {id:'alemdalenda', t:'Além da lenda', x:'Vença os quatro mestres da quebrada.'},
+      {id:'cincomestres', t:'Cinco mestres', x:'Vença os cinco mestres da quebrada.'},
       {id:'reflexo', t:'Reflexo de mestre', x:'Faça 8 reações perfeitas numa sessão do treino de reação.'},
       {id:'campeaoQuebrada', t:'Campeão da Quebrada', x:'Ganhe o título do Campeonato da Quebrada.'},
       {id:'mestreEquipe', t:'Mestre de equipe', x:'Complete 3 treinos em grupo com a sua equipe.'},
@@ -2106,6 +2137,7 @@
         case 'mestreEquipe': return ((save.grupo&&save.grupo.sessoes)||0)>=3;
         case 'famaLenda': return indiceFama()>=4;
         case 'alemdalenda': return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui&&save.beaten.dandara);
+        case 'cincomestres': return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui&&save.beaten.dandara&&save.beaten.ze);
       }
       return false;
     }
@@ -2345,7 +2377,7 @@
             // desafio do dia (ciclo 66): saves antigos migram com o desafio de hoje
             desafio:migrarDesafio(s)};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, reserva:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, livre:{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[]}, construcoes:{}, desafio:{data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false}};
+      return {v:1, beaten:{}, learned:[], equipped:null, reserva:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0},ze:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, livre:{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[]}, construcoes:{}, desafio:{data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false}};
     }
     var save=loadSave();
     storeSave(); // persiste já no boot o save migrado (ex.: o recorde do campeonato na escala de 8 dojos)
@@ -4021,7 +4053,7 @@
       boxB.innerHTML='<b>SLOT B · RESERVA</b>'+(resName||'vazio — toque em SLOT B num golpe');
       sw.appendChild(boxA); sw.appendChild(boxB); slots.appendChild(sw);
       list.innerHTML='';
-      ['special','spin','cobra','rajada','fenix'].forEach(function(m){
+      ['special','spin','cobra','rajada','fenix','pedra'].forEach(function(m){
         var aprendido=(m==='special')||hasMove(m);
         var card=document.createElement('div');
         card.className='cat-move'+(aprendido?'':' locked');
@@ -4100,6 +4132,7 @@
       if(typeof temaMorro!=='undefined'&&temaMorro)temaMorro.visible=t.tema==='morro';
       if(typeof temaTrovao!=='undefined'&&temaTrovao)temaTrovao.visible=t.tema==='trovao';
       if(typeof temaFenix!=='undefined'&&temaFenix)temaFenix.visible=t.tema==='fenix';
+      if(typeof temaLadeira!=='undefined'&&temaLadeira)temaLadeira.visible=t.tema==='ladeira';
       if(typeof brasas!=='undefined'&&brasas)brasas.visible=t.tema==='fenix';
       temaAtual=t.tema||'diego';
       key.intensity=1.15;
@@ -4151,7 +4184,7 @@
       var tcbHide=document.getElementById('trainChapterBox'); if(tcbHide)tcbHide.style.display='none';
       var tlbHide=document.getElementById('trainLevelBox'); if(tlbHide)tlbHide.style.display='none';
       var fbadge=document.getElementById('fighterBadge'); if(fbadge)fbadge.textContent='NV. '+nivelDe(save.xp||0);
-      var cbadge=document.getElementById('catalogBadge'); if(cbadge)cbadge.textContent=save.learned.length+'/4';
+      var cbadge=document.getElementById('catalogBadge'); if(cbadge)cbadge.textContent=save.learned.length+'/5';
       var f=faixaDe(save.vitorias||0);
       aplicarFaixaJogador();
       aplicarEstilo();
@@ -4365,6 +4398,7 @@
       cobra:  {dmg:9, dmg2:9, range:1.8, dur:.60, hitAt:.35, hitAt2:.62, kb:1.0, meter:0, name:'cobra'},
       rajada: {dmg:8, dmg2:8, dmg3:10, range:1.8, dur:.72, hitAt:.30, hitAt2:.55, hitAt3:.80, kb:1.0, meter:0, name:'rajada'},
       fenix:  {dmg:12, dmg2:14, range:1.8, dur:.68, hitAt:.38, hitAt2:.68, kb:1.3, meter:0, name:'fênix'},
+      pedra:  {dmg:30, range:1.8, dur:.70, hitAt:.5, kb:1.8, meter:0, name:'martelo'},
       sweep:  {dmg:8, range:1.7, dur:.50, hitAt:.5, kb:1.2, meter:11, name:'rasteira'},
       airpunch:{dmg:7, range:1.5, dur:.34, hitAt:.5, kb:.7, meter:8, name:'soco aéreo'},
       airkick: {dmg:12,range:1.6, dur:.40, hitAt:.5, kb:1.1, meter:12, name:'chute aéreo'}
@@ -5598,8 +5632,8 @@
       // travas de altura: rasteira e especial só no chão; golpes aéreos só no ar
       if(kind==='sweep'&&f.y>0)return false;
       if((kind==='airpunch'||kind==='airkick')&&f.y<=0)return false;
-      if((kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix')&&f.y>0)return false;
-      if(f===player&&(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix')&&f.meter<100)return false;
+      if((kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')&&f.y>0)return false;
+      if(f===player&&(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')&&f.meter<100)return false;
       f.state='attack'; f.stateT=0; f.atk=kind; f.atkHitDone=false; f.atkHit2Done=false; f.atkHit3Done=false;
       if(f===player&&G.mode==='fight')fightStats.golpes++;
       if(kind==='punch'||kind==='airpunch')SFX.swing();
@@ -5629,7 +5663,7 @@
       var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
       if(att===player&&!campBout&&!grupoBout){
         dmg=Math.round(dmg*estiloJogador().dmg);
-        if(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix')dmg=Math.round(dmg*(estiloJogador().dmgEsp||1));
+        if(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')dmg=Math.round(dmg*(estiloJogador().dmgEsp||1));
       }
       // sparring: o dano do aluno é (0,5 + 0,1×força)× o dano normal
       if(att===enemy&&spar&&!spar.over)dmg=Math.max(1,Math.round(dmg*(0.5+0.1*spar.forca)));
@@ -5708,7 +5742,7 @@
       var a=ATK[kind];
       var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
       dmg=Math.round(dmg*estiloJogador().dmg);
-      if(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix')dmg=Math.round(dmg*(estiloJogador().dmgEsp||1));
+      if(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')dmg=Math.round(dmg*(estiloJogador().dmgEsp||1));
       if(!second&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
       burst(bag.x,1.45,bag.z, crit?0xff8a4d:0xffdf8a, kind==='punch'?8:13, kind==='punch'?.8:1.2);
       SFX.hit(kind!=='punch');
@@ -6093,6 +6127,12 @@
           f.body.position.y=.97-.14*fxe1+.06*fxe2;
           f.body.rotation.x=.12*fxe1-.1*fxe2;
           f.x+=f.face*2.1*dt;
+        }else if(f.atk==='pedra'){ // martelo de pedra: os dois punhos sobem juntos e descem como um martelo
+          var ep=curvaGolpe(p,.18,.55,0), extp=Math.max(0,ep), recp=Math.max(0,-ep);
+          f.armR.sh.rotation.x=-.7-1.7*recp+.55*extp; f.armR.el.rotation.x=-.9-.5*recp+.7*extp;
+          f.armL.sh.rotation.x=-.7-1.7*recp+.55*extp; f.armL.el.rotation.x=-1.05-.5*recp+.7*extp;
+          f.body.rotation.x=.32*extp-.22*recp; f.body.position.y=.97-.12*extp;
+          if(p<.5)f.x+=f.face*7*dt*(p<.3?1:.4);
         }else if(f.atk==='spin'){ // chute giratório
           var spin=p*Math.PI*2;
           f.body.rotation.y=spin;
@@ -6347,10 +6387,10 @@
                 f.atkHitDone=true;
                 if(G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'){
                   if(dist(f,bag)<=a.range)applyBagHit(f,f.atk);
-                  else if(f.atk==='spin'||f.atk==='special')burst(f.x+f.face*1.2,1.2,f.z,0xffdf8a,5,.7);
+                  else if(f.atk==='spin'||f.atk==='special'||f.atk==='pedra')burst(f.x+f.face*1.2,1.2,f.z,0xffdf8a,5,.7);
                 }
                 else if(dist(f,opp)<=a.range&&opp.state!=='ko')applyHit(f,opp,f.atk);
-                else if(f.atk==='spin'||f.atk==='special')burst(f.x+f.face*1.2,1.2,f.z,0xffdf8a,5,.7);
+                else if(f.atk==='spin'||f.atk==='special'||f.atk==='pedra')burst(f.x+f.face*1.2,1.2,f.z,0xffdf8a,5,.7);
               }
               if(a.hitAt2&&!f.atkHit2Done&&f.stateT>=a.dur*a.hitAt2){
                 f.atkHit2Done=true;
