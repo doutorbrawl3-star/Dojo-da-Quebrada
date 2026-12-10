@@ -169,6 +169,9 @@
       .cand-btns .bigbtn{flex:1;margin-top:0;padding:12px 10px;font-size:15px;min-height:48px;}
       #alunoBody .bigbtn{width:100%;}
       #alunoBody .bigbtn:disabled{opacity:.55;}
+      #grupoBody .bigbtn{width:100%;}
+      #grupoBody .bigbtn:disabled{opacity:.55;}
+      #teamList .bigbtn:disabled{opacity:.55;}
       .move-chip:disabled{cursor:default;}
       .attr-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid rgba(255,255,255,.10);text-align:left;}
       .attr-row .av{font-weight:900;color:var(--gold);font-size:14.5px;white-space:nowrap;}
@@ -510,6 +513,7 @@
           <div><b>Candidatos</b> — vença lutas e gente da quebrada vai querer entrar no seu dojo: aceite ou recuse cada um</div>
           <div><b>Outros dojos</b> — os dojos rivais também têm gente treinando: cada dia que passa eles ficam mais fortes, e quem você recusa pode aparecer por lá</div>
           <div><b>Treinar aluno</b> — no painel da equipe, cada aluno tem o botão Treinar: técnica no saco ou sparring para subir a força, a velocidade ou a defesa dele até 5</div>
+          <div><b>Treino em grupo</b> — com 2 ou mais alunos, treine todo mundo junto: eles lutam em duplas no tatame, você só assiste, e a sessão concluída dá +1 no atributo escolhido para todos (até 5) e +1 treino para cada um</div>
           <div><b>Dinheiro</b> — vitória em luta normal paga R$100; cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias) e o aluguel do dojo é R$400</div>
           <div><b>Lugar do dojo</b> — escolha onde fica o seu dojo: a loja, o quintal ou o parque; o lugar aparece na arena</div>
           <div><b>Calendário</b> — cada luta e cada treino passam 1 dia; o Campeonato da Quebrada é no dia 30 do mês</div>
@@ -641,6 +645,9 @@
 
     <!-- Treinar com o aluno -->
     <div class="overlay hidden" id="alunoCard"><div class="card"><div class="belt" id="beltBarAluno"></div><h1>Treinar com <em id="alunoNome">aluno</em></h1><p class="sub" id="alunoSub"></p><div id="alunoBody"></div><button class="bigbtn ghost" id="btnAlunoBack" type="button">Voltar</button></div></div>
+
+    <!-- Treino em grupo -->
+    <div class="overlay hidden" id="grupoCard"><div class="card"><div class="belt" id="beltBarGrupo"></div><h1>Treino em <em>grupo</em></h1><p class="sub">Todos os alunos treinam juntos, como na série: eles lutam em duplas no tatame e cada sessão concluída dá +1 no atributo escolhido para todo mundo (até 5). Você só assiste — a luta é deles.</p><div id="grupoBody"></div><button class="bigbtn ghost" id="btnGrupoBack" type="button">Voltar</button></div></div>
 
     <!-- Lugar do dojo -->
     <div class="overlay hidden" id="placeCard"><div class="card"><div class="belt" id="beltBarPlace"></div><h1>O lugar do <em>seu dojo</em></h1><p class="sub">Os outros dojos já ocupam os lugares deles no Vale — o seu fica no lugar que sobrou. Escolha onde ele fica; dá pra trocar quando quiser.</p><div id="placeList"></div><button class="bigbtn ghost" id="btnPlaceBack" type="button">Voltar</button></div></div>
@@ -1353,9 +1360,10 @@
     {c:45, d:'09/12', t:'Treino com o aluno', x:'Cada aluno da equipe agora tem o botão Treinar no painel da equipe: escolha o atributo (Força, Velocidade ou Defesa) e o tipo de treino — técnica no saco por 30 s, acertando a meta de golpes do tipo da técnica dele (10/12/14/16 conforme o nível do atributo), ou sparring de 30 s contra o aluno no dojo, com vida, velocidade, bloqueio e dano pelos atributos dele e sem especial. Sessão concluída sobe +1 no atributo, até 5, e o painel mostra quantos treinos cada aluno já fez; aluno 5/5/5 está no auge. Perder o sparring não rende nada ao aluno, e o sparring não conta vitória, sequência nem confronto.'},
     {c:46, d:'09/12', t:'Calendário do dojo', x:'O dojo agora tem calendário — não é contagem regressiva: cada luta e cada treino passam 1 dia, o mês tem 30 dias e o Campeonato da Quebrada é no dia 30. O novo botão Calendário do dojo no menu abre a grade do mês com os marcos da agenda: dia 5 abre a inscrição do campeonato, dia 15 é o dia da foto do time e dia 30 é o campeonato. O menu mostra o dia de hoje e quantos dias faltam, e quando um marco chega ele é anunciado no fim da luta ou do treino. Sair da luta pela pausa não passa o dia — a luta não aconteceu.'},
     {c:47, d:'09/12', t:'Campeonato da Quebrada', x:'O campeonato do seu dojo chegou: a inscrição abre no dia 5, você monta o time com até 6 alunos e no dia 30 o seu time luta contra os dojos do Morro, do Trovão e da Fênix — você controla o aluno ou assiste a luta. Quem vence, fica no tatame; quem cai, dá lugar ao próximo do time. O título paga R$500 e vale 3 pontos de fama.'},
-    {c:48, d:'09/12', t:'Os outros dojos', x:'Os dojos rivais agora têm gente treinando de verdade: cada um dos 4 dojos tem 3 alunos com nome, técnica e atributos — e eles ficam mais fortes a cada dia que passa no calendário. Quem você recusa no seu dojo pode aparecer treinando por lá, marcado como recusado por você. Abra Os outros dojos no menu para ver o Vale treinando.'}
+    {c:48, d:'09/12', t:'Os outros dojos', x:'Os dojos rivais agora têm gente treinando de verdade: cada um dos 4 dojos tem 3 alunos com nome, técnica e atributos — e eles ficam mais fortes a cada dia que passa no calendário. Quem você recusa no seu dojo pode aparecer treinando por lá, marcado como recusado por você. Abra Os outros dojos no menu para ver o Vale treinando.'},
+    {c:49, d:'09/12', t:'Treino em grupo', x:'No painel da equipe, o novo botão Treinar todos juntos abre o Treino em grupo: com 2 ou mais alunos, eles lutam em duplas no tatame — você só assiste, a IA joga os dois lados — e a sessão concluída dá +1 no atributo escolhido para todo mundo (até 5) e +1 treino para cada aluno, inclusive o que ficou sem dupla e treinou no saco. A sessão inteira vale 1 dia no calendário e 10 de XP.'}
     ];
-    var NEWS_LATEST=48;
+    var NEWS_LATEST=49;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2032,6 +2040,18 @@
         it.appendChild(b); it.appendChild(st); it.appendChild(btns);
         list.appendChild(it);
       });
+      var nAlunosGrupo=(eq.alunos||[]).length;
+      var bgGrupo=document.createElement('button'); bgGrupo.type='button'; bgGrupo.className='bigbtn'; bgGrupo.style.width='100%'; bgGrupo.textContent='Treinar todos juntos';
+      if(nAlunosGrupo>=2)bgGrupo.addEventListener('click',openGrupo);
+      else bgGrupo.disabled=true;
+      list.appendChild(bgGrupo);
+      if(nAlunosGrupo<2){
+        var egGrupo=document.createElement('div');
+        egGrupo.className='moves-title';
+        egGrupo.style.marginTop='8px';
+        egGrupo.textContent='Treinar todos juntos precisa de 2 alunos na equipe.';
+        list.appendChild(egGrupo);
+      }
       if(eq.ultimoDestino){
         var ud=document.createElement('p');
         ud.className='cand-frase';
@@ -2387,6 +2407,186 @@
       hudEl.classList.add('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain'); hudEl.classList.remove('combotrain'); ctrlEl.classList.add('on'); ctrlEl.classList.remove('deftrain');
       announce('SPARRING!'); SFX.bell();
       updateHUD();
+    }
+    /* ================= TREINO EM GRUPO (ciclo 49 — itens 30–31) ================= */
+    // No painel da equipe, o botão "Treinar todos juntos" abre o painel
+    // Treino em grupo (só com 2+ alunos): todos os alunos treinam juntos,
+    // lutando em duplas no tatame — pares seguidos na ordem da equipe
+    // (1º com 2º, 3º com 4º...); com número ímpar, o último treina no
+    // saco. Cada dupla luta 20 s, aluno contra aluno, com os números de
+    // cada um (vida 30 + 15×defesa, dano 0,5 + 0,1×força, velocidade
+    // 1,4 + 0,2×velocidade, bloqueio 0,005×defesa, sem especial) — o
+    // jogador ASSISTE: a IA joga os dois lados e não há controles na
+    // tela. Sessão concluída: TODOS os alunos ganham +1 no atributo
+    // escolhido (se abaixo de 5) e +1 treino — inclusive o do saco. A
+    // sessão inteira vale 1 dia no calendário e 10 de XP. Sair pela
+    // pausa abandona a sessão: sem +1 para ninguém e sem passar o dia.
+    var grupo=null;
+    var grupoBout=null;
+    var grupoPlayerOrig=null;
+    var grupoAttr='forca';
+    function grupoPodemSubir(attrId){
+      var n=0;
+      ((save.equipe&&save.equipe.alunos)||[]).forEach(function(a){ if((a[attrId]||1)<5)n++; });
+      return n;
+    }
+    function grupoDuplasLista(){
+      var alunos=(save.equipe&&save.equipe.alunos)||[];
+      var duplas=[];
+      for(var i=0;i+1<alunos.length;i+=2)duplas.push([alunos[i],alunos[i+1]]);
+      return duplas;
+    }
+    function openGrupo(){
+      var alunos=(save.equipe&&save.equipe.alunos)||[];
+      if(alunos.length<2)return;
+      // atributo padrão: o primeiro em que alguém ainda pode subir
+      grupoAttr='forca';
+      for(var i=0;i<ATRIB_ALUNO.length;i++){ if(grupoPodemSubir(ATRIB_ALUNO[i].id)>0){ grupoAttr=ATRIB_ALUNO[i].id; break; } }
+      renderGrupo();
+      document.getElementById('teamCard').classList.add('hidden');
+      document.getElementById('grupoCard').classList.remove('hidden');
+    }
+    function closeGrupo(){
+      document.getElementById('grupoCard').classList.add('hidden');
+      document.getElementById('teamCard').classList.remove('hidden');
+      renderTeam();
+    }
+    function renderGrupo(){
+      var body=document.getElementById('grupoBody'); if(!body)return;
+      body.innerHTML='';
+      var alunos=(save.equipe&&save.equipe.alunos)||[];
+      var tit=document.createElement('div'); tit.className='moves-title'; tit.textContent='Atributo do treino — o +1 vale para todo mundo'; body.appendChild(tit);
+      var wrap=document.createElement('div'); wrap.className='moves-list';
+      ATRIB_ALUNO.forEach(function(at){
+        var n=grupoPodemSubir(at.id);
+        var chip=document.createElement('button'); chip.type='button';
+        chip.className='move-chip'+(grupoAttr===at.id?' equipped':'');
+        chip.innerHTML='<b>'+at.nome+'</b><span class="move-seal">'+(n>0?(n===1?'1 pode subir':(n+' podem subir')):'Todos no máximo')+'</span>';
+        chip.addEventListener('click',function(){ grupoAttr=at.id; renderGrupo(); });
+        wrap.appendChild(chip);
+      });
+      body.appendChild(wrap);
+      var duplas=grupoDuplasLista();
+      var pd=document.createElement('p'); pd.className='style-desc';
+      pd.textContent='Duplas de hoje: '+duplas.map(function(d){ return d[0].nome+' × '+d[1].nome; }).join(' · ')+'.';
+      body.appendChild(pd);
+      if(alunos.length%2===1){
+        var ps=document.createElement('p'); ps.className='style-desc';
+        ps.textContent=alunos[alunos.length-1].nome+' ficou sem dupla: o último treina no saco — e ganha o +1 igual a todo mundo.';
+        body.appendChild(ps);
+      }
+      var todosAuge=alunos.length>0;
+      alunos.forEach(function(a){ if(!alunoNoAuge(a))todosAuge=false; });
+      var bs=document.createElement('button'); bs.type='button'; bs.className='bigbtn'; bs.textContent='Começar treino em grupo'; bs.disabled=todosAuge;
+      if(!todosAuge)bs.addEventListener('click',startGrupoSession);
+      body.appendChild(bs);
+      if(todosAuge){
+        var pa=document.createElement('p'); pa.className='style-desc';
+        pa.textContent='A equipe inteira está no auge (5/5/5) — não há mais o que treinar.';
+        body.appendChild(pa);
+      }
+    }
+    function startGrupoSession(){
+      var alunos=(save.equipe&&save.equipe.alunos)||[];
+      if(alunos.length<2)return;
+      var duplas=grupoDuplasLista();
+      if(!duplas.length)return;
+      grupo={atributo:grupoAttr, duplas:duplas, idx:0, vencedores:[],
+        solo:(alunos.length%2===1)?alunos[alunos.length-1].nome:null,
+        dano:0, golpes:0, acertos:0, bloqueios:0, perfeitos:0, maxCombo:0, tempo:0, ultimoHpPct:100, over:false};
+      startGrupoBout();
+    }
+    function fillGrupoStats(){
+      var mm=Math.floor(grupo.tempo/60), ss=Math.floor(grupo.tempo%60);
+      document.getElementById('stTime').textContent=mm+':'+(ss<10?'0':'')+ss;
+      document.getElementById('stCombo').textContent=grupo.maxCombo;
+      document.getElementById('stHp').textContent=grupo.ultimoHpPct+'%';
+      document.getElementById('stDano').textContent=grupo.dano;
+      document.getElementById('stPrec').textContent=(grupo.golpes>0?Math.round(grupo.acertos/grupo.golpes*100):0)+'%';
+      document.getElementById('stBloq').textContent=grupo.bloqueios;
+      document.getElementById('stPerf').textContent=grupo.perfeitos;
+      document.getElementById('stStreak').textContent=save.streak||0;
+    }
+    // restaura o lutador original depois de cada dupla: os corpos dos
+    // alunos saem de cena e o jogador (e o rival atual) voltam — nunca
+    // se luta depois com o corpo de um aluno
+    function restaurarLutadoresGrupo(){
+      if(grupoPlayerOrig){
+        scene.remove(player.root);
+        player=grupoPlayerOrig;
+        grupoPlayerOrig=null;
+        scene.add(player.root);
+      }
+      setRival(G.rival);
+    }
+    function startGrupoBout(){
+      if(!grupo||grupo.over)return;
+      var dupla=grupo.duplas[grupo.idx]; if(!dupla)return;
+      var a=dupla[0], b=dupla[1];
+      audio();
+      revNvAtual=1;
+      // os dois alunos lutam no lugar do jogador e do rival
+      if(!grupoPlayerOrig)grupoPlayerOrig=player;
+      scene.remove(player.root);
+      player=createFighter({skin:0xd9a066, gi:0x2b4c9b, giDark:0x1d3468, belt:0xf2ede2, hair:0x1a0f06, hairStyle:'curto', bodyScale:[0.95,0.97,0.95]});
+      scene.remove(enemy.root);
+      enemy=createFighter({skin:0x8a5a34, gi:0x7a2a1e, giDark:0x4a1a10, belt:0x111111, hair:0x0d0d0d, hairStyle:'curto', bodyScale:[1,1,1]});
+      applyTheme(RIVALS.diego.theme); // o treino é em casa, no tema do seu dojo
+      grupoBout={a:a, b:b,
+        aiP:{speed:1.4+0.2*(a.velocidade||1), atkMin:.55, atkMax:1.3, specChance:0, blockChance:0.005*(a.defesa||1), specMin:6, specMax:10},
+        aiE:{speed:1.4+0.2*(b.velocidade||1), atkMin:.55, atkMax:1.3, specChance:0, blockChance:0.005*(b.defesa||1), specMin:6, specMax:10}};
+      resetPositions();
+      // os números de cada aluno: vida 30 + 15×defesa, sem especial
+      player.maxHp=30+15*(a.defesa||1); player.hp=player.maxHp; player.meter=0;
+      enemy.maxHp=30+15*(b.defesa||1); enemy.hp=enemy.maxHp; enemy.meter=0;
+      enemy.specCd=9999; enemy.specTotal=9999;
+      enemyName.textContent=b.nome;
+      enemyBelt.textContent='Aluno do seu dojo · '+b.tecnica;
+      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
+      G.mode='fight';
+      G.time=20;
+      bagPivot.visible=false;
+      enemy.root.visible=true;
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('grupoCard').classList.add('hidden');
+      document.getElementById('teamCard').classList.add('hidden');
+      document.getElementById('endCard').classList.add('hidden');
+      hudEl.classList.add('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain'); hudEl.classList.remove('combotrain');
+      ctrlEl.classList.remove('on'); ctrlEl.classList.remove('deftrain'); // assistir: sem controles na tela
+      announce('Dupla '+(grupo.idx+1)+'/'+grupo.duplas.length+' — '+a.nome+' × '+b.nome);
+      SFX.bell();
+      updateHUD();
+    }
+    function finishGrupoSession(){
+      var atrId=grupo.atributo, atrNome=nomeAtributoAluno(atrId);
+      var subiram=[];
+      var alunos=(save.equipe&&save.equipe.alunos)||[];
+      alunos.forEach(function(a){
+        if((a[atrId]||1)<5){ a[atrId]=(a[atrId]||1)+1; subiram.push(a.nome+' ('+atrNome+' '+a[atrId]+')'); }
+        a.treinos=(a.treinos||0)+1;
+      });
+      storeSave();
+      var nvGrupo=ganharXP(10);
+      var marcoG=avancarDiaEvento(); // a sessão inteira passa 1 dia no calendário
+      grupo.over=true;
+      var t=document.getElementById('endTitle'), x=document.getElementById('endText');
+      t.textContent='Treino em grupo concluído!'; t.className='win';
+      var txt='Todo mundo treinou junto: +1 de '+atrNome+' para quem ainda podia subir e +1 treino para cada aluno.';
+      txt+=' Subiram: '+(subiram.length?subiram.join(', '):('ninguém — todos já estavam no máximo em '+atrNome))+'.';
+      txt+=' Vencedores das duplas: '+grupo.vencedores.join(', ')+'.';
+      if(grupo.solo)txt+=' '+grupo.solo+' treinou no saco.';
+      txt+=' +10 XP.';
+      if(marcoG)txt+=' '+marcoG;
+      x.textContent=txt;
+      var lboxG=document.getElementById('levelBox');
+      if(nvGrupo>0){
+        document.getElementById('levelNames').textContent='Nível '+nvGrupo+' — '+resumoAtributos(atrJogador());
+        lboxG.style.display='block';
+      }else lboxG.style.display='none';
+      document.getElementById('btnAgain').textContent='Voltar ao menu';
+      fillGrupoStats();
+      document.getElementById('endCard').classList.remove('hidden');
+      renderMenu();
     }
     /* ================= LUGAR DO DOJO (ciclo 41 — fatia 2, itens 30–31) ================= */
     // O jogador escolhe onde fica o seu dojo: os outros dojos já ocupam os
@@ -2952,7 +3152,7 @@
           sl.style.display='none';
         }
       }
-      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause','beltBarCareer','beltBarFighter','beltBarTourn','beltBarTeam','beltBarPlace','beltBarAluno','beltBarCal','beltBarCamp','beltBarCampBracket','beltBarOutros'].forEach(function(bid){
+      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause','beltBarCareer','beltBarFighter','beltBarTourn','beltBarTeam','beltBarPlace','beltBarAluno','beltBarGrupo','beltBarCal','beltBarCamp','beltBarCampBracket','beltBarOutros'].forEach(function(bid){
         var bb=document.getElementById(bid); if(bb)bb.style.background=f.css;
       });
       var bm=document.getElementById('beltBarMedals'); if(bm)bm.style.background=f.css;
@@ -3716,7 +3916,10 @@
         rb.textContent='Recomeçar treino'; qb.textContent='Sair do treino';
       }else{
         var R=RIVALS[G.rival];
-        if(campBout){
+        if(grupoBout){
+          info.textContent='Treino em grupo · dupla '+(grupo.idx+1)+'/'+grupo.duplas.length+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
+          rb.textContent='Recomeçar dupla'; qb.textContent='Sair do treino em grupo';
+        }else if(campBout){
           info.textContent='Campeonato · '+(camp.etapa==='final'?'final':'semifinal')+' · '+campBout.aluno.nome+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
           rb.textContent='Recomeçar luta'; qb.textContent='Sair do campeonato';
         }else if(spar){
@@ -3748,6 +3951,7 @@
       if(G.mode==='deftrain'){ startDefTraining(); return; }
       if(G.mode==='combotrain'){ startComboTraining(); return; }
       if(G.mode==='tectrain'){ startTecTraining(); return; }
+      if(grupoBout){ startGrupoBout(); return; }
       // recomeçar a luta do time refaz a MESMA luta, no mesmo modo (controlar/assistir)
       if(campBout){ startCampBout(campBout.assistir); return; }
       if(spar){ startSparring(); return; }
@@ -3764,6 +3968,21 @@
       if(G.mode==='deftrain'){ suprimirDia=true; endDefTraining(); return; }
       if(G.mode==='combotrain'){ suprimirDia=true; endComboTraining(); return; }
       if(G.mode==='tectrain'){ suprimirDia=true; endTecTraining(false,'sair'); return; }
+      // sair do treino em grupo abandona a sessão: restaura os
+      // lutadores, sem +1 para ninguém e sem passar o dia
+      if(grupoBout){
+        grupoBout=null;
+        grupo=null;
+        restaurarLutadoresGrupo();
+        document.getElementById('endCard').classList.add('hidden');
+        hudEl.classList.remove('on'); ctrlEl.classList.remove('on');
+        document.getElementById('startCard').classList.remove('hidden');
+        G.mode='menu';
+        resetPositions();
+        player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+        renderMenu();
+        return;
+      }
       // sair da luta do time abandona o campeonato: restaura o lutador e
       // limpa a inscrição do mês
       if(campBout){
@@ -3806,6 +4025,33 @@
         var tb=document.getElementById('tipBox'), bte=document.getElementById('btnTrainEnd');
         var R=RIVALS[G.rival], mv=MOVES[R.move];
         var btnAgain=document.getElementById('btnAgain');
+        if(grupoBout&&grupo){
+          // dupla do treino em grupo: soma as estatísticas da sessão e
+          // restaura os lutadores ANTES de anunciar — o dia só passa no
+          // fim da sessão inteira, não a cada dupla
+          grupo.dano+=fightStats.dano; grupo.golpes+=fightStats.golpes; grupo.acertos+=fightStats.acertos; grupo.bloqueios+=fightStats.bloqueios; grupo.perfeitos+=fightStats.perfeitos; grupo.tempo+=G.elapsed; grupo.maxCombo=Math.max(grupo.maxCombo,player.maxCombo,enemy.maxCombo);
+          var grupoVencedor=playerWon?grupoBout.a:grupoBout.b;
+          grupo.vencedores.push(grupoVencedor.nome);
+          grupo.ultimoHpPct=Math.max(0,Math.round((playerWon?player.hp:enemy.hp)/(playerWon?player.maxHp:enemy.maxHp)*100));
+          var grupoDuplaTxt=(grupo.idx+1)+'/'+grupo.duplas.length;
+          var grupoANome=grupoBout.a.nome, grupoBNome=grupoBout.b.nome;
+          grupoBout=null;
+          restaurarLutadoresGrupo();
+          tb.style.display='none'; bte.style.display='none'; lb.style.display='none';
+          document.getElementById('medalBox').style.display='none';
+          document.getElementById('chapterBox').style.display='none';
+          document.getElementById('levelBox').style.display='none';
+          grupo.idx++;
+          if(grupo.idx<grupo.duplas.length){
+            t.textContent=grupoVencedor.nome+' venceu a dupla!'; t.className='win';
+            x.textContent='Dupla '+grupoDuplaTxt+' — '+grupoANome+' × '+grupoBNome+': '+grupoVencedor.nome+' levou essa no treino em grupo. Próxima dupla: '+grupo.duplas[grupo.idx][0].nome+' × '+grupo.duplas[grupo.idx][1].nome+'.';
+            btnAgain.textContent='Próxima dupla';
+            fillGrupoStats();
+            document.getElementById('endCard').classList.remove('hidden');
+            return;
+          }
+          finishGrupoSession(); return;
+        }
         if(campBout&&camp){
           // luta do time do campeonato: soma as estatísticas da corrida,
           // passa 1 dia no calendário e restaura o lutador original ANTES
@@ -4052,7 +4298,7 @@
         if(desdeBlock>=0&&desdeBlock<=PERFECT_WINDOW)perfect=true;
       }
       var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
-      if(att===player&&!campBout)dmg=Math.round(dmg*estiloJogador().dmg);
+      if(att===player&&!campBout&&!grupoBout)dmg=Math.round(dmg*estiloJogador().dmg);
       // sparring: o dano do aluno é (0,5 + 0,1×força)× o dano normal
       if(att===enemy&&spar&&!spar.over)dmg=Math.max(1,Math.round(dmg*(0.5+0.1*spar.forca)));
       // luta do time do campeonato: o dano dos dois lados é (0,5 + 0,1×força)
@@ -4060,10 +4306,13 @@
       // de dano da Defesa e sem efeito de estilo: a defesa já virou vida)
       if(att===player&&campBout)dmg=Math.max(1,Math.round(dmg*(0.5+0.1*(campBout.aluno.forca||1))));
       if(att===enemy&&campBout)dmg=Math.max(1,Math.round(dmg*(0.5+0.1*(campBout.opp.forca||1))));
-      if(!campBout&&!second&&att===player&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
+      // treino em grupo: o dano dos dois lados é (0,5 + 0,1×força) do aluno
+      if(att===player&&grupoBout)dmg=Math.max(1,Math.round(dmg*(0.5+0.1*(grupoBout.a.forca||1))));
+      if(att===enemy&&grupoBout)dmg=Math.max(1,Math.round(dmg*(0.5+0.1*(grupoBout.b.forca||1))));
+      if(!campBout&&!grupoBout&&!second&&att===player&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
       if(perfect)dmg=0;
       else if(blocked)dmg=(G.mode==='deftrain'&&def===player)?0:Math.max(1,Math.round(dmg*.18));
-      if(def===player&&!perfect&&dmg>0&&!campBout)dmg=Math.max(blocked?1:0,Math.round(dmg*(1-atrJogador().def/100)*estiloJogador().tomado));
+      if(def===player&&!perfect&&dmg>0&&!campBout&&!grupoBout)dmg=Math.max(blocked?1:0,Math.round(dmg*(1-atrJogador().def/100)*estiloJogador().tomado));
       // treino de defesa: golpe no jogador conta bloqueio ou falha
       if(G.mode==='deftrain'&&def===player){
         if(blocked){ defTrain.bloq++; defTrain.seq++; if(defTrain.seq>defTrain.bestSeq)defTrain.bestSeq=defTrain.seq; }
@@ -4105,7 +4354,7 @@
       att.meter=Math.min(100,att.meter+meterGanho+(blocked&&!perfect?3:0));
       def.meter=Math.min(100,def.meter+(perfect?15:5));
       // na luta do time não há especial: os dois medidores ficam zerados
-      if(campBout){ att.meter=0; def.meter=0; }
+      if(campBout||grupoBout){ att.meter=0; def.meter=0; }
       if(def.hp<=0){
         if(G.mode==='deftrain'&&def===player)endDefTraining('caiu');
         else{ endFight(def===enemy); koFinale(def,hx,hz); }
@@ -4170,9 +4419,9 @@
       el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); el.addEventListener('pointerleave',end);
       el.addEventListener('contextmenu',function(e){e.preventDefault();});
     }
-    function tryPunch(){ if(G.paused)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,'punch'); }
-    function tryKick(){ if(G.paused)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,'kick'); }
-    function trySpecial(){ if(G.paused)return; if(campBout)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player, save.equipped||'special'); }
+    function tryPunch(){ if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,'punch'); }
+    function tryKick(){ if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,'kick'); }
+    function trySpecial(){ if(G.paused)return; if(campBout||grupoBout)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player, save.equipped||'special'); }
     bindBtn('btnPunch',tryPunch);
     bindBtn('btnKick',tryKick);
     bindBtn('btnSpecial',trySpecial);
@@ -4189,6 +4438,18 @@
         renderMenu();
         return;
       }
+      if(grupo&&grupo.over){
+        // fim do treino em grupo: o botão é "Voltar ao menu" e limpa a sessão
+        grupo=null;
+        document.getElementById('endCard').classList.add('hidden');
+        document.getElementById('startCard').classList.remove('hidden');
+        G.mode='menu';
+        resetPositions();
+        player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+        renderMenu();
+        return;
+      }
+      if(grupo){ startGrupoBout(); return; }
       if(camp){ openCampBracket(); return; }
       if(spar&&spar.over){
         var sparIdx=spar.idx;
@@ -4248,6 +4509,7 @@
     document.getElementById('btnOutros').addEventListener('click',openOutros);
     document.getElementById('btnOutrosBack').addEventListener('click',closeOutros);
     document.getElementById('btnAlunoBack').addEventListener('click',closeAlunoTrain);
+    document.getElementById('btnGrupoBack').addEventListener('click',closeGrupo);
     document.getElementById('btnPlace').addEventListener('click',openPlace);
     document.getElementById('btnPlaceBack').addEventListener('click',closePlace);
     document.getElementById('btnCal').addEventListener('click',openCalendario);
@@ -4258,7 +4520,7 @@
     document.getElementById('btnRestartPause').addEventListener('click',restartFromPause);
     document.getElementById('btnQuitPause').addEventListener('click',quitFromPause);
     document.getElementById('btnMenu').addEventListener('click',function(){
-      surv=null; tourn=null; spar=null; marcoPendente='';
+      surv=null; tourn=null; spar=null; grupo=null; grupoBout=null; marcoPendente='';
       if(camp&&camp.over)camp=null;
       document.getElementById('endCard').classList.add('hidden');
       document.getElementById('startCard').classList.remove('hidden');
@@ -4298,6 +4560,8 @@
     function enemyAI(dt){
       // luta do time do campeonato: o aluno rival usa os números dele (e nunca o especial)
       if(campBout){ fighterAI(enemy,player,dt,campBout.aiE,null); return; }
+      // treino em grupo: o segundo aluno da dupla usa os números dele (e nunca o especial)
+      if(grupoBout){ fighterAI(enemy,player,dt,grupoBout.aiE,null); return; }
       var R=RIVALS[G.rival];
       // sparring com o aluno: a IA usa os números dele (e nunca o especial)
       var A=(spar&&!spar.over)?{speed:1.4+0.2*spar.velocidade, atkMin:.55, atkMax:1.3, specChance:0, blockChance:0.005*spar.defesa, specMin:6, specMax:10}:R.ai;
@@ -4493,7 +4757,7 @@
         trDmg.textContent=train.dmg;
       }else{
         timeNum.textContent=Math.max(0,Math.ceil(G.time));
-        timeLabel.textContent=campBout?('CAMPEONATO · '+(camp.etapa==='final'?'FINAL':'SEMIFINAL')):(tourn?('TORNEIO · '+(tourn.etapa==='final'?'FINAL':'SEMIFINAL')):(surv?('ONDA '+surv.wave+'/4'):(spar?'SPARRING':'TEMPO')));
+        timeLabel.textContent=grupoBout?('TREINO EM GRUPO · DUPLA '+(grupo.idx+1)+'/'+grupo.duplas.length):(campBout?('CAMPEONATO · '+(camp.etapa==='final'?'FINAL':'SEMIFINAL')):(tourn?('TORNEIO · '+(tourn.etapa==='final'?'FINAL':'SEMIFINAL')):(surv?('ONDA '+surv.wave+'/4'):(spar?'SPARRING':'TEMPO'))));
       }
       if(player.combo>1){ comboEl.classList.add('on'); comboNum.textContent=player.combo; }
       else comboEl.classList.remove('on');
@@ -4551,8 +4815,11 @@
           /* --- jogador: movimento --- */
           // assistir a luta do time: a IA joga pelo aluno — o controle do jogador some
           var campWatch=!!(campBout&&campBout.assistir);
+          // treino em grupo: o jogador só assiste — a IA joga os dois alunos
+          var grupoWatch=!!grupoBout;
+          var watchMode=campWatch||grupoWatch;
           var kx=0, kz=0;
-          if(!campWatch){
+          if(!watchMode){
             kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x;
             kz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyVec.y;
             var kl=Math.sqrt(kx*kx+kz*kz); if(kl>1){ kx/=kl; kz/=kl; }
@@ -4562,7 +4829,7 @@
             if(!player.blockHeld)player.blockStart=-1;
           }
           player.movingFlag=false;
-          if(!campWatch&&player.state==='idle'&&!player.blockHeld&&(Math.abs(kx)>.12||Math.abs(kz)>.12)){
+          if(!watchMode&&player.state==='idle'&&!player.blockHeld&&(Math.abs(kx)>.12||Math.abs(kz)>.12)){
             // na luta do time valem os números do aluno, não os bônus do jogador
             var velJ=campBout?(1.4+0.2*(campBout.aluno.velocidade||1)):(atrJogador().vel*estiloJogador().vel);
             player.x+=kx*velJ*dt; player.z+=kz*velJ*dt; player.movingFlag=true;
@@ -4598,6 +4865,8 @@
           if(G.mode==='fight'||G.mode==='deftrain')enemyAI(dt);
           // assistir a luta do time: a mesma IA joga pelo aluno do jogador
           if(campWatch&&G.mode==='fight')fighterAI(player,enemy,dt,campBout.aiP,null);
+          // treino em grupo: a mesma IA joga pelo primeiro aluno da dupla
+          if(grupoWatch&&G.mode==='fight')fighterAI(player,enemy,dt,grupoBout.aiP,null);
 
           /* --- estados de ataque/dano --- */
           [player,enemy].forEach(function(f){
