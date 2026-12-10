@@ -224,6 +224,15 @@
         padding:14px 26px;min-height:52px;box-shadow:0 10px 24px rgba(0,0,0,.55);
       }
       #btnComboMundo:active{transform:translateX(-50%) scale(.97);}
+      #btnDefMundo{
+        position:fixed;left:50%;transform:translateX(-50%);z-index:15;display:none;
+        bottom:118px;
+        pointer-events:auto;cursor:pointer;font-family:inherit;font-weight:900;
+        font-size:16px;letter-spacing:.03em;color:#2e1c02;
+        background:linear-gradient(180deg,#ffc44d,#d9930d);border:0;border-radius:12px;
+        padding:14px 26px;min-height:52px;box-shadow:0 10px 24px rgba(0,0,0,.55);
+      }
+      #btnDefMundo:active{transform:translateX(-50%) scale(.97);}
       #controls.explorar #btns{display:none;}
       #controls.explorar #keysHint{display:none;}
       #portaCard .bigbtn{display:block;width:100%;}
@@ -580,6 +589,7 @@
     <button id="btnTreinoMundo" type="button">🥊 Treinar no saco</button>
     <button id="btnSparringMundo" type="button">🥋 Sparring</button>
     <button class="bigbtn" id="btnComboMundo" type="button" style="display:none">👊🦶 Treino de combos</button>
+    <button class="bigbtn" id="btnDefMundo" type="button" style="display:none">🛡️ Treino de defesa</button>
 
     <!-- Start -->
     <div class="overlay" id="startCard">
@@ -684,7 +694,7 @@
           <div><b>Sobrevivência</b> — vença os 4 mestres em sequência; +30 de vida entre as ondas</div>
           <div><b>Torneio</b> — chaveamento com os mestres: semifinal, final e o título de campeão — e a finalíssima contra a Dandara "Fênix", campeã defensora, quando ela já é sua rival</div>
           <div><b>Candidatos</b> — vença lutas e gente da quebrada vai querer entrar no seu dojo: aceite ou recuse cada um</div>
-          <div><b>Andar pelo dojo</b> — na aba Dojo, o botão Andar pelo dojo abre o salão em 3D: ande livre com o joystick ou o WASD, com a câmera seguindo por trás. Quem está esperando na porta aparece em pessoa, logo dentro da entrada — chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo; o saco de treino fica à direita do salão, no anel dourado — chegue perto dele para treinar sem abrir o menu; à esquerda fica o canto de sparring, onde o primeiro aluno da equipe espera no anel dourado para um sparring de 30 s que treina o atributo dele — sem aluno na equipe, o canto fica vazio esperando o primeiro aluno; e no centro da frente do tatame fica o círculo de combos, também marcado por um anel dourado — chegue perto para treinar as sequências de socos e chutes sem abrir o menu</div>
+          <div><b>Andar pelo dojo</b> — na aba Dojo, o botão Andar pelo dojo abre o salão em 3D: ande livre com o joystick ou o WASD, com a câmera seguindo por trás. Quem está esperando na porta aparece em pessoa, logo dentro da entrada — chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo; o saco de treino fica à direita do salão, no anel dourado — chegue perto dele para treinar sem abrir o menu; à esquerda fica o canto de sparring, onde o primeiro aluno da equipe espera no anel dourado para um sparring de 30 s que treina o atributo dele — sem aluno na equipe, o canto fica vazio esperando o primeiro aluno; e no centro da frente do tatame fica o círculo de combos, também marcado por um anel dourado — chegue perto para treinar as sequências de socos e chutes sem abrir o menu; e no centro do fundo do tatame fica o círculo de defesa, também marcado por um anel dourado — chegue perto para treinar os bloqueios contra o rival sem abrir o menu</div>
           <div><b>Outros dojos</b> — os dojos rivais também têm gente treinando: cada dia que passa eles ficam mais fortes, e quem você recusa pode aparecer por lá</div>
           <div><b>Treinar aluno</b> — no painel da equipe, cada aluno tem o botão Treinar: técnica no saco ou sparring para subir a força, a velocidade ou a defesa dele até 5</div>
           <div><b>Treino em grupo</b> — com 2 ou mais alunos, treine todo mundo junto: eles lutam em duplas no tatame, você só assiste, e a sessão concluída dá +1 no atributo escolhido para todos (até 5) e +1 treino para cada um</div>
@@ -2000,6 +2010,19 @@
     anelCombo.visible=false;
     scene.add(anelCombo);
     var comboPerto=false, comboDoExplorar=false;
+
+    // ciclo 79 — item 50, fatia 4: o círculo de defesa, a quarta
+    // estação da sala de treino. Fica no centro do fundo do tatame,
+    // simétrico ao círculo de combos (que fica no centro da frente),
+    // marcado pelo mesmo anel dourado no chão das outras estações e
+    // visível só dentro do modo explorar
+    var DEF_X=0, DEF_Z=-2.3;
+    var anelDef=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.05,8,32),new THREE.MeshBasicMaterial({color:0xd9a441}));
+    anelDef.rotation.x=-Math.PI/2;
+    anelDef.position.set(DEF_X,0.03,DEF_Z);
+    anelDef.visible=false;
+    scene.add(anelDef);
+    var defPerto=false, defDoExplorar=false;
     // o parceiro do mundo é sempre o primeiro aluno da equipe (ou nulo)
     function parceiroDoMundo(){
       var alunos=(save.equipe&&save.equipe.alunos)||[];
@@ -2228,8 +2251,9 @@
     {c:76, d:'10/12', t:'Sala de treino em 3D', x:'O treino virou lugar: no modo Andar pelo dojo o saco de treino agora fica à vista, marcado por um anel dourado no chão à direita do salão. Chegue perto dele e treine no saco sem abrir o menu — e quando o treino acaba você volta para o dojo, ao lado do saco, em vez de cair no menu.'},
     {c:77, d:'10/12', t:'Sparring no mundo', x:'O canto de sparring chegou ao salão: no modo Andar pelo dojo, o primeiro aluno da sua equipe agora espera à esquerda, num anel dourado igual ao do saco, que fica à direita. Chegue perto dele e toque no botão de sparring para lutar 30 s com ele ali mesmo, treinando o primeiro atributo abaixo de 5 (Força, Velocidade ou Defesa): venceu, o atributo sobe, o treino conta e o dia passa, igual ao sparring do painel da equipe; perdeu, ele não ganha nada. No fim do sparring você volta ao mundo, ao lado do parceiro — nada de cair no menu — e Treinar de novo já encadeia o próximo atributo. Sem aluno na equipe, o canto fica vazio, só com o anel, esperando o primeiro aluno. E os candidatos da porta agora aparecem em pessoa já na primeira entrada no mundo.'},
     {c:78, d:'10/12', t:'Combos no mundo', x:'O treino de combos virou lugar: no modo Andar pelo dojo o círculo de combos agora fica no centro da frente do tatame, marcado por um anel dourado no chão. Chegue perto e treine as sequências de socos e chutes sem abrir o menu — e quando o treino acaba você volta para o dojo, ao lado do círculo, em vez de cair no menu.'},
+    {c:79, d:'10/12', t:'Defesa no mundo', x:'O treino de defesa virou lugar: no modo Andar pelo dojo o círculo de defesa agora fica no centro do fundo do tatame, marcado por um anel dourado no chão, simétrico ao círculo de combos. Chegue perto e treine os bloqueios contra o rival sem abrir o menu — e quando o treino acaba você volta para o dojo, ao lado do círculo, em vez de cair no menu.'},
     ];
-    var NEWS_LATEST=78;
+    var NEWS_LATEST=79;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2948,8 +2972,9 @@
       var p=parceiroDoMundo();
       var canto=p?(' 🥋 '+p.nome+' espera no canto de sparring, à esquerda do salão.'):(' 🥋 O canto de sparring, à esquerda do salão, espera o primeiro aluno da equipe.');
       var circulo=' 👊🦶 O círculo de combos fica no centro da frente do tatame, no anel dourado.';
-      if(f===0)return '🚪 Na porta do dojo: ninguém esperando 🥊 A sala de treino fica no salão — ande até o saco, à direita.'+canto+circulo;
-      return '🚪 Na porta do dojo: '+f+(f===1?' candidato esperando':' candidatos esperando')+' 🥊 A sala de treino fica no salão — ande até o saco, à direita.'+canto+circulo;
+      var circuloDef=' 🛡️ O círculo de defesa fica no centro do fundo do tatame, no anel dourado.';
+      if(f===0)return '🚪 Na porta do dojo: ninguém esperando 🥊 A sala de treino fica no salão — ande até o saco, à direita.'+canto+circulo+circuloDef;
+      return '🚪 Na porta do dojo: '+f+(f===1?' candidato esperando':' candidatos esperando')+' 🥊 A sala de treino fica no salão — ande até o saco, à direita.'+canto+circulo+circuloDef;
     }
     function updateTeamBadge(){
       var b=document.getElementById('teamBadge'); if(!b)return;
@@ -3079,8 +3104,9 @@
       var p=parceiroDoMundo();
       var canto=p?(' À esquerda, '+p.nome+' espera no canto de sparring: chegue perto para treinar com ele.'):(' À esquerda fica o canto de sparring — ele espera o primeiro aluno da equipe.');
       var circulo=' O círculo de combos está no centro da frente do tatame, no anel dourado: chegue perto para treinar as sequências.';
-      if(f>0)return 'Ande pelo dojo com o joystick ou o WASD. Tem gente esperando na porta — chegue perto para falar. O saco de treino está à direita.'+canto+circulo;
-      return 'Ninguém na porta agora — o saco de treino está à direita, no anel dourado: chegue perto para treinar.'+canto+circulo;
+      var circuloDef=' O círculo de defesa está no centro do fundo do tatame, no anel dourado: chegue perto para treinar os bloqueios.';
+      if(f>0)return 'Ande pelo dojo com o joystick ou o WASD. Tem gente esperando na porta — chegue perto para falar. O saco de treino está à direita.'+canto+circulo+circuloDef;
+      return 'Ninguém na porta agora — o saco de treino está à direita, no anel dourado: chegue perto para treinar.'+canto+circulo+circuloDef;
     }
     function atualizarExplorarHint(){
       var hint=document.getElementById('explorarHint'); if(hint)hint.textContent=textoHintExplorar();
@@ -3116,14 +3142,17 @@
       anelTreino.visible=true;
       // ciclo 78: o círculo de combos também aparece no passeio
       anelCombo.visible=true;
+      // ciclo 79: e o círculo de defesa também
+      anelDef.visible=true;
       // o jogador entra pela porta da frente, de frente para o tatame
       player.x=-0.85; player.z=3.3; player.y=0; player.vy=0;
       player.state='idle'; player.stateT=0; player.atk=null; player.face=1; player.movingFlag=false; player.blockHeld=false;
-      portaPerto=-1; treinoPerto=false; sparringPerto=false; comboPerto=false;
+      portaPerto=-1; treinoPerto=false; sparringPerto=false; comboPerto=false; defPerto=false;
       var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
       var bt=document.getElementById('btnTreinoMundo'); if(bt)bt.style.display='none';
       var bs=document.getElementById('btnSparringMundo'); if(bs)bs.style.display='none';
       var bc=document.getElementById('btnComboMundo'); if(bc)bc.style.display='none';
+      var bd=document.getElementById('btnDefMundo'); if(bd)bd.style.display='none';
       var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='flex';
       atualizarPorta();
     }
@@ -3136,14 +3165,17 @@
       var bt=document.getElementById('btnTreinoMundo'); if(bt)bt.style.display='none';
       var bs=document.getElementById('btnSparringMundo'); if(bs)bs.style.display='none';
       var bc=document.getElementById('btnComboMundo'); if(bc)bc.style.display='none';
+      var bd=document.getElementById('btnDefMundo'); if(bd)bd.style.display='none';
       bagPivot.visible=false;
       anelTreino.visible=false;
       // ciclo 77: sair do mundo esconde o canto de sparring junto
       anelParceiro.visible=false;
       // ciclo 78: e o círculo de combos também
       anelCombo.visible=false;
+      // ciclo 79: e o círculo de defesa também
+      anelDef.visible=false;
       if(parceiroFig)parceiroFig.root.visible=false;
-      treinoPerto=false; sparringPerto=false; comboPerto=false;
+      treinoPerto=false; sparringPerto=false; comboPerto=false; defPerto=false;
       portaPerto=-1; portaAtual=-1;
       enemy.root.visible=true;
       document.getElementById('startCard').classList.remove('hidden');
@@ -3162,6 +3194,7 @@
       var bt=document.getElementById('btnTreinoMundo'); if(bt)bt.style.display='none';
       var bs=document.getElementById('btnSparringMundo'); if(bs)bs.style.display='none';
       var bc=document.getElementById('btnComboMundo'); if(bc)bc.style.display='none';
+      var bd=document.getElementById('btnDefMundo'); if(bd)bd.style.display='none';
       document.getElementById('portaSub').textContent=c.nome+' está esperando na porta do seu dojo.';
       var body=document.getElementById('portaBody'); body.innerHTML='';
       var item=document.createElement('div');
@@ -3203,12 +3236,14 @@
       var btS=document.getElementById('btnTreinoMundo'); if(btS)btS.style.display='none';
       var bsS=document.getElementById('btnSparringMundo'); if(bsS)bsS.style.display='none';
       var bcS=document.getElementById('btnComboMundo'); if(bcS)bcS.style.display='none';
+      var bdS=document.getElementById('btnDefMundo'); if(bdS)bdS.style.display='none';
       ctrlEl.classList.remove('explorar');
       if(portaGrupo)portaGrupo.visible=false;
       portaFiguras.forEach(function(f){ f.root.visible=false; });
       anelTreino.visible=false;
       anelParceiro.visible=false;
       anelCombo.visible=false;
+      anelDef.visible=false;
       if(parceiroFig)parceiroFig.root.visible=false;
       startSparring();
     }
@@ -3228,7 +3263,8 @@
       bagPivot.visible=true;
       anelTreino.visible=true;
       anelCombo.visible=true;
-      portaPerto=-1; treinoPerto=false; sparringPerto=true; comboPerto=false;
+      anelDef.visible=true;
+      portaPerto=-1; treinoPerto=false; sparringPerto=true; comboPerto=false; defPerto=false;
       atualizarPorta();
       var ehV=document.getElementById('explorarHud'); if(ehV)ehV.style.display='flex';
       ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
@@ -5135,12 +5171,14 @@
         var btT=document.getElementById('btnTreinoMundo'); if(btT)btT.style.display='none';
         var bsT=document.getElementById('btnSparringMundo'); if(bsT)bsT.style.display='none';
         var bcT=document.getElementById('btnComboMundo'); if(bcT)bcT.style.display='none';
+        var bdT=document.getElementById('btnDefMundo'); if(bdT)bdT.style.display='none';
         ctrlEl.classList.remove('explorar');
         if(portaGrupo)portaGrupo.visible=false;
         portaFiguras.forEach(function(f){ f.root.visible=false; });
         anelTreino.visible=false;
         anelParceiro.visible=false;
         anelCombo.visible=false;
+        anelDef.visible=false;
         if(parceiroFig)parceiroFig.root.visible=false;
       }
       resetPositions();
@@ -5236,7 +5274,8 @@
         bagPivot.visible=true;
         anelTreino.visible=true;
         anelCombo.visible=true;
-        portaPerto=-1; treinoPerto=true; comboPerto=false;
+        anelDef.visible=true;
+        portaPerto=-1; treinoPerto=true; comboPerto=false; defPerto=false;
         atualizarPorta();
         var ehV=document.getElementById('explorarHud'); if(ehV)ehV.style.display='flex';
         ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
@@ -5248,6 +5287,24 @@
     var defTrain={bloq:0, falhas:0, seq:0, bestSeq:0};
     function startDefTraining(){
       audio();
+      // ciclo 79: treino vindo do passeio esconde o mundo e volta para ele no fim
+      defDoExplorar=(G.mode==='explorar');
+      if(defDoExplorar){
+        var ehD=document.getElementById('explorarHud'); if(ehD)ehD.style.display='none';
+        var bfD=document.getElementById('btnFalar'); if(bfD)bfD.style.display='none';
+        var btD=document.getElementById('btnTreinoMundo'); if(btD)btD.style.display='none';
+        var bsD=document.getElementById('btnSparringMundo'); if(bsD)bsD.style.display='none';
+        var bcD=document.getElementById('btnComboMundo'); if(bcD)bcD.style.display='none';
+        var bdD=document.getElementById('btnDefMundo'); if(bdD)bdD.style.display='none';
+        ctrlEl.classList.remove('explorar');
+        if(portaGrupo)portaGrupo.visible=false;
+        portaFiguras.forEach(function(f){ f.root.visible=false; });
+        anelTreino.visible=false;
+        anelParceiro.visible=false;
+        anelCombo.visible=false;
+        anelDef.visible=false;
+        if(parceiroFig)parceiroFig.root.visible=false;
+      }
       revNvAtual=1;
       var RD=RIVALS[G.rival];
       enemy.maxHp=RD.hp;
@@ -5266,6 +5323,7 @@
       updateHUD();
     }
     function endDefTraining(motivo){
+      var voltaExplorar=defDoExplorar; defDoExplorar=false;
       var recorde=false;
       save.defesa.sessoes++;
       if(defTrain.bloq>save.defesa.melhor){ save.defesa.melhor=defTrain.bloq; recorde=true; }
@@ -5310,6 +5368,38 @@
         }else{
           tlbD.style.display='none';
         }
+      }
+      if(voltaExplorar){
+        // ciclo 79: o treino veio do passeio — em vez do menu, o jogador
+        // volta ao mundo, ao lado do círculo de defesa; o anúncio mais
+        // importante do fim do treino vai para a dica do passeio —
+        // nível novo primeiro, depois o desafio do dia, depois o marco
+        // do calendário, depois o resultado da defesa — lendo as caixas
+        // do menu, como no fim do treino de combos
+        var avisoD='';
+        if(tlbD&&tlbD.style.display==='block')avisoD='⭐ '+document.getElementById('trainLevelNames').textContent;
+        else if(dmbD&&dmbD.style.display==='block')avisoD='🎯 Desafio completo: '+document.getElementById('desafioBoxMenuText').textContent;
+        else if(calb&&calb.style.display==='block')avisoD=document.getElementById('calendarioText').textContent;
+        else if(drb&&drb.style.display==='block')avisoD=document.getElementById('defResultHead').textContent+' '+document.getElementById('defResultText').textContent;
+        document.getElementById('startCard').classList.add('hidden');
+        G.mode='explorar';
+        player.x=DEF_X; player.z=DEF_Z+1.2; player.y=0; player.vy=0;
+        player.state='idle'; player.stateT=0; player.atk=null; player.movingFlag=false; player.blockHeld=false;
+        player.root.position.x=player.x; player.root.position.z=player.z;
+        enemy.root.visible=false;
+        bagPivot.visible=true;
+        anelTreino.visible=true;
+        anelParceiro.visible=true;
+        anelCombo.visible=true;
+        anelDef.visible=true;
+        portaPerto=-1; defPerto=true;
+        montarPorta();
+        montarParceiro();
+        atualizarPorta();
+        var ehDV=document.getElementById('explorarHud'); if(ehDV)ehDV.style.display='flex';
+        ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
+        if(avisoD){ var hintD=document.getElementById('explorarHint'); if(hintD)hintD.textContent=avisoD; }
+        else atualizarExplorarHint();
       }
     }
     /* ================= TREINO DE REAÇÃO (NOVA ERA — C, ciclo 58) ================= */
@@ -5475,12 +5565,14 @@
         var btC=document.getElementById('btnTreinoMundo'); if(btC)btC.style.display='none';
         var bsC=document.getElementById('btnSparringMundo'); if(bsC)bsC.style.display='none';
         var bcC=document.getElementById('btnComboMundo'); if(bcC)bcC.style.display='none';
+        var bdC=document.getElementById('btnDefMundo'); if(bdC)bdC.style.display='none';
         ctrlEl.classList.remove('explorar');
         if(portaGrupo)portaGrupo.visible=false;
         portaFiguras.forEach(function(f){ f.root.visible=false; });
         anelTreino.visible=false;
         anelParceiro.visible=false;
         anelCombo.visible=false;
+        anelDef.visible=false;
         if(parceiroFig)parceiroFig.root.visible=false;
       }
       resetPositions();
@@ -5592,7 +5684,8 @@
         anelTreino.visible=true;
         anelParceiro.visible=true;
         anelCombo.visible=true;
-        portaPerto=-1; comboPerto=true;
+        anelDef.visible=true;
+        portaPerto=-1; comboPerto=true; defPerto=false;
         montarPorta();
         montarParceiro();
         atualizarPorta();
@@ -6403,6 +6496,7 @@
     document.getElementById('btnTreinoMundo').addEventListener('click',function(){ if(treinoPerto)startTraining(); });
     document.getElementById('btnSparringMundo').addEventListener('click',function(){ if(sparringPerto)startSparringMundo(); });
     document.getElementById('btnComboMundo').addEventListener('click',function(){ if(comboPerto)startComboTraining(); });
+    document.getElementById('btnDefMundo').addEventListener('click',function(){ if(defPerto)startDefTraining(); });
     document.getElementById('btnPortaBack').addEventListener('click',closePorta);
     document.getElementById('btnOutros').addEventListener('click',openOutros);
     document.getElementById('btnOutrosBack').addEventListener('click',closeOutros);
@@ -6846,10 +6940,14 @@
             // antes dos outros botões — ela tem exclusão mútua com eles
             var dxC=player.x-COMBO_X, dzC=player.z-COMBO_Z;
             comboPerto=Math.sqrt(dxC*dxC+dzC*dzC)<1.4;
+            // ciclo 79: a proximidade do círculo de defesa também entra
+            // na exclusão mútua dos botões do mundo
+            var dxDf=player.x-DEF_X, dzDf=player.z-DEF_Z;
+            defPerto=Math.sqrt(dxDf*dxDf+dzDf*dzDf)<1.4;
             treinoPerto=dist(player,bag)<1.4;
             var btE=document.getElementById('btnTreinoMundo');
             if(btE){
-              if(treinoPerto&&portaPerto<0&&!comboPerto){ btE.textContent='🥊 Treinar no saco'; btE.style.display='block'; }
+              if(treinoPerto&&portaPerto<0&&!comboPerto&&!defPerto){ btE.textContent='🥊 Treinar no saco'; btE.style.display='block'; }
               else btE.style.display='none';
             }
             // ciclo 77: perto do parceiro (menos de 1,4) aparece o botão
@@ -6859,7 +6957,7 @@
             sparringPerto=!!(parceiroFig&&parceiroDoMundo()&&dist(player,parceiroFig)<1.4);
             var bsE=document.getElementById('btnSparringMundo');
             if(bsE){
-              if(sparringPerto&&portaPerto<0&&!comboPerto){
+              if(sparringPerto&&portaPerto<0&&!comboPerto&&!defPerto){
                 var pMundo=parceiroDoMundo(), atrMundo=atributoParceiro();
                 if(atrMundo){ bsE.textContent='🥋 Sparring com '+pMundo.nome+' — treina '+nomeAtributoAluno(atrMundo); bsE.disabled=false; }
                 else { bsE.textContent='🥋 '+pMundo.nome+' já está no auge'; bsE.disabled=true; }
@@ -6872,8 +6970,16 @@
             // por vez, e o candidato da porta tem prioridade
             var bcE=document.getElementById('btnComboMundo');
             if(bcE){
-              if(comboPerto&&portaPerto<0&&!treinoPerto&&!sparringPerto)bcE.style.display='block';
+              if(comboPerto&&portaPerto<0&&!treinoPerto&&!sparringPerto&&!defPerto)bcE.style.display='block';
               else bcE.style.display='none';
+            }
+            // ciclo 79: perto do círculo de defesa (menos de 1,4) aparece
+            // o botão de treino de defesa no mundo — só um botão do mundo
+            // por vez, e o candidato da porta tem prioridade
+            var bdE=document.getElementById('btnDefMundo');
+            if(bdE){
+              if(defPerto&&portaPerto<0&&!treinoPerto&&!sparringPerto&&!comboPerto)bdE.style.display='block';
+              else bdE.style.display='none';
             }
           }
           // os bonecos da porta respiram parados, de frente para o tatame
