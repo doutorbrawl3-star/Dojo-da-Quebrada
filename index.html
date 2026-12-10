@@ -474,7 +474,7 @@
     <div id="hud">
       <div class="topbar">
         <div class="fighter-tag">
-          <div class="fname">Você <small><span id="playerBelt">Faixa azul</span> · <span id="playerLevel">Nv. 1</span> · <span id="playerStyle">Estilo Equilibrado</span></small></div>
+          <div class="fname"><span id="playerName">Você</span> <small><span id="playerBelt">Faixa azul</span> · <span id="playerLevel">Nv. 1</span> · <span id="playerStyle">Estilo Equilibrado</span></small></div>
           <div class="hpwrap"><div class="hpfill p" id="hpP"></div></div>
         </div>
         <div id="timer"><b id="timeNum">99</b><span id="timeLabel">TEMPO</span></div>
@@ -2086,8 +2086,9 @@
     {c:71, d:'10/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Estandarte do dojo, Bebedouro do dojo, Armário de sapatos e Suporte de bokkens — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 20 construções no total.'},
     {c:72,d:'10/12',t:'Zé "Pedra" chegou',x:'Quinto rival no Dojo da Ladeira: vença a Dandara para desafiá-lo e aprenda o Martelo de Pedra — um golpe só de 30 de dano, o mais pesado do jogo. Novo troféu no dojo e nova medalha Cinco mestres para quem vencer os cinco mestres.'},
     {c:73, d:'10/12', t:'Flash de dano corrigido', x:'O lutador ficava vermelho para sempre depois de apanhar — agora a cor volta ao normal quando o flash termina, e recomeçar a luta no meio do flash também devolve a cor.'},
+    {c:74, d:'10/12', t:'Nome do aluno no HUD', x:'Quando um aluno seu luta no campeonato ou no treino em grupo, o HUD agora mostra o nome dele lá em cima — antes ficava "Você" mesmo com o aluno no tatame. O terceiro dado do HUD vira os atributos do aluno (Força, Velocidade e Defesa).'},
     ];
-    var NEWS_LATEST=73;
+    var NEWS_LATEST=74;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -3327,6 +3328,8 @@
     // alunos saem de cena e o jogador (e o rival atual) voltam — nunca
     // se luta depois com o corpo de um aluno
     function restaurarLutadoresGrupo(){
+      var pnRG=document.getElementById('playerName'); if(pnRG)pnRG.textContent='Você';
+      aplicarFaixaJogador(); aplicarEstilo();
       if(grupoPlayerOrig){
         scene.remove(player.root);
         player=grupoPlayerOrig;
@@ -3358,6 +3361,11 @@
       enemy.specCd=9999; enemy.specTotal=9999;
       enemyName.textContent=b.nome;
       enemyBelt.textContent='Aluno do seu dojo · '+b.tecnica;
+      // quem está no tatame é o aluno A: o HUD mostra o nome dele e os atributos dele no lugar do estilo
+      var pbG=document.getElementById('playerBelt'); if(pbG)pbG.textContent=a.tecnica;
+      var plG=document.getElementById('playerLevel'); if(plG)plG.textContent=a.nome+' · seu aluno';
+      var pnG=document.getElementById('playerName'); if(pnG)pnG.textContent=a.nome;
+      var psG=document.getElementById('playerStyle'); if(psG)psG.textContent='F'+(a.forca||1)+' · V'+(a.velocidade||1)+' · D'+(a.defesa||1);
       fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
       G.mode='fight';
       G.time=20;
@@ -3886,6 +3894,8 @@
     // aluno sai de cena e o jogador (e o rival atual) voltam — nunca se
     // luta depois com o corpo do aluno
     function restaurarLutadoresCamp(){
+      var pnRC=document.getElementById('playerName'); if(pnRC)pnRC.textContent='Você';
+      aplicarFaixaJogador(); aplicarEstilo();
       ctrlEl.classList.remove('camp');
       if(campPlayerOrig){
         scene.remove(player.root);
@@ -3921,6 +3931,11 @@
       enemy.specCd=9999; enemy.specTotal=9999;
       enemyName.textContent=o.nome;
       enemyBelt.textContent='Aluno do '+campDojo(camp.oppDojo).nome+' · '+o.tecnica;
+      // quem está no tatame é o aluno: o HUD mostra o nome dele e os atributos dele no lugar do estilo
+      var pbC=document.getElementById('playerBelt'); if(pbC)pbC.textContent=a.tecnica;
+      var plC=document.getElementById('playerLevel'); if(plC)plC.textContent=a.nome+' · seu aluno';
+      var pnC=document.getElementById('playerName'); if(pnC)pnC.textContent=a.nome;
+      var psC=document.getElementById('playerStyle'); if(psC)psC.textContent='F'+(a.forca||1)+' · V'+(a.velocidade||1)+' · D'+(a.defesa||1);
       fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
       G.mode='fight';
       G.time=30;
@@ -4498,6 +4513,7 @@
       enemy.maxHp=RR.hp+15*(revNvAtual-1);
       enemy.hp=enemy.maxHp;
       enemyName.textContent=RR.name+(RR.nick?' "'+RR.nick+'"':'')+(revNvAtual>1?' · Nv. '+revNvAtual:'');
+      var pnF=document.getElementById('playerName'); if(pnF)pnF.textContent='Você';
       fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
       G.mode='fight';
       bagPivot.visible=false;
