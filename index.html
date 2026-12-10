@@ -170,6 +170,36 @@
       .cal-day .cal-hoje{display:block;font-size:8px;font-weight:900;letter-spacing:.12em;color:var(--gold);margin-top:2px;}
       #calProximo{color:var(--gold);font-size:12.5px;margin-top:12px;}
       #teamLine{color:var(--gold);font-size:12px;margin-top:10px;}
+      #btnExplorar{width:100%;}
+      #explorarLine{color:var(--gold);font-size:12px;margin-top:10px;}
+      /* ---------- andar pelo dojo (ciclo 75) ---------- */
+      #explorarHud{
+        position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top,0px));
+        display:none;align-items:center;gap:10px;z-index:15;
+        background:var(--plate);border:1px solid rgba(232,182,76,.55);border-radius:10px;
+        padding:8px 10px 8px 14px;
+      }
+      #explorarHint{flex:1;font-size:12.5px;line-height:1.4;color:var(--txt);}
+      #btnSairExplorar{
+        flex:0 0 auto;pointer-events:auto;cursor:pointer;font-family:inherit;font-weight:900;
+        font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#2e1c02;
+        background:linear-gradient(180deg,#ffc44d,#d9930d);border:0;border-radius:8px;
+        padding:10px 14px;min-height:44px;
+      }
+      #btnSairExplorar:active{transform:scale(.97);}
+      #btnFalar{
+        position:fixed;left:50%;transform:translateX(-50%);z-index:15;display:none;
+        bottom:calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        pointer-events:auto;cursor:pointer;font-family:inherit;font-weight:900;
+        font-size:16px;letter-spacing:.03em;color:#2e1c02;
+        background:linear-gradient(180deg,#ffc44d,#d9930d);border:0;border-radius:12px;
+        padding:14px 26px;min-height:52px;box-shadow:0 10px 24px rgba(0,0,0,.55);
+      }
+      #btnFalar:active{transform:translateX(-50%) scale(.97);}
+      #controls.explorar #btns{display:none;}
+      #controls.explorar #keysHint{display:none;}
+      #portaCard .bigbtn{display:block;width:100%;}
+      #portaBody .cand-btns .bigbtn{display:block;}
       #famaLine{color:var(--gold);font-size:12px;margin-top:6px;}
       #dinheiroLine{color:var(--gold);font-size:12px;margin-top:6px;}
       #mesLine{color:var(--gold);font-size:12px;margin-top:6px;}
@@ -513,6 +543,13 @@
       <div id="keysHint">WASD / setas — andar &nbsp;·&nbsp; J soco &nbsp;·&nbsp; K chute &nbsp;·&nbsp; L defesa &nbsp;·&nbsp; Espaço especial &nbsp;·&nbsp; C trocar especial</div>
     </div>
 
+    <!-- Andar pelo dojo: HUD próprio do modo explorar (ciclo 75) -->
+    <div id="explorarHud">
+      <span id="explorarHint"></span>
+      <button id="btnSairExplorar" type="button">Sair do dojo</button>
+    </div>
+    <button id="btnFalar" type="button">💬 Falar</button>
+
     <!-- Start -->
     <div class="overlay" id="startCard">
       <div class="card">
@@ -578,6 +615,8 @@
         <p id="freeRecord"></p>
         </div>
         <div class="menu-sec hidden" id="abaDojo">
+        <button class="bigbtn ghost" id="btnExplorar" type="button">🥋 Andar pelo dojo</button>
+        <p id="explorarLine"></p>
         <p id="trophyLine"></p>
         <p id="dojoLine"></p>
         <button class="bigbtn ghost" id="btnTeam" type="button">Candidatos ao dojo<span class="news-badge hidden" id="teamBadge">1 novo</span></button>
@@ -614,6 +653,7 @@
           <div><b>Sobrevivência</b> — vença os 4 mestres em sequência; +30 de vida entre as ondas</div>
           <div><b>Torneio</b> — chaveamento com os mestres: semifinal, final e o título de campeão — e a finalíssima contra a Dandara "Fênix", campeã defensora, quando ela já é sua rival</div>
           <div><b>Candidatos</b> — vença lutas e gente da quebrada vai querer entrar no seu dojo: aceite ou recuse cada um</div>
+          <div><b>Andar pelo dojo</b> — na aba Dojo, o botão Andar pelo dojo abre o salão em 3D: ande livre com o joystick ou o WASD, com a câmera seguindo por trás. Quem está esperando na porta aparece em pessoa, logo dentro da entrada — chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo</div>
           <div><b>Outros dojos</b> — os dojos rivais também têm gente treinando: cada dia que passa eles ficam mais fortes, e quem você recusa pode aparecer por lá</div>
           <div><b>Treinar aluno</b> — no painel da equipe, cada aluno tem o botão Treinar: técnica no saco ou sparring para subir a força, a velocidade ou a defesa dele até 5</div>
           <div><b>Treino em grupo</b> — com 2 ou mais alunos, treine todo mundo junto: eles lutam em duplas no tatame, você só assiste, e a sessão concluída dá +1 no atributo escolhido para todos (até 5) e +1 treino para cada um</div>
@@ -745,6 +785,9 @@
 
     <!-- Sua equipe -->
     <div class="overlay hidden" id="teamCard"><div class="card"><div class="belt" id="beltBarTeam"></div><h1>Sua <em>equipe</em></h1><p class="sub">Gente da quebrada quer entrar no seu dojo — vença lutas e mais candidatos aparecem. Avalie a força, a velocidade, a defesa e a técnica de cada um e aceite ou recuse. A equipe não tem teto — aceite quantos quiser. Quando o campeonato chegar, o time leva só 6 e você escolhe quem vai. Quanto maior a fama do dojo, mais candidatos aparecem por vitória — a partir de Famoso, cada vitória traz 2. Cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias em luta normal) e o aluguel do dojo é R$400 por mês; a vitória em luta normal paga R$100 de prêmio e o título do Torneio da Quebrada vale R$300.</p><div id="teamList"></div><button class="bigbtn ghost" id="btnTeamBack" type="button">Voltar</button></div></div>
+
+    <!-- Porta do dojo: falar com o candidato (ciclo 75) -->
+    <div class="overlay hidden" id="portaCard"><div class="card"><div class="belt" id="beltBarPorta"></div><h1>Na porta <em>do dojo</em></h1><p class="sub" id="portaSub"></p><div id="portaBody"></div><button class="bigbtn ghost" id="btnPortaBack" type="button">Voltar a andar</button></div></div>
 
     <!-- Os outros dojos -->
     <div class="overlay hidden" id="outrosCard"><div class="card"><div class="belt" id="beltBarOutros"></div><h1>Os outros <em>dojos</em></h1><p class="sub">Os dojos rivais também têm gente treinando — e a cada dia que passa no calendário, um aluno de cada dojo fica mais forte. Quem você recusa no seu dojo pode aparecer treinando por lá.</p><div id="outrosList"></div><button class="bigbtn ghost" id="btnOutrosBack" type="button">Voltar</button></div></div>
@@ -2087,8 +2130,9 @@
     {c:72,d:'10/12',t:'Zé "Pedra" chegou',x:'Quinto rival no Dojo da Ladeira: vença a Dandara para desafiá-lo e aprenda o Martelo de Pedra — um golpe só de 30 de dano, o mais pesado do jogo. Novo troféu no dojo e nova medalha Cinco mestres para quem vencer os cinco mestres.'},
     {c:73, d:'10/12', t:'Flash de dano corrigido', x:'O lutador ficava vermelho para sempre depois de apanhar — agora a cor volta ao normal quando o flash termina, e recomeçar a luta no meio do flash também devolve a cor.'},
     {c:74, d:'10/12', t:'Nome do aluno no HUD', x:'Quando um aluno seu luta no campeonato ou no treino em grupo, o HUD agora mostra o nome dele lá em cima — antes ficava "Você" mesmo com o aluno no tatame. O terceiro dado do HUD vira os atributos do aluno (Força, Velocidade e Defesa).'},
+    {c:75, d:'10/12', t:'Andar pelo dojo', x:'O dojo virou um lugar de verdade: o novo botão Andar pelo dojo, na aba Dojo, abre o salão em 3D — ande livre com o joystick ou o WASD, com a câmera seguindo por trás e de cima. A porta da frente ganhou mourões, porta de correr shoji entreaberta e tapete vermelho, e quem está esperando para entrar aparece em pessoa, logo dentro da entrada: chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo, sem abrir painel.'},
     ];
-    var NEWS_LATEST=74;
+    var NEWS_LATEST=75;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2800,6 +2844,12 @@
       if(n===0)return 'Sua equipe: ainda vazia — vença lutas e os candidatos aparecem.'+espera;
       return 'Sua equipe: '+n+(n===1?' aluno':' alunos')+espera;
     }
+    // ciclo 75 — item 49, fatia 1: a linha da porta no menu (aba Dojo)
+    function textoExplorar(){
+      var f=(save.equipe&&save.equipe.candidatos)?save.equipe.candidatos.length:0;
+      if(f===0)return '🚪 Na porta do dojo: ninguém esperando';
+      return '🚪 Na porta do dojo: '+f+(f===1?' candidato esperando':' candidatos esperando');
+    }
     function updateTeamBadge(){
       var b=document.getElementById('teamBadge'); if(!b)return;
       var n=save.equipe?(save.equipe.candidatos||[]).length:0;
@@ -2878,6 +2928,127 @@
     }
     function openTeam(){ renderTeam(); document.getElementById('startCard').classList.add('hidden'); document.getElementById('teamCard').classList.remove('hidden'); }
     function closeTeam(){ document.getElementById('teamCard').classList.add('hidden'); document.getElementById('startCard').classList.remove('hidden'); renderMenu(); }
+    /* ================= ANDAR PELO DOJO (ciclo 75 — item 49, fatia 1) ================= */
+    // O dojo como mundo 3D: o botão "Andar pelo dojo" (aba Dojo) abre o
+    // modo explorar — o jogador anda livre pelo salão com o joystick ou o
+    // WASD, a câmera segue por trás e de cima, o rival some da arena e o
+    // HUD de luta dá lugar ao HUD próprio do passeio. A porta da frente
+    // (x=-0,85, z=5,0, alinhada com a sapateira) tem mourões, viga, porta
+    // de correr shoji entreaberta e tapete vermelho; os candidatos da
+    // equipe (até 3) esperam em pessoa logo dentro da porta e podem ser
+    // abordados: perto (menos de 1,4) aparece o botão Falar, e o cartão
+    // da porta aceita ou recusa como no painel da equipe — o boneco some
+    // da porta junto. O passeio é limitado ao salão.
+    var portaGrupo=null, PORTA_FIGURAS=[], portaPerto=-1, portaAtual=-1;
+    function montarPorta(){
+      portaGrupo=new THREE.Group(); scene.add(portaGrupo);
+      // dois mourões de madeira e a viga em cima (2,7 de altura)
+      box(.16,2.7,.16,darkWood,-1.7,1.35,5.0,portaGrupo);
+      box(.16,2.7,.16,darkWood,0,1.35,5.0,portaGrupo);
+      box(2.02,.18,.2,darkWood,-0.85,2.7,5.0,portaGrupo);
+      // porta de correr shoji entreaberta: o painel cobre a metade
+      // esquerda da entrada e deixa a direita aberta para passar
+      box(.98,2.5,.05,shojiMat,-1.33,1.27,5.0,portaGrupo);
+      box(1.04,.09,.09,darkWood,-1.33,2.52,5.0,portaGrupo);
+      box(1.04,.09,.09,darkWood,-1.33,.06,5.0,portaGrupo);
+      // tapete vermelho na entrada, logo dentro da porta
+      box(1.8,.03,1.25,mat(0x9e241d,.95),-0.85,.03,4.45,portaGrupo);
+      // os bonecos de quem espera: gi azul, vermelho e verde, peles e
+      // cabelos variados (curto, comprido, coque), de frente para o tatame
+      var specs=[
+        {skin:0xc98a5e, gi:0x2b4c9b, giDark:0x1d3565, belt:0xf2ede2, hair:0x241207, hairStyle:'curto'},
+        {skin:0x8a5a34, gi:0xb3312a, giDark:0x7e231c, belt:0xf2ede2, hair:0x0d0d0d, hairStyle:'comprido'},
+        {skin:0x6b4423, gi:0x2e7d4f, giDark:0x1f5c39, belt:0xf2ede2, hair:0x3a2410, hairStyle:'coque'}
+      ];
+      var xs=[-1.6,-0.85,-0.1];
+      specs.forEach(function(sp,i){
+        var f=createFighter({skin:sp.skin, gi:sp.gi, giDark:sp.giDark, belt:sp.belt, hair:sp.hair, hairStyle:sp.hairStyle, bodyScale:[1,1,1]});
+        f.x=xs[i]; f.z=4.2;
+        f.root.position.set(f.x,0,f.z);
+        f.root.rotation.y=Math.PI; // de frente para o tatame
+        f.root.visible=false;
+        PORTA_FIGURAS.push(f);
+      });
+      portaGrupo.visible=false;
+    }
+    function textoHintExplorar(){
+      var f=(save.equipe&&save.equipe.candidatos)?save.equipe.candidatos.length:0;
+      var t='Ande pelo dojo com o joystick ou o WASD.';
+      if(f>0)t+=' Tem gente esperando na porta — chegue perto e toque em Falar.';
+      return t;
+    }
+    function atualizarPorta(){
+      var cands=(save.equipe&&save.equipe.candidatos)||[];
+      var andando=(G.mode==='explorar'||G.mode==='porta');
+      if(portaGrupo)portaGrupo.visible=andando;
+      for(var i=0;i<PORTA_FIGURAS.length;i++){
+        PORTA_FIGURAS[i].root.visible=andando&&i<cands.length;
+      }
+      var el=document.getElementById('explorarLine'); if(el)el.textContent=textoExplorar();
+      var hint=document.getElementById('explorarHint'); if(hint)hint.textContent=textoHintExplorar();
+    }
+    function startExplorar(){
+      audio();
+      G.mode='explorar';
+      document.getElementById('startCard').classList.add('hidden');
+      hudEl.classList.remove('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain'); hudEl.classList.remove('combotrain');
+      ctrlEl.classList.add('on'); ctrlEl.classList.remove('deftrain'); ctrlEl.classList.add('explorar');
+      enemy.root.visible=false;
+      bagPivot.visible=false;
+      // o jogador entra pela porta da frente, de frente para o tatame
+      player.x=-0.85; player.z=3.3; player.y=0; player.vy=0;
+      player.state='idle'; player.stateT=0; player.atk=null; player.face=1; player.movingFlag=false; player.blockHeld=false;
+      portaPerto=-1;
+      var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
+      var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='flex';
+      atualizarPorta();
+    }
+    function endExplorar(){
+      document.getElementById('portaCard').classList.add('hidden');
+      G.mode='menu';
+      ctrlEl.classList.remove('on'); ctrlEl.classList.remove('explorar');
+      var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='none';
+      var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
+      portaPerto=-1; portaAtual=-1;
+      enemy.root.visible=true;
+      document.getElementById('startCard').classList.remove('hidden');
+      resetPositions();
+      player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+      atualizarPorta();
+      renderMenu();
+    }
+    function openPorta(i){
+      var cands=(save.equipe&&save.equipe.candidatos)||[];
+      var c=cands[i]; if(!c)return;
+      portaAtual=i;
+      G.mode='porta';
+      player.movingFlag=false;
+      var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
+      document.getElementById('portaSub').textContent=c.nome+' está esperando na porta do seu dojo.';
+      var body=document.getElementById('portaBody'); body.innerHTML='';
+      var item=document.createElement('div');
+      item.className='cand-item';
+      var b=document.createElement('b'); b.textContent=c.nome+' — '+c.tecnica;
+      var d=document.createElement('p'); d.textContent=c.desc||'';
+      var st=document.createElement('div'); st.className='cand-stats';
+      st.textContent='Força '+c.forca+' · Velocidade '+c.velocidade+' · Defesa '+c.defesa;
+      var fr=document.createElement('p'); fr.className='cand-frase'; fr.textContent='“'+(c.frase||'')+'”';
+      var btns=document.createElement('div'); btns.className='cand-btns';
+      var ba=document.createElement('button'); ba.type='button'; ba.className='bigbtn'; ba.textContent='Aceitar';
+      ba.addEventListener('click',function(){ var idx=portaAtual; closePorta(); aceitarCandidato(idx); atualizarPorta(); });
+      var br=document.createElement('button'); br.type='button'; br.className='bigbtn ghost'; br.textContent='Recusar';
+      br.addEventListener('click',function(){ var idx=portaAtual; closePorta(); recusarCandidato(idx); atualizarPorta(); });
+      btns.appendChild(ba); btns.appendChild(br);
+      item.appendChild(b); item.appendChild(d); item.appendChild(st); item.appendChild(fr); item.appendChild(btns);
+      body.appendChild(item);
+      document.getElementById('portaCard').classList.remove('hidden');
+    }
+    function closePorta(){
+      document.getElementById('portaCard').classList.add('hidden');
+      if(G.mode==='porta')G.mode='explorar';
+      portaAtual=-1;
+      portaPerto=-1; // força o botão Falar a reavaliar a proximidade
+    }
     /* ================= OS OUTROS DOJOS (ciclo 48 — fatia 9, itens 30–31) ================= */
     // Os dojos rivais agora têm gente treinando de verdade: cada um dos
     // 4 dojos tem um elenco de alunos (save.outrosDojos) que nasce com
@@ -4225,7 +4396,7 @@
           sl.style.display='none';
         }
       }
-      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause','beltBarCareer','beltBarFighter','beltBarCatalog','beltBarDesafio','beltBarTourn','beltBarTeam','beltBarPlace','beltBarAluno','beltBarGrupo','beltBarCal','beltBarCamp','beltBarCampBracket','beltBarOutros','beltBarBuild'].forEach(function(bid){
+      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause','beltBarCareer','beltBarFighter','beltBarCatalog','beltBarDesafio','beltBarTourn','beltBarTeam','beltBarPlace','beltBarAluno','beltBarGrupo','beltBarCal','beltBarCamp','beltBarCampBracket','beltBarOutros','beltBarBuild','beltBarPorta'].forEach(function(bid){
         var bb=document.getElementById(bid); if(bb)bb.style.background=f.css;
       });
       var bm=document.getElementById('beltBarMedals'); if(bm)bm.style.background=f.css;
@@ -4365,6 +4536,10 @@
       var tline=document.getElementById('teamLine');
       if(tline){
         tline.textContent=textoEquipe();
+      }
+      var eline=document.getElementById('explorarLine');
+      if(eline){
+        eline.textContent=textoExplorar();
       }
       var oline=document.getElementById('outrosLine');
       if(oline){
@@ -5933,6 +6108,10 @@
     document.getElementById('btnSwap').addEventListener('click',trocarEspecial);
     document.getElementById('btnTeam').addEventListener('click',openTeam);
     document.getElementById('btnTeamBack').addEventListener('click',closeTeam);
+    document.getElementById('btnExplorar').addEventListener('click',startExplorar);
+    document.getElementById('btnSairExplorar').addEventListener('click',endExplorar);
+    document.getElementById('btnFalar').addEventListener('click',function(){ if(portaPerto>=0)openPorta(portaPerto); });
+    document.getElementById('btnPortaBack').addEventListener('click',closePorta);
     document.getElementById('btnOutros').addEventListener('click',openOutros);
     document.getElementById('btnOutrosBack').addEventListener('click',closeOutros);
     document.getElementById('btnAlunoBack').addEventListener('click',closeAlunoTrain);
@@ -6336,6 +6515,43 @@
           s.lookAt(camera.position);
         }
 
+        if(G.mode==='explorar'||G.mode==='porta'){
+          // andar pelo dojo (ciclo 75): passeio livre pelo salão, sem
+          // luta — o movimento usa o mesmo joystick e as mesmas teclas
+          if(G.mode==='explorar'){
+            var kxE=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x;
+            var kzE=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyVec.y;
+            var klE=Math.sqrt(kxE*kxE+kzE*kzE); if(klE>1){ kxE/=klE; kzE/=klE; }
+            player.movingFlag=false;
+            if(player.state==='idle'&&(Math.abs(kxE)>.12||Math.abs(kzE)>.12)){
+              player.x+=kxE*3.0*dt; player.z+=kzE*3.0*dt; player.movingFlag=true;
+              if(Math.abs(kxE)>.3)player.face=kxE>0?1:-1;
+            }
+            // o passeio é limitado ao salão
+            player.x=Math.max(-6.8,Math.min(6.8,player.x));
+            player.z=Math.max(-4.6,Math.min(4.5,player.z));
+            // quem espera na porta: perto (menos de 1,4), o botão Falar aparece
+            var candsE=(save.equipe&&save.equipe.candidatos)||[];
+            var pertoE=-1;
+            for(var piE=0;piE<PORTA_FIGURAS.length&&piE<candsE.length;piE++){
+              var dxE=player.x-PORTA_FIGURAS[piE].x, dzE=player.z-PORTA_FIGURAS[piE].z;
+              if(Math.sqrt(dxE*dxE+dzE*dzE)<1.4){ pertoE=piE; break; }
+            }
+            if(pertoE!==portaPerto){
+              portaPerto=pertoE;
+              var bfE=document.getElementById('btnFalar');
+              if(bfE){
+                if(pertoE>=0){ bfE.textContent='💬 Falar com '+candsE[pertoE].nome; bfE.style.display='block'; }
+                else bfE.style.display='none';
+              }
+            }
+          }
+          // os bonecos da porta respiram parados, de frente para o tatame
+          for(var fiE=0;fiE<PORTA_FIGURAS.length;fiE++){
+            if(PORTA_FIGURAS[fiE].root.visible)poseGuard(PORTA_FIGURAS[fiE],t+fiE*1.7);
+          }
+        }
+
         if(G.mode==='fight'||G.mode==='over'||G.mode==='train'||G.mode==='deftrain'||G.mode==='reactrain'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain'){
           G.elapsed+=dt; if(G.mode!=='train'&&G.mode!=='combotrain'&&G.mode!=='freetrain')G.time-=dt;
           if(G.time<=0&&G.mode==='fight'){ G.time=0; endFight(player.hp>=enemy.hp); }
@@ -6460,6 +6676,14 @@
         animateFighter(enemy,player,t,dt);
 
         /* --- câmera --- */
+        if(G.mode==='explorar'||G.mode==='porta'){
+          // no passeio, a câmera segue o jogador por trás e de cima
+          camTarget.set(player.x,1.4,player.z);
+          camera.position.x += (player.x-camera.position.x)*Math.min(1,rawDt*4);
+          camera.position.y += (5.6-camera.position.y)*Math.min(1,rawDt*4);
+          camera.position.z += ((player.z+6.2)-camera.position.z)*Math.min(1,rawDt*4);
+          camera.lookAt(camTarget);
+        }else{
         var midX=(player.x+enemy.x)/2, midZ=(player.z+enemy.z)/2;
         var spread=Math.min(2.2,Math.abs(player.x-enemy.x)*.22);
         var tanH=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
@@ -6477,6 +6701,7 @@
           camera.position.x+=(Math.random()-.5)*sh; camera.position.y+=(Math.random()-.5)*sh;
         }
         camera.lookAt(camTarget);
+        }
         renderer.render(scene,camera);
       }catch(err){
         showErr(err.message);
@@ -6506,6 +6731,8 @@
     player.root.position.x=player.x; enemy.root.position.x=enemy.x;
     garantirOutrosDojos();
     gerarCandidato();
+    montarPorta();
+    atualizarPorta();
     renderMenu();
     checarMedalhas({});
     checarCapitulos(true);
