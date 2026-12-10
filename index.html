@@ -373,6 +373,29 @@
         padding:15px 34px;min-height:54px;box-shadow:0 10px 24px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.5);
       }
       .bigbtn:active{transform:scale(.97);}
+      /* ---------- menu: barra fixa + abas (ciclo 70) ---------- */
+      #topBar{
+        position:sticky;top:-22px;margin:-22px -22px 12px;z-index:5;
+        display:flex;gap:6px;padding:10px 12px;
+        background:linear-gradient(180deg,#2b1c0e,#170e05);
+        border-bottom:2px solid rgba(232,182,76,.75);border-radius:14px 14px 0 0;
+      }
+      #topBar .topcell{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 4px;}
+      #topBar .toplab{display:block;font-size:9.5px;font-weight:800;letter-spacing:.16em;color:var(--gold2);text-transform:uppercase;}
+      #topBar .topcell b{display:block;font-size:15px;color:#fff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      #topDivida{font-size:10.5px;font-weight:700;color:#ff9a76;margin-top:2px;}
+      #menuTabs{display:flex;gap:6px;margin:14px 0 2px;}
+      .tabbtn{
+        flex:1;pointer-events:auto;cursor:pointer;font-family:inherit;font-weight:800;
+        font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--txt);
+        background:rgba(255,255,255,.08);border:1px solid rgba(232,182,76,.5);
+        border-radius:9px;padding:10px 2px;min-height:44px;
+      }
+      .tabbtn:active{transform:scale(.97);}
+      .tabbtn.on{background:linear-gradient(180deg,#ffc44d,#d9930d);color:#2e1c02;border-color:transparent;}
+      .tabbtn.tem-novo::after{content:'●';color:#ff5a4d;font-size:10px;margin-left:5px;vertical-align:2px;}
+      .menu-sec.hidden{display:none;}
+      #startCard .bigbtn{width:100%;}
       .bigbtn.ghost{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid rgba(232,182,76,.5);box-shadow:none;font-size:14px;padding:12px 22px;min-height:48px;}
       .learned{
         margin:14px auto 2px;max-width:350px;background:rgba(232,182,76,.12);
@@ -493,52 +516,17 @@
     <!-- Start -->
     <div class="overlay" id="startCard">
       <div class="card">
+        <div id="topBar">
+          <div class="topcell"><span class="toplab">Dinheiro</span><b id="topDinheiro">R$ 0</b><span id="topDivida" style="display:none"></span></div>
+          <div class="topcell"><span class="toplab">Fama</span><b id="topFama">—</b></div>
+          <div class="topcell"><span class="toplab">Nível</span><b id="topNivel">NV. 1</b></div>
+          <div class="topcell"><span class="toplab">Dia</span><b id="topDia">Dia 1/30</b></div>
+        </div>
         <div class="belt" id="beltBarStart"></div>
         <h1>Dojo da <em>Quebrada</em></h1>
         <p class="sub">O Diego, do dojo rival, invadiu seu tatame pra tirar onda. Mostra quem manda aqui — e se vencer, você aprende o golpe dele.</p>
         <p id="beltLine"></p>
         <p id="streakLine"></p>
-        <div id="rivalList"></div>
-        <button class="bigbtn ghost" id="btnTrain" type="button">Treinar no saco</button>
-        <button class="bigbtn ghost" id="btnTrainDef" type="button">Treino de defesa</button>
-        <button class="bigbtn ghost" id="btnTrainReac" type="button">Treino de reação</button>
-        <button class="bigbtn ghost" id="btnCombo" type="button">Treino de combos</button>
-        <button class="bigbtn ghost" id="btnTrainFree" type="button">Treino livre</button>
-        <button class="bigbtn ghost" id="btnSurv" type="button">Modo Sobrevivência</button>
-        <button class="bigbtn ghost" id="btnTourn" type="button">Torneio da Quebrada</button>
-        <p id="tournRecord"></p>
-        <button class="bigbtn ghost" id="btnCamp" type="button">Campeonato da Quebrada</button>
-        <p id="campLine"></p>
-        <p id="campRecord"></p>
-        <p id="trophyLine"></p>
-        <p id="dojoLine"></p>
-        <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
-        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/18</span></button>
-        <button class="bigbtn ghost" id="btnCareer" type="button">Carreira<span class="news-badge" id="careerBadge">CAP. 1</span></button>
-        <button class="bigbtn ghost" id="btnFighter" type="button">Seu lutador<span class="news-badge" id="fighterBadge">NV. 1</span></button>
-        <button class="bigbtn ghost" id="btnCatalog" type="button">Catálogo de golpes<span class="news-badge" id="catalogBadge">0/4</span></button>
-        <button class="bigbtn ghost" id="btnDesafio" type="button">Desafio do dia<span class="news-badge" id="desafioBadge">0/2</span></button>
-        <p id="desafioLine"></p>
-        <button class="bigbtn ghost" id="btnTeam" type="button">Candidatos ao dojo<span class="news-badge hidden" id="teamBadge">1 novo</span></button>
-        <button class="bigbtn ghost" id="btnOutros" type="button">Os outros dojos</button>
-        <p id="outrosLine"></p>
-        <p id="teamLine"></p>
-        <p id="famaLine"></p>
-        <p id="dinheiroLine"></p>
-        <p id="mesLine"></p>
-        <button class="bigbtn ghost" id="btnPlace" type="button">Lugar do dojo</button>
-        <p id="lugarLine"></p>
-        <button class="bigbtn ghost" id="btnCal" type="button">Calendário do dojo</button>
-        <p id="calLine"></p>
-        <button class="bigbtn ghost" id="btnBuild" type="button">Construir no dojo<span class="news-badge" id="buildBadge">0/8</span></button>
-        <p id="buildLine"></p>
-        <p id="trainRecord"></p>
-        <p id="defRecord"></p>
-        <p id="reacRecord"></p>
-        <p id="comboRecord"></p>
-        <p id="grupoRecord"></p>
-        <p id="freeRecord"></p>
-        <p id="survRecord"></p>
         <div class="learned" id="trainMedalBox" style="display:none"><div class="lk">Medalha conquistada</div><b id="trainMedalNames"></b></div>
         <div class="learned" id="desafioBoxMenu" style="display:none"><div class="lk">🎯 Desafio do dia completo!</div><b id="desafioBoxMenuText"></b></div>
         <div class="learned" id="trainChapterBox" style="display:none"><div class="lk">Capítulo concluído</div><b id="trainChapterNames"></b></div>
@@ -549,6 +537,64 @@
         <div class="learned" id="freeResultBox" style="display:none"><div class="lk">Treino livre</div><b id="freeResultHead"></b><p id="freeResultText"></p></div>
         <div class="learned" id="alunoResultBox" style="display:none"><div class="lk">Treino com o aluno</div><b id="alunoResultHead"></b><p id="alunoResultText"></p></div>
         <div class="learned" id="calendarioBox" style="display:none"><div class="lk">📅 Calendário do dojo</div><p id="calendarioText"></p></div>
+        <div id="menuTabs">
+          <button class="tabbtn on" id="tabLutar" type="button">Lutar</button>
+          <button class="tabbtn" id="tabTreinar" type="button">Treinar</button>
+          <button class="tabbtn" id="tabDojo" type="button">Dojo</button>
+          <button class="tabbtn" id="tabProgresso" type="button">Progresso</button>
+          <button class="tabbtn" id="tabAjuda" type="button">Ajuda</button>
+        </div>
+        <div class="menu-sec hidden" id="abaTreinar">
+        <button class="bigbtn ghost" id="btnTrain" type="button">Treinar no saco</button>
+        <button class="bigbtn ghost" id="btnTrainDef" type="button">Treino de defesa</button>
+        <button class="bigbtn ghost" id="btnTrainReac" type="button">Treino de reação</button>
+        <button class="bigbtn ghost" id="btnCombo" type="button">Treino de combos</button>
+        <button class="bigbtn ghost" id="btnTrainFree" type="button">Treino livre</button>
+        </div>
+        <div class="menu-sec" id="abaLutar">
+        <div id="rivalList"></div>
+        <button class="bigbtn ghost" id="btnSurv" type="button">Modo Sobrevivência</button>
+        <p id="survRecord"></p>
+        <button class="bigbtn ghost" id="btnTourn" type="button">Torneio da Quebrada</button>
+        <p id="tournRecord"></p>
+        <button class="bigbtn ghost" id="btnCamp" type="button">Campeonato da Quebrada</button>
+        <p id="campLine"></p>
+        <p id="campRecord"></p>
+        <p id="movesLine"></p>
+        </div>
+        <div class="menu-sec hidden" id="abaProgresso">
+        <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
+        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/18</span></button>
+        <button class="bigbtn ghost" id="btnCareer" type="button">Carreira<span class="news-badge" id="careerBadge">CAP. 1</span></button>
+        <button class="bigbtn ghost" id="btnFighter" type="button">Seu lutador<span class="news-badge" id="fighterBadge">NV. 1</span></button>
+        <button class="bigbtn ghost" id="btnCatalog" type="button">Catálogo de golpes<span class="news-badge" id="catalogBadge">0/4</span></button>
+        <button class="bigbtn ghost" id="btnDesafio" type="button">Desafio do dia<span class="news-badge" id="desafioBadge">0/2</span></button>
+        <p id="desafioLine"></p>
+        <p id="trainRecord"></p>
+        <p id="defRecord"></p>
+        <p id="reacRecord"></p>
+        <p id="comboRecord"></p>
+        <p id="grupoRecord"></p>
+        <p id="freeRecord"></p>
+        </div>
+        <div class="menu-sec hidden" id="abaDojo">
+        <p id="trophyLine"></p>
+        <p id="dojoLine"></p>
+        <button class="bigbtn ghost" id="btnTeam" type="button">Candidatos ao dojo<span class="news-badge hidden" id="teamBadge">1 novo</span></button>
+        <p id="teamLine"></p>
+        <button class="bigbtn ghost" id="btnOutros" type="button">Os outros dojos</button>
+        <p id="outrosLine"></p>
+        <p id="famaLine"></p>
+        <p id="dinheiroLine"></p>
+        <p id="mesLine"></p>
+        <button class="bigbtn ghost" id="btnPlace" type="button">Lugar do dojo</button>
+        <p id="lugarLine"></p>
+        <button class="bigbtn ghost" id="btnCal" type="button">Calendário do dojo</button>
+        <p id="calLine"></p>
+        <button class="bigbtn ghost" id="btnBuild" type="button">Construir no dojo<span class="news-badge" id="buildBadge">0/8</span></button>
+        <p id="buildLine"></p>
+        </div>
+        <div class="menu-sec hidden" id="abaAjuda">
         <div class="howto">
           <div><b>Joystick</b> — andar pelo tatame</div>
           <div><b>SOCO</b> — rápido, enche o especial</div>
@@ -578,7 +624,7 @@
           <div><b>Campeonato</b> — a inscrição abre no dia 5: monte o time com até 6 alunos e no dia 30 lute no chaveamento de 8 dojos — quartas, semifinal e final — contra os dojos rivais; controle o aluno ou assista; quem lutou, sai — entra o próximo do time</div>
           <div><b>Instalar</b> — no celular, adicione à tela inicial no menu do navegador e jogue até sem internet</div>
         </div>
-        <p id="movesLine"></p>
+        </div>
       </div>
     </div>
 
@@ -1939,14 +1985,15 @@
     {c:65, d:'10/12', t:'Catálogo de golpes com 2 slots', x:'Seus golpes especiais agora têm um catálogo: o menu ganhou Catálogo de golpes, com os 5 golpes (o inicial e os 4 dos mestres), quem ensina cada um, o dano e os acertos — e 2 slots: o SLOT A sai no botão ESP e o SLOT B fica na reserva. No meio da luta, toque no chip acima do ESP ou aperte C para trocar o especial na hora, sem gastar o medidor. O golpe da reserva pode ser qualquer um que você já aprendeu.'},
     {c:66, d:'10/12', t:'Desafio do dia', x:'Todo dia um desafio novo no menu: vença lutas, treine no saco, bloqueie no treino de defesa, complete sequências de combos ou faça bloqueios perfeitos — complete e ganhe dinheiro e XP na hora. O desafio de hoje já está no menu, com o seu progresso.'},
     {c:67, d:'10/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Gongo do dojo, Quadro de honra, Baú de equipamentos e Fonte de água — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 12 construções no total.'},
+    {c:68, d:'10/12', t:'Cada dojo rival tem a sua cara', x:'Lutar no Dojo do Morro, do Trovão ou da Fênix agora é entrar num lugar diferente: a lua fria do Morro com lanternas de pedra, as nuvens de tempestade do Trovão com relâmpagos que riscam a arena, o sol poente da Fênix com braseiros e brasas subindo — e em casa o tambor taiko e a estante de bokkens. Escolha um rival no menu e veja a arena mudar.'},
     {c:69, d:'10/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Cantinho de pesos, Pneu de treino, Quadro de treinos e Cesto de bolas — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 16 construções no total.'},
-    {c:68, d:'10/12', t:'Cada dojo rival tem a sua cara', x:'Lutar no Dojo do Morro, do Trovão ou da Fênix agora é entrar num lugar diferente: a lua fria do Morro com lanternas de pedra, as nuvens de tempestade do Trovão com relâmpagos que riscam a arena, o sol poente da Fênix com braseiros e brasas subindo — e em casa o tambor taiko e a estante de bokkens. Escolha um rival no menu e veja a arena mudar.'}
+    {c:70, d:'10/12', t:'Menu estilo jogo moderno', x:'O menu agora é o dos jogos de hoje: barra fixa no topo com o dinheiro, a fama, o nível e o dia sempre visíveis sem rolar, e o resto em 5 abas — Lutar, Treinar, Dojo, Progresso e Ajuda. Os avisos de medalha e de treino aparecem logo no topo do menu, sem precisar descer a lista.'},
     ];
-    var NEWS_LATEST=69;
+    var NEWS_LATEST=70;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
-    function updateNewsBadge(){ var b=document.getElementById('newsBadge'); if(b)b.classList.toggle('hidden',!newsTemNovas()); }
+    function updateNewsBadge(){ var b=document.getElementById('newsBadge'); if(b)b.classList.toggle('hidden',!newsTemNovas()); var tp=document.getElementById('tabProgresso'); if(tp)tp.classList.toggle('tem-novo',newsTemNovas()); }
     function renderNews(){ var list=document.getElementById('newsList'); if(!list)return; list.innerHTML=''; NEWS.slice().reverse().forEach(function(n){ var item=document.createElement('div'); item.className='news-item'; var d=document.createElement('div'); d.className='nd'; d.textContent='Ciclo '+n.c+' · '+n.d; var t=document.createElement('b'); t.textContent=n.t; var p=document.createElement('p'); p.textContent=n.x; item.appendChild(d); item.appendChild(t); item.appendChild(p); list.appendChild(item); }); }
     function openNews(){ renderNews(); try{ localStorage.setItem(NEWS_KEY,String(NEWS_LATEST)); }catch(e){} updateNewsBadge(); document.getElementById('startCard').classList.add('hidden'); document.getElementById('newsCard').classList.remove('hidden'); }
     function closeNews(){ document.getElementById('newsCard').classList.add('hidden'); document.getElementById('startCard').classList.remove('hidden'); }
@@ -4002,6 +4049,29 @@
       enemyBelt.textContent=R.beltName;
       resetPositions();
     }
+    /* ================= MENU EM ABAS + BARRA FIXA (ciclo 70) ================= */
+    function atualizarTopBar(){
+      var td=document.getElementById('topDinheiro'); if(td)td.textContent=formataReais(save.dinheiro||0);
+      var tf=document.getElementById('topFama'); if(tf)tf.textContent=famaNome();
+      var tn=document.getElementById('topNivel'); if(tn)tn.textContent='NV. '+nivelDe(save.xp||0);
+      var tdi=document.getElementById('topDia'); if(tdi)tdi.textContent='Dia '+diaAtual()+'/30';
+      var dv=document.getElementById('topDivida');
+      if(dv){
+        if((save.divida||0)>0){ dv.textContent='⚠️ '+formataReais(save.divida); dv.style.display='block'; }
+        else dv.style.display='none';
+      }
+    }
+    var abaMenu='lutar';
+    function mostrarAbaMenu(aba){
+      abaMenu=aba;
+      ['lutar','treinar','dojo','progresso','ajuda'].forEach(function(a){
+        var cap=a.charAt(0).toUpperCase()+a.slice(1);
+        var sec=document.getElementById('aba'+cap);
+        if(sec)sec.classList.toggle('hidden',a!==aba);
+        var btn=document.getElementById('tab'+cap);
+        if(btn)btn.classList.toggle('on',a===aba);
+      });
+    }
     function renderMenu(){
       var tmbHide=document.getElementById('trainMedalBox'); if(tmbHide)tmbHide.style.display='none';
       var dmbHide=document.getElementById('desafioBoxMenu'); if(dmbHide)dmbHide.style.display='none';
@@ -4214,6 +4284,7 @@
       updateNewsBadge();
       updateMedalBadge();
       updateCareerBadge();
+      atualizarTopBar();
     }
 
     var G={ mode:'menu', time:99, elapsed:0, rival:'diego', hitstop:0, shake:0, roundOver:false, koSlow:0, paused:false };
@@ -5752,6 +5823,11 @@
     document.getElementById('btnCalBack').addEventListener('click',closeCalendario);
     document.getElementById('btnBuild').addEventListener('click',openBuild);
     document.getElementById('btnBuildBack').addEventListener('click',closeBuild);
+    ['Lutar','Treinar','Dojo','Progresso','Ajuda'].forEach(function(n){
+      var tabBtn=document.getElementById('tab'+n);
+      if(tabBtn)tabBtn.addEventListener('click',function(){ mostrarAbaMenu(n.toLowerCase()); });
+    });
+    mostrarAbaMenu('lutar');
     document.getElementById('btnExitTrain').addEventListener('click',function(){ if(G.mode==='deftrain')endDefTraining(); else if(G.mode==='reactrain')endReacTraining(); else if(G.mode==='combotrain')endComboTraining(); else if(G.mode==='freetrain')endFreeTraining(); else if(G.mode==='tectrain')endTecTraining(false,'sair'); else endTraining(); });
     document.getElementById('btnPause').addEventListener('click',openPause);
     document.getElementById('btnResume').addEventListener('click',closePause);
