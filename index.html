@@ -511,7 +511,7 @@
         <p id="lugarLine"></p>
         <button class="bigbtn ghost" id="btnCal" type="button">Calendário do dojo</button>
         <p id="calLine"></p>
-        <button class="bigbtn ghost" id="btnBuild" type="button">Construir no dojo<span class="news-badge" id="buildBadge">0/4</span></button>
+        <button class="bigbtn ghost" id="btnBuild" type="button">Construir no dojo<span class="news-badge" id="buildBadge">0/8</span></button>
         <p id="buildLine"></p>
         <p id="trainRecord"></p>
         <p id="defRecord"></p>
@@ -549,7 +549,7 @@
           <div><b>Treinar aluno</b> — no painel da equipe, cada aluno tem o botão Treinar: técnica no saco ou sparring para subir a força, a velocidade ou a defesa dele até 5</div>
           <div><b>Treino em grupo</b> — com 2 ou mais alunos, treine todo mundo junto: eles lutam em duplas no tatame, você só assiste, e a sessão concluída dá +1 no atributo escolhido para todos (até 5) e +1 treino para cada um</div>
           <div><b>Dinheiro</b> — vitória em luta normal paga R$100; cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias) e o aluguel do dojo é R$400</div>
-          <div><b>Construir no dojo</b> — gaste o dinheiro do caixa em melhorias que aparecem na arena: banco de descanso, saco de treino novo, cantinho zen e vitrine de faixas; cada construção vale +1 ponto de fama</div>
+          <div><b>Construir no dojo</b> — gaste o dinheiro do caixa em melhorias que aparecem na arena: banco de descanso, saco de treino novo, cantinho zen, vitrine de faixas, quadro do mestre, espelho de treino, armário de kimonos e mesa de chá; cada construção vale +1 ponto de fama</div>
           <div><b>Lugar do dojo</b> — escolha onde fica o seu dojo: a loja, o quintal ou o parque; o lugar aparece na arena</div>
           <div><b>Calendário</b> — cada luta e cada treino passam 1 dia; o Campeonato da Quebrada é no dia 30 do mês</div>
           <div><b>Campeonato</b> — a inscrição abre no dia 5: monte o time com até 6 alunos e no dia 30 lute no chaveamento de 8 dojos — quartas, semifinal e final — contra os dojos rivais; controle o aluno ou assista; quem lutou, sai — entra o próximo do time</div>
@@ -1104,12 +1104,68 @@
       vfaixa.position.set(-.45+i*.45,1.35,0); vfaixa.castShadow=true; propVitrine.add(vfaixa);
     });
     propVitrine.visible=false;
+    // quadro do mestre no fundo esquerdo: cavalete de madeira com o
+    // retrato do velho mestre — tela clara, sol vermelho e faixa preta
+    var propQuadro=new THREE.Group(); propQuadro.position.set(-4.6,0,-4.7); propQuadro.rotation.y=.5; construcoesGrupo.add(propQuadro);
+    var qPernaE=box(.09,1.9,.09,darkWood,-.45,.95,0,propQuadro); qPernaE.rotation.z=.12;
+    var qPernaD=box(.09,1.9,.09,darkWood,.45,.95,0,propQuadro); qPernaD.rotation.z=-.12;
+    var qPernaT=box(.09,1.7,.09,darkWood,0,.8,-.3,propQuadro); qPernaT.rotation.x=-.25;
+    box(.95,.09,.09,darkWood,0,.55,.06,propQuadro);
+    box(1.05,1.25,.06,darkWood,0,1.35,.1,propQuadro);
+    box(.9,1.1,.03,mat(0xe9dcc0,.9),0,1.35,.14,propQuadro);
+    var qSol=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.02,20),mat(0xc22e24,.7));
+    qSol.rotation.x=Math.PI/2; qSol.position.set(0,1.62,.17); qSol.castShadow=true; propQuadro.add(qSol);
+    box(.55,.1,.02,mat(0x14161c,.85),0,1.05,.17,propQuadro);
+    propQuadro.visible=false;
+    // espelho de treino na lateral direita da frente, de frente para o
+    // tatame: base, dois postes, topo e painel claro bem brilhante
+    var propEspelho=new THREE.Group(); propEspelho.position.set(6.0,0,3.8); propEspelho.rotation.y=-Math.PI/2; construcoesGrupo.add(propEspelho);
+    box(1.3,.1,.5,darkWood,0,.05,0,propEspelho);
+    box(.09,1.9,.09,darkWood,-.55,1.0,0,propEspelho);
+    box(.09,1.9,.09,darkWood,.55,1.0,0,propEspelho);
+    box(1.3,.1,.09,darkWood,0,1.95,0,propEspelho);
+    var espelhoPainel=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.7,.03),mat(0xdfe9ee,.08,1));
+    espelhoPainel.position.set(0,1.05,0); espelhoPainel.castShadow=true; propEspelho.add(espelhoPainel);
+    propEspelho.visible=false;
+    // armário de kimonos no fundo direito: corpo de madeira com duas
+    // portas, dois puxadores e três kimonos dobrados empilhados no topo
+    var propArmario=new THREE.Group(); propArmario.position.set(6.6,0,-4.8); construcoesGrupo.add(propArmario);
+    box(1.3,2.0,.55,darkWood,0,1.0,0,propArmario);
+    box(.58,1.8,.04,mat(0x5a3a1e,.8),-.31,1.0,.29,propArmario);
+    box(.58,1.8,.04,mat(0x5a3a1e,.8),.31,1.0,.29,propArmario);
+    box(.05,.05,.06,mat(0xc9a227,.4,.8),-.08,1.0,.32,propArmario);
+    box(.05,.05,.06,mat(0xc9a227,.4,.8),.08,1.0,.32,propArmario);
+    box(.8,.12,.4,mat(0xf2f0e8,.95),0,2.06,0,propArmario);
+    box(.72,.12,.36,mat(0x2b4c9b,.95),0,2.18,0,propArmario);
+    box(.64,.12,.32,mat(0x14161c,.95),0,2.3,0,propArmario);
+    propArmario.visible=false;
+    // mesa de chá no canto da frente esquerda: esteira no chão, tampo
+    // baixo com quatro pernas, bule azul e dois copos claros
+    var propMesa=new THREE.Group(); propMesa.position.set(-6.9,0,4.3); construcoesGrupo.add(propMesa);
+    box(1.5,.03,1.1,tatamiMat,0,.015,0,propMesa);
+    box(1.0,.06,.7,darkWood,0,.32,0,propMesa);
+    box(.07,.3,.07,darkWood,-.42,.16,-.27,propMesa);
+    box(.07,.3,.07,darkWood,.42,.16,-.27,propMesa);
+    box(.07,.3,.07,darkWood,-.42,.16,.27,propMesa);
+    box(.07,.3,.07,darkWood,.42,.16,.27,propMesa);
+    var bule=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),mat(0x2b4c9b,.5,.3));
+    bule.position.set(-.15,.44,0); bule.castShadow=true; propMesa.add(bule);
+    box(.05,.04,.05,mat(0x14161c,.6),-.15,.54,0,propMesa);
+    var copo1=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,.09,10),mat(0xe8f0f2,.25,.1));
+    copo1.position.set(.2,.4,.12); copo1.castShadow=true; propMesa.add(copo1);
+    var copo2=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,.09,10),mat(0xe8f0f2,.25,.1));
+    copo2.position.set(.28,.4,-.14); copo2.castShadow=true; propMesa.add(copo2);
+    propMesa.visible=false;
     function atualizarConstrucoes(){
       if(typeof construcaoFeita!=='function')return;
       propBanco.visible=construcaoFeita('banco');
       propSaco.visible=construcaoFeita('saco');
       propZen.visible=construcaoFeita('zen');
       propVitrine.visible=construcaoFeita('vitrine');
+      propQuadro.visible=construcaoFeita('quadro');
+      propEspelho.visible=construcaoFeita('espelho');
+      propArmario.visible=construcaoFeita('armario');
+      propMesa.visible=construcaoFeita('mesa');
     }
     function atualizarDojo(){
       var n=nivelDojo();
@@ -1639,9 +1695,10 @@
     {c:59, d:'10/12', t:'O parque virou ar livre', x:'O Parque da quebrada agora é ar livre de verdade: a parede do fundo some e no lugar dela fica um pergolado de madeira aberto — a prateleira de troféus, a placa do dojo e a faixa da Fênix continuam no mesmo lugar, agora com o céu atrás — e uma fileira de árvores fecha a mata no fundo. Escolha o Parque no menu Lugar do dojo e veja a arena abrir.'},
     {c:60, d:'10/12', t:'Mais medalhas no dojo', x:'O painel Medalhas agora tem 18 conquistas: 3 novas — Campeão da Quebrada (ganhe o título do Campeonato da Quebrada), Mestre de equipe (complete 3 treinos em grupo) e Lenda viva (alcance a fama Lenda da quebrada). O menu mostra o seu recorde de treinos em grupo e a caixa dourada anuncia a medalha nova na hora.'},
     {c:61, d:'10/12', t:'Treino livre', x:'Novo treino no menu: sparring sem timer contra o rival — soco, chute, pulo, rasteira e especial à vontade, com bloqueio perfeito. Cair só recomeça o round na hora, sem contar vitória, derrota, XP ou dia no calendário. É o lugar para praticar tudo sem pressão.'},
-    {c:62, d:'10/12', t:'Construir no dojo', x:'O dinheiro do dojo agora tem onde ir: o menu ganhou Construir no dojo — 4 melhorias compráveis (banco de descanso, saco de treino novo, cantinho zen e vitrine de faixas) que aparecem de verdade na arena e valem +1 ponto de fama cada. Compre com o prêmio das vitórias e a mensalidade dos alunos.'}
+    {c:62, d:'10/12', t:'Construir no dojo', x:'O dinheiro do dojo agora tem onde ir: o menu ganhou Construir no dojo — 4 melhorias compráveis (banco de descanso, saco de treino novo, cantinho zen e vitrine de faixas) que aparecem de verdade na arena e valem +1 ponto de fama cada. Compre com o prêmio das vitórias e a mensalidade dos alunos.'},
+    {c:63, d:'10/12', t:'Mais construções no dojo', x:'O dojo agora tem 8 melhorias para construir: quadro do mestre, espelho de treino, armário de kimonos e mesa de chá chegam junto com as 4 que já existiam — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dinheiro do caixa tem destino de novo.'}
     ];
-    var NEWS_LATEST=62;
+    var NEWS_LATEST=63;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2982,7 +3039,7 @@
     // aparece de verdade na arena 3D (atualizarConstrucoes) e vale +1
     // ponto de fama (ver pontosFama). Comprar sem grana é bloqueado e
     // comprar de novo não cobra duas vezes.
-    var CONSTRUCOES=[{id:'banco', nome:'Banco de descanso', preco:150, desc:'Um banco de madeira no canto do dojo para descansar entre as lutas.'},{id:'saco', nome:'Saco de treino novo', preco:250, desc:'Um terceiro saco pendurado no cantinho de treino, do lado do segundo.'},{id:'zen', nome:'Cantinho zen', preco:400, desc:'Bonsai, pedras e uma lanterninha de pedra no canto da frente — o dojo respira.'},{id:'vitrine', nome:'Vitrine de faixas', preco:600, desc:'Um expositor em pé com as faixas azul, vermelha e preta dos mestres.'}];
+    var CONSTRUCOES=[{id:'banco', nome:'Banco de descanso', preco:150, desc:'Um banco de madeira no canto do dojo para descansar entre as lutas.'},{id:'saco', nome:'Saco de treino novo', preco:250, desc:'Um terceiro saco pendurado no cantinho de treino, do lado do segundo.'},{id:'zen', nome:'Cantinho zen', preco:400, desc:'Bonsai, pedras e uma lanterninha de pedra no canto da frente — o dojo respira.'},{id:'vitrine', nome:'Vitrine de faixas', preco:600, desc:'Um expositor em pé com as faixas azul, vermelha e preta dos mestres.'},{id:'quadro', nome:'Quadro do mestre', preco:500, desc:'O retrato do velho mestre num cavalete, com o sol vermelho e a faixa preta do dojo.'},{id:'espelho', nome:'Espelho de treino', preco:700, desc:'Um espelho grande em pé, com moldura de madeira, para conferir a sua guarda.'},{id:'armario', nome:'Armário de kimonos', preco:800, desc:'Um armário de madeira com os kimonos dobrados em cima — branco, azul e a faixa preta.'},{id:'mesa', nome:'Mesa de chá', preco:900, desc:'Uma mesinha baixa com bule e copos no canto da frente — o dojo também descansa.'}];
     function construcaoFeita(id){
       return !!(save&&save.construcoes&&save.construcoes[id]);
     }
@@ -2993,9 +3050,9 @@
     }
     function textoConstrucoes(){
       var n=construcoesFeitas();
-      if(n>=CONSTRUCOES.length)return '🏗️ Construções do dojo: '+n+'/4 — o dojo está completo!';
+      if(n>=CONSTRUCOES.length)return '🏗️ Construções do dojo: '+n+'/'+CONSTRUCOES.length+' — o dojo está completo!';
       var falta=CONSTRUCOES.length-n;
-      return '🏗️ Construções do dojo: '+n+'/4 — falta(m) '+falta+' para completar o dojo';
+      return '🏗️ Construções do dojo: '+n+'/'+CONSTRUCOES.length+' — falta(m) '+falta+' para completar o dojo';
     }
     function comprarConstrucao(id){
       var c=null;
@@ -3014,7 +3071,7 @@
     }
     function updateBuildBadge(){
       var b=document.getElementById('buildBadge');
-      if(b)b.textContent=construcoesFeitas()+'/4';
+      if(b)b.textContent=construcoesFeitas()+'/'+CONSTRUCOES.length;
     }
     function renderBuild(){
       var money=document.getElementById('buildMoney');
