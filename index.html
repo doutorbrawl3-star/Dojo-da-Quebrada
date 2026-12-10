@@ -1516,9 +1516,10 @@
     {c:53, d:'10/12', t:'Cada lugar do dojo único', x:'Cada lugar do seu dojo agora é um lugar de verdade: o Parque virou mata — grama no chão inteiro, seis árvores, arbustos e flores; o Shopping ganhou piso de cerâmica, segunda vitrine, placa SHOPPING na parede, banco e quiosque; o Quintal tem chão de terra batida, mangueira com mangas, dois varais com roupa, mais vasos, churrasqueira e cantos de grama. Troque o lugar no menu e veja a arena mudar.'},
     {c:54, d:'10/12', t:'Pulo, rasteira e golpe no ar', x:'Agora dá para pular, varrer a perna do rival e atacar no ar: deslize rápido para cima no joystick para pular (E no teclado), deslize para baixo para a rasteira (Q) — ela passa por baixo da defesa — e no ar o SOCO e o CHUTE viram golpes aéreos. Golpe de chão não alcança quem está no alto: pule para desviar do soco, do chute e do especial do rival.'},
     {c:55, d:'10/12', t:'A finalíssima do Torneio', x:'A Dandara "Fênix" entrou no Torneio da Quebrada: depois de vencer o Rui e desbloquear a Dandara, o torneio ganha uma terceira luta — a finalíssima contra a campeã defensora. Vença a semifinal contra o Diego, a final contra o vencedor de Rafael × Rui e a finalíssima contra a Fênix para levar o título. Quem ainda não venceu o Rui joga o torneio de sempre, com duas lutas.'},
-    {c:56, d:'10/12', t:'Recorde no fim da corrida', x:'O fim da corrida de sobrevivência mostrava os totais da luta, mas o recorde só aparecia no menu: agora a tela de fim da corrida mostra o seu recorde — melhor onda e quantas sessões você já jogou — com Novo recorde! quando você bate o seu melhor. A caixa só aparece no fim da corrida, nunca na luta normal.'}
+    {c:56, d:'10/12', t:'Recorde no fim da corrida', x:'O fim da corrida de sobrevivência mostrava os totais da luta, mas o recorde só aparecia no menu: agora a tela de fim da corrida mostra o seu recorde — melhor onda e quantas sessões você já jogou — com Novo recorde! quando você bate o seu melhor. A caixa só aparece no fim da corrida, nunca na luta normal.'},
+    {c:57, d:'10/12', t:'Estilo Especialista', x:'O 5º estilo chegou: vença o Torneio da Quebrada e aprenda o Especialista — o seu especial carrega 30% mais rápido e tira 15% mais dano, mas soco, chute, rasteira e golpes no ar tiram 10% menos. O kimono fica roxo e o estilo aparece no HUD, na tela de confronto e no painel Seu lutador.'}
     ];
-    var NEWS_LATEST=56;
+    var NEWS_LATEST=57;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1869,9 +1870,13 @@
       tecnico:{ nome:'Técnico', cor:'#7fc98f', gi:0xd2e8d5, vel:1, dmg:1, tomado:1.1, crit:10,
         efeito:'+10% de chance de crítico · +10% de dano recebido',
         desc:'A escola da Fênix: seus golpes acertam crítico 10% mais vezes, mas você recebe 10% mais dano. Precisão é tudo — erre pouco, acerte forte.',
-        unlock:'dandara', trava:'Vença a Dandara para aprender' }
+        unlock:'dandara', trava:'Vença a Dandara para aprender' },
+      especialista:{ nome:'Especialista', cor:'#b48ce0', gi:0xe6d8f5, vel:1, dmg:0.9, tomado:1, crit:0, ene:30, dmgEsp:1.15,
+        efeito:'Especial +30% de carga · +15% de dano · −10% nos golpes',
+        desc:'A escola do campeão: o seu especial carrega 30% mais rápido e tira 15% mais dano, mas soco, chute, rasteira e golpes no ar tiram 10% menos. O especial é o seu jogo.',
+        unlock:'torneio', trava:'Vença o Torneio da Quebrada para aprender' }
     };
-    var ESTILOS_ORDEM=['equilibrado','veloz','defensivo','tecnico'];
+    var ESTILOS_ORDEM=['equilibrado','veloz','defensivo','tecnico','especialista'];
     function estiloJogador(){
       var e=ESTILOS[save.estilo];
       return e?e:ESTILOS.equilibrado;
@@ -1883,6 +1888,7 @@
       var e=ESTILOS[id];
       if(!e)return false;
       if(!e.unlock)return true;
+      if(e.unlock==='torneio')return !!(save.torneio&&(save.torneio.titulos||0)>=1);
       return !!(save.beaten&&save.beaten[e.unlock]);
     }
     function equiparEstilo(id){
@@ -3817,6 +3823,7 @@
         var artigo=(G.rival==='dandara')?'a':'o';
         x.textContent='Você caiu na '+etapaNome+' contra '+artigo+' '+rivalNome+'. O chaveamento continua lá — tenta de novo.';
       }
+      if(champion&&save.torneio.titulos===1)x.textContent+=' Novo estilo desbloqueado: Especialista — o especial carrega 30% mais rápido e tira 15% mais dano. Equipe no painel Seu lutador!';
       if(champion&&trofeusGanhos()>trofeusAntesT)x.textContent+=' Novo troféu no dojo!';
       if(champion&&indiceFama()>famaAntesT)x.textContent+=' Sua fama subiu: '+famaNome()+'!';
       if(marcoPendente){ x.textContent+=' '+marcoPendente; marcoPendente=''; }
@@ -4553,7 +4560,10 @@
         if(desdeBlock>=0&&desdeBlock<=PERFECT_WINDOW)perfect=true;
       }
       var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
-      if(att===player&&!campBout&&!grupoBout)dmg=Math.round(dmg*estiloJogador().dmg);
+      if(att===player&&!campBout&&!grupoBout){
+        dmg=Math.round(dmg*estiloJogador().dmg);
+        if(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix')dmg=Math.round(dmg*(estiloJogador().dmgEsp||1));
+      }
       // sparring: o dano do aluno é (0,5 + 0,1×força)× o dano normal
       if(att===enemy&&spar&&!spar.over)dmg=Math.max(1,Math.round(dmg*(0.5+0.1*spar.forca)));
       // luta do time do campeonato: o dano dos dois lados é (0,5 + 0,1×força)
@@ -4605,7 +4615,7 @@
       }
       // medidor
       var meterGanho=a.meter;
-      if(att===player)meterGanho=a.meter*(1+atrJogador().ene/100);
+      if(att===player)meterGanho=a.meter*(1+(atrJogador().ene+(estiloJogador().ene||0))/100);
       att.meter=Math.min(100,att.meter+meterGanho+(blocked&&!perfect?3:0));
       def.meter=Math.min(100,def.meter+(perfect?15:5));
       // na luta do time não há especial: os dois medidores ficam zerados
@@ -4619,12 +4629,13 @@
       var a=ATK[kind];
       var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
       dmg=Math.round(dmg*estiloJogador().dmg);
+      if(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix')dmg=Math.round(dmg*(estiloJogador().dmgEsp||1));
       if(!second&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
       burst(bag.x,1.45,bag.z, crit?0xff8a4d:0xffdf8a, kind==='punch'?8:13, kind==='punch'?.8:1.2);
       SFX.hit(kind!=='punch');
       dmgNum(bag,dmg,crit?'crit':'');
       att.combo++; att.comboT=1.15; att.maxCombo=Math.max(att.maxCombo,att.combo);
-      att.meter=Math.min(100,att.meter+a.meter*(1+atrJogador().ene/100));
+      att.meter=Math.min(100,att.meter+a.meter*(1+(atrJogador().ene+(estiloJogador().ene||0))/100));
       G.hitstop = kind==='punch'?.028:.055;
       G.shake = REDUCED?0:(kind==='punch'?.10:.22);
       train.hits++; train.dmg+=dmg;
