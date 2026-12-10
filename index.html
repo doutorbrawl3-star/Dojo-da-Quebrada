@@ -503,6 +503,9 @@
           <div><b>SOCO</b> — rápido, enche o especial</div>
           <div><b>CHUTE</b> — mais forte e mais longe</div>
           <div><b>DEFESA</b> — segure pra bloquear</div>
+          <div><b>Pular</b> — deslize rápido para cima no joystick (ou E no teclado)</div>
+          <div><b>Rasteira</b> — deslize rápido para baixo no joystick (ou Q): passa por baixo da defesa</div>
+          <div><b>Golpe no ar</b> — no ar, SOCO ou CHUTE vira golpe aéreo; o chute aéreo acerta quem está no chão</div>
           <div><b>PERFEITO!</b> — aperte DEFESA bem na hora do golpe: sem dano e o rival fica aberto</div>
           <div><b>ESP</b> — especial quando a barra encher</div>
           <div><b>ESP. RIVAL</b> — a barrinha sob a vida do rival enche quando o especial dele está quase pronto: afaste ou segure a defesa</div>
@@ -688,6 +691,7 @@
     }
     var SFX={
       swing:function(){ noise(.09,.10,1400); },
+      jump:function(){ tone(300,.12,'sine',.08,520); },
       swingBig:function(){ noise(.16,.14,700); },
       hit:function(hard){ noise(hard?.14:.09, hard?.30:.20, hard?300:500); tone(hard?120:160,.1,'triangle',.18,60); },
       block:function(){ noise(.06,.14,2200); tone(700,.05,'square',.05,500); },
@@ -1329,7 +1333,7 @@
       return {
         root:root, body:body, headG:headG, beltM:beltM, giM:gi,
         armL:aL, armR:aR, legL:lL, legR:lR,
-        x:0,z:0, face:1, hp:100, maxHp:100,
+        x:0,z:0, y:0, vy:0, face:1, hp:100, maxHp:100,
         state:'idle', stateT:0, atk:null, atkHitDone:false, atkHit2Done:false, atkHit3Done:false,
         vx:0, vz:0, meter:0, combo:0, comboT:0, maxCombo:0,
         blockHeld:false, blockStart:-1, flashT:0, koT:0, aiCd:0, aiThink:0, specCd:0, specTotal:1, blockFlinchT:0
@@ -1508,9 +1512,10 @@
     {c:50, d:'09/12', t:'O time de 6 roda de verdade', x:'No campeonato, quem vencia ficava no tatame e um aluno forte varria tudo sozinho — os outros 5 nem entravam. Agora quem lutou, sai: cada luta usa um aluno diferente do time, e a final é do próximo da fila (só fica no tatame quem é o último do time).'},
     {c:51, d:'09/12', t:'Campeonato com 8 dojos', x:'O campeonato era só 2 lutas e acabava em 1 minuto: agora o chaveamento tem 8 dojos — quartas de final, semifinal e final — com 4 dojos novos de fora da quebrada (Ladeira, Beco, Praia e Mercado). O seu time pode lutar até 3 vezes numa noite, e o recorde agora passa pelas quartas até o título de Campeão do Campeonato.'},
     {c:52, d:'10/12', t:'Lutadores remodelados', x:'Os bonecos ganharam cara nova de verdade: tronco afunilado com ombros mais largos que a cintura, saia do kimono que abre para baixo, nó da faixa arredondado, cabeça menor e mais proporcional, olhos com branco e pupila, sobrancelhas, nariz, boca e orelhas, ombros arredondados e pés redondos. O cabelo comprido do Rafael agora desce pelas costas e a barba do Rui ficou cheia e arredondada. Vale para todo mundo — você, os mestres, os alunos do sparring, do treino em grupo e do campeonato.'},
-    {c:53, d:'10/12', t:'Cada lugar do dojo único', x:'Cada lugar do seu dojo agora é um lugar de verdade: o Parque virou mata — grama no chão inteiro, seis árvores, arbustos e flores; o Shopping ganhou piso de cerâmica, segunda vitrine, placa SHOPPING na parede, banco e quiosque; o Quintal tem chão de terra batida, mangueira com mangas, dois varais com roupa, mais vasos, churrasqueira e cantos de grama. Troque o lugar no menu e veja a arena mudar.'}
+    {c:53, d:'10/12', t:'Cada lugar do dojo único', x:'Cada lugar do seu dojo agora é um lugar de verdade: o Parque virou mata — grama no chão inteiro, seis árvores, arbustos e flores; o Shopping ganhou piso de cerâmica, segunda vitrine, placa SHOPPING na parede, banco e quiosque; o Quintal tem chão de terra batida, mangueira com mangas, dois varais com roupa, mais vasos, churrasqueira e cantos de grama. Troque o lugar no menu e veja a arena mudar.'},
+    {c:54, d:'10/12', t:'Pulo, rasteira e golpe no ar', x:'Agora dá para pular, varrer a perna do rival e atacar no ar: deslize rápido para cima no joystick para pular (E no teclado), deslize para baixo para a rasteira (Q) — ela passa por baixo da defesa — e no ar o SOCO e o CHUTE viram golpes aéreos. Golpe de chão não alcança quem está no alto: pule para desviar do soco, do chute e do especial do rival.'}
     ];
-    var NEWS_LATEST=53;
+    var NEWS_LATEST=54;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -3490,7 +3495,10 @@
       spin:   {dmg:20,range:1.8, dur:.66, hitAt:.5,  kb:1.6, meter:0,  name:'giratório'},
       cobra:  {dmg:9, dmg2:9, range:1.8, dur:.60, hitAt:.35, hitAt2:.62, kb:1.0, meter:0, name:'cobra'},
       rajada: {dmg:8, dmg2:8, dmg3:10, range:1.8, dur:.72, hitAt:.30, hitAt2:.55, hitAt3:.80, kb:1.0, meter:0, name:'rajada'},
-      fenix:  {dmg:12, dmg2:14, range:1.8, dur:.68, hitAt:.38, hitAt2:.68, kb:1.3, meter:0, name:'fênix'}
+      fenix:  {dmg:12, dmg2:14, range:1.8, dur:.68, hitAt:.38, hitAt2:.68, kb:1.3, meter:0, name:'fênix'},
+      sweep:  {dmg:8, range:1.7, dur:.50, hitAt:.5, kb:1.2, meter:11, name:'rasteira'},
+      airpunch:{dmg:7, range:1.5, dur:.34, hitAt:.5, kb:.7, meter:8, name:'soco aéreo'},
+      airkick: {dmg:12,range:1.6, dur:.40, hitAt:.5, kb:1.1, meter:12, name:'chute aéreo'}
     };
 
     var hudEl=document.getElementById('hud'), ctrlEl=document.getElementById('controls');
@@ -3533,7 +3541,7 @@
       [player,enemy].forEach(function(f){
         f.hp=f.maxHp; f.state='idle'; f.stateT=0; f.atk=null; f.combo=0; f.comboT=0; f.maxCombo=0;
         f.blockStart=-1; f.blockFlinchT=0;
-        f.vx=0; f.vz=0; f.flashT=0; f.koT=0; f.root.rotation.set(0,0,0); f.body.rotation.set(0,0,0);
+        f.vx=0; f.vz=0; f.y=0; f.vy=0; f.flashT=0; f.koT=0; f.root.rotation.set(0,0,0); f.body.rotation.set(0,0,0);
       });
       player.meter=0; enemy.meter=35; enemy.aiCd=1; enemy.specCd=4; enemy.specTotal=4;
       G.time=99; G.elapsed=0; G.roundOver=false; G.hitstop=0; G.shake=0; G.koSlow=0; koZoomCur=0;
@@ -4196,7 +4204,7 @@
     function endFight(playerWon){
       if(G.roundOver)return; G.roundOver=true; G.mode='over';
       var loser=playerWon?enemy:player;
-      loser.state='ko'; loser.koT=0;
+      loser.state='ko'; loser.koT=0; loser.y=0; loser.vy=0;
       announce(playerWon?'K.O.!':'Você caiu!');
       if(playerWon)announceEl.classList.add('ko');
       G.koSlow=.9;
@@ -4482,11 +4490,15 @@
     function startAttack(f,kind){
       if(f.state==='attack'||f.state==='hit'||f.state==='ko')return false;
       var a=ATK[kind]; if(!a)return false;
+      // travas de altura: rasteira e especial só no chão; golpes aéreos só no ar
+      if(kind==='sweep'&&f.y>0)return false;
+      if((kind==='airpunch'||kind==='airkick')&&f.y<=0)return false;
+      if((kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix')&&f.y>0)return false;
       if(f===player&&(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix')&&f.meter<100)return false;
       f.state='attack'; f.stateT=0; f.atk=kind; f.atkHitDone=false; f.atkHit2Done=false; f.atkHit3Done=false;
       if(f===player&&G.mode==='fight')fightStats.golpes++;
-      if(kind==='punch')SFX.swing();
-      else if(kind==='kick')SFX.swingBig();
+      if(kind==='punch'||kind==='airpunch')SFX.swing();
+      else if(kind==='kick'||kind==='sweep'||kind==='airkick')SFX.swingBig();
       else { SFX.special(); if(f===player)f.meter=0; }
       return true;
     }
@@ -4499,7 +4511,11 @@
     }
     function applyHit(att,def,kind,second){
       var a=ATK[kind];
+      // golpe de chão não alcança quem está no alto (nem quem ataca do alto com golpe de chão)
+      if(kind!=='airpunch'&&kind!=='airkick'&&(def.y>0.55||att.y>0.55))return;
       var blocked=def.blockHeld&&def.state!=='attack'&&def.state!=='hit';
+      // a rasteira passa por baixo da defesa
+      if(kind==='sweep')blocked=false;
       var perfect=false;
       if(blocked&&G.mode==='fight'&&def===player&&def.blockStart>=0){
         var desdeBlock=G.elapsed-def.blockStart;
@@ -4600,6 +4616,8 @@
       if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'){
         if(e.code==='KeyJ')tryPunch();
         if(e.code==='KeyK')tryKick();
+        if(e.code==='KeyE')tryJump();
+        if(e.code==='KeyQ')trySweep();
         if(e.code==='Space'){ trySpecial(); e.preventDefault(); }
       }
       if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0)e.preventDefault();
@@ -4608,16 +4626,26 @@
 
     var joyEl=document.getElementById('joy'), knob=document.getElementById('joyKnob');
     var joyId=null, joyVec={x:0,y:0};
+    var joyPrevY=0, joyFlickArm=true;
     function joyPos(e){
       var r=joyEl.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
       var dx=e.clientX-cx, dy=e.clientY-cy, max=r.width/2-8;
       var len=Math.sqrt(dx*dx+dy*dy); if(len>max){ dx*=max/len; dy*=max/len; }
       knob.style.transform='translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px))';
       joyVec.x=dx/max; joyVec.y=dy/max;
+      // deslize rápido: para cima pula, para baixo dá a rasteira
+      var ny=joyVec.y;
+      if(joyFlickArm){
+        if(joyPrevY>-0.4&&ny<=-0.8&&ny-joyPrevY<-0.45){ tryJump(); joyFlickArm=false; }
+        else if(joyPrevY<0.4&&ny>=0.8&&ny-joyPrevY>0.45){ trySweep(); joyFlickArm=false; }
+      }
+      if(Math.abs(ny)>=0.8)joyFlickArm=false;
+      if(Math.abs(ny)<0.3)joyFlickArm=true;
+      joyPrevY=ny;
     }
     joyEl.addEventListener('pointerdown',function(e){ joyId=e.pointerId; joyEl.setPointerCapture(joyId); joyPos(e); audio(); });
     joyEl.addEventListener('pointermove',function(e){ if(e.pointerId===joyId)joyPos(e); });
-    function joyEnd(e){ if(e.pointerId===joyId){ joyId=null; joyVec.x=0; joyVec.y=0; knob.style.transform='translate(-50%,-50%)'; } }
+    function joyEnd(e){ if(e.pointerId===joyId){ joyId=null; joyVec.x=0; joyVec.y=0; joyPrevY=0; joyFlickArm=true; knob.style.transform='translate(-50%,-50%)'; } }
     joyEl.addEventListener('pointerup',joyEnd); joyEl.addEventListener('pointercancel',joyEnd);
 
     function bindBtn(id,down,up){
@@ -4627,8 +4655,17 @@
       el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); el.addEventListener('pointerleave',end);
       el.addEventListener('contextmenu',function(e){e.preventDefault();});
     }
-    function tryPunch(){ if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,'punch'); }
-    function tryKick(){ if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,'kick'); }
+    function tryPunch(){ if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,player.y>0?'airpunch':'punch'); }
+    function tryKick(){ if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,player.y>0?'airkick':'kick'); }
+    function tryJump(){
+      if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return;
+      if(!(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'))return;
+      if(player.state==='attack'||player.state==='hit'||player.state==='ko')return;
+      if(player.blockHeld)return;
+      if(player.y!==0)return;
+      player.vy=4.8; player.y=0.001; SFX.jump();
+    }
+    function trySweep(){ if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player,'sweep'); }
     function trySpecial(){ if(G.paused)return; if(campBout||grupoBout)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain')startAttack(player, save.equipped||'special'); }
     bindBtn('btnPunch',tryPunch);
     bindBtn('btnKick',tryKick);
@@ -4798,7 +4835,14 @@
       var moving=Math.abs(f.vx)>0.15||f.movingFlag;
       // reset suave
       if(f.state==='idle'){
-        if(f.blockHeld){
+        if(f.y>0){
+          // no ar: pernas encolhidas e braços abertos
+          f.legR.hip.rotation.x=-.9; f.legR.kn.rotation.x=1.1;
+          f.legL.hip.rotation.x=-.7; f.legL.kn.rotation.x=1.2;
+          f.armR.sh.rotation.set(-.4,0,-.9); f.armR.el.rotation.x=-.4;
+          f.armL.sh.rotation.set(-.4,0,.9);  f.armL.el.rotation.x=-.4;
+          f.body.position.y=.98; f.body.rotation.x=-.08;
+        } else if(f.blockHeld){
           f.armR.sh.rotation.set(-1.15,0,-.15); f.armR.el.rotation.x=-1.5;
           f.armL.sh.rotation.set(-1.15,0,.15);  f.armL.el.rotation.x=-1.5;
           f.body.position.y=.94; f.body.rotation.x=.08;
@@ -4829,6 +4873,28 @@
           f.armR.sh.rotation.x=-.7+1.0*extk-.3*reck; f.armL.sh.rotation.x=-.7-.2*extk;
           f.armR.el.rotation.x=-.9+.3*extk; f.armL.el.rotation.x=-1.05-.05*extk;
           f.body.rotation.x=.1*reck-.14*extk; f.body.position.y=.96+.1*extk;
+        }else if(f.atk==='sweep'){ // rasteira: corpo abaixado e a perna varre baixa
+          var esw=curvaGolpe(p,.30,.58,0), extw=Math.max(0,esw), recw=Math.max(0,-esw)/.45;
+          f.legR.hip.rotation.x=.22-1.35*extw+.8*recw; f.legR.kn.rotation.x=.28-.15*extw;
+          f.legL.hip.rotation.x=-.3+.5*extw; f.legL.kn.rotation.x=.42+.35*extw;
+          f.armR.sh.rotation.x=-.7+.9*extw; f.armL.sh.rotation.x=-.7+.4*extw;
+          f.armR.el.rotation.x=-.9; f.armL.el.rotation.x=-1.05;
+          f.body.position.y=.97-.3*extw; f.body.rotation.x=.18*extw;
+        }else if(f.atk==='airpunch'){ // soco aéreo: braço esticado para baixo
+          var eap=curvaGolpe(p,.28,.55,0), extap=Math.max(0,eap), recap=Math.max(0,-eap);
+          f.armR.sh.rotation.x=-.7+.55*extap-.4*recap; f.armR.el.rotation.x=-.9+.8*extap-.3*recap;
+          f.armL.sh.rotation.x=-.7-.5*extap; f.armL.el.rotation.x=-1.05-.2*extap;
+          f.legR.hip.rotation.x=-.7; f.legR.kn.rotation.x=1.0;
+          f.legL.hip.rotation.x=-.55; f.legL.kn.rotation.x=1.1;
+          f.body.rotation.x=.22*extap; f.body.rotation.y=(-.3*extap+.22*recap)*f.faceVisual;
+          f.body.position.y=.97;
+        }else if(f.atk==='airkick'){ // chute aéreo: perna esticada para baixo e corpo inclinado
+          var eak=curvaGolpe(p,.30,.58,0), extak=Math.max(0,eak), recak=Math.max(0,-eak)/.45;
+          f.legR.hip.rotation.x=.22-.85*extak+.5*recak; f.legR.kn.rotation.x=.28-.2*extak;
+          f.legL.hip.rotation.x=-.3-.35*extak; f.legL.kn.rotation.x=.42+.5*extak;
+          f.armR.sh.rotation.x=-.7-.7*extak; f.armL.sh.rotation.x=-.7-.7*extak;
+          f.armR.el.rotation.x=-.9; f.armL.el.rotation.x=-1.05;
+          f.body.rotation.x=.3*extak; f.body.position.y=.97;
         }else if(f.atk==='special'){ // soco dash (antes de aprender o giratório)
           var es=curvaGolpe(p,.25,.55,0), exts=Math.max(0,es), recs=Math.max(0,-es);
           f.armR.sh.rotation.x=-.7-1.3*exts+.5*recs; f.armR.el.rotation.x=-.9+.85*exts-.3*recs;
@@ -4906,7 +4972,7 @@
       // posição e direção
       f.root.position.x=f.x; f.root.position.z=f.z;
       if(f.state!=='ko'){
-        f.root.position.y=0;
+        f.root.position.y=f.y;
         var targetRot=f.face>0?Math.PI/2:-Math.PI/2;
         // lutadores de frente um pro outro (perfil pra câmera)
         f.root.rotation.y += ((targetRot)-f.root.rotation.y)*Math.min(1,dt*14);
@@ -5032,7 +5098,7 @@
             kz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyVec.y;
             var kl=Math.sqrt(kx*kx+kz*kz); if(kl>1){ kx/=kl; kz/=kl; }
             var wasBlockHeld=player.blockHeld;
-            player.blockHeld=(input.block||!!keys.KeyL)&&player.state!=='attack'&&player.state!=='hit';
+            player.blockHeld=(input.block||!!keys.KeyL)&&player.state!=='attack'&&player.state!=='hit'&&player.y<=0;
             if(player.blockHeld&&!wasBlockHeld)player.blockStart=G.elapsed;
             if(!player.blockHeld)player.blockStart=-1;
           }
@@ -5042,6 +5108,13 @@
             var velJ=campBout?(1.4+0.2*(campBout.aluno.velocidade||1)):(atrJogador().vel*estiloJogador().vel);
             player.x+=kx*velJ*dt; player.z+=kz*velJ*dt; player.movingFlag=true;
           }
+          // gravidade: quem está no ar cai de volta ao tatame
+          [player,enemy].forEach(function(f){
+            if(f.y>0||f.vy!==0){
+              f.vy-=12*dt; f.y+=f.vy*dt;
+              if(f.y<=0){ f.y=0; if(f.vy<-2)burst(f.x,.15,f.z,0xc8a566,6,.7); f.vy=0; }
+            }
+          });
           // knockback decay
           [player,enemy].forEach(function(f){
             f.x+=f.vx*dt*3.2; f.z+=f.vz*dt*3.2;
