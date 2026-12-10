@@ -135,6 +135,8 @@
       #btnCareer{width:100%;position:relative;}
       #btnFighter{width:100%;position:relative;}
       #btnTeam{width:100%;position:relative;}
+      #btnOutros{width:100%;position:relative;}
+      #outrosLine{color:var(--gold);font-size:12px;margin-top:10px;}
       #btnPlace{width:100%;position:relative;}
       #btnCal{width:100%;position:relative;}
       #calLine{color:var(--gold);font-size:12px;margin-top:10px;}
@@ -472,6 +474,8 @@
         <button class="bigbtn ghost" id="btnCareer" type="button">Carreira<span class="news-badge" id="careerBadge">CAP. 1</span></button>
         <button class="bigbtn ghost" id="btnFighter" type="button">Seu lutador<span class="news-badge" id="fighterBadge">NV. 1</span></button>
         <button class="bigbtn ghost" id="btnTeam" type="button">Candidatos ao dojo<span class="news-badge hidden" id="teamBadge">1 novo</span></button>
+        <button class="bigbtn ghost" id="btnOutros" type="button">Os outros dojos</button>
+        <p id="outrosLine"></p>
         <p id="teamLine"></p>
         <p id="famaLine"></p>
         <p id="dinheiroLine"></p>
@@ -504,6 +508,7 @@
           <div><b>Sobrevivência</b> — vença os 4 mestres em sequência; +30 de vida entre as ondas</div>
           <div><b>Torneio</b> — chaveamento com os 3 mestres: semifinal, final e o título de campeão</div>
           <div><b>Candidatos</b> — vença lutas e gente da quebrada vai querer entrar no seu dojo: aceite ou recuse cada um</div>
+          <div><b>Outros dojos</b> — os dojos rivais também têm gente treinando: cada dia que passa eles ficam mais fortes, e quem você recusa pode aparecer por lá</div>
           <div><b>Treinar aluno</b> — no painel da equipe, cada aluno tem o botão Treinar: técnica no saco ou sparring para subir a força, a velocidade ou a defesa dele até 5</div>
           <div><b>Dinheiro</b> — vitória em luta normal paga R$100; cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias) e o aluguel do dojo é R$400</div>
           <div><b>Lugar do dojo</b> — escolha onde fica o seu dojo: a loja, o quintal ou o parque; o lugar aparece na arena</div>
@@ -630,6 +635,9 @@
 
     <!-- Sua equipe -->
     <div class="overlay hidden" id="teamCard"><div class="card"><div class="belt" id="beltBarTeam"></div><h1>Sua <em>equipe</em></h1><p class="sub">Gente da quebrada quer entrar no seu dojo — vença lutas e mais candidatos aparecem. Avalie a força, a velocidade, a defesa e a técnica de cada um e aceite ou recuse. A equipe não tem teto — aceite quantos quiser. Quando o campeonato chegar, o time leva só 6 e você escolhe quem vai. Quanto maior a fama do dojo, mais candidatos aparecem por vitória — a partir de Famoso, cada vitória traz 2. Cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias em luta normal) e o aluguel do dojo é R$400 por mês; a vitória em luta normal paga R$100 de prêmio e o título do Torneio da Quebrada vale R$300.</p><div id="teamList"></div><button class="bigbtn ghost" id="btnTeamBack" type="button">Voltar</button></div></div>
+
+    <!-- Os outros dojos -->
+    <div class="overlay hidden" id="outrosCard"><div class="card"><div class="belt" id="beltBarOutros"></div><h1>Os outros <em>dojos</em></h1><p class="sub">Os dojos rivais também têm gente treinando — e a cada dia que passa no calendário, um aluno de cada dojo fica mais forte. Quem você recusa no seu dojo pode aparecer treinando por lá.</p><div id="outrosList"></div><button class="bigbtn ghost" id="btnOutrosBack" type="button">Voltar</button></div></div>
 
     <!-- Treinar com o aluno -->
     <div class="overlay hidden" id="alunoCard"><div class="card"><div class="belt" id="beltBarAluno"></div><h1>Treinar com <em id="alunoNome">aluno</em></h1><p class="sub" id="alunoSub"></p><div id="alunoBody"></div><button class="bigbtn ghost" id="btnAlunoBack" type="button">Voltar</button></div></div>
@@ -1344,9 +1352,10 @@
     {c:44, d:'09/12', t:'Mensalidade e aluguel', x:'O dojo agora tem caixa: vitória em luta normal paga R$100 de prêmio e o título do Torneio da Quebrada vale R$300. Cada aluno da equipe paga R$50 de mensalidade por mês — o mês vira a cada 5 vitórias em luta normal — e quando o mês vira, o aluguel do dojo de R$400 é cobrado. Se a grana não cobrir o aluguel, o que falta vira dívida, aparece no menu como aluguel atrasado e é cobrado primeiro no mês seguinte. O menu mostra o seu dinheiro e quantas vitórias faltam para virar o mês.'},
     {c:45, d:'09/12', t:'Treino com o aluno', x:'Cada aluno da equipe agora tem o botão Treinar no painel da equipe: escolha o atributo (Força, Velocidade ou Defesa) e o tipo de treino — técnica no saco por 30 s, acertando a meta de golpes do tipo da técnica dele (10/12/14/16 conforme o nível do atributo), ou sparring de 30 s contra o aluno no dojo, com vida, velocidade, bloqueio e dano pelos atributos dele e sem especial. Sessão concluída sobe +1 no atributo, até 5, e o painel mostra quantos treinos cada aluno já fez; aluno 5/5/5 está no auge. Perder o sparring não rende nada ao aluno, e o sparring não conta vitória, sequência nem confronto.'},
     {c:46, d:'09/12', t:'Calendário do dojo', x:'O dojo agora tem calendário — não é contagem regressiva: cada luta e cada treino passam 1 dia, o mês tem 30 dias e o Campeonato da Quebrada é no dia 30. O novo botão Calendário do dojo no menu abre a grade do mês com os marcos da agenda: dia 5 abre a inscrição do campeonato, dia 15 é o dia da foto do time e dia 30 é o campeonato. O menu mostra o dia de hoje e quantos dias faltam, e quando um marco chega ele é anunciado no fim da luta ou do treino. Sair da luta pela pausa não passa o dia — a luta não aconteceu.'},
-    {c:47, d:'09/12', t:'Campeonato da Quebrada', x:'O campeonato do seu dojo chegou: a inscrição abre no dia 5, você monta o time com até 6 alunos e no dia 30 o seu time luta contra os dojos do Morro, do Trovão e da Fênix — você controla o aluno ou assiste a luta. Quem vence, fica no tatame; quem cai, dá lugar ao próximo do time. O título paga R$500 e vale 3 pontos de fama.'}
+    {c:47, d:'09/12', t:'Campeonato da Quebrada', x:'O campeonato do seu dojo chegou: a inscrição abre no dia 5, você monta o time com até 6 alunos e no dia 30 o seu time luta contra os dojos do Morro, do Trovão e da Fênix — você controla o aluno ou assiste a luta. Quem vence, fica no tatame; quem cai, dá lugar ao próximo do time. O título paga R$500 e vale 3 pontos de fama.'},
+    {c:48, d:'09/12', t:'Os outros dojos', x:'Os dojos rivais agora têm gente treinando de verdade: cada um dos 4 dojos tem 3 alunos com nome, técnica e atributos — e eles ficam mais fortes a cada dia que passa no calendário. Quem você recusa no seu dojo pode aparecer treinando por lá, marcado como recusado por você. Abra Os outros dojos no menu para ver o Vale treinando.'}
     ];
-    var NEWS_LATEST=47;
+    var NEWS_LATEST=48;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1565,9 +1574,11 @@
                 titulos:Math.max(0,(typeof s.campeonato.titulos==='number')?s.campeonato.titulos:0),
                 finais:Math.max(0,(typeof s.campeonato.finais==='number')?s.campeonato.finais:0),
                 melhor:Math.max(0,Math.min(3,(typeof s.campeonato.melhor==='number')?s.campeonato.melhor:0))}
-              :{inscrito:false,time:[],titulos:0,finais:0,melhor:0}};
+              :{inscrito:false,time:[],titulos:0,finais:0,melhor:0},
+            // os outros dojos (ciclo 48): saves antigos migram com os elencos vazios
+            outrosDojos:migrarOutrosDojos(s)};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0}};
+      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[]}};
     }
     var save=loadSave();
     function storeSave(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
@@ -1599,6 +1610,36 @@
       eq.recusados=(typeof src.recusados==='number')?src.recusados:0;
       eq.ultimoDestino=(typeof src.ultimoDestino==='string')?src.ultimoDestino:'';
       return eq;
+    }
+    // Os outros dojos (ciclo 48): cada dojo rival tem o seu elenco de
+    // alunos treinando. A limpeza de um aluno do Vale é a mesma da
+    // equipe, mais o marcador exCandidato (quem o jogador recusou).
+    // Os ids dos dojos ficam literais aqui porque o loadSave roda antes
+    // da lista OUTROS_DOJOS ser definida no arquivo.
+    function limparAlunoDoVale(c){
+      if(!c||typeof c.nome!=='string'||!c.nome)return null;
+      return {nome:c.nome,
+        tecnica:(typeof c.tecnica==='string'&&c.tecnica)?c.tecnica:'Sem técnica',
+        desc:(typeof c.desc==='string')?c.desc:'',
+        forca:(typeof c.forca==='number')?c.forca:1,
+        velocidade:(typeof c.velocidade==='number')?c.velocidade:1,
+        defesa:(typeof c.defesa==='number')?c.defesa:1,
+        treinos:(typeof c.treinos==='number')?c.treinos:0,
+        frase:(typeof c.frase==='string')?c.frase:'',
+        exCandidato:!!c.exCandidato};
+    }
+    function migrarOutrosDojos(s){
+      var out={diego:[],rafael:[],rui:[],dandara:[]};
+      var src=s&&s.outrosDojos;
+      if(!src||typeof src!=='object')return out;
+      ['diego','rafael','rui','dandara'].forEach(function(id){
+        var arr=src[id], limpos=[];
+        if(Object.prototype.toString.call(arr)==='[object Array]'){
+          arr.forEach(function(c){ var l=limparAlunoDoVale(c); if(l)limpos.push(l); });
+        }
+        out[id]=limpos;
+      });
+      return out;
     }
     function hist(id){ var h=save.historico&&save.historico[id]; return (h&&typeof h.v==='number'&&typeof h.d==='number')?h:{v:0,d:0}; }
     function registrarConfronto(id,venceu){ if(!save.historico||typeof save.historico!=='object')save.historico={}; var h=hist(id); if(venceu)h.v++; else h.d++; save.historico[id]=h; }
@@ -1764,7 +1805,7 @@
     // Correção do Isaac (ciclo 42): aceitar põe o aluno na equipe SEM teto —
     // a equipe pode ter quantos alunos couberem; o 6 é só o time do
     // campeonato, que o jogador escolhe quando o campeonato chegar.
-    var NOMES_CANDIDATOS=['Miguel','Larissa','Kauã','Beatriz','Thiago','Camila','Enzo','Júlia','Pedro','Ana','Lucas','Mariana'];
+    var NOMES_CANDIDATOS=['Miguel','Larissa','Kauã','Beatriz','Thiago','Camila','Enzo','Júlia','Pedro','Ana','Lucas','Mariana','Davi','Helena','Gustavo','Sofia','Bruno','Lara','Felipe','Alice','Gabriel','Clara','Otávio','Yasmin'];
     var TECNICAS_ALUNO=[
       {nome:'Soco giratório', desc:'Um soco que gira o corpo inteiro e pega o rival de surpresa.'},
       {nome:'Chute alto', desc:'Chute mirando a cabeça: rápido, alto e perigoso.'},
@@ -1785,9 +1826,9 @@
     var CANDIDATOS_MAX=3;
     function novoCandidato(){
       if(!save.equipe)save.equipe={alunos:[],candidatos:[],recusados:0,ultimoDestino:''};
-      var usados={};
-      (save.equipe.alunos||[]).forEach(function(a){ usados[a.nome]=true; });
-      (save.equipe.candidatos||[]).forEach(function(c){ usados[c.nome]=true; });
+      // nenhum nome se repete no Vale inteiro: equipe, candidatos
+      // esperando e alunos dos outros dojos (nomesEmUso, ciclo 48)
+      var usados=nomesEmUso();
       var livres=NOMES_CANDIDATOS.filter(function(n){ return !usados[n]; });
       if(!livres.length)return null;
       var tec=TECNICAS_ALUNO[Math.floor(Math.random()*TECNICAS_ALUNO.length)];
@@ -1911,8 +1952,17 @@
       var c=eq.candidatos[i]; if(!c)return false;
       eq.candidatos.splice(i,1);
       eq.recusados=(eq.recusados||0)+1;
-      if(Math.random()<0.5)eq.ultimoDestino=c.nome+' desistiu de lutar.';
-      else eq.ultimoDestino=c.nome+' entrou para o '+DOJOS_DESTINO[Math.floor(Math.random()*DOJOS_DESTINO.length)]+'.';
+      if(Math.random()<0.5){
+        eq.ultimoDestino=c.nome+' desistiu de lutar.';
+      }else{
+        // ciclo 48: quem entra para um dojo rival entra DE VERDADE no
+        // elenco dele (exCandidato), respeitando o teto OUTROS_MAX —
+        // dojo sorteado cheio tenta outro com vaga; sem vaga em nenhum,
+        // ele desiste de lutar.
+        var sorteado=DOJOS_DESTINO[Math.floor(Math.random()*DOJOS_DESTINO.length)];
+        var entrou=entrarEmOutroDojo(c,sorteado);
+        eq.ultimoDestino=entrou?(c.nome+' entrou para o '+entrou+'.'):(c.nome+' desistiu de lutar.');
+      }
       storeSave();
       renderTeam();
       renderMenu();
@@ -1991,6 +2041,148 @@
     }
     function openTeam(){ renderTeam(); document.getElementById('startCard').classList.add('hidden'); document.getElementById('teamCard').classList.remove('hidden'); }
     function closeTeam(){ document.getElementById('teamCard').classList.add('hidden'); document.getElementById('startCard').classList.remove('hidden'); renderMenu(); }
+    /* ================= OS OUTROS DOJOS (ciclo 48 — fatia 9, itens 30–31) ================= */
+    // Os dojos rivais agora têm gente treinando de verdade: cada um dos
+    // 4 dojos tem um elenco de alunos (save.outrosDojos) que nasce com
+    // OUTROS_POR_DOJO alunos e treina todo dia — a cada dia que passa no
+    // calendário, exatamente um aluno por dojo ganha +1 num atributo
+    // abaixo do teto 5 e soma 1 treino. Quem o jogador recusa e "entra
+    // para outro dojo" entra de verdade no elenco daquele dojo, marcado
+    // como exCandidato, até o teto de OUTROS_MAX alunos por dojo.
+    var OUTROS_POR_DOJO=3, OUTROS_MAX=6;
+    var OUTROS_DOJOS=[
+      {id:'diego', nome:'Dojo Rival', mestre:'Diego', apelido:null},
+      {id:'rafael', nome:'Dojo do Morro', mestre:'Rafael', apelido:'Cobra'},
+      {id:'rui', nome:'Dojo do Trovão', mestre:'Rui', apelido:'Trovão'},
+      {id:'dandara', nome:'Dojo da Fênix', mestre:'Dandara', apelido:'Fênix'}
+    ];
+    function outrosDojoPorNome(nome){
+      for(var i=0;i<OUTROS_DOJOS.length;i++)if(OUTROS_DOJOS[i].nome===nome)return OUTROS_DOJOS[i];
+      return null;
+    }
+    function nomesEmUso(){
+      var usados={};
+      var eq=save.equipe||{alunos:[],candidatos:[]};
+      (eq.alunos||[]).forEach(function(a){ usados[a.nome]=true; });
+      (eq.candidatos||[]).forEach(function(c){ usados[c.nome]=true; });
+      var od=save.outrosDojos||{};
+      OUTROS_DOJOS.forEach(function(d){
+        (od[d.id]||[]).forEach(function(a){ usados[a.nome]=true; });
+      });
+      return usados;
+    }
+    // aluno novo do Vale: mesmo formato do candidato, com um nome que
+    // ainda não existe em nenhum dojo
+    function novoAlunoDoVale(){
+      var usados=nomesEmUso();
+      var livres=NOMES_CANDIDATOS.filter(function(n){ return !usados[n]; });
+      if(!livres.length)return null;
+      var tec=TECNICAS_ALUNO[Math.floor(Math.random()*TECNICAS_ALUNO.length)];
+      return {
+        nome:livres[Math.floor(Math.random()*livres.length)],
+        tecnica:tec.nome, desc:tec.desc,
+        forca:1+Math.floor(Math.random()*5),
+        velocidade:1+Math.floor(Math.random()*5),
+        defesa:1+Math.floor(Math.random()*5),
+        treinos:0,
+        frase:FRASES_CANDIDATO[Math.floor(Math.random()*FRASES_CANDIDATO.length)],
+        exCandidato:false
+      };
+    }
+    // no boot: cada dojo rival fica com pelo menos OUTROS_POR_DOJO alunos
+    function garantirOutrosDojos(){
+      if(!save.outrosDojos||typeof save.outrosDojos!=='object')save.outrosDojos={diego:[],rafael:[],rui:[],dandara:[]};
+      var mudou=false;
+      OUTROS_DOJOS.forEach(function(d){
+        if(Object.prototype.toString.call(save.outrosDojos[d.id])!=='[object Array]'){ save.outrosDojos[d.id]=[]; mudou=true; }
+        while(save.outrosDojos[d.id].length<OUTROS_POR_DOJO){
+          var a=novoAlunoDoVale();
+          if(!a)break;
+          save.outrosDojos[d.id].push(a);
+          mudou=true;
+        }
+      });
+      if(mudou)storeSave();
+    }
+    // os rivais treinam todo dia: exatamente UM aluno por dojo ganha +1
+    // no primeiro atributo abaixo do teto 5 (ordem fixa: força,
+    // velocidade, defesa — determinístico) e soma 1 treino. Dojo com
+    // todo mundo 5/5/5 não ganha ninguém naquele dia.
+    function treinarOutrosDojos(){
+      var od=save.outrosDojos; if(!od)return;
+      var ATRS=['forca','velocidade','defesa'];
+      OUTROS_DOJOS.forEach(function(d){
+        var alunos=od[d.id]||[];
+        for(var i=0;i<alunos.length;i++){
+          var a=alunos[i], subiu=false;
+          for(var j=0;j<ATRS.length;j++){
+            if((a[ATRS[j]]||1)<5){ a[ATRS[j]]=(a[ATRS[j]]||1)+1; subiu=true; break; }
+          }
+          if(subiu){ a.treinos=(a.treinos||0)+1; break; }
+        }
+      });
+    }
+    // o candidato recusado entra de verdade no elenco do dojo sorteado;
+    // se ele estiver cheio (OUTROS_MAX), tenta os outros dojos com vaga.
+    // Devolve o nome do dojo onde ele entrou, ou null se nenhum tinha vaga.
+    function entrarEmOutroDojo(c,nomeSorteado){
+      if(!save.outrosDojos||typeof save.outrosDojos!=='object')save.outrosDojos={diego:[],rafael:[],rui:[],dandara:[]};
+      var ordem=[];
+      var primeiro=outrosDojoPorNome(nomeSorteado);
+      if(primeiro)ordem.push(primeiro);
+      OUTROS_DOJOS.forEach(function(d){ if(d!==primeiro)ordem.push(d); });
+      for(var i=0;i<ordem.length;i++){
+        var d=ordem[i];
+        var elenco=save.outrosDojos[d.id];
+        if(Object.prototype.toString.call(elenco)!=='[object Array]'){ elenco=[]; save.outrosDojos[d.id]=elenco; }
+        if(elenco.length<OUTROS_MAX){
+          var aluno=limparAlunoDoVale(c);
+          if(!aluno)return null;
+          aluno.exCandidato=true;
+          elenco.push(aluno);
+          return d.nome;
+        }
+      }
+      return null;
+    }
+    function totalOutrosDojos(){
+      var od=save.outrosDojos||{}, n=0;
+      OUTROS_DOJOS.forEach(function(d){ n+=(od[d.id]||[]).length; });
+      return n;
+    }
+    function textoOutrosDojos(){
+      var n=totalOutrosDojos();
+      return '🥋 Os outros dojos: '+n+(n===1?' aluno treinando':' alunos treinando')+' no Vale';
+    }
+    function renderOutros(){
+      var list=document.getElementById('outrosList'); if(!list)return;
+      list.innerHTML='';
+      var od=save.outrosDojos||{};
+      OUTROS_DOJOS.forEach(function(d){
+        var alunos=od[d.id]||[];
+        var head=document.createElement('div');
+        head.className='place-item';
+        var hb=document.createElement('b');
+        hb.textContent=d.nome+' — '+d.mestre+(d.apelido?(' "'+d.apelido+'"'):'');
+        var hp=document.createElement('p');
+        hp.textContent=alunos.length+(alunos.length===1?' aluno treinando':' alunos treinando')+' neste dojo.';
+        head.appendChild(hb); head.appendChild(hp);
+        list.appendChild(head);
+        alunos.forEach(function(a){
+          var item=document.createElement('div');
+          item.className='team-item';
+          var b=document.createElement('b');
+          b.textContent=a.nome+' — '+a.tecnica+(a.exCandidato?' · recusado por você':'');
+          var st=document.createElement('div'); st.className='cand-stats';
+          st.textContent='Força '+(a.forca||1)+' · Velocidade '+(a.velocidade||1)+' · Defesa '+(a.defesa||1)+' · Treinos '+(a.treinos||0);
+          var p=document.createElement('p'); p.className='cand-frase'; p.textContent=a.desc||'';
+          item.appendChild(b); item.appendChild(st); item.appendChild(p);
+          list.appendChild(item);
+        });
+      });
+    }
+    function openOutros(){ renderOutros(); document.getElementById('startCard').classList.add('hidden'); document.getElementById('outrosCard').classList.remove('hidden'); }
+    function closeOutros(){ document.getElementById('outrosCard').classList.add('hidden'); document.getElementById('startCard').classList.remove('hidden'); renderMenu(); }
     /* ================= TREINO COM O ALUNO (ciclo 45 — fatia 6, itens 30–31) ================= */
     // No painel da equipe, cada aluno ganha o botão Treinar, que abre o
     // painel "Treinar com <nome>": o jogador escolhe o atributo (Força,
@@ -2310,6 +2502,7 @@
       }
       else if(MARCOS_CAL[d])texto=MARCOS_CAL[d];
       save.dia=d;
+      treinarOutrosDojos(); // ciclo 48: os alunos dos outros dojos treinam a cada dia que passa
       storeSave();
       if(texto)marcoPendente=marcoPendente?(marcoPendente+' '+texto):texto;
       return texto;
@@ -2759,7 +2952,7 @@
           sl.style.display='none';
         }
       }
-      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause','beltBarCareer','beltBarFighter','beltBarTourn','beltBarTeam','beltBarPlace','beltBarAluno','beltBarCal','beltBarCamp','beltBarCampBracket'].forEach(function(bid){
+      ['beltBarStart','beltBarEnd','beltBarNews','beltBarVs','beltBarPause','beltBarCareer','beltBarFighter','beltBarTourn','beltBarTeam','beltBarPlace','beltBarAluno','beltBarCal','beltBarCamp','beltBarCampBracket','beltBarOutros'].forEach(function(bid){
         var bb=document.getElementById(bid); if(bb)bb.style.background=f.css;
       });
       var bm=document.getElementById('beltBarMedals'); if(bm)bm.style.background=f.css;
@@ -2873,6 +3066,10 @@
       var tline=document.getElementById('teamLine');
       if(tline){
         tline.textContent=textoEquipe();
+      }
+      var oline=document.getElementById('outrosLine');
+      if(oline){
+        oline.textContent=textoOutrosDojos();
       }
       var fline=document.getElementById('famaLine');
       if(fline){
@@ -4048,6 +4245,8 @@
     document.getElementById('btnFighterBack').addEventListener('click',closeFighter);
     document.getElementById('btnTeam').addEventListener('click',openTeam);
     document.getElementById('btnTeamBack').addEventListener('click',closeTeam);
+    document.getElementById('btnOutros').addEventListener('click',openOutros);
+    document.getElementById('btnOutrosBack').addEventListener('click',closeOutros);
     document.getElementById('btnAlunoBack').addEventListener('click',closeAlunoTrain);
     document.getElementById('btnPlace').addEventListener('click',openPlace);
     document.getElementById('btnPlaceBack').addEventListener('click',closePlace);
@@ -4493,6 +4692,7 @@
     }catch(e){}
     resetPositions();
     player.root.position.x=player.x; enemy.root.position.x=enemy.x;
+    garantirOutrosDojos();
     gerarCandidato();
     renderMenu();
     checarMedalhas({});
