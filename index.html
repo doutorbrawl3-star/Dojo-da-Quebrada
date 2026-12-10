@@ -218,6 +218,7 @@
       #defRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #reacRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #comboRecord{color:var(--gold);font-size:12px;margin-top:10px;}
+      #grupoRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #survRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #tournRecord{color:var(--gold);font-size:12px;margin-top:10px;}
       #trophyLine{color:var(--gold);font-size:12px;margin-top:10px;}
@@ -485,7 +486,7 @@
         <p id="trophyLine"></p>
         <p id="dojoLine"></p>
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
-        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/15</span></button>
+        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/18</span></button>
         <button class="bigbtn ghost" id="btnCareer" type="button">Carreira<span class="news-badge" id="careerBadge">CAP. 1</span></button>
         <button class="bigbtn ghost" id="btnFighter" type="button">Seu lutador<span class="news-badge" id="fighterBadge">NV. 1</span></button>
         <button class="bigbtn ghost" id="btnTeam" type="button">Candidatos ao dojo<span class="news-badge hidden" id="teamBadge">1 novo</span></button>
@@ -503,6 +504,7 @@
         <p id="defRecord"></p>
         <p id="reacRecord"></p>
         <p id="comboRecord"></p>
+        <p id="grupoRecord"></p>
         <p id="survRecord"></p>
         <div class="learned" id="trainMedalBox" style="display:none"><div class="lk">Medalha conquistada</div><b id="trainMedalNames"></b></div>
         <div class="learned" id="trainChapterBox" style="display:none"><div class="lk">Capítulo concluído</div><b id="trainChapterNames"></b></div>
@@ -1551,9 +1553,10 @@
     {c:56, d:'10/12', t:'Recorde no fim da corrida', x:'O fim da corrida de sobrevivência mostrava os totais da luta, mas o recorde só aparecia no menu: agora a tela de fim da corrida mostra o seu recorde — melhor onda e quantas sessões você já jogou — com Novo recorde! quando você bate o seu melhor. A caixa só aparece no fim da corrida, nunca na luta normal.'},
     {c:57, d:'10/12', t:'Estilo Especialista', x:'O 5º estilo chegou: vença o Torneio da Quebrada e aprenda o Especialista — o seu especial carrega 30% mais rápido e tira 15% mais dano, mas soco, chute, rasteira e golpes no ar tiram 10% menos. O kimono fica roxo e o estilo aparece no HUD, na tela de confronto e no painel Seu lutador.'},
     {c:58, d:'10/12', t:'Treino de reação', x:'Novo treino no menu: o rival avisa com o sinal dourado OLHO NELE! 0,55 s antes de golpear — aperte a DEFESA bem na hora do golpe (na janela do perfeito, 0,18 s) para somar uma reação perfeita e manter a sequência. Segurar a defesa protege, mas não pontua; errar tira vida e zera a sequência. São 30 segundos contra o rival selecionado, o recorde fica salvo no menu e 8 reações perfeitas numa sessão valem a nova medalha Reflexo de mestre.'},
-    {c:59, d:'10/12', t:'O parque virou ar livre', x:'O Parque da quebrada agora é ar livre de verdade: a parede do fundo some e no lugar dela fica um pergolado de madeira aberto — a prateleira de troféus, a placa do dojo e a faixa da Fênix continuam no mesmo lugar, agora com o céu atrás — e uma fileira de árvores fecha a mata no fundo. Escolha o Parque no menu Lugar do dojo e veja a arena abrir.'}
+    {c:59, d:'10/12', t:'O parque virou ar livre', x:'O Parque da quebrada agora é ar livre de verdade: a parede do fundo some e no lugar dela fica um pergolado de madeira aberto — a prateleira de troféus, a placa do dojo e a faixa da Fênix continuam no mesmo lugar, agora com o céu atrás — e uma fileira de árvores fecha a mata no fundo. Escolha o Parque no menu Lugar do dojo e veja a arena abrir.'},
+    {c:60, d:'10/12', t:'Mais medalhas no dojo', x:'O painel Medalhas agora tem 18 conquistas: 3 novas — Campeão da Quebrada (ganhe o título do Campeonato da Quebrada), Mestre de equipe (complete 3 treinos em grupo) e Lenda viva (alcance a fama Lenda da quebrada). O menu mostra o seu recorde de treinos em grupo e a caixa dourada anuncia a medalha nova na hora.'}
     ];
-    var NEWS_LATEST=59;
+    var NEWS_LATEST=60;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -1577,7 +1580,10 @@
       {id:'sobrevivente', t:'Sobrevivente da quebrada', x:'Vença os 4 mestres em sequência no Modo Sobrevivência.'},
       {id:'combos', t:'Mestre dos combos', x:'Complete uma sequência de 6 golpes no treino de combos.'},
       {id:'alemdalenda', t:'Além da lenda', x:'Vença os quatro mestres da quebrada.'},
-      {id:'reflexo', t:'Reflexo de mestre', x:'Faça 8 reações perfeitas numa sessão do treino de reação.'}
+      {id:'reflexo', t:'Reflexo de mestre', x:'Faça 8 reações perfeitas numa sessão do treino de reação.'},
+      {id:'campeaoQuebrada', t:'Campeão da Quebrada', x:'Ganhe o título do Campeonato da Quebrada.'},
+      {id:'mestreEquipe', t:'Mestre de equipe', x:'Complete 3 treinos em grupo com a sua equipe.'},
+      {id:'famaLenda', t:'Lenda viva', x:'Alcance a fama Lenda da quebrada (15 pontos de fama).'}
     ];
     function medalhaCumprida(m,ctx){
       ctx=ctx||{};
@@ -1596,6 +1602,9 @@
         case 'sobrevivente': return !!ctx.survivedAll;
         case 'combos': return !!ctx.combo6||(save.combos&&save.combos.melhorSeq>=6);
         case 'reflexo': return !!ctx.reac8||(save.reacao&&save.reacao.melhor>=8);
+        case 'campeaoQuebrada': return !!(save.campeonato&&save.campeonato.titulos>=1);
+        case 'mestreEquipe': return ((save.grupo&&save.grupo.sessoes)||0)>=3;
+        case 'famaLenda': return indiceFama()>=4;
         case 'alemdalenda': return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui&&save.beaten.dandara);
       }
       return false;
@@ -1752,6 +1761,7 @@
             combos:(s.combos&&typeof s.combos==='object')
               ?{melhorSeq:s.combos.melhorSeq||0,sequencias:s.combos.sequencias||0,sessoes:s.combos.sessoes||0}
               :{melhorSeq:0,sequencias:0,sessoes:0},
+            grupo:(s.grupo&&typeof s.grupo==='object') ? {sessoes:Math.max(0,(typeof s.grupo.sessoes==='number')?s.grupo.sessoes:0)} : {sessoes:0},
             // treino de reação (ciclo 58): saves antigos migram com zeros
             reacao:(s.reacao&&typeof s.reacao==='object')
               ?{melhor:s.reacao.melhor||0,melhorSeq:s.reacao.melhorSeq||0,sessoes:s.reacao.sessoes||0}
@@ -1777,7 +1787,7 @@
             // os outros dojos (ciclo 48): saves antigos migram com os elencos vazios
             outrosDojos:migrarOutrosDojos(s)};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[]}};
+      return {v:1, beaten:{}, learned:[], equipped:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[]}};
     }
     var save=loadSave();
     storeSave(); // persiste já no boot o save migrado (ex.: o recorde do campeonato na escala de 8 dojos)
@@ -2779,6 +2789,7 @@
         if((a[atrId]||1)<5){ a[atrId]=(a[atrId]||1)+1; subiram.push(a.nome+' ('+atrNome+' '+a[atrId]+')'); }
         a.treinos=(a.treinos||0)+1;
       });
+      if(!save.grupo||typeof save.grupo!=='object')save.grupo={sessoes:0}; save.grupo.sessoes=(save.grupo.sessoes||0)+1;
       storeSave();
       var nvGrupo=ganharXP(10);
       var marcoG=avancarDiaEvento(); // a sessão inteira passa 1 dia no calendário
@@ -2800,6 +2811,12 @@
       document.getElementById('btnAgain').textContent='Voltar ao menu';
       fillGrupoStats();
       document.getElementById('survRecordBox').style.display='none';
+      var novasMedalhasG=checarMedalhas({});
+      var mboxG=document.getElementById('medalBox');
+      if(novasMedalhasG.length){
+        document.getElementById('medalNames').textContent=novasMedalhasG.map(function(m){return m.t;}).join(' · ');
+        mboxG.style.display='block';
+      }else mboxG.style.display='none';
       document.getElementById('endCard').classList.remove('hidden');
       renderMenu();
     }
@@ -3299,6 +3316,12 @@
       document.getElementById('btnAgain').textContent='Voltar ao menu';
       document.getElementById('survRecordBox').style.display='none';
       document.getElementById('endCard').classList.remove('hidden');
+      var novasMedalhasCamp=checarMedalhas({});
+      var mboxC=document.getElementById('medalBox');
+      if(novasMedalhasCamp.length){
+        document.getElementById('medalNames').textContent=novasMedalhasCamp.map(function(m){return m.t;}).join(' · ');
+        mboxC.style.display='block';
+      }else mboxC.style.display='none';
       camp.over=true;
       renderMenu();
     }
@@ -3458,6 +3481,12 @@
         if(save.combos&&save.combos.sessoes>0){
           cr.textContent='Seus combos: melhor sequência '+save.combos.melhorSeq+' · '+save.combos.sequencias+(save.combos.sequencias===1?' sequência':' sequências')+' · '+save.combos.sessoes+(save.combos.sessoes===1?' sessão':' sessões');
         }else cr.textContent='';
+      }
+      var gr=document.getElementById('grupoRecord');
+      if(gr){
+        if(save.grupo&&save.grupo.sessoes>0){
+          gr.textContent='Treino em grupo: '+save.grupo.sessoes+(save.grupo.sessoes===1?' sessão concluída':' sessões concluídas');
+        }else gr.textContent='';
       }
       var bs=document.getElementById('btnSurv');
       if(bs){
