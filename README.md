@@ -54,6 +54,7 @@ O menu também tem o botão **Treino de combos**: o saco mostra uma sequência d
 
 - Luta 3D em terceira pessoa dentro de um dojo: piso de madeira, tatame, painéis shoji, lanternas e troféus — e em casa o tambor taiko e a estante de bokkens; cada dojo rival tem a sua cara (lua e lanternas no Morro, nuvens e relâmpagos no Trovão, sol e braseiros na Fênix)
 - Menu com escolha de rival: cada mestre tem seu golpe para aprender
+- Menu estilo jogo moderno: barra fixa no topo do menu com dinheiro, fama, nível e dia sempre visíveis (com aviso de dívida quando há aluguel atrasado) e o resto organizado em 5 abas — Lutar, Treinar, Dojo, Progresso e Ajuda — sem precisar rolar para achar as moedas; as caixas douradas de aviso (medalha, treino, calendário) aparecem logo no topo e a aba Progresso ganha um ponto vermelho quando há novidade
 - Rival com IA que se aproxima, ataca, defende e recua — cada rival com seu ritmo e seu especial
 - Combo, números de dano, partículas de impacto e tremida de tela
 - Tela de vitória que ensina o golpe do rival; o especial vira o golpe aprendido
