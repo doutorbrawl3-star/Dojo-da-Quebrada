@@ -242,6 +242,15 @@
         padding:14px 26px;min-height:52px;box-shadow:0 10px 24px rgba(0,0,0,.55);
       }
       #btnReacMundo:active{transform:translateX(-50%) scale(.97);}
+      #btnCalMundo{
+        position:fixed;left:50%;transform:translateX(-50%);z-index:15;display:none;
+        bottom:118px;
+        pointer-events:auto;cursor:pointer;font-family:inherit;font-weight:900;
+        font-size:16px;letter-spacing:.03em;color:#2e1c02;
+        background:linear-gradient(180deg,#ffc44d,#d9930d);border:0;border-radius:12px;
+        padding:14px 26px;min-height:52px;box-shadow:0 10px 24px rgba(0,0,0,.55);
+      }
+      #btnCalMundo:active{transform:translateX(-50%) scale(.97);}
       #controls.explorar #btns{display:none;}
       #controls.explorar #keysHint{display:none;}
       #portaCard .bigbtn{display:block;width:100%;}
@@ -600,6 +609,7 @@
     <button class="bigbtn" id="btnComboMundo" type="button" style="display:none">👊🦶 Treino de combos</button>
     <button class="bigbtn" id="btnDefMundo" type="button" style="display:none">🛡️ Treino de defesa</button>
     <button class="bigbtn" id="btnReacMundo" type="button" style="display:none">⚡ Treino de reação</button>
+    <button id="btnCalMundo" type="button">📅 Abrir o calendário</button>
 
     <!-- Start -->
     <div class="overlay" id="startCard">
@@ -711,7 +721,7 @@
           <div><b>Dinheiro</b> — vitória em luta normal paga R$100; cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias) e o aluguel do dojo é R$400</div>
           <div><b>Construir no dojo</b> — gaste o dinheiro do caixa em melhorias que aparecem na arena: banco de descanso, saco de treino novo, cantinho zen, vitrine de faixas, quadro do mestre, espelho de treino, armário de kimonos e mesa de chá; cada construção vale +1 ponto de fama</div>
           <div><b>Lugar do dojo</b> — escolha onde fica o seu dojo: a loja, o quintal ou o parque; o lugar aparece na arena</div>
-          <div><b>Calendário</b> — cada luta e cada treino passam 1 dia; o Campeonato da Quebrada é no dia 30 do mês</div>
+          <div><b>Calendário</b> — cada luta e cada treino passam 1 dia; o Campeonato da Quebrada é no dia 30 do mês. O calendário também está pendurado na parede do fundo do salão, no centro, abaixo da prateleira de troféus: no modo Andar pelo dojo, encoste na parede em frente ao quadro para abrir o mês ali mesmo</div>
           <div><b>Campeonato</b> — a inscrição abre no dia 5: monte o time com até 6 alunos e no dia 30 lute no chaveamento de 8 dojos — quartas, semifinal e final — contra os dojos rivais; controle o aluno ou assista; quem lutou, sai — entra o próximo do time</div>
           <div><b>Instalar</b> — no celular, adicione à tela inicial no menu do navegador e jogue até sem internet</div>
         </div>
@@ -1104,6 +1114,59 @@
     [0x2b4c9b,0xb3312a,0x2e7d32,0xe8b64c,0x20242c].forEach(function(c,i){
       box(.62,.13,.06,mat(c,.6),-1.5+i*.75,3.78,-5.08,paredeFundo);
     });
+
+    // ciclo 81 — item 51: o calendário do dojo vira um quadro de verdade
+    // na parede do fundo, no centro, abaixo da prateleira de troféus
+    // (que fica em y=4,35): moldura de madeira de 1,6×2,0 em (0, 2,0,
+    // -5,11) e, na frente, um plano de 1,44×1,84 em z=-5,07 com a grade
+    // do mês desenhada em canvas — título, o dia de hoje em dourado e os
+    // marcos da agenda (5, 15 e 30) com borda vermelha e o ícone. O
+    // quadro fica entre o quadro de honra (-1,6) e o gongo (2,0), sem
+    // tapar nenhum dos dois, e entra direto na cena (como a prateleira),
+    // então aparece em todos os lugares do dojo. A textura é redesenhada
+    // quando o dia muda, quando o painel do calendário abre e no boot.
+    var quadroCalCanvas=document.createElement('canvas'); quadroCalCanvas.width=288; quadroCalCanvas.height=368;
+    var quadroCalCtx=quadroCalCanvas.getContext('2d');
+    var quadroCalTex=new THREE.CanvasTexture(quadroCalCanvas);
+    quadroCalTex.encoding=THREE.sRGBEncoding; quadroCalTex.anisotropy=4;
+    function desenharQuadroCalendario(){
+      var g=quadroCalCtx; if(!g)return;
+      // desenho defensivo: na criação da cena o save ainda não existe e
+      // as constantes do calendário ainda não foram declaradas — nesse
+      // caso vale o dia 1 e os ícones padrão da agenda
+      var hoje=1;
+      try{ var dHoje=diaAtual(); if(dHoje>=1&&dHoje<=30)hoje=dHoje; }catch(e){}
+      var icones={5:'✎',15:'📷',30:'🏆'};
+      try{ if(typeof ICONES_CAL!=='undefined'&&ICONES_CAL)icones=ICONES_CAL; }catch(e){}
+      var W=288,H=368;
+      g.fillStyle='#efe3c8'; g.fillRect(0,0,W,H);
+      g.strokeStyle='rgba(90,60,25,.55)'; g.lineWidth=3; g.strokeRect(5,5,W-10,H-10);
+      g.textAlign='center'; g.textBaseline='middle';
+      g.fillStyle='#3a2410'; g.font='900 25px "Trebuchet MS",sans-serif';
+      g.fillText('CALENDÁRIO',W/2,34);
+      g.fillStyle='#6a4a22'; g.font='700 14px "Trebuchet MS",sans-serif';
+      g.fillText('Mês do dojo — dia '+hoje+' de 30',W/2,60);
+      var gx=12, gy=76, cw=(W-24)/6, ch=56;
+      for(var d=1;d<=30;d++){
+        var col=(d-1)%6, row=Math.floor((d-1)/6);
+        var cx=gx+col*cw, cy=gy+row*ch, marco=!!icones[d];
+        g.fillStyle=(d===hoje)?'#e8b64c':'rgba(255,255,255,.45)';
+        g.fillRect(cx+1.5,cy+1.5,cw-3,ch-3);
+        g.strokeStyle=marco?'#c22e24':'rgba(90,60,25,.4)';
+        g.lineWidth=marco?3:1;
+        g.strokeRect(cx+1.5,cy+1.5,cw-3,ch-3);
+        g.fillStyle=(d===hoje)?'#2e1c02':'#3a2410';
+        g.font='900 16px "Trebuchet MS",sans-serif';
+        g.fillText(String(d),cx+cw/2,cy+19);
+        if(marco){ g.font='15px sans-serif'; g.fillText(icones[d],cx+cw/2,cy+41); }
+      }
+      quadroCalTex.needsUpdate=true;
+    }
+    desenharQuadroCalendario();
+    box(1.6,2.0,.06,darkWood,0,2.0,-5.11);
+    var quadroCalPlano=new THREE.Mesh(new THREE.PlaneGeometry(1.44,1.84),
+      new THREE.MeshStandardMaterial({map:quadroCalTex,roughness:.9}));
+    quadroCalPlano.position.set(0,2.0,-5.07); quadroCalPlano.receiveShadow=true; scene.add(quadroCalPlano);
 
     /* ---------- lanternas ---------- */
     var lanterns=[];
@@ -2046,6 +2109,14 @@
     anelReac.visible=false;
     scene.add(anelReac);
     var reacPerto=false, reacDoExplorar=false;
+
+    // ciclo 81 — item 51: o quadro do calendário na parede do fundo. A
+    // proximidade dele NÃO é um círculo de 1,4 como o das estações: é
+    // uma faixa junto à parede — |x| menor que 1,0 e z menor ou igual a
+    // CAL_Z. O ponto mais perto dessa faixa fica a 1,5 do círculo de
+    // defesa (0,-2,3), então os dois botões nunca aparecem juntos.
+    var CAL_X=0, CAL_Z=-3.8;
+    var calPerto=false, calDoExplorar=false;
     // o parceiro do mundo é sempre o primeiro aluno da equipe (ou nulo)
     function parceiroDoMundo(){
       var alunos=(save.equipe&&save.equipe.alunos)||[];
@@ -2276,8 +2347,9 @@
     {c:78, d:'10/12', t:'Combos no mundo', x:'O treino de combos virou lugar: no modo Andar pelo dojo o círculo de combos agora fica no centro da frente do tatame, marcado por um anel dourado no chão. Chegue perto e treine as sequências de socos e chutes sem abrir o menu — e quando o treino acaba você volta para o dojo, ao lado do círculo, em vez de cair no menu.'},
     {c:79, d:'10/12', t:'Defesa no mundo', x:'O treino de defesa virou lugar: no modo Andar pelo dojo o círculo de defesa agora fica no centro do fundo do tatame, marcado por um anel dourado no chão, simétrico ao círculo de combos. Chegue perto e treine os bloqueios contra o rival sem abrir o menu — e quando o treino acaba você volta para o dojo, ao lado do círculo, em vez de cair no menu.'},
     {c:80, d:'10/12', t:'Reação no mundo', x:'O treino de reação virou lugar: no modo Andar pelo dojo o círculo de reação agora fica no canto da frente do tatame, à direita, marcado por um anel dourado no chão. Chegue perto e treine o reflexo contra o rival sem abrir o menu — o sinal dourado avisa o golpe e só o bloqueio perfeito conta — e quando o treino acaba você volta para o dojo, ao lado do círculo, em vez de cair no menu.'},
+    {c:81, d:'10/12', t:'Calendário na parede', x:'O calendário do dojo virou um quadro de verdade na parede do fundo do salão: moldura de madeira no centro, abaixo da prateleira de troféus, com a grade do mês desenhada — o dia de hoje em dourado e os marcos da agenda (dia 5 inscrição, dia 15 foto do time, dia 30 campeonato) com borda vermelha e o ícone de cada um. O quadro acompanha o dia: passou um dia, ele redesenha. E no modo Andar pelo dojo dá para abrir o calendário ali mesmo: encoste na parede em frente ao quadro, toque em Abrir o calendário e, ao voltar, você continua no salão, no mesmo lugar.'},
     ];
-    var NEWS_LATEST=80;
+    var NEWS_LATEST=81;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2998,8 +3070,9 @@
       var circulo=' 👊🦶 O círculo de combos fica no centro da frente do tatame, no anel dourado.';
       var circuloDef=' 🛡️ O círculo de defesa fica no centro do fundo do tatame, no anel dourado.';
       var circuloReac=' ⚡ O círculo de reação fica no canto da frente do tatame, à direita, no anel dourado.';
-      if(f===0)return '🚪 Na porta do dojo: ninguém esperando 🥊 A sala de treino fica no salão — ande até o saco, à direita.'+canto+circulo+circuloDef+circuloReac;
-      return '🚪 Na porta do dojo: '+f+(f===1?' candidato esperando':' candidatos esperando')+' 🥊 A sala de treino fica no salão — ande até o saco, à direita.'+canto+circulo+circuloDef+circuloReac;
+      var quadroCal=' 📅 O calendário do mês fica pendurado na parede do fundo do salão, no centro, abaixo da prateleira de troféus.';
+      if(f===0)return '🚪 Na porta do dojo: ninguém esperando 🥊 A sala de treino fica no salão — ande até o saco, à direita.'+canto+circulo+circuloDef+circuloReac+quadroCal;
+      return '🚪 Na porta do dojo: '+f+(f===1?' candidato esperando':' candidatos esperando')+' 🥊 A sala de treino fica no salão — ande até o saco, à direita.'+canto+circulo+circuloDef+circuloReac+quadroCal;
     }
     function updateTeamBadge(){
       var b=document.getElementById('teamBadge'); if(!b)return;
@@ -3131,8 +3204,9 @@
       var circulo=' O círculo de combos está no centro da frente do tatame, no anel dourado: chegue perto para treinar as sequências.';
       var circuloDef=' O círculo de defesa está no centro do fundo do tatame, no anel dourado: chegue perto para treinar os bloqueios.';
       var circuloReac=' O círculo de reação está no canto da frente do tatame, à direita, no anel dourado: chegue perto para treinar o reflexo.';
-      if(f>0)return 'Ande pelo dojo com o joystick ou o WASD. Tem gente esperando na porta — chegue perto para falar. O saco de treino está à direita.'+canto+circulo+circuloDef+circuloReac;
-      return 'Ninguém na porta agora — o saco de treino está à direita, no anel dourado: chegue perto para treinar.'+canto+circulo+circuloDef+circuloReac;
+      var quadro=' O calendário do mês está pendurado na parede do fundo, no centro, abaixo da prateleira de troféus: encoste na parede em frente ao quadro para abrir.';
+      if(f>0)return 'Ande pelo dojo com o joystick ou o WASD. Tem gente esperando na porta — chegue perto para falar. O saco de treino está à direita.'+canto+circulo+circuloDef+circuloReac+quadro;
+      return 'Ninguém na porta agora — o saco de treino está à direita, no anel dourado: chegue perto para treinar.'+canto+circulo+circuloDef+circuloReac+quadro;
     }
     function atualizarExplorarHint(){
       var hint=document.getElementById('explorarHint'); if(hint)hint.textContent=textoHintExplorar();
@@ -3175,13 +3249,14 @@
       // o jogador entra pela porta da frente, de frente para o tatame
       player.x=-0.85; player.z=3.3; player.y=0; player.vy=0;
       player.state='idle'; player.stateT=0; player.atk=null; player.face=1; player.movingFlag=false; player.blockHeld=false;
-      portaPerto=-1; treinoPerto=false; sparringPerto=false; comboPerto=false; defPerto=false; reacPerto=false;
+      portaPerto=-1; treinoPerto=false; sparringPerto=false; comboPerto=false; defPerto=false; reacPerto=false; calPerto=false;
       var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
       var bt=document.getElementById('btnTreinoMundo'); if(bt)bt.style.display='none';
       var bs=document.getElementById('btnSparringMundo'); if(bs)bs.style.display='none';
       var bc=document.getElementById('btnComboMundo'); if(bc)bc.style.display='none';
       var bd=document.getElementById('btnDefMundo'); if(bd)bd.style.display='none';
       var br=document.getElementById('btnReacMundo'); if(br)br.style.display='none';
+      var bcm=document.getElementById('btnCalMundo'); if(bcm)bcm.style.display='none';
       var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='flex';
       atualizarPorta();
     }
@@ -3196,6 +3271,7 @@
       var bc=document.getElementById('btnComboMundo'); if(bc)bc.style.display='none';
       var bd=document.getElementById('btnDefMundo'); if(bd)bd.style.display='none';
       var br=document.getElementById('btnReacMundo'); if(br)br.style.display='none';
+      var bcm=document.getElementById('btnCalMundo'); if(bcm)bcm.style.display='none';
       bagPivot.visible=false;
       anelTreino.visible=false;
       // ciclo 77: sair do mundo esconde o canto de sparring junto
@@ -3207,7 +3283,7 @@
       // ciclo 80: e o círculo de reação também
       anelReac.visible=false;
       if(parceiroFig)parceiroFig.root.visible=false;
-      treinoPerto=false; sparringPerto=false; comboPerto=false; defPerto=false; reacPerto=false;
+      treinoPerto=false; sparringPerto=false; comboPerto=false; defPerto=false; reacPerto=false; calPerto=false;
       portaPerto=-1; portaAtual=-1;
       enemy.root.visible=true;
       document.getElementById('startCard').classList.remove('hidden');
@@ -3228,6 +3304,7 @@
       var bc=document.getElementById('btnComboMundo'); if(bc)bc.style.display='none';
       var bd=document.getElementById('btnDefMundo'); if(bd)bd.style.display='none';
       var br=document.getElementById('btnReacMundo'); if(br)br.style.display='none';
+      var bcm=document.getElementById('btnCalMundo'); if(bcm)bcm.style.display='none';
       document.getElementById('portaSub').textContent=c.nome+' está esperando na porta do seu dojo.';
       var body=document.getElementById('portaBody'); body.innerHTML='';
       var item=document.createElement('div');
@@ -4033,6 +4110,7 @@
       save.dia=d;
       treinarOutrosDojos(); // ciclo 48: os alunos dos outros dojos treinam a cada dia que passa
       storeSave();
+      desenharQuadroCalendario(); // ciclo 81: o quadro da parede acompanha o dia novo
       if(texto)marcoPendente=marcoPendente?(marcoPendente+' '+texto):texto;
       return texto;
     }
@@ -4065,9 +4143,38 @@
       }
       var cp=document.getElementById('calProximo');
       if(cp)cp.textContent=textoCalendario();
+      desenharQuadroCalendario(); // ciclo 81: abrir o painel redesenha o quadro da parede
     }
     function openCalendario(){ renderCalendario(); document.getElementById('startCard').classList.add('hidden'); document.getElementById('calCard').classList.remove('hidden'); }
-    function closeCalendario(){ document.getElementById('calCard').classList.add('hidden'); document.getElementById('startCard').classList.remove('hidden'); renderMenu(); }
+    // ciclo 81 — item 51: abrir o calendário pelo quadro da parede, no
+    // modo Andar pelo dojo — é o mesmo painel do menu, mas a volta é
+    // para o mundo: o modo vira 'calendario' (o movimento trava e o
+    // passo do explorar não reaparece os botões), o HUD do passeio e os
+    // botões do mundo somem e o Voltar do painel vira "Voltar ao dojo"
+    function openCalendarioMundo(){
+      calDoExplorar=true;
+      G.mode='calendario';
+      renderCalendario();
+      document.getElementById('calCard').classList.remove('hidden');
+      var bb=document.getElementById('btnCalBack'); if(bb)bb.textContent='Voltar ao dojo';
+      var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='none';
+      ['btnFalar','btnTreinoMundo','btnSparringMundo','btnComboMundo','btnDefMundo','btnReacMundo','btnCalMundo'].forEach(function(id){
+        var b=document.getElementById(id); if(b)b.style.display='none';
+      });
+    }
+    function closeCalendario(){
+      // ciclo 81: vindo do quadro da parede, fechar volta para o mundo —
+      // o jogador continua no mesmo lugar, encostado na parede
+      if(calDoExplorar){
+        calDoExplorar=false;
+        document.getElementById('calCard').classList.add('hidden');
+        var bbC=document.getElementById('btnCalBack'); if(bbC)bbC.textContent='Voltar';
+        G.mode='explorar';
+        var ehC=document.getElementById('explorarHud'); if(ehC)ehC.style.display='flex';
+        return;
+      }
+      document.getElementById('calCard').classList.add('hidden'); document.getElementById('startCard').classList.remove('hidden'); renderMenu();
+    }
     /* ================= CAMPEONATO DA QUEBRADA (ciclo 47 — fatia 8, itens 30–31) ================= */
     // O campeonato jogável: a inscrição abre no dia 5 do calendário, o
     // jogador monta o time com até 6 alunos da equipe (CAMP_MAX_TIME é o
@@ -6597,6 +6704,7 @@
     document.getElementById('btnComboMundo').addEventListener('click',function(){ if(comboPerto)startComboTraining(); });
     document.getElementById('btnDefMundo').addEventListener('click',function(){ if(defPerto)startDefTraining(); });
     document.getElementById('btnReacMundo').addEventListener('click',function(){ if(reacPerto)startReacTraining(); });
+    document.getElementById('btnCalMundo').addEventListener('click',function(){ if(calPerto)openCalendarioMundo(); });
     document.getElementById('btnPortaBack').addEventListener('click',closePorta);
     document.getElementById('btnOutros').addEventListener('click',openOutros);
     document.getElementById('btnOutrosBack').addEventListener('click',closeOutros);
@@ -7048,10 +7156,14 @@
             // na exclusão mútua dos botões do mundo
             var dxRe=player.x-REAC_X, dzRe=player.z-REAC_Z;
             reacPerto=Math.sqrt(dxRe*dxRe+dzRe*dzRe)<1.4;
+            // ciclo 81: a proximidade do quadro do calendário é uma faixa
+            // junto à parede do fundo (|x|<1,0 e z<=-3,8), não um círculo —
+            // e também entra na exclusão mútua dos botões do mundo
+            calPerto=Math.abs(player.x-CAL_X)<1.0&&player.z<=CAL_Z;
             treinoPerto=dist(player,bag)<1.4;
             var btE=document.getElementById('btnTreinoMundo');
             if(btE){
-              if(treinoPerto&&portaPerto<0&&!comboPerto&&!defPerto&&!reacPerto){ btE.textContent='🥊 Treinar no saco'; btE.style.display='block'; }
+              if(treinoPerto&&portaPerto<0&&!comboPerto&&!defPerto&&!reacPerto&&!calPerto){ btE.textContent='🥊 Treinar no saco'; btE.style.display='block'; }
               else btE.style.display='none';
             }
             // ciclo 77: perto do parceiro (menos de 1,4) aparece o botão
@@ -7061,7 +7173,7 @@
             sparringPerto=!!(parceiroFig&&parceiroDoMundo()&&dist(player,parceiroFig)<1.4);
             var bsE=document.getElementById('btnSparringMundo');
             if(bsE){
-              if(sparringPerto&&portaPerto<0&&!comboPerto&&!defPerto&&!reacPerto){
+              if(sparringPerto&&portaPerto<0&&!comboPerto&&!defPerto&&!reacPerto&&!calPerto){
                 var pMundo=parceiroDoMundo(), atrMundo=atributoParceiro();
                 if(atrMundo){ bsE.textContent='🥋 Sparring com '+pMundo.nome+' — treina '+nomeAtributoAluno(atrMundo); bsE.disabled=false; }
                 else { bsE.textContent='🥋 '+pMundo.nome+' já está no auge'; bsE.disabled=true; }
@@ -7074,7 +7186,7 @@
             // por vez, e o candidato da porta tem prioridade
             var bcE=document.getElementById('btnComboMundo');
             if(bcE){
-              if(comboPerto&&portaPerto<0&&!treinoPerto&&!sparringPerto&&!defPerto&&!reacPerto)bcE.style.display='block';
+              if(comboPerto&&portaPerto<0&&!treinoPerto&&!sparringPerto&&!defPerto&&!reacPerto&&!calPerto)bcE.style.display='block';
               else bcE.style.display='none';
             }
             // ciclo 79: perto do círculo de defesa (menos de 1,4) aparece
@@ -7082,7 +7194,7 @@
             // por vez, e o candidato da porta tem prioridade
             var bdE=document.getElementById('btnDefMundo');
             if(bdE){
-              if(defPerto&&portaPerto<0&&!treinoPerto&&!sparringPerto&&!comboPerto&&!reacPerto)bdE.style.display='block';
+              if(defPerto&&portaPerto<0&&!treinoPerto&&!sparringPerto&&!comboPerto&&!reacPerto&&!calPerto)bdE.style.display='block';
               else bdE.style.display='none';
             }
             // ciclo 80: perto do círculo de reação (menos de 1,4) aparece
@@ -7090,8 +7202,17 @@
             // por vez, e o candidato da porta tem prioridade
             var brE=document.getElementById('btnReacMundo');
             if(brE){
-              if(reacPerto&&portaPerto<0&&!treinoPerto&&!sparringPerto&&!comboPerto&&!defPerto)brE.style.display='block';
+              if(reacPerto&&portaPerto<0&&!treinoPerto&&!sparringPerto&&!comboPerto&&!defPerto&&!calPerto)brE.style.display='block';
               else brE.style.display='none';
+            }
+            // ciclo 81: encostado na parede do fundo, em frente ao quadro
+            // do calendário, aparece o botão de abrir o calendário no
+            // mundo — só um botão do mundo por vez, e o candidato da
+            // porta tem prioridade
+            var bcmE=document.getElementById('btnCalMundo');
+            if(bcmE){
+              if(calPerto&&portaPerto<0&&!treinoPerto&&!sparringPerto&&!comboPerto&&!defPerto&&!reacPerto)bcmE.style.display='block';
+              else bcmE.style.display='none';
             }
           }
           // os bonecos da porta respiram parados, de frente para o tatame
@@ -7226,8 +7347,9 @@
         animateFighter(enemy,player,t,dt);
 
         /* --- câmera --- */
-        if(G.mode==='explorar'||G.mode==='porta'){
+        if(G.mode==='explorar'||G.mode==='porta'||G.mode==='calendario'){
           // no passeio, a câmera segue o jogador por trás e de cima
+          // (ciclo 81: continua seguindo com o calendário aberto do mundo)
           camTarget.set(player.x,1.4,player.z);
           camera.position.x += (player.x-camera.position.x)*Math.min(1,rawDt*4);
           camera.position.y += (5.6-camera.position.y)*Math.min(1,rawDt*4);
@@ -7285,6 +7407,7 @@
     // mundo (startExplorar), com o modo explorar já marcado — ver a
     // correção lá dentro
     atualizarPorta();
+    desenharQuadroCalendario(); // ciclo 81: o quadro da parede nasce com o dia do save
     renderMenu();
     checarMedalhas({});
     checarCapitulos(true);
