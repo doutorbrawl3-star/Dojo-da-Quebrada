@@ -676,7 +676,7 @@
         </div>
         <div class="menu-sec hidden" id="abaProgresso">
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
-        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/19</span></button>
+        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/20</span></button>
         <button class="bigbtn ghost" id="btnCareer" type="button">Carreira<span class="news-badge" id="careerBadge">CAP. 1</span></button>
         <button class="bigbtn ghost" id="btnFighter" type="button">Seu lutador<span class="news-badge" id="fighterBadge">NV. 1</span></button>
         <button class="bigbtn ghost" id="btnCatalog" type="button">Catálogo de golpes<span class="news-badge" id="catalogBadge">0/5</span></button>
@@ -886,7 +886,7 @@
     <div class="overlay hidden" id="calCard"><div class="card"><div class="belt" id="beltBarCal"></div><h1>Calendário do <em>dojo</em></h1><p class="sub">Cada luta e cada treino passam 1 dia no calendário do dojo. O mês tem 30 dias — e o Campeonato da Quebrada é no dia 30: use o mês para treinar o time e chegar pronto.</p><div id="calGrid"></div><div class="place-item"><b>✎ Dia 5 — Inscrição do campeonato</b><p>Abre a inscrição do Campeonato da Quebrada. Prepare o seu time.</p></div><div class="place-item"><b>📷 Dia 15 — Foto do time</b><p>O dia da foto oficial do time do dojo — reúna os seus alunos.</p></div><div class="place-item"><b>🏆 Dia 30 — Campeonato da Quebrada</b><p>O grande dia: o campeonato da quebrada. Depois dele, um novo mês começa.</p></div><p id="calProximo"></p><button class="bigbtn ghost" id="btnCalBack" type="button">Voltar</button></div></div>
 
     <!-- Construir no dojo -->
-    <div class="overlay hidden" id="buildCard"><div class="card"><div class="belt" id="beltBarBuild"></div><h1>Construir no <em>dojo</em></h1><p class="sub">Gaste o dinheiro do caixa em melhorias de verdade para o dojo: cada construção aparece na arena e vale +1 ponto de fama.</p><p class="sub" id="buildMoney"></p><div id="buildList"></div><p id="buildMsg"></p><button class="bigbtn ghost" id="btnBuildBack" type="button">Voltar</button></div></div>
+    <div class="overlay hidden" id="buildCard"><div class="card"><div class="belt" id="beltBarBuild"></div><h1>Construir no <em>dojo</em></h1><p class="sub">Gaste o dinheiro do caixa em melhorias de verdade para o dojo: cada construção aparece na arena e vale +1 ponto de fama.</p><p class="sub" id="buildMoney"></p><div class="learned" id="buildMedalBox" style="display:none"><div class="lk">Medalha conquistada</div><b id="buildMedalNames"></b></div><div id="buildList"></div><p id="buildMsg"></p><button class="bigbtn ghost" id="btnBuildBack" type="button">Voltar</button></div></div>
 
     <!-- Catálogo de golpes -->
     <div class="overlay hidden" id="catalogCard"><div class="card"><div class="belt" id="beltBarCatalog"></div><h1>Catálogo de <em>golpes</em></h1><p class="sub">Dois slots de especial: o SLOT A sai no botão ESP e o SLOT B fica na reserva. No meio da luta, toque no chip acima do ESP ou aperte C para trocar o especial na hora, sem gastar o medidor.</p><div id="catalogSlots"></div><div id="catalogList"></div><button class="bigbtn ghost" id="btnCatalogBack" type="button">Voltar</button></div></div>
@@ -1775,6 +1775,108 @@
       box(.05,.22,.015,mat(md[1],.85),md[0],.88,.055,propMedalhas);
     });
     propMedalhas.visible=false;
+    // fatia 18 (ciclo 95): o chão não tem mais vão limpo, então as
+    // 4 novas construções são peças de PAREDE, penduradas onde a
+    // luta não chega — fundo entre os painéis shoji e laterais na
+    // frente do dojo, acima da mesa e da prateleira de garrafas
+    // quadro de regras na parede do fundo, no vão entre os painéis
+    // shoji da esquerda: moldura de madeira e quadro claro com as
+    // regras escritas em canvas, 0,1 orgulhoso do painel
+    var propRegras=new THREE.Group(); propRegras.position.set(-2.2,0,-5.08); construcoesGrupo.add(propRegras);
+    box(.24,.24,.16,darkWood,0,2.7,-.1,propRegras);
+    box(1.06,1.26,.06,darkWood,0,2.7,0,propRegras);
+    var regrasTex=canvasTex(256,312,function(g,w,h){
+      g.fillStyle='#f4ecd8'; g.fillRect(0,0,w,h);
+      g.strokeStyle='#6a4a22'; g.lineWidth=6; g.strokeRect(8,8,w-16,h-16);
+      g.textAlign='center'; g.textBaseline='middle';
+      g.fillStyle='#c22e24'; g.font='900 44px "Trebuchet MS",sans-serif';
+      g.fillText('REGRAS',w/2,52);
+      g.fillStyle='#3a2410'; g.font='900 30px "Trebuchet MS",sans-serif';
+      g.fillText('RESPEITO',w/2,118);
+      g.fillText('DISCIPLINA',w/2,162);
+      g.fillText('CORAGEM',w/2,206);
+      g.strokeStyle='rgba(106,74,34,.6)'; g.lineWidth=3;
+      g.beginPath(); g.moveTo(36,240); g.lineTo(w-36,240); g.stroke();
+      g.fillStyle='#6a4a22'; g.font='900 21px "Trebuchet MS",sans-serif';
+      g.fillText('DOJO DA QUEBRADA',w/2,272);
+    },1,1);
+    var regrasPlano=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.1),
+      new THREE.MeshStandardMaterial({map:regrasTex,roughness:.9}));
+    regrasPlano.position.set(0,2.7,.035); regrasPlano.receiveShadow=true; propRegras.add(regrasPlano);
+    propRegras.visible=false;
+    // relógio do dojo na parede do fundo, no outro vão entre os
+    // painéis shoji: aro de madeira, mostrador claro com os 12
+    // marcadores e ponteiros marcando 10h10, pino vermelho no meio
+    var propRelogio=new THREE.Group(); propRelogio.position.set(2.2,0,-5.08); construcoesGrupo.add(propRelogio);
+    var relogioSuporte=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.16,12),darkWood);
+    relogioSuporte.rotation.x=Math.PI/2; relogioSuporte.position.set(0,2.7,-.1); propRelogio.add(relogioSuporte);
+    var relogioMostrador=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.03,24),mat(0xf4ecd8,.85));
+    relogioMostrador.rotation.x=Math.PI/2; relogioMostrador.position.set(0,2.7,0);
+    relogioMostrador.receiveShadow=true; propRelogio.add(relogioMostrador);
+    var relogioAro=new THREE.Mesh(new THREE.TorusGeometry(.38,.045,10,28),darkWood);
+    relogioAro.position.set(0,2.7,.01); relogioAro.castShadow=true; propRelogio.add(relogioAro);
+    for(var ri=0;ri<12;ri++){
+      var ra=ri*Math.PI/6;
+      var relogioMarca=box(.022,ri%3?.05:.075,.012,mat(0x3a2410,.8),Math.sin(ra)*.3,2.7+Math.cos(ra)*.3,.02,propRelogio);
+      relogioMarca.rotation.z=-ra;
+    }
+    var ponteiroHora=new THREE.Group(); ponteiroHora.position.set(0,2.7,.03);
+    ponteiroHora.rotation.z=Math.PI/3; propRelogio.add(ponteiroHora);
+    box(.045,.21,.015,mat(0x241608,.7),0,.075,0,ponteiroHora);
+    var ponteiroMinuto=new THREE.Group(); ponteiroMinuto.position.set(0,2.7,.04);
+    ponteiroMinuto.rotation.z=-Math.PI/3; propRelogio.add(ponteiroMinuto);
+    box(.032,.31,.015,mat(0x241608,.7),0,.125,0,ponteiroMinuto);
+    var relogioPino=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.03,12),mat(0xc22e24,.6));
+    relogioPino.rotation.x=Math.PI/2; relogioPino.position.set(0,2.7,.045); propRelogio.add(relogioPino);
+    propRelogio.visible=false;
+    // bandeira do dojo na lateral esquerda, na frente do dojo,
+    // acima da mesa de chá: varão de madeira e pano claro com o
+    // sol vermelho e a palavra DOJO, de frente para o tatame
+    var propBandeira=new THREE.Group(); propBandeira.position.set(-7.45,0,4.3);
+    propBandeira.rotation.y=Math.PI/2; construcoesGrupo.add(propBandeira);
+    box(.05,.05,.12,darkWood,-.45,2.95,0,propBandeira);
+    box(.05,.05,.12,darkWood,.45,2.95,0,propBandeira);
+    var bandeiraVarao=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.1,10),darkWood);
+    bandeiraVarao.rotation.z=Math.PI/2; bandeiraVarao.position.set(0,2.95,.05);
+    bandeiraVarao.castShadow=true; propBandeira.add(bandeiraVarao);
+    [-.55,.55].forEach(function(bx){
+      var bandeiraPonta=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),mat(0xc9a227,.4,.7));
+      bandeiraPonta.position.set(bx,2.95,.05); bandeiraPonta.castShadow=true; propBandeira.add(bandeiraPonta);
+    });
+    var bandeiraTex=canvasTex(256,336,function(g,w,h){
+      g.fillStyle='#f2ead6'; g.fillRect(0,0,w,h);
+      g.strokeStyle='#6a4a22'; g.lineWidth=6; g.strokeRect(8,8,w-16,h-16);
+      g.fillStyle='#c22e24';
+      g.beginPath(); g.arc(w/2,126,62,0,Math.PI*2); g.fill();
+      g.textAlign='center'; g.textBaseline='middle';
+      g.fillStyle='#3a2410'; g.font='900 56px "Trebuchet MS",sans-serif';
+      g.fillText('DOJO',w/2,262);
+    },1,1);
+    var bandeiraPano=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.25),
+      new THREE.MeshStandardMaterial({map:bandeiraTex,roughness:.9,side:THREE.DoubleSide}));
+    bandeiraPano.position.set(0,2.3,.05); bandeiraPano.castShadow=true;
+    bandeiraPano.receiveShadow=true; propBandeira.add(bandeiraPano);
+    propBandeira.visible=false;
+    // lanterna de papel da entrada na lateral direita, na frente
+    // do dojo, acima da prateleira de garrafas: braço de madeira
+    // saindo da parede, fio fino e lanterna quente pendurada
+    // (emissive, sem luz nova), centro em x 7,1 e y 2,3
+    var propLanterna=new THREE.Group(); propLanterna.position.set(7.45,0,4.7); construcoesGrupo.add(propLanterna);
+    box(.5,.06,.06,darkWood,-.2,2.85,0,propLanterna);
+    var lanternaMao=box(.45,.045,.045,darkWood,-.19,2.7,0,propLanterna);
+    lanternaMao.rotation.z=-.56;
+    var lanternaFio=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.3,6),mat(0x111111,.9));
+    lanternaFio.position.set(-.35,2.68,0); propLanterna.add(lanternaFio);
+    var lanternaPapel=new THREE.Mesh(new THREE.SphereGeometry(.26,16,12),
+      new THREE.MeshStandardMaterial({color:0xffe0ae,emissive:0xff9d3c,emissiveIntensity:1.0,roughness:.6}));
+    lanternaPapel.scale.y=.82; lanternaPapel.position.set(-.35,2.3,0);
+    lanternaPapel.castShadow=true; propLanterna.add(lanternaPapel);
+    var lanternaTampa=new THREE.Mesh(new THREE.CylinderGeometry(.11,.15,.07,12),darkWood);
+    lanternaTampa.position.set(-.35,2.53,0); lanternaTampa.castShadow=true; propLanterna.add(lanternaTampa);
+    var lanternaBase=new THREE.Mesh(new THREE.CylinderGeometry(.15,.11,.07,12),darkWood);
+    lanternaBase.position.set(-.35,2.07,0); lanternaBase.castShadow=true; propLanterna.add(lanternaBase);
+    box(.05,.14,.02,mat(0xc22e24,.85),-.35,1.94,0,propLanterna);
+    propLanterna.visible=false;
     function atualizarConstrucoes(){
       if(typeof construcaoFeita!=='function')return;
       propBanco.visible=construcaoFeita('banco');
@@ -1809,6 +1911,10 @@
       if(typeof propToalhas!=='undefined'&&propToalhas)propToalhas.visible=construcaoFeita('toalhas');
       if(typeof propFaixas!=='undefined'&&propFaixas)propFaixas.visible=construcaoFeita('faixas');
       if(typeof propMedalhas!=='undefined'&&propMedalhas)propMedalhas.visible=construcaoFeita('medalhas');
+      if(typeof propRegras!=='undefined'&&propRegras)propRegras.visible=construcaoFeita('regras');
+      if(typeof propRelogio!=='undefined'&&propRelogio)propRelogio.visible=construcaoFeita('relogio');
+      if(typeof propBandeira!=='undefined'&&propBandeira)propBandeira.visible=construcaoFeita('bandeira');
+      if(typeof propLanterna!=='undefined'&&propLanterna)propLanterna.visible=construcaoFeita('lanterna');
     }
 
     /* ---------- adereços 3D por tema do dojo (item 26) ---------- */
@@ -2608,9 +2714,10 @@
     {c:91, d:'11/12', t:'A Lenda do Torneio', x:'O Zé "Pedra" entrou no Torneio da Quebrada: depois de vencer a Dandara e desbloquear o Zé, o torneio ganha uma quarta luta — a lenda contra o último mestre da quebrada. Vença a semifinal contra o Diego, a final contra o vencedor de Rafael × Rui, a finalíssima contra a Fênix e a lenda contra a Pedra para levar o título. Quem ainda não venceu a Dandara joga o torneio de sempre.'},
     {c:92, d:'11/12', t:'Os dojos de fora têm time', x:'Os 8 dojos de fora da quebrada — Oficina, Galpão, Laje, Rio, Ponte, Campo, Praça e Escola — agora têm o seu time fixo de 3 alunos com nome e técnica, visível no painel do campeonato embaixo de cada dojo. E é um deles que o seu aluno enfrenta na final.'},
     {c:93, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Vaso de bambu, Almofadas de meditação, Cabide de kimonos e Prateleira de garrafas — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 28 construções no total.'},
-    {c:94, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Vaso de flores da entrada, Suporte de toalhas, Estante de faixas e Quadro de medalhas — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 32 construções no total.'}
+    {c:94, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Vaso de flores da entrada, Suporte de toalhas, Estante de faixas e Quadro de medalhas — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 32 construções no total.'},
+    {c:95, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções — desta vez na parede: Quadro de regras, Relógio do dojo, Bandeira do dojo e Lanterna de papel da entrada — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 36 construções no total. Complete as 36 e ganhe a medalha nova Mestre construtor.'}
     ];
-    var NEWS_LATEST=94;
+    var NEWS_LATEST=95;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2638,7 +2745,8 @@
       {id:'reflexo', t:'Reflexo de mestre', x:'Faça 8 reações perfeitas numa sessão do treino de reação.'},
       {id:'campeaoQuebrada', t:'Campeão da Quebrada', x:'Ganhe o título do Campeonato da Quebrada.'},
       {id:'mestreEquipe', t:'Mestre de equipe', x:'Complete 3 treinos em grupo com a sua equipe.'},
-      {id:'famaLenda', t:'Lenda viva', x:'Alcance a fama Lenda da quebrada (15 pontos de fama).'}
+      {id:'famaLenda', t:'Lenda viva', x:'Alcance a fama Lenda da quebrada (15 pontos de fama).'},
+      {id:'mestreConstrutor', t:'Mestre construtor', x:'Complete as 36 construções do dojo.'}
     ];
     function medalhaCumprida(m,ctx){
       ctx=ctx||{};
@@ -2660,6 +2768,7 @@
         case 'campeaoQuebrada': return !!(save.campeonato&&save.campeonato.titulos>=1);
         case 'mestreEquipe': return ((save.grupo&&save.grupo.sessoes)||0)>=3;
         case 'famaLenda': return indiceFama()>=4;
+        case 'mestreConstrutor': return construcoesFeitas()>=CONSTRUCOES.length;
         case 'alemdalenda': return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui&&save.beaten.dandara);
         case 'cincomestres': return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui&&save.beaten.dandara&&save.beaten.ze);
       }
@@ -4325,7 +4434,7 @@
     // aparece de verdade na arena 3D (atualizarConstrucoes) e vale +1
     // ponto de fama (ver pontosFama). Comprar sem grana é bloqueado e
     // comprar de novo não cobra duas vezes.
-    var CONSTRUCOES=[{id:'banco', nome:'Banco de descanso', preco:150, desc:'Um banco de madeira no canto do dojo para descansar entre as lutas.'},{id:'saco', nome:'Saco de treino novo', preco:250, desc:'Um terceiro saco pendurado no cantinho de treino, do lado do segundo.'},{id:'zen', nome:'Cantinho zen', preco:400, desc:'Bonsai, pedras e uma lanterninha de pedra no canto da frente — o dojo respira.'},{id:'vitrine', nome:'Vitrine de faixas', preco:600, desc:'Um expositor em pé com as faixas azul, vermelha e preta dos mestres.'},{id:'quadro', nome:'Quadro do mestre', preco:500, desc:'O retrato do velho mestre num cavalete, com o sol vermelho e a faixa preta do dojo.'},{id:'espelho', nome:'Espelho de treino', preco:700, desc:'Um espelho grande em pé, com moldura de madeira, para conferir a sua guarda.'},{id:'armario', nome:'Armário de kimonos', preco:800, desc:'Um armário de madeira com os kimonos dobrados em cima — branco, azul e a faixa preta.'},{id:'mesa', nome:'Mesa de chá', preco:900, desc:'Uma mesinha baixa com bule e copos no canto da frente — o dojo também descansa.'},{id:'gongo', nome:'Gongo do dojo', preco:1000, desc:'Um gongo de latão numa armação de madeira no fundo do dojo — o som do começo da luta.'},{id:'honra', nome:'Quadro de honra', preco:1200, desc:'O quadro da equipe num cavalete: o sol do dojo e as estrelas de quem treina aqui.'},{id:'bau', nome:'Baú de equipamentos', preco:1400, desc:'Um baú de madeira com faixas, luvas e bokkens guardados no canto da frente.'},{id:'fonte', nome:'Fonte de água', preco:1600, desc:'Uma fonte de pedra com água corrente no canto da frente — o dojo respira fundo.'},{id:'pesos', nome:'Cantinho de pesos', preco:1800, desc:'Um suporte baixo com três kettlebells de ferro no fundo do dojo — força também se treina.'},{id:'pneu', nome:'Pneu de treino', preco:2000, desc:'Um pneu grande encostado na parede, para empurrar e virar como nos treinos da série.'},{id:'lousa', nome:'Quadro de treinos', preco:2200, desc:'Um quadro branco no cavalete com o treino da semana escrito a marcador.'},{id:'cesto', nome:'Cesto de bolas', preco:2400, desc:'Um cesto de vime com três bolas de treino no meio da frente do dojo.'},{id:'estandarte', nome:'Estandarte do dojo', preco:2600, desc:'Um estandarte alto com o sol vermelho do dojo, fincado ao lado do tatame.'},{id:'bebedouro', nome:'Bebedouro do dojo', preco:2800, desc:'Um pote de barro com água fresca, concha de madeira e copinhos — hidratação de lutador.'},{id:'sapateira', nome:'Armário de sapatos', preco:3000, desc:'Um armário baixo na entrada do dojo para guardar os chinelos de quem treina.'},{id:'bokkens', nome:'Suporte de bokkens', preco:3200, desc:'Um suporte de madeira com três bokkens guardados, como um porta-katanas.'},{id:'boneco', nome:'Boneco de treino', preco:3400, desc:'Um boneco de treino em pé numa base pesada, na frente do dojo — para praticar os golpes sem machucar ninguém.'},{id:'bancoab', nome:'Banco de abdominal', preco:3600, desc:'Um banco baixo inclinado com apoio para os pés, para fortalecer a barriga entre um treino e outro.'},{id:'rolo', nome:'Tatame enrolado', preco:3800, desc:'Um tatame enrolado e amarrado com uma faixa, encostado na parede — reserva para os dias de casa cheia.'},{id:'estante', nome:'Estante de manuais', preco:4000, desc:'Uma estante estreita e alta com os manuais e pergaminhos dos mestres — técnica também se estuda.'},{id:'bambu', nome:'Vaso de bambu', preco:4200, desc:'Um vaso de barro com três hastes de bambu verde na lateral direita do dojo — um pouco de verde para respirar entre as lutas.'},{id:'almofadas', nome:'Almofadas de meditação', preco:4400, desc:'Duas almofadas redondas no chão do fundo do dojo, azul e vermelha — sentar, respirar e acalmar a cabeça antes da luta.'},{id:'cabide', nome:'Cabide de kimonos', preco:4600, desc:'Um cabide de madeira em pé no fundo do dojo, com um kimono branco pendurado — o kimono de treino sempre à mão.'},{id:'garrafas', nome:'Prateleira de garrafas', preco:4800, desc:'Uma prateleirinha na parede da direita com garrafas de água — hidratação de lutador ao lado do espelho.'},{id:'flores', nome:'Vaso de flores da entrada', preco:5000, desc:'Um vaso de barro com flores vermelhas, amarelas e brancas na entrada do dojo — a primeira coisa que quem chega vê.'},{id:'toalhas', nome:'Suporte de toalhas', preco:5200, desc:'Um suporte de madeira com duas toalhas enroladas na frente do dojo — toalha limpa sempre à mão depois do treino.'},{id:'faixas', nome:'Estante de faixas', preco:5400, desc:'Uma estante baixa no fundo do dojo com as faixas enroladas — azul, vermelha, preta e dourada, prontas para o treino.'},{id:'medalhas', nome:'Quadro de medalhas', preco:5600, desc:'Um quadro na lateral direita com três medalhas de ouro do dojo — a parede das conquistas de quem treina aqui.'}];
+    var CONSTRUCOES=[{id:'banco', nome:'Banco de descanso', preco:150, desc:'Um banco de madeira no canto do dojo para descansar entre as lutas.'},{id:'saco', nome:'Saco de treino novo', preco:250, desc:'Um terceiro saco pendurado no cantinho de treino, do lado do segundo.'},{id:'zen', nome:'Cantinho zen', preco:400, desc:'Bonsai, pedras e uma lanterninha de pedra no canto da frente — o dojo respira.'},{id:'vitrine', nome:'Vitrine de faixas', preco:600, desc:'Um expositor em pé com as faixas azul, vermelha e preta dos mestres.'},{id:'quadro', nome:'Quadro do mestre', preco:500, desc:'O retrato do velho mestre num cavalete, com o sol vermelho e a faixa preta do dojo.'},{id:'espelho', nome:'Espelho de treino', preco:700, desc:'Um espelho grande em pé, com moldura de madeira, para conferir a sua guarda.'},{id:'armario', nome:'Armário de kimonos', preco:800, desc:'Um armário de madeira com os kimonos dobrados em cima — branco, azul e a faixa preta.'},{id:'mesa', nome:'Mesa de chá', preco:900, desc:'Uma mesinha baixa com bule e copos no canto da frente — o dojo também descansa.'},{id:'gongo', nome:'Gongo do dojo', preco:1000, desc:'Um gongo de latão numa armação de madeira no fundo do dojo — o som do começo da luta.'},{id:'honra', nome:'Quadro de honra', preco:1200, desc:'O quadro da equipe num cavalete: o sol do dojo e as estrelas de quem treina aqui.'},{id:'bau', nome:'Baú de equipamentos', preco:1400, desc:'Um baú de madeira com faixas, luvas e bokkens guardados no canto da frente.'},{id:'fonte', nome:'Fonte de água', preco:1600, desc:'Uma fonte de pedra com água corrente no canto da frente — o dojo respira fundo.'},{id:'pesos', nome:'Cantinho de pesos', preco:1800, desc:'Um suporte baixo com três kettlebells de ferro no fundo do dojo — força também se treina.'},{id:'pneu', nome:'Pneu de treino', preco:2000, desc:'Um pneu grande encostado na parede, para empurrar e virar como nos treinos da série.'},{id:'lousa', nome:'Quadro de treinos', preco:2200, desc:'Um quadro branco no cavalete com o treino da semana escrito a marcador.'},{id:'cesto', nome:'Cesto de bolas', preco:2400, desc:'Um cesto de vime com três bolas de treino no meio da frente do dojo.'},{id:'estandarte', nome:'Estandarte do dojo', preco:2600, desc:'Um estandarte alto com o sol vermelho do dojo, fincado ao lado do tatame.'},{id:'bebedouro', nome:'Bebedouro do dojo', preco:2800, desc:'Um pote de barro com água fresca, concha de madeira e copinhos — hidratação de lutador.'},{id:'sapateira', nome:'Armário de sapatos', preco:3000, desc:'Um armário baixo na entrada do dojo para guardar os chinelos de quem treina.'},{id:'bokkens', nome:'Suporte de bokkens', preco:3200, desc:'Um suporte de madeira com três bokkens guardados, como um porta-katanas.'},{id:'boneco', nome:'Boneco de treino', preco:3400, desc:'Um boneco de treino em pé numa base pesada, na frente do dojo — para praticar os golpes sem machucar ninguém.'},{id:'bancoab', nome:'Banco de abdominal', preco:3600, desc:'Um banco baixo inclinado com apoio para os pés, para fortalecer a barriga entre um treino e outro.'},{id:'rolo', nome:'Tatame enrolado', preco:3800, desc:'Um tatame enrolado e amarrado com uma faixa, encostado na parede — reserva para os dias de casa cheia.'},{id:'estante', nome:'Estante de manuais', preco:4000, desc:'Uma estante estreita e alta com os manuais e pergaminhos dos mestres — técnica também se estuda.'},{id:'bambu', nome:'Vaso de bambu', preco:4200, desc:'Um vaso de barro com três hastes de bambu verde na lateral direita do dojo — um pouco de verde para respirar entre as lutas.'},{id:'almofadas', nome:'Almofadas de meditação', preco:4400, desc:'Duas almofadas redondas no chão do fundo do dojo, azul e vermelha — sentar, respirar e acalmar a cabeça antes da luta.'},{id:'cabide', nome:'Cabide de kimonos', preco:4600, desc:'Um cabide de madeira em pé no fundo do dojo, com um kimono branco pendurado — o kimono de treino sempre à mão.'},{id:'garrafas', nome:'Prateleira de garrafas', preco:4800, desc:'Uma prateleirinha na parede da direita com garrafas de água — hidratação de lutador ao lado do espelho.'},{id:'flores', nome:'Vaso de flores da entrada', preco:5000, desc:'Um vaso de barro com flores vermelhas, amarelas e brancas na entrada do dojo — a primeira coisa que quem chega vê.'},{id:'toalhas', nome:'Suporte de toalhas', preco:5200, desc:'Um suporte de madeira com duas toalhas enroladas na frente do dojo — toalha limpa sempre à mão depois do treino.'},{id:'faixas', nome:'Estante de faixas', preco:5400, desc:'Uma estante baixa no fundo do dojo com as faixas enroladas — azul, vermelha, preta e dourada, prontas para o treino.'},{id:'medalhas', nome:'Quadro de medalhas', preco:5600, desc:'Um quadro na lateral direita com três medalhas de ouro do dojo — a parede das conquistas de quem treina aqui.'},{id:'regras', nome:'Quadro de regras do dojo', preco:5800, desc:'Um quadro de madeira na parede do fundo com as regras do dojo — respeito, disciplina e coragem — escritas a marcador.'},{id:'relogio', nome:'Relógio do dojo', preco:6000, desc:'Um relógio redondo de madeira na parede do fundo, marcando a hora do treino — 10h10, sempre.'},{id:'bandeira', nome:'Bandeira do dojo', preco:6200, desc:'A bandeira do dojo com o sol vermelho, pendurada na lateral esquerda — o emblema do seu dojo na parede.'},{id:'lanterna', nome:'Lanterna de papel da entrada', preco:6400, desc:'Uma lanterna de papel quente na lateral direita, acima das garrafas — a luz da entrada do dojo.'}];
     function construcaoFeita(id){
       return !!(save&&save.construcoes&&save.construcoes[id]);
     }
@@ -4351,8 +4460,15 @@
       save.construcoes[id]=true;
       storeSave();
       atualizarConstrucoes();
+      var novasMedalhas=checarMedalhas({});
       renderBuild();
       renderMenu();
+      if(novasMedalhas.length>0){
+        var bn=document.getElementById('buildMedalNames');
+        if(bn)bn.textContent=novasMedalhas.map(function(m){return m.t;}).join(', ');
+        var bb=document.getElementById('buildMedalBox');
+        if(bb)bb.style.display='block';
+      }
       return true;
     }
     function updateBuildBadge(){
@@ -4360,6 +4476,7 @@
       if(b)b.textContent=construcoesFeitas()+'/'+CONSTRUCOES.length;
     }
     function renderBuild(){
+      var mb=document.getElementById('buildMedalBox'); if(mb)mb.style.display='none';
       var money=document.getElementById('buildMoney');
       if(money)money.textContent='💰 Seu dinheiro: '+formataReais(save.dinheiro||0)+' · ⭐ Fama: '+famaNome()+' ('+pontosFama()+' pontos)';
       var list=document.getElementById('buildList'); if(!list)return;
