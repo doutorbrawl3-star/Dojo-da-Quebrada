@@ -174,7 +174,7 @@
       #explorarLine{color:var(--gold);font-size:12px;margin-top:10px;}
       /* ---------- andar pelo dojo (ciclo 75) ---------- */
       #explorarHud{
-        position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top,0px));
+        position:fixed;left:10px;right:10px;top:calc(84px + env(safe-area-inset-top,0px));
         display:none;align-items:center;gap:10px;z-index:15;
         background:var(--plate);border:1px solid rgba(232,182,76,.55);border-radius:10px;
         padding:8px 10px 8px 14px;
@@ -466,12 +466,21 @@
         background:linear-gradient(180deg,#2b1c0e,#170e05);
         border-bottom:2px solid rgba(232,182,76,.75);border-radius:14px 14px 0 0;
       }
-      #topBar .topcell{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 4px;}
-      #topBar .toplab{display:block;font-size:9.5px;font-weight:800;letter-spacing:.16em;color:var(--gold2);text-transform:uppercase;}
-      #topBar .topcell b{display:block;font-size:15px;color:#fff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-      #topBar .topcell.fama{flex:1.45;}
-      #topBar .topcell.fama b{font-size:12px;}
-      #topDivida{font-size:10.5px;font-weight:700;color:#ff9a76;margin-top:2px;}
+      #topBar .topcell,#mundoBar .topcell{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 4px;}
+      #topBar .toplab,#mundoBar .toplab{display:block;font-size:9.5px;font-weight:800;letter-spacing:.16em;color:var(--gold2);text-transform:uppercase;}
+      #topBar .topcell b,#mundoBar .topcell b{display:block;font-size:15px;color:#fff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      #topBar .topcell.fama,#mundoBar .topcell.fama{flex:1.45;}
+      #topBar .topcell.fama b,#mundoBar .topcell.fama b{font-size:12px;}
+      #topDivida,#mundoDivida{display:block;font-size:10.5px;font-weight:700;color:#ff9a76;margin-top:2px;}
+      /* barra do topo dentro do mundo andavel (ciclo 105), estilo GTA */
+      #mundoBar{
+        position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top,0px));
+        display:none;gap:6px;padding:8px;z-index:15;
+        background:linear-gradient(180deg,rgba(43,28,14,.94),rgba(23,14,5,.94));
+        border:1px solid rgba(232,182,76,.75);border-radius:12px;
+        box-shadow:0 10px 24px rgba(0,0,0,.45);
+      }
+      #topDelta,#mundoDelta{font-size:11px;font-weight:900;margin-left:5px;}
       #menuTabs{display:flex;gap:6px;margin:14px 0 2px;}
       #menuTabs.hidden{display:none;}
       .home-sub{margin:8px auto 2px;font-size:12.5px;line-height:1.45;color:rgba(232,182,76,.75);text-align:center;max-width:340px;}
@@ -603,6 +612,13 @@
       <div id="keysHint">WASD / setas — andar &nbsp;·&nbsp; J soco &nbsp;·&nbsp; K chute &nbsp;·&nbsp; L defesa &nbsp;·&nbsp; Espaço especial &nbsp;·&nbsp; C trocar especial</div>
     </div>
 
+    <!-- Andar pelo dojo: barra do topo no mundo, estilo GTA (ciclo 105) -->
+    <div id="mundoBar">
+      <div class="topcell"><span class="toplab">Dinheiro</span><b><span id="mundoDinheiro">R$ 0</span><span id="mundoDelta" style="display:none"></span></b><span id="mundoDivida" style="display:none"></span></div>
+      <div class="topcell fama"><span class="toplab">Fama</span><b id="mundoFama">—</b></div>
+      <div class="topcell"><span class="toplab">Nível</span><b id="mundoNivel">1</b></div>
+      <div class="topcell"><span class="toplab">Dia</span><b id="mundoDia">1/30</b></div>
+    </div>
     <!-- Andar pelo dojo: HUD próprio do modo explorar (ciclo 75) -->
     <div id="explorarHud">
       <span id="explorarHint"></span>
@@ -620,7 +636,7 @@
     <div class="overlay" id="startCard">
       <div class="card">
         <div id="topBar">
-          <div class="topcell"><span class="toplab">Dinheiro</span><b id="topDinheiro">R$ 0</b><span id="topDivida" style="display:none"></span></div>
+          <div class="topcell"><span class="toplab">Dinheiro</span><b><span id="topDinheiro">R$ 0</span><span id="topDelta" style="display:none"></span></b><span id="topDivida" style="display:none"></span></div>
           <div class="topcell fama"><span class="toplab">Fama</span><b id="topFama">—</b></div>
           <div class="topcell"><span class="toplab">Nível</span><b id="topNivel">1</b></div>
           <div class="topcell"><span class="toplab">Dia</span><b id="topDia">1/30</b></div>
@@ -3089,9 +3105,10 @@
     {c:101, d:'11/12', t:'Barra do topo sem texto repetido', x:'A barra fixa do topo mostrava o rótulo e o valor repetidos ("NÍVEL NV. 2", "DIA Dia 6/30") — agora o nível mostra só o número e o dia só "6/30". Achado da verificação ao vivo no navegador.'},
     {c:102, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções — desta vez nos últimos vãos medidos das paredes laterais: Katana decorativa e Bastão bo no fundo, Faixa preta emoldurada e Prateleira alta com bonsais acima das vitrines — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 52 construções e a medalha Mestre construtor passa a exigir as 52.'},
     {c:103, d:'11/12', t:'Dica curta no Andar pelo dojo', x:'O painel de orientação do Andar pelo dojo virou uma linha só: "Ande com o joystick — chegue perto de cada coisa para usar". Depois que você começa a andar, a dica some e só aparece um botão pequeno perto de cada estação — saco, sparring, combos, defesa, reação e calendário.'},
-    {c:104, d:'11/12', t:'Lutadores com volume de verdade', x:'Os braços e as pernas dos lutadores engrossaram de verdade — ombro, braço, antebraço, punho, coxa, joelho, canela e pé ganharam volume e o boneco de palito acabou. Vale para você, os mestres, os alunos e o parceiro de sparring. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'}
+    {c:104, d:'11/12', t:'Lutadores com volume de verdade', x:'Os braços e as pernas dos lutadores engrossaram de verdade — ombro, braço, antebraço, punho, coxa, joelho, canela e pé ganharam volume e o boneco de palito acabou. Vale para você, os mestres, os alunos e o parceiro de sparring. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
+    {c:105, d:'11/12', t:'Dinheiro no mundo, como no GTA', x:'A barra do topo (dinheiro, fama, nível e dia) agora aparece também no Andar pelo dojo — antes ela só existia no menu. Quando o dinheiro muda, o valor ganho ou gasto aparece em verde ou vermelho e some depois de 2 segundos, igual no GTA.'}
     ];
-    var NEWS_LATEST=104;
+    var NEWS_LATEST=105;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4023,7 +4040,7 @@
       var bd=document.getElementById('btnDefMundo'); if(bd)bd.style.display='none';
       var br=document.getElementById('btnReacMundo'); if(br)br.style.display='none';
       var bcm=document.getElementById('btnCalMundo'); if(bcm)bcm.style.display='none';
-      var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='flex';
+      var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='flex'; atualizarMundoBar();
       atualizarPorta();
       // ciclo 103 (item 55): entrar no passeio mostra a dica curta de novo
       var hintE=document.getElementById('explorarHint'); if(hintE)hintE.style.display='';
@@ -4032,7 +4049,7 @@
       document.getElementById('portaCard').classList.add('hidden');
       G.mode='menu';
       ctrlEl.classList.remove('on'); ctrlEl.classList.remove('explorar');
-      var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='none';
+      var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='none'; atualizarMundoBar();
       var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
       var bt=document.getElementById('btnTreinoMundo'); if(bt)bt.style.display='none';
       var bs=document.getElementById('btnSparringMundo'); if(bs)bs.style.display='none';
@@ -4111,7 +4128,7 @@
       alunoTreino.idx=0; alunoTreino.atributo=atr;
       sparringDoExplorar=true;
       // o mundo sai de cena como no treino no saco vindo do passeio
-      var ehS=document.getElementById('explorarHud'); if(ehS)ehS.style.display='none';
+      var ehS=document.getElementById('explorarHud'); if(ehS)ehS.style.display='none'; atualizarMundoBar();
       var bfS=document.getElementById('btnFalar'); if(bfS)bfS.style.display='none';
       var btS=document.getElementById('btnTreinoMundo'); if(btS)btS.style.display='none';
       var bsS=document.getElementById('btnSparringMundo'); if(bsS)bsS.style.display='none';
@@ -4149,7 +4166,7 @@
       anelReac.visible=true;
       portaPerto=-1; treinoPerto=false; sparringPerto=true; comboPerto=false; defPerto=false; reacPerto=false;
       atualizarPorta();
-      var ehV=document.getElementById('explorarHud'); if(ehV)ehV.style.display='flex';
+      var ehV=document.getElementById('explorarHud'); if(ehV)ehV.style.display='flex'; atualizarMundoBar();
       ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
       if(aviso){ var hintV=document.getElementById('explorarHint'); if(hintV){ hintV.textContent=aviso; hintV.style.display=''; } }
       else atualizarExplorarHint();
@@ -4975,7 +4992,7 @@
       renderCalendario();
       document.getElementById('calCard').classList.remove('hidden');
       var bb=document.getElementById('btnCalBack'); if(bb)bb.textContent='Voltar ao dojo';
-      var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='none';
+      var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='none'; atualizarMundoBar();
       ['btnFalar','btnTreinoMundo','btnSparringMundo','btnComboMundo','btnDefMundo','btnReacMundo','btnCalMundo'].forEach(function(id){
         var b=document.getElementById(id); if(b)b.style.display='none';
       });
@@ -4988,7 +5005,7 @@
         document.getElementById('calCard').classList.add('hidden');
         var bbC=document.getElementById('btnCalBack'); if(bbC)bbC.textContent='Voltar';
         G.mode='explorar';
-        var ehC=document.getElementById('explorarHud'); if(ehC)ehC.style.display='flex';
+        var ehC=document.getElementById('explorarHud'); if(ehC)ehC.style.display='flex'; atualizarMundoBar();
         return;
       }
       document.getElementById('calCard').classList.add('hidden'); document.getElementById('startCard').classList.remove('hidden'); renderMenu();
@@ -5587,7 +5604,57 @@
       resetPositions();
     }
     /* ================= MENU EM ABAS + BARRA FIXA (ciclo 70) ================= */
+    // ciclo 105: a barra do topo tambem vive no mundo andavel, como no
+    // GTA — mesmos valores da barra do menu, e quando o dinheiro muda o
+    // delta aparece ao lado do valor (verde ganhando, vermelho gastando)
+    // nas DUAS barras pelo mesmo mecanismo, sumindo depois de 2 segundos.
+    var ultimoDinheiro=null, deltaDinheiroTimer=null;
+    function mostrarDeltaDinheiro(delta){
+      delta=Math.round(delta||0);
+      if(!delta)return;
+      ultimoDinheiro=save.dinheiro||0;
+      var txt=(delta>0?'+':'−')+formataReais(Math.abs(delta));
+      ['topDelta','mundoDelta'].forEach(function(id){
+        var el=document.getElementById(id); if(!el)return;
+        el.textContent=txt;
+        el.style.color=delta>0?'#35e065':'#ff4d42';
+        el.style.display='inline';
+      });
+      if(deltaDinheiroTimer)clearTimeout(deltaDinheiroTimer);
+      deltaDinheiroTimer=setTimeout(function(){
+        ['topDelta','mundoDelta'].forEach(function(id){
+          var el=document.getElementById(id); if(el)el.style.display='none';
+        });
+      },2000);
+      atualizarTopBar();
+    }
+    function detectarDeltaDinheiro(){
+      var atual=save.dinheiro||0;
+      if(ultimoDinheiro===null){ ultimoDinheiro=atual; return; }
+      if(atual!==ultimoDinheiro){
+        var d=atual-ultimoDinheiro;
+        ultimoDinheiro=atual;
+        mostrarDeltaDinheiro(d);
+      }
+    }
+    function atualizarMundoBar(){
+      detectarDeltaDinheiro();
+      var md=document.getElementById('mundoDinheiro'); if(md)md.textContent=formataReais(save.dinheiro||0);
+      var mf=document.getElementById('mundoFama'); if(mf){ mf.textContent=famaCurta(); mf.title=famaNome(); }
+      var mn=document.getElementById('mundoNivel'); if(mn)mn.textContent=String(nivelDe(save.xp||0));
+      var mdi=document.getElementById('mundoDia'); if(mdi)mdi.textContent=diaAtual()+'/30';
+      var dv=document.getElementById('mundoDivida');
+      if(dv){
+        if((save.divida||0)>0){ dv.textContent='⚠️ '+formataReais(save.divida); dv.style.display='block'; }
+        else dv.style.display='none';
+      }
+      // so aparece no Andar pelo dojo, junto com o HUD do explorar
+      var bar=document.getElementById('mundoBar');
+      var eh=document.getElementById('explorarHud');
+      if(bar)bar.style.display=(eh&&eh.style.display==='flex')?'flex':'none';
+    }
     function atualizarTopBar(){
+      detectarDeltaDinheiro();
       var td=document.getElementById('topDinheiro'); if(td)td.textContent=formataReais(save.dinheiro||0);
       var tf=document.getElementById('topFama'); if(tf){ tf.textContent=famaCurta(); tf.title=famaNome(); }
       var tn=document.getElementById('topNivel'); if(tn)tn.textContent=String(nivelDe(save.xp||0));
@@ -5597,6 +5664,7 @@
         if((save.divida||0)>0){ dv.textContent='⚠️ '+formataReais(save.divida); dv.style.display='block'; }
         else dv.style.display='none';
       }
+      atualizarMundoBar();
     }
     var abaMenu='home';
     function mostrarAbaMenu(aba){
@@ -6221,7 +6289,7 @@
       // ciclo 76: treino vindo do passeio esconde o mundo e volta para ele no fim
       treinoDoExplorar=(G.mode==='explorar');
       if(treinoDoExplorar){
-        var ehT=document.getElementById('explorarHud'); if(ehT)ehT.style.display='none';
+        var ehT=document.getElementById('explorarHud'); if(ehT)ehT.style.display='none'; atualizarMundoBar();
         var bfT=document.getElementById('btnFalar'); if(bfT)bfT.style.display='none';
         var btT=document.getElementById('btnTreinoMundo'); if(btT)btT.style.display='none';
         var bsT=document.getElementById('btnSparringMundo'); if(bsT)bsT.style.display='none';
@@ -6335,7 +6403,7 @@
         anelReac.visible=true;
         portaPerto=-1; treinoPerto=true; comboPerto=false; defPerto=false; reacPerto=false;
         atualizarPorta();
-        var ehV=document.getElementById('explorarHud'); if(ehV)ehV.style.display='flex';
+        var ehV=document.getElementById('explorarHud'); if(ehV)ehV.style.display='flex'; atualizarMundoBar();
         ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
         if(avisoV){ var hintV=document.getElementById('explorarHint'); if(hintV){ hintV.textContent=avisoV; hintV.style.display=''; } }
         else atualizarExplorarHint();
@@ -6348,7 +6416,7 @@
       // ciclo 79: treino vindo do passeio esconde o mundo e volta para ele no fim
       defDoExplorar=(G.mode==='explorar');
       if(defDoExplorar){
-        var ehD=document.getElementById('explorarHud'); if(ehD)ehD.style.display='none';
+        var ehD=document.getElementById('explorarHud'); if(ehD)ehD.style.display='none'; atualizarMundoBar();
         var bfD=document.getElementById('btnFalar'); if(bfD)bfD.style.display='none';
         var btD=document.getElementById('btnTreinoMundo'); if(btD)btD.style.display='none';
         var bsD=document.getElementById('btnSparringMundo'); if(bsD)bsD.style.display='none';
@@ -6457,7 +6525,7 @@
         montarPorta();
         montarParceiro();
         atualizarPorta();
-        var ehDV=document.getElementById('explorarHud'); if(ehDV)ehDV.style.display='flex';
+        var ehDV=document.getElementById('explorarHud'); if(ehDV)ehDV.style.display='flex'; atualizarMundoBar();
         ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
         if(avisoD){ var hintD=document.getElementById('explorarHint'); if(hintD){ hintD.textContent=avisoD; hintD.style.display=''; } }
         else atualizarExplorarHint();
@@ -6487,7 +6555,7 @@
       // ciclo 80: treino vindo do passeio esconde o mundo e volta para ele no fim
       reacDoExplorar=(G.mode==='explorar');
       if(reacDoExplorar){
-        var ehR=document.getElementById('explorarHud'); if(ehR)ehR.style.display='none';
+        var ehR=document.getElementById('explorarHud'); if(ehR)ehR.style.display='none'; atualizarMundoBar();
         var bfR=document.getElementById('btnFalar'); if(bfR)bfR.style.display='none';
         var btR=document.getElementById('btnTreinoMundo'); if(btR)btR.style.display='none';
         var bsR=document.getElementById('btnSparringMundo'); if(bsR)bsR.style.display='none';
@@ -6612,7 +6680,7 @@
         montarPorta();
         montarParceiro();
         atualizarPorta();
-        var ehRV=document.getElementById('explorarHud'); if(ehRV)ehRV.style.display='flex';
+        var ehRV=document.getElementById('explorarHud'); if(ehRV)ehRV.style.display='flex'; atualizarMundoBar();
         ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
         if(avisoR){ var hintR=document.getElementById('explorarHint'); if(hintR){ hintR.textContent=avisoR; hintR.style.display=''; } }
         else atualizarExplorarHint();
@@ -6675,7 +6743,7 @@
       // ciclo 78: treino vindo do passeio esconde o mundo e volta para ele no fim
       comboDoExplorar=(G.mode==='explorar');
       if(comboDoExplorar){
-        var ehC=document.getElementById('explorarHud'); if(ehC)ehC.style.display='none';
+        var ehC=document.getElementById('explorarHud'); if(ehC)ehC.style.display='none'; atualizarMundoBar();
         var bfC=document.getElementById('btnFalar'); if(bfC)bfC.style.display='none';
         var btC=document.getElementById('btnTreinoMundo'); if(btC)btC.style.display='none';
         var bsC=document.getElementById('btnSparringMundo'); if(bsC)bsC.style.display='none';
@@ -6807,7 +6875,7 @@
         montarPorta();
         montarParceiro();
         atualizarPorta();
-        var ehCV=document.getElementById('explorarHud'); if(ehCV)ehCV.style.display='flex';
+        var ehCV=document.getElementById('explorarHud'); if(ehCV)ehCV.style.display='flex'; atualizarMundoBar();
         ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
         if(avisoC){ var hintC=document.getElementById('explorarHint'); if(hintC){ hintC.textContent=avisoC; hintC.style.display=''; } }
         else atualizarExplorarHint();
