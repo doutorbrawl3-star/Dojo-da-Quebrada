@@ -470,6 +470,8 @@
       #topBar .topcell b{display:block;font-size:15px;color:#fff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
       #topDivida{font-size:10.5px;font-weight:700;color:#ff9a76;margin-top:2px;}
       #menuTabs{display:flex;gap:6px;margin:14px 0 2px;}
+      #menuTabs.hidden{display:none;}
+      .home-sub{margin:8px auto 2px;font-size:12.5px;line-height:1.45;color:rgba(232,182,76,.75);text-align:center;max-width:340px;}
       .tabbtn{
         flex:1;pointer-events:auto;cursor:pointer;font-family:inherit;font-weight:800;
         font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--txt);
@@ -635,8 +637,16 @@
         <div class="learned" id="freeResultBox" style="display:none"><div class="lk">Treino livre</div><b id="freeResultHead"></b><p id="freeResultText"></p></div>
         <div class="learned" id="alunoResultBox" style="display:none"><div class="lk">Treino com o aluno</div><b id="alunoResultHead"></b><p id="alunoResultText"></p></div>
         <div class="learned" id="calendarioBox" style="display:none"><div class="lk">📅 Calendário do dojo</div><p id="calendarioText"></p></div>
-        <div id="menuTabs">
-          <button class="tabbtn on" id="tabLutar" type="button">Lutar</button>
+        <div class="menu-sec" id="menuHome">
+        <button class="bigbtn" id="btnHomeJogar" type="button">🥋 Jogar</button>
+        <p class="home-sub">Lutar contra os mestres rivais — vença e aprenda o golpe dele.</p>
+        <button class="bigbtn" id="btnHomeComp" type="button">🏆 Competição</button>
+        <p class="home-sub">Torneio, campeonato e sobrevivência — a quebrada inteira no chaveamento.</p>
+        <button class="bigbtn ghost" id="btnHomeExplorar" type="button">🥋 Andar pelo dojo</button>
+        </div>
+        <div id="menuTabs" class="hidden">
+          <button class="tabbtn" id="tabInicio" type="button" style="flex:0 0 34px">‹</button>
+          <button class="tabbtn" id="tabLutar" type="button">Lutar</button>
           <button class="tabbtn" id="tabTreinar" type="button">Treinar</button>
           <button class="tabbtn" id="tabDojo" type="button">Dojo</button>
           <button class="tabbtn" id="tabProgresso" type="button">Progresso</button>
@@ -649,8 +659,12 @@
         <button class="bigbtn ghost" id="btnCombo" type="button">Treino de combos</button>
         <button class="bigbtn ghost" id="btnTrainFree" type="button">Treino livre</button>
         </div>
-        <div class="menu-sec" id="abaLutar">
+        <div class="menu-sec hidden" id="abaLutar">
         <div id="rivalList"></div>
+        <p id="movesLine"></p>
+        </div>
+        <div class="menu-sec hidden" id="abaCompeticao">
+        <p class="home-sub">Torneio, campeonato e sobrevivência — escolha a disputa.</p>
         <button class="bigbtn ghost" id="btnSurv" type="button">Modo Sobrevivência</button>
         <p id="survRecord"></p>
         <button class="bigbtn ghost" id="btnTourn" type="button">Torneio da Quebrada</button>
@@ -658,7 +672,6 @@
         <button class="bigbtn ghost" id="btnCamp" type="button">Campeonato da Quebrada</button>
         <p id="campLine"></p>
         <p id="campRecord"></p>
-        <p id="movesLine"></p>
         </div>
         <div class="menu-sec hidden" id="abaProgresso">
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
@@ -696,6 +709,7 @@
         </div>
         <div class="menu-sec hidden" id="abaAjuda">
         <div class="howto">
+          <div><b>Menu simples</b> — o menu abre com Jogar e Competição: Jogar leva aos mestres rivais e Competição ao torneio, ao campeonato e à sobrevivência; a seta ‹ volta ao início, e Andar pelo dojo entra no salão em 3D</div>
           <div><b>Joystick</b> — andar pelo tatame</div>
           <div><b>SOCO</b> — rápido, enche o especial</div>
           <div><b>CHUTE</b> — mais forte e mais longe</div>
@@ -2348,8 +2362,9 @@
     {c:79, d:'10/12', t:'Defesa no mundo', x:'O treino de defesa virou lugar: no modo Andar pelo dojo o círculo de defesa agora fica no centro do fundo do tatame, marcado por um anel dourado no chão, simétrico ao círculo de combos. Chegue perto e treine os bloqueios contra o rival sem abrir o menu — e quando o treino acaba você volta para o dojo, ao lado do círculo, em vez de cair no menu.'},
     {c:80, d:'10/12', t:'Reação no mundo', x:'O treino de reação virou lugar: no modo Andar pelo dojo o círculo de reação agora fica no canto da frente do tatame, à direita, marcado por um anel dourado no chão. Chegue perto e treine o reflexo contra o rival sem abrir o menu — o sinal dourado avisa o golpe e só o bloqueio perfeito conta — e quando o treino acaba você volta para o dojo, ao lado do círculo, em vez de cair no menu.'},
     {c:81, d:'10/12', t:'Calendário na parede', x:'O calendário do dojo virou um quadro de verdade na parede do fundo do salão: moldura de madeira no centro, abaixo da prateleira de troféus, com a grade do mês desenhada — o dia de hoje em dourado e os marcos da agenda (dia 5 inscrição, dia 15 foto do time, dia 30 campeonato) com borda vermelha e o ícone de cada um. O quadro acompanha o dia: passou um dia, ele redesenha. E no modo Andar pelo dojo dá para abrir o calendário ali mesmo: encoste na parede em frente ao quadro, toque em Abrir o calendário e, ao voltar, você continua no salão, no mesmo lugar.'},
+    {c:82, d:'10/12', t:'Menu simples: Jogar e Competição', x:'O menu abriu simples: dois botões grandes — JOGAR, para lutar contra os mestres rivais, e COMPETIÇÃO, com o torneio, o campeonato e a sobrevivência — e o botão Andar pelo dojo logo abaixo. O resto (treinar, dojo, progresso, ajuda) continua atrás das abas, e a seta ‹ volta ao início.'},
     ];
-    var NEWS_LATEST=81;
+    var NEWS_LATEST=82;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4713,16 +4728,20 @@
         else dv.style.display='none';
       }
     }
-    var abaMenu='lutar';
+    var abaMenu='home';
     function mostrarAbaMenu(aba){
       abaMenu=aba;
-      ['lutar','treinar','dojo','progresso','ajuda'].forEach(function(a){
+      ['lutar','treinar','dojo','progresso','ajuda','competicao'].forEach(function(a){
         var cap=a.charAt(0).toUpperCase()+a.slice(1);
         var sec=document.getElementById('aba'+cap);
         if(sec)sec.classList.toggle('hidden',a!==aba);
         var btn=document.getElementById('tab'+cap);
         if(btn)btn.classList.toggle('on',a===aba);
       });
+      var home=document.getElementById('menuHome');
+      if(home)home.classList.toggle('hidden',aba!=='home');
+      var tabs=document.getElementById('menuTabs');
+      if(tabs)tabs.classList.toggle('hidden',aba==='home');
     }
     function renderMenu(){
       var tmbHide=document.getElementById('trainMedalBox'); if(tmbHide)tmbHide.style.display='none';
@@ -6716,11 +6735,15 @@
     document.getElementById('btnCalBack').addEventListener('click',closeCalendario);
     document.getElementById('btnBuild').addEventListener('click',openBuild);
     document.getElementById('btnBuildBack').addEventListener('click',closeBuild);
+    document.getElementById('btnHomeJogar').addEventListener('click',function(){ mostrarAbaMenu('lutar'); });
+    document.getElementById('btnHomeComp').addEventListener('click',function(){ mostrarAbaMenu('competicao'); });
+    document.getElementById('btnHomeExplorar').addEventListener('click',startExplorar);
+    document.getElementById('tabInicio').addEventListener('click',function(){ mostrarAbaMenu('home'); });
     ['Lutar','Treinar','Dojo','Progresso','Ajuda'].forEach(function(n){
       var tabBtn=document.getElementById('tab'+n);
       if(tabBtn)tabBtn.addEventListener('click',function(){ mostrarAbaMenu(n.toLowerCase()); });
     });
-    mostrarAbaMenu('lutar');
+    mostrarAbaMenu('home');
     document.getElementById('btnExitTrain').addEventListener('click',function(){ if(G.mode==='deftrain')endDefTraining(); else if(G.mode==='reactrain')endReacTraining(); else if(G.mode==='combotrain')endComboTraining(); else if(G.mode==='freetrain')endFreeTraining(); else if(G.mode==='tectrain')endTecTraining(false,'sair'); else endTraining(); });
     document.getElementById('btnPause').addEventListener('click',openPause);
     document.getElementById('btnResume').addEventListener('click',closePause);
