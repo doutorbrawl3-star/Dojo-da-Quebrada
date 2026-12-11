@@ -469,6 +469,8 @@
       #topBar .topcell{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 4px;}
       #topBar .toplab{display:block;font-size:9.5px;font-weight:800;letter-spacing:.16em;color:var(--gold2);text-transform:uppercase;}
       #topBar .topcell b{display:block;font-size:15px;color:#fff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      #topBar .topcell.fama{flex:1.45;}
+      #topBar .topcell.fama b{font-size:12px;}
       #topDivida{font-size:10.5px;font-weight:700;color:#ff9a76;margin-top:2px;}
       #menuTabs{display:flex;gap:6px;margin:14px 0 2px;}
       #menuTabs.hidden{display:none;}
@@ -619,7 +621,7 @@
       <div class="card">
         <div id="topBar">
           <div class="topcell"><span class="toplab">Dinheiro</span><b id="topDinheiro">R$ 0</b><span id="topDivida" style="display:none"></span></div>
-          <div class="topcell"><span class="toplab">Fama</span><b id="topFama">—</b></div>
+          <div class="topcell fama"><span class="toplab">Fama</span><b id="topFama">—</b></div>
           <div class="topcell"><span class="toplab">Nível</span><b id="topNivel">NV. 1</b></div>
           <div class="topcell"><span class="toplab">Dia</span><b id="topDia">Dia 1/30</b></div>
         </div>
@@ -2804,9 +2806,10 @@
     {c:93, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Vaso de bambu, Almofadas de meditação, Cabide de kimonos e Prateleira de garrafas — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 28 construções no total.'},
     {c:94, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Vaso de flores da entrada, Suporte de toalhas, Estante de faixas e Quadro de medalhas — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 32 construções no total.'},
     {c:95, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções — desta vez na parede: Quadro de regras, Relógio do dojo, Bandeira do dojo e Lanterna de papel da entrada — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 36 construções no total. Complete as 36 e ganhe a medalha nova Mestre construtor.'},
-    {c:96, d:'11/12', t:'O teto do dojo', x:'O teto do dojo ganhou 4 peças penduradas nas vigas — lustre de papel no centro, sino de bronze no fundo, corda sagrada na frente e um cordão de lanterninhas vermelhas. O dojo agora tem 40 construções e a medalha Mestre construtor passa a exigir as 40.'}
+    {c:96, d:'11/12', t:'O teto do dojo', x:'O teto do dojo ganhou 4 peças penduradas nas vigas — lustre de papel no centro, sino de bronze no fundo, corda sagrada na frente e um cordão de lanterninhas vermelhas. O dojo agora tem 40 construções e a medalha Mestre construtor passa a exigir as 40.'},
+    {c:97, d:'11/12', t:'Fama sem corte na barra do topo', x:'A barra do topo cortava o nome da fama ("Desconhecido" virava "Desconhec…") — agora ela mostra a forma curta (Desconhecido, Conhecido, Respeitado, Famoso, Lenda) e o nome completo continua no menu. Verificação ao vivo no navegador: o jogo abre, a luta contra o Diego funciona, a derrota mostra a dica do mestre e o painel Construir lista as 40 construções.'}
     ];
-    var NEWS_LATEST=96;
+    var NEWS_LATEST=97;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -3419,6 +3422,7 @@
       return idx;
     }
     function famaNome(){ return FAMA_NIVEIS[indiceFama()].nome; }
+    function famaCurta(){ return famaNome().replace(' na quebrada','').replace(' da quebrada',''); }
     function textoFama(){
       var idx=indiceFama();
       if(idx>=FAMA_NIVEIS.length-1)return '⭐ Fama do dojo: Lenda da quebrada — a quebrada inteira conhece o seu dojo!';
@@ -5302,7 +5306,7 @@
     /* ================= MENU EM ABAS + BARRA FIXA (ciclo 70) ================= */
     function atualizarTopBar(){
       var td=document.getElementById('topDinheiro'); if(td)td.textContent=formataReais(save.dinheiro||0);
-      var tf=document.getElementById('topFama'); if(tf)tf.textContent=famaNome();
+      var tf=document.getElementById('topFama'); if(tf){ tf.textContent=famaCurta(); tf.title=famaNome(); }
       var tn=document.getElementById('topNivel'); if(tn)tn.textContent='NV. '+nivelDe(save.xp||0);
       var tdi=document.getElementById('topDia'); if(tdi)tdi.textContent='Dia '+diaAtual()+'/30';
       var dv=document.getElementById('topDivida');
