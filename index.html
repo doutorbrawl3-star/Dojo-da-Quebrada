@@ -384,6 +384,9 @@
         background:radial-gradient(circle at 38% 32%,#ffe9b0,#c98f2e 65%,#8a5f16);
         border:2px solid rgba(0,0,0,.45);box-shadow:0 6px 14px rgba(0,0,0,.55);
       }
+      .joyMark{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;line-height:1;color:rgba(255,226,89,.9);pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.8);z-index:1;}
+      .joyUp{top:4px;}
+      .joyDown{bottom:4px;}
       #btns{
         position:absolute;right:12px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
         width:196px;height:168px;pointer-events:none;
@@ -610,7 +613,7 @@
 
     <!-- Touch controls -->
     <div id="controls">
-      <div id="joy"><div id="joyKnob"></div></div>
+      <div id="joy"><div id="joyKnob"></div><span class="joyMark joyUp">▲</span><span class="joyMark joyDown">▼</span></div>
       <div id="btns">
         <button class="abtn" id="btnSwap" type="button">⇄</button>
         <button class="abtn" id="btnSpecial" type="button">ESP<small>ESPECIAL</small></button>
@@ -618,7 +621,7 @@
         <button class="abtn" id="btnPunch" type="button">SOCO<small>J</small></button>
         <button class="abtn" id="btnBlock" type="button">DEFESA<small>SEGURAR</small></button>
       </div>
-      <div id="keysHint">WASD / setas — andar &nbsp;·&nbsp; J soco &nbsp;·&nbsp; K chute &nbsp;·&nbsp; L defesa &nbsp;·&nbsp; Espaço especial &nbsp;·&nbsp; C trocar especial</div>
+      <div id="keysHint">WASD / setas — andar &nbsp;·&nbsp; J soco &nbsp;·&nbsp; K chute &nbsp;·&nbsp; L defesa &nbsp;·&nbsp; Espaço especial &nbsp;·&nbsp; C trocar especial &nbsp;·&nbsp; E pular &nbsp;·&nbsp; Q rasteira</div>
     </div>
 
     <!-- Andar pelo dojo: barra do topo no mundo, estilo GTA (ciclo 105) -->
@@ -744,8 +747,8 @@
           <div><b>SOCO</b> — rápido, enche o especial</div>
           <div><b>CHUTE</b> — mais forte e mais longe</div>
           <div><b>DEFESA</b> — segure pra bloquear. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
-          <div><b>Pular</b> — deslize rápido para cima no joystick (ou E no teclado)</div>
-          <div><b>Rasteira</b> — deslize rápido para baixo no joystick (ou Q): passa por baixo da defesa</div>
+          <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado</div>
+          <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa</div>
           <div><b>Golpe no ar</b> — no ar, SOCO ou CHUTE vira golpe aéreo; o chute aéreo acerta quem está no chão</div>
           <div><b>PERFEITO!</b> — aperte DEFESA bem na hora do golpe: sem dano e o rival fica aberto</div>
           <div><b>ESP</b> — especial quando a barra encher</div>
@@ -3349,9 +3352,10 @@
     {c:103, d:'11/12', t:'Dica curta no Andar pelo dojo', x:'O painel de orientação do Andar pelo dojo virou uma linha só: "Ande com o joystick — chegue perto de cada coisa para usar". Depois que você começa a andar, a dica some e só aparece um botão pequeno perto de cada estação — saco, sparring, combos, defesa, reação e calendário.'},
     {c:104, d:'11/12', t:'Lutadores com volume de verdade', x:'Os braços e as pernas dos lutadores engrossaram de verdade — ombro, braço, antebraço, punho, coxa, joelho, canela e pé ganharam volume e o boneco de palito acabou. Vale para você, os mestres, os alunos e o parceiro de sparring. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
     {c:105, d:'11/12', t:'Dinheiro no mundo, como no GTA', x:'A barra do topo (dinheiro, fama, nível e dia) agora aparece também no Andar pelo dojo — antes ela só existia no menu. Quando o dinheiro muda, o valor ganho ou gasto aparece em verde ou vermelho e some depois de 2 segundos, igual no GTA.'},
-    {c:106, d:'11/12', t:'A rua da quebrada', x:'A porta do dojo agora leva para a rua: chegue perto dela no Andar pelo dojo e saia — calçada, asfalto, as casas do outro lado (o Mercadinho, com toldo e placa), postes, árvore, banco, carro estacionado, o cartaz do Campeonato da Quebrada e dois moradores na rua. Ande lá fora e volte pela porta.'}
+    {c:106, d:'11/12', t:'A rua da quebrada', x:'A porta do dojo agora leva para a rua: chegue perto dela no Andar pelo dojo e saia — calçada, asfalto, as casas do outro lado (o Mercadinho, com toldo e placa), postes, árvore, banco, carro estacionado, o cartaz do Campeonato da Quebrada e dois moradores na rua. Ande lá fora e volte pela porta.'},
+    {c:107, d:'11/12', t:'O pulo e a rasteira funcionam no celular', x:'O deslize para pular e para a rasteira não disparava no celular: o jogo exigia quase metade do joystick num único movimento, mas o polegar entrega muitos movimentos pequenos. Agora vale chegar rápido na borda do joystick — em até 0,30 s do centro até o topo para pular, até a base para a rasteira — e andar devagar até a borda continua só andando. As setas ▲▼ no joystick mostram o gesto.'}
     ];
-    var NEWS_LATEST=106;
+    var NEWS_LATEST=107;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -7853,26 +7857,25 @@
 
     var joyEl=document.getElementById('joy'), knob=document.getElementById('joyKnob');
     var joyId=null, joyVec={x:0,y:0};
-    var joyPrevY=0, joyFlickArm=true;
+    var joyFlickArm=true, joyFlickT0=0;
+    var FLICK_MAX_T=0.30;
     function joyPos(e){
       var r=joyEl.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
       var dx=e.clientX-cx, dy=e.clientY-cy, max=r.width/2-8;
       var len=Math.sqrt(dx*dx+dy*dy); if(len>max){ dx*=max/len; dy*=max/len; }
       knob.style.transform='translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px))';
       joyVec.x=dx/max; joyVec.y=dy/max;
-      // deslize rápido: para cima pula, para baixo dá a rasteira
+      // deslize rápido: do centro até a borda em até FLICK_MAX_T — para cima pula, para baixo dá a rasteira
       var ny=joyVec.y;
-      if(joyFlickArm){
-        if(joyPrevY>-0.4&&ny<=-0.8&&ny-joyPrevY<-0.45){ tryJump(); joyFlickArm=false; }
-        else if(joyPrevY<0.4&&ny>=0.8&&ny-joyPrevY>0.45){ trySweep(); joyFlickArm=false; }
+      if(Math.abs(ny)<0.3){ joyFlickArm=true; joyFlickT0=G.elapsed; }
+      else if(joyFlickArm&&Math.abs(ny)>=0.8){
+        if(G.elapsed-joyFlickT0<=FLICK_MAX_T){ if(ny<=-0.8)tryJump(); else trySweep(); }
+        joyFlickArm=false;
       }
-      if(Math.abs(ny)>=0.8)joyFlickArm=false;
-      if(Math.abs(ny)<0.3)joyFlickArm=true;
-      joyPrevY=ny;
     }
     joyEl.addEventListener('pointerdown',function(e){ joyId=e.pointerId; joyEl.setPointerCapture(joyId); joyPos(e); audio(); });
     joyEl.addEventListener('pointermove',function(e){ if(e.pointerId===joyId)joyPos(e); });
-    function joyEnd(e){ if(e.pointerId===joyId){ joyId=null; joyVec.x=0; joyVec.y=0; joyPrevY=0; joyFlickArm=true; knob.style.transform='translate(-50%,-50%)'; } }
+    function joyEnd(e){ if(e.pointerId===joyId){ joyId=null; joyVec.x=0; joyVec.y=0; joyFlickArm=true; knob.style.transform='translate(-50%,-50%)'; } }
     joyEl.addEventListener('pointerup',joyEnd); joyEl.addEventListener('pointercancel',joyEnd);
 
     function bindBtn(id,down,up){
