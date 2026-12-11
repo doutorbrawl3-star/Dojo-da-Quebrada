@@ -1589,6 +1589,67 @@
       box(.05,.09,.05,mat(0x14161c,.85),-.42+i*.02,by,.1,propBokkens);
     });
     propBokkens.visible=false;
+    // boneco de treino na frente, à direita: base redonda pesada de
+    // ferro, poste curto e o corpo do boneco em pé — tronco de couro,
+    // cabeça de madeira clara e dois braços na altura do peito
+    var propBoneco=new THREE.Group(); propBoneco.position.set(4.65,0,4.75); construcoesGrupo.add(propBoneco);
+    var bonecoBase=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,.22,18),mat(0x2a2c30,.6,.5));
+    bonecoBase.position.set(0,.11,0); bonecoBase.castShadow=true; bonecoBase.receiveShadow=true; propBoneco.add(bonecoBase);
+    var bonecoPoste=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.5,10),darkWood);
+    bonecoPoste.position.set(0,.45,0); bonecoPoste.castShadow=true; propBoneco.add(bonecoPoste);
+    var bonecoCorpo=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.78,4,12),mat(0x8a5a34,.9));
+    bonecoCorpo.position.set(0,1.28,0); bonecoCorpo.castShadow=true; propBoneco.add(bonecoCorpo);
+    var bonecoCabeca=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),mat(0xd9b98a,.8));
+    bonecoCabeca.position.set(0,1.98,0); bonecoCabeca.castShadow=true; propBoneco.add(bonecoCabeca);
+    [-1,1].forEach(function(s){
+      var bonecoBraco=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.55,8),mat(0xd9b98a,.7));
+      bonecoBraco.rotation.z=s*1.1; bonecoBraco.position.set(s*.3,1.48,0); bonecoBraco.castShadow=true; propBoneco.add(bonecoBraco);
+    });
+    propBoneco.visible=false;
+    // banco de abdominal na frente, à esquerda: prancha baixa
+    // inclinada (ponta dos pés mais alta) sobre duas pernas de
+    // madeira, com a barra e os rolos de apoio para os pés
+    var propBancoAb=new THREE.Group(); propBancoAb.position.set(-5.05,0,4.75); construcoesGrupo.add(propBancoAb);
+    box(.08,.58,.5,darkWood,-.6,.29,0,propBancoAb);
+    box(.08,.24,.5,darkWood,.6,.12,0,propBancoAb);
+    var bancoPrancha=box(1.5,.07,.5,mat(0x8a2a1e,.85),0,.47,0,propBancoAb); bancoPrancha.rotation.z=-.28;
+    var bancoBarra=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.58,8),mat(0x6a6a6a,.45,.6));
+    bancoBarra.rotation.x=Math.PI/2; bancoBarra.position.set(-.74,.72,0); bancoBarra.castShadow=true; propBancoAb.add(bancoBarra);
+    [-.17,.17].forEach(function(rz){
+      var bancoRolo=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.16,10),mat(0x14161c,.8));
+      bancoRolo.rotation.x=Math.PI/2; bancoRolo.position.set(-.74,.72,rz); bancoRolo.castShadow=true; propBancoAb.add(bancoRolo);
+    });
+    propBancoAb.visible=false;
+    // tatame enrolado na lateral esquerda: rolo baixo deitado no
+    // chão encostado na parede, com uma faixa vermelha amarrada no
+    // meio e o círculo claro da ponta aparecendo na frente
+    var propRolo=new THREE.Group(); propRolo.position.set(-6.9,0,-3.1); construcoesGrupo.add(propRolo);
+    var roloCorpo=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,1.7,16),tatamiMat);
+    roloCorpo.rotation.x=Math.PI/2; roloCorpo.position.set(0,.32,0); roloCorpo.castShadow=true; roloCorpo.receiveShadow=true; propRolo.add(roloCorpo);
+    var roloFaixa=new THREE.Mesh(new THREE.TorusGeometry(.33,.035,8,22),mat(0xc22e24,.8));
+    roloFaixa.position.set(0,.32,0); roloFaixa.castShadow=true; propRolo.add(roloFaixa);
+    var roloPonta=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.02,16),mat(0xe9dcc0,.9));
+    roloPonta.rotation.x=Math.PI/2; roloPonta.position.set(0,.32,.86); propRolo.add(roloPonta);
+    propRolo.visible=false;
+    // estante de manuais na lateral direita: estante estreita e alta
+    // de madeira, de frente para o tatame, com livros em pé nas duas
+    // prateleiras de baixo e pergaminhos enrolados na de cima
+    var propEstante=new THREE.Group(); propEstante.position.set(6.2,0,-0.35); propEstante.rotation.y=-Math.PI/2; construcoesGrupo.add(propEstante);
+    box(.06,1.9,.3,darkWood,-.45,.95,0,propEstante);
+    box(.06,1.9,.3,darkWood,.45,.95,0,propEstante);
+    box(.95,.06,.3,darkWood,0,1.9,0,propEstante);
+    box(.95,1.84,.03,mat(0x5a3a1e,.85),0,.95,-.14,propEstante);
+    [.35,.85,1.35].forEach(function(sy){
+      box(.84,.05,.26,darkWood,0,sy,0,propEstante);
+    });
+    [[-.3,.35,0x2b4c9b,.3],[-.14,.35,0xc22e24,.34],[.03,.35,0xd9b23a,.27],[.19,.35,0x3f7f4a,.31],[-.24,.85,0x8a4a8f,.29],[-.08,.85,0x2b4c9b,.33],[.09,.85,0xc22e24,.28],[.25,.85,0xe9dcc0,.3]].forEach(function(lv){
+      box(.09,lv[3],.18,mat(lv[2],.9),lv[0],lv[1]+.025+lv[3]/2,.02,propEstante);
+    });
+    [-.06,.1].forEach(function(pz,i){
+      var perg=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.55,10),mat(i?0xd9b98a:0xe9dcc0,.85));
+      perg.rotation.z=Math.PI/2; perg.position.set(0,1.44,pz-.02); perg.castShadow=true; propEstante.add(perg);
+    });
+    propEstante.visible=false;
     function atualizarConstrucoes(){
       if(typeof construcaoFeita!=='function')return;
       propBanco.visible=construcaoFeita('banco');
@@ -1611,6 +1672,10 @@
       if(typeof propBebedouro!=='undefined'&&propBebedouro)propBebedouro.visible=construcaoFeita('bebedouro');
       if(typeof propSapateira!=='undefined'&&propSapateira)propSapateira.visible=construcaoFeita('sapateira');
       if(typeof propBokkens!=='undefined'&&propBokkens)propBokkens.visible=construcaoFeita('bokkens');
+      if(typeof propBoneco!=='undefined'&&propBoneco)propBoneco.visible=construcaoFeita('boneco');
+      if(typeof propBancoAb!=='undefined'&&propBancoAb)propBancoAb.visible=construcaoFeita('bancoab');
+      if(typeof propRolo!=='undefined'&&propRolo)propRolo.visible=construcaoFeita('rolo');
+      if(typeof propEstante!=='undefined'&&propEstante)propEstante.visible=construcaoFeita('estante');
     }
 
     /* ---------- adereços 3D por tema do dojo (item 26) ---------- */
@@ -2405,9 +2470,10 @@
     {c:86, d:'11/12', t:'O kimono com mais detalhe', x:'O kimono ficou mais caprichado e a cintura mais estreita e humana: a gola agora cruza em V no peito, do colarinho até a faixa, o emblema do dojo aparece num disco da cor da sua faixa no centro das costas — o lado que a câmera mais mostra —, a faixa ganhou uma segunda volta logo abaixo da principal e a calça tem vinco na frente da coxa e punho no tornozelo, igual ao punho da manga. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
     {c:87, d:'11/12', t:'Rosto e proporções mais realistas', x:'A cabeça encolheu um pouco e ficou proporcional ao corpo, e o rosto ganhou forma de verdade: olhos amendoados com pupila, sobrancelha mais grossa, nariz com ponte e ponta no lugar do cone, boca mais larga com os cantinhos, maçãs do rosto e queixo e orelhas remedidos — cada peça só um fio orgulhosa da face. O cabelo e a bandana acompanharam a cabeça menor. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
     {c:88, d:'11/12', t:'Capítulo 6 — A Pedra', x:'A carreira ganhou o capítulo final: A Pedra. Derrote o Zé, aprenda o Martelo de Pedra e vença os 5 mestres da quebrada para fechar a história do dojo. O capítulo 5 continua como estava — quem já o completou não perde nada.'},
-    {c:89, d:'11/12', t:'A Pedra entrou na Sobrevivência', x:'O Modo Sobrevivência agora tem 5 ondas: Diego, Rafael, Trovão, Fênix e o Zé "Pedra" fecha a corrida no Dojo da Ladeira. Limpar a corrida agora é vencer as 5 ondas — quem já tinha limpado as 4 ondas antes continua campeão, com troféu, medalha e capítulo intactos.'}
+    {c:89, d:'11/12', t:'A Pedra entrou na Sobrevivência', x:'O Modo Sobrevivência agora tem 5 ondas: Diego, Rafael, Trovão, Fênix e o Zé "Pedra" fecha a corrida no Dojo da Ladeira. Limpar a corrida agora é vencer as 5 ondas — quem já tinha limpado as 4 ondas antes continua campeão, com troféu, medalha e capítulo intactos.'},
+    {c:90, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Boneco de treino, Banco de abdominal, Tatame enrolado e Estante de manuais — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 24 construções no total.'}
     ];
-    var NEWS_LATEST=89;
+    var NEWS_LATEST=90;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4122,7 +4188,7 @@
     // aparece de verdade na arena 3D (atualizarConstrucoes) e vale +1
     // ponto de fama (ver pontosFama). Comprar sem grana é bloqueado e
     // comprar de novo não cobra duas vezes.
-    var CONSTRUCOES=[{id:'banco', nome:'Banco de descanso', preco:150, desc:'Um banco de madeira no canto do dojo para descansar entre as lutas.'},{id:'saco', nome:'Saco de treino novo', preco:250, desc:'Um terceiro saco pendurado no cantinho de treino, do lado do segundo.'},{id:'zen', nome:'Cantinho zen', preco:400, desc:'Bonsai, pedras e uma lanterninha de pedra no canto da frente — o dojo respira.'},{id:'vitrine', nome:'Vitrine de faixas', preco:600, desc:'Um expositor em pé com as faixas azul, vermelha e preta dos mestres.'},{id:'quadro', nome:'Quadro do mestre', preco:500, desc:'O retrato do velho mestre num cavalete, com o sol vermelho e a faixa preta do dojo.'},{id:'espelho', nome:'Espelho de treino', preco:700, desc:'Um espelho grande em pé, com moldura de madeira, para conferir a sua guarda.'},{id:'armario', nome:'Armário de kimonos', preco:800, desc:'Um armário de madeira com os kimonos dobrados em cima — branco, azul e a faixa preta.'},{id:'mesa', nome:'Mesa de chá', preco:900, desc:'Uma mesinha baixa com bule e copos no canto da frente — o dojo também descansa.'},{id:'gongo', nome:'Gongo do dojo', preco:1000, desc:'Um gongo de latão numa armação de madeira no fundo do dojo — o som do começo da luta.'},{id:'honra', nome:'Quadro de honra', preco:1200, desc:'O quadro da equipe num cavalete: o sol do dojo e as estrelas de quem treina aqui.'},{id:'bau', nome:'Baú de equipamentos', preco:1400, desc:'Um baú de madeira com faixas, luvas e bokkens guardados no canto da frente.'},{id:'fonte', nome:'Fonte de água', preco:1600, desc:'Uma fonte de pedra com água corrente no canto da frente — o dojo respira fundo.'},{id:'pesos', nome:'Cantinho de pesos', preco:1800, desc:'Um suporte baixo com três kettlebells de ferro no fundo do dojo — força também se treina.'},{id:'pneu', nome:'Pneu de treino', preco:2000, desc:'Um pneu grande encostado na parede, para empurrar e virar como nos treinos da série.'},{id:'lousa', nome:'Quadro de treinos', preco:2200, desc:'Um quadro branco no cavalete com o treino da semana escrito a marcador.'},{id:'cesto', nome:'Cesto de bolas', preco:2400, desc:'Um cesto de vime com três bolas de treino no meio da frente do dojo.'},{id:'estandarte', nome:'Estandarte do dojo', preco:2600, desc:'Um estandarte alto com o sol vermelho do dojo, fincado ao lado do tatame.'},{id:'bebedouro', nome:'Bebedouro do dojo', preco:2800, desc:'Um pote de barro com água fresca, concha de madeira e copinhos — hidratação de lutador.'},{id:'sapateira', nome:'Armário de sapatos', preco:3000, desc:'Um armário baixo na entrada do dojo para guardar os chinelos de quem treina.'},{id:'bokkens', nome:'Suporte de bokkens', preco:3200, desc:'Um suporte de madeira com três bokkens guardados, como um porta-katanas.'}];
+    var CONSTRUCOES=[{id:'banco', nome:'Banco de descanso', preco:150, desc:'Um banco de madeira no canto do dojo para descansar entre as lutas.'},{id:'saco', nome:'Saco de treino novo', preco:250, desc:'Um terceiro saco pendurado no cantinho de treino, do lado do segundo.'},{id:'zen', nome:'Cantinho zen', preco:400, desc:'Bonsai, pedras e uma lanterninha de pedra no canto da frente — o dojo respira.'},{id:'vitrine', nome:'Vitrine de faixas', preco:600, desc:'Um expositor em pé com as faixas azul, vermelha e preta dos mestres.'},{id:'quadro', nome:'Quadro do mestre', preco:500, desc:'O retrato do velho mestre num cavalete, com o sol vermelho e a faixa preta do dojo.'},{id:'espelho', nome:'Espelho de treino', preco:700, desc:'Um espelho grande em pé, com moldura de madeira, para conferir a sua guarda.'},{id:'armario', nome:'Armário de kimonos', preco:800, desc:'Um armário de madeira com os kimonos dobrados em cima — branco, azul e a faixa preta.'},{id:'mesa', nome:'Mesa de chá', preco:900, desc:'Uma mesinha baixa com bule e copos no canto da frente — o dojo também descansa.'},{id:'gongo', nome:'Gongo do dojo', preco:1000, desc:'Um gongo de latão numa armação de madeira no fundo do dojo — o som do começo da luta.'},{id:'honra', nome:'Quadro de honra', preco:1200, desc:'O quadro da equipe num cavalete: o sol do dojo e as estrelas de quem treina aqui.'},{id:'bau', nome:'Baú de equipamentos', preco:1400, desc:'Um baú de madeira com faixas, luvas e bokkens guardados no canto da frente.'},{id:'fonte', nome:'Fonte de água', preco:1600, desc:'Uma fonte de pedra com água corrente no canto da frente — o dojo respira fundo.'},{id:'pesos', nome:'Cantinho de pesos', preco:1800, desc:'Um suporte baixo com três kettlebells de ferro no fundo do dojo — força também se treina.'},{id:'pneu', nome:'Pneu de treino', preco:2000, desc:'Um pneu grande encostado na parede, para empurrar e virar como nos treinos da série.'},{id:'lousa', nome:'Quadro de treinos', preco:2200, desc:'Um quadro branco no cavalete com o treino da semana escrito a marcador.'},{id:'cesto', nome:'Cesto de bolas', preco:2400, desc:'Um cesto de vime com três bolas de treino no meio da frente do dojo.'},{id:'estandarte', nome:'Estandarte do dojo', preco:2600, desc:'Um estandarte alto com o sol vermelho do dojo, fincado ao lado do tatame.'},{id:'bebedouro', nome:'Bebedouro do dojo', preco:2800, desc:'Um pote de barro com água fresca, concha de madeira e copinhos — hidratação de lutador.'},{id:'sapateira', nome:'Armário de sapatos', preco:3000, desc:'Um armário baixo na entrada do dojo para guardar os chinelos de quem treina.'},{id:'bokkens', nome:'Suporte de bokkens', preco:3200, desc:'Um suporte de madeira com três bokkens guardados, como um porta-katanas.'},{id:'boneco', nome:'Boneco de treino', preco:3400, desc:'Um boneco de treino em pé numa base pesada, na frente do dojo — para praticar os golpes sem machucar ninguém.'},{id:'bancoab', nome:'Banco de abdominal', preco:3600, desc:'Um banco baixo inclinado com apoio para os pés, para fortalecer a barriga entre um treino e outro.'},{id:'rolo', nome:'Tatame enrolado', preco:3800, desc:'Um tatame enrolado e amarrado com uma faixa, encostado na parede — reserva para os dias de casa cheia.'},{id:'estante', nome:'Estante de manuais', preco:4000, desc:'Uma estante estreita e alta com os manuais e pergaminhos dos mestres — técnica também se estuda.'}];
     function construcaoFeita(id){
       return !!(save&&save.construcoes&&save.construcoes[id]);
     }
