@@ -264,6 +264,7 @@
       .place-item b{display:block;font-size:15px;color:#fff;}
       .place-item p{margin:4px 0 0;font-size:12.5px;color:#e8d9ba;line-height:1.45;}
       .place-item .place-arena{font-size:12.5px;color:var(--gold2);margin-top:6px;font-weight:700;}
+      .place-item .place-time{font-size:12.5px;color:#e8d9ba;margin-top:4px;line-height:1.45;}
       .place-item .bigbtn{width:100%;}
       .cand-item,.team-item{text-align:left;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:11px 13px;margin-top:10px;}
       .cand-item{border-color:rgba(232,182,76,.6);}
@@ -741,6 +742,7 @@
           <div><b>Lugar do dojo</b> — escolha onde fica o seu dojo: a loja, o quintal ou o parque; o lugar aparece na arena</div>
           <div><b>Calendário</b> — cada luta e cada treino passam 1 dia; o Campeonato da Quebrada é no dia 30 do mês. O calendário também está pendurado na parede do fundo do salão, no centro, abaixo da prateleira de troféus: no modo Andar pelo dojo, encoste na parede em frente ao quadro para abrir o mês ali mesmo</div>
           <div><b>Campeonato</b> — a inscrição abre no dia 5: monte o time com até 6 alunos e no dia 30 lute no chaveamento de 16 dojos — oitavas, quartas, semifinal e final — contra os dojos rivais; controle o aluno ou assista; quem lutou, sai — entra o próximo do time</div>
+          <div><b>Times dos dojos de fora</b> — os 8 dojos de fora da quebrada (Oficina, Galpão, Laje, Rio, Ponte, Campo, Praça e Escola) têm o seu time fixo de 3 alunos com nome e técnica, visível no painel do campeonato — e é um deles que o seu aluno enfrenta na final</div>
           <div><b>Instalar</b> — no celular, adicione à tela inicial no menu do navegador e jogue até sem internet</div>
         </div>
         </div>
@@ -2472,9 +2474,10 @@
     {c:88, d:'11/12', t:'Capítulo 6 — A Pedra', x:'A carreira ganhou o capítulo final: A Pedra. Derrote o Zé, aprenda o Martelo de Pedra e vença os 5 mestres da quebrada para fechar a história do dojo. O capítulo 5 continua como estava — quem já o completou não perde nada.'},
     {c:89, d:'11/12', t:'A Pedra entrou na Sobrevivência', x:'O Modo Sobrevivência agora tem 5 ondas: Diego, Rafael, Trovão, Fênix e o Zé "Pedra" fecha a corrida no Dojo da Ladeira. Limpar a corrida agora é vencer as 5 ondas — quem já tinha limpado as 4 ondas antes continua campeão, com troféu, medalha e capítulo intactos.'},
     {c:90, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Boneco de treino, Banco de abdominal, Tatame enrolado e Estante de manuais — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 24 construções no total.'},
-    {c:91, d:'11/12', t:'A Lenda do Torneio', x:'O Zé "Pedra" entrou no Torneio da Quebrada: depois de vencer a Dandara e desbloquear o Zé, o torneio ganha uma quarta luta — a lenda contra o último mestre da quebrada. Vença a semifinal contra o Diego, a final contra o vencedor de Rafael × Rui, a finalíssima contra a Fênix e a lenda contra a Pedra para levar o título. Quem ainda não venceu a Dandara joga o torneio de sempre.'}
+    {c:91, d:'11/12', t:'A Lenda do Torneio', x:'O Zé "Pedra" entrou no Torneio da Quebrada: depois de vencer a Dandara e desbloquear o Zé, o torneio ganha uma quarta luta — a lenda contra o último mestre da quebrada. Vença a semifinal contra o Diego, a final contra o vencedor de Rafael × Rui, a finalíssima contra a Fênix e a lenda contra a Pedra para levar o título. Quem ainda não venceu a Dandara joga o torneio de sempre.'},
+    {c:92, d:'11/12', t:'Os dojos de fora têm time', x:'Os 8 dojos de fora da quebrada — Oficina, Galpão, Laje, Rio, Ponte, Campo, Praça e Escola — agora têm o seu time fixo de 3 alunos com nome e técnica, visível no painel do campeonato embaixo de cada dojo. E é um deles que o seu aluno enfrenta na final.'}
     ];
-    var NEWS_LATEST=91;
+    var NEWS_LATEST=92;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4408,28 +4411,36 @@
        arena:'Oitavas de final: Dojo da Praia × Dojo do Mercado.'},
       {id:'oficina', nome:'Dojo da Oficina', lider:'Beto "Chave"', cor:0x8a4a26,
        desc:'Um dojo de fora da quebrada que vem só para o campeonato: quem treina entre graxa e ferramenta aprende a apertar o rival que nem parafuso — e não solta mais.',
-       arena:'Oitavas de final: Dojo da Oficina × Dojo do Galpão.'},
+       arena:'Oitavas de final: Dojo da Oficina × Dojo do Galpão.',
+       time:[{nome:'Ruan',tecnica:'Rasteira'},{nome:'Paloma',tecnica:'Chute alto'},{nome:'Igor',tecnica:'Cotovelada'}]},
       {id:'galpao', nome:'Dojo do Galpão', lider:'Rosa "Martelo"', cor:0x6e1f2e,
        desc:'Um dojo de fora da quebrada que vem só para o campeonato: no galpão, cada golpe desce pesado, que nem martelada em prego.',
-       arena:'Oitavas de final: Dojo da Oficina × Dojo do Galpão.'},
+       arena:'Oitavas de final: Dojo da Oficina × Dojo do Galpão.',
+       time:[{nome:'Débora',tecnica:'Joelhada'},{nome:'Caíque',tecnica:'Soco giratório'},{nome:'Tatiana',tecnica:'Palma aberta'}]},
       {id:'laje', nome:'Dojo da Laje', lider:'Tião "Tijolo"', cor:0xc07a52,
        desc:'Um dojo de fora da quebrada que vem só para o campeonato: o povo da laje é duro de derrubar — tijolo aguenta sol, chuva e porrada.',
-       arena:'Oitavas de final: Dojo da Laje × Dojo do Rio.'},
+       arena:'Oitavas de final: Dojo da Laje × Dojo do Rio.',
+       time:[{nome:'Wesley',tecnica:'Chute voador'},{nome:'Priscila',tecnica:'Defesa de ferro'},{nome:'Douglas',tecnica:'Rasteira'}]},
       {id:'rio', nome:'Dojo do Rio', lider:'Iara "Correnteza"', cor:0x2e8b7a,
        desc:'Um dojo de fora da quebrada que vem só para o campeonato: a correnteza nunca para — quem entra no rio é arrastado até cansar.',
-       arena:'Oitavas de final: Dojo da Laje × Dojo do Rio.'},
+       arena:'Oitavas de final: Dojo da Laje × Dojo do Rio.',
+       time:[{nome:'Natália',tecnica:'Palma aberta'},{nome:'Leandro',tecnica:'Joelhada'},{nome:'Vitória',tecnica:'Chute alto'}]},
       {id:'ponte', nome:'Dojo da Ponte', lider:'Chico "Arco"', cor:0x4a6a8a,
        desc:'Um dojo de fora da quebrada que vem só para o campeonato: da ponte se enxerga tudo de cima — cada golpe sai calculado, em arco perfeito.',
-       arena:'Oitavas de final: Dojo da Ponte × Dojo do Campo.'},
+       arena:'Oitavas de final: Dojo da Ponte × Dojo do Campo.',
+       time:[{nome:'Renan',tecnica:'Soco giratório'},{nome:'Aline',tecnica:'Cotovelada'},{nome:'Marcos',tecnica:'Defesa de ferro'}]},
       {id:'campo', nome:'Dojo do Campo', lider:'Duda "Raiz"', cor:0x4a7a2e,
        desc:'Um dojo de fora da quebrada que vem só para o campeonato: quem criou raiz no campo não sai do lugar — e derruba quem tenta passar.',
-       arena:'Oitavas de final: Dojo da Ponte × Dojo do Campo.'},
+       arena:'Oitavas de final: Dojo da Ponte × Dojo do Campo.',
+       time:[{nome:'Jéssica',tecnica:'Rasteira'},{nome:'Rodrigo',tecnica:'Chute voador'},{nome:'Fernanda',tecnica:'Joelhada'}]},
       {id:'praca', nome:'Dojo da Praça', lider:'Zeca "Banco"', cor:0x9a7ab8,
        desc:'Um dojo de fora da quebrada que vem só para o campeonato: na praça todo mundo assiste do banco — e o Zeca adora dar espetáculo.',
-       arena:'Oitavas de final: Dojo da Praça × Dojo da Escola.'},
+       arena:'Oitavas de final: Dojo da Praça × Dojo da Escola.',
+       time:[{nome:'Vitor',tecnica:'Palma aberta'},{nome:'Patrícia',tecnica:'Chute alto'},{nome:'Samuel',tecnica:'Soco giratório'}]},
       {id:'escola', nome:'Dojo da Escola', lider:'Mauro "Giz"', cor:0x5f8a6a,
        desc:'Um dojo de fora da quebrada que vem só para o campeonato: na escola do Mauro, cada luta é uma lição — e quem não aprende, repete de ano no tatame.',
-       arena:'Oitavas de final: Dojo da Praça × Dojo da Escola.'}
+       arena:'Oitavas de final: Dojo da Praça × Dojo da Escola.',
+       time:[{nome:'Eduardo',tecnica:'Defesa de ferro'},{nome:'Bianca',tecnica:'Rasteira'},{nome:'Nicolas',tecnica:'Cotovelada'}]}
     ];
     function campDojo(id){ for(var i=0;i<CAMP_DOJOS.length;i++)if(CAMP_DOJOS[i].id===id)return CAMP_DOJOS[i]; return CAMP_DOJOS[0]; }
     function melhorCampTxt(){ var m=(save.campeonato&&typeof save.campeonato.melhor==='number')?save.campeonato.melhor:0; return CAMP_MELHOR[m]||'—'; }
@@ -4458,6 +4469,18 @@
     var campPlayerOrig=null;
     var campSel=[];
     function gerarOponenteCamp(dojoId, minAtr, maxAtr){
+      function atrCamp(){ return minAtr+Math.floor(Math.random()*(maxAtr-minAtr+1)); }
+      // ciclo 92: dojo com time fixo (os 8 de fora da quebrada) — o
+      // oponente sai do time dele: um dos 3 nomes e a técnica dele; os
+      // atributos continuam sorteados no intervalo da fase, sem mudar
+      // nenhum número de combate
+      var djCamp=campDojo(dojoId);
+      if(djCamp&&djCamp.time&&djCamp.time.length){
+        var membro=djCamp.time[Math.floor(Math.random()*djCamp.time.length)];
+        var tecMembro=null;
+        for(var ti=0;ti<TECNICAS_ALUNO.length;ti++)if(TECNICAS_ALUNO[ti].nome===membro.tecnica)tecMembro=TECNICAS_ALUNO[ti];
+        return {nome:membro.nome, tecnica:membro.tecnica, desc:tecMembro?tecMembro.desc:'', forca:atrCamp(), velocidade:atrCamp(), defesa:atrCamp(), treinos:0, frase:''};
+      }
       var usados={};
       ((save.equipe&&save.equipe.alunos)||[]).forEach(function(a){ usados[a.nome]=true; });
       ((save.equipe&&save.equipe.candidatos)||[]).forEach(function(c){ usados[c.nome]=true; });
@@ -4507,6 +4530,12 @@
         var p=document.createElement('p'); p.textContent=dj.desc;
         var ar=document.createElement('div'); ar.className='place-arena'; ar.textContent=dj.arena;
         item.appendChild(b); item.appendChild(p); item.appendChild(ar);
+        // ciclo 92: os 8 dojos de fora mostram o seu time fixo embaixo do dojo
+        if(dj.time&&dj.time.length){
+          var tm=document.createElement('div'); tm.className='place-time';
+          tm.textContent='Time: '+dj.time.map(function(m){ return m.nome+' ('+m.tecnica+')'; }).join(' · ');
+          item.appendChild(tm);
+        }
         dl.appendChild(item);
       });
       var tl=document.getElementById('campTeam'); if(!tl)return;
