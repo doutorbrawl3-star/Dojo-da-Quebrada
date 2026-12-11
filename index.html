@@ -622,8 +622,8 @@
         <div id="topBar">
           <div class="topcell"><span class="toplab">Dinheiro</span><b id="topDinheiro">R$ 0</b><span id="topDivida" style="display:none"></span></div>
           <div class="topcell fama"><span class="toplab">Fama</span><b id="topFama">—</b></div>
-          <div class="topcell"><span class="toplab">Nível</span><b id="topNivel">NV. 1</b></div>
-          <div class="topcell"><span class="toplab">Dia</span><b id="topDia">Dia 1/30</b></div>
+          <div class="topcell"><span class="toplab">Nível</span><b id="topNivel">1</b></div>
+          <div class="topcell"><span class="toplab">Dia</span><b id="topDia">1/30</b></div>
         </div>
         <div class="belt" id="beltBarStart"></div>
         <h1>Dojo da <em>Quebrada</em></h1>
@@ -3008,9 +3008,10 @@
     {c:97, d:'11/12', t:'Fama sem corte na barra do topo', x:'A barra do topo cortava o nome da fama ("Desconhecido" virava "Desconhec…") — agora ela mostra a forma curta (Desconhecido, Conhecido, Respeitado, Famoso, Lenda) e o nome completo continua no menu. Verificação ao vivo no navegador: o jogo abre, a luta contra o Diego funciona, a derrota mostra a dica do mestre e o painel Construir lista as 40 construções.'},
     {c:98, d:'11/12', t:'Defesa que recupera no meio do especial', x:'Segurar a defesa não protegia dos golpes seguintes de um especial quando o primeiro entrava: o atordoamento era de 0,24 s e os golpes da cobra, da rajada e da fênix chegam a cada 0,16–0,20 s. Agora VOCÊ se recupera em 0,10 s — se o primeiro golpe entrar, continue segurando a defesa e os próximos podem ser bloqueados. O rival continua travado 0,24 s quando você acerta, então o seu ataque não mudou: as sequências de soco e os seus especiais seguem travando o rival como antes. O bloqueio perfeito segue igual e a abertura que ele dá no rival continua a mesma.'},
     {c:99, d:'11/12', t:'Mais construções no dojo', x:'4 peças novas penduradas nas vigas do teto (saco de velocidade, argolas, móbile de tsurus e sino de vento) — o dojo agora tem 44 construções.'},
-    {c:100, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções — desta vez nas paredes laterais, que nunca tinham recebido uma peça: Pergaminho de caligrafia, Quadro de fotos da equipe, Máscara oni e Leque decorativo — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 48 construções e a medalha Mestre construtor passa a exigir as 48.'}
+    {c:100, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções — desta vez nas paredes laterais, que nunca tinham recebido uma peça: Pergaminho de caligrafia, Quadro de fotos da equipe, Máscara oni e Leque decorativo — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 48 construções e a medalha Mestre construtor passa a exigir as 48.'},
+    {c:101, d:'11/12', t:'Barra do topo sem texto repetido', x:'A barra fixa do topo mostrava o rótulo e o valor repetidos ("NÍVEL NV. 2", "DIA Dia 6/30") — agora o nível mostra só o número e o dia só "6/30". Achado da verificação ao vivo no navegador.'}
     ];
-    var NEWS_LATEST=100;
+    var NEWS_LATEST=101;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -5508,8 +5509,8 @@
     function atualizarTopBar(){
       var td=document.getElementById('topDinheiro'); if(td)td.textContent=formataReais(save.dinheiro||0);
       var tf=document.getElementById('topFama'); if(tf){ tf.textContent=famaCurta(); tf.title=famaNome(); }
-      var tn=document.getElementById('topNivel'); if(tn)tn.textContent='NV. '+nivelDe(save.xp||0);
-      var tdi=document.getElementById('topDia'); if(tdi)tdi.textContent='Dia '+diaAtual()+'/30';
+      var tn=document.getElementById('topNivel'); if(tn)tn.textContent=String(nivelDe(save.xp||0));
+      var tdi=document.getElementById('topDia'); if(tdi)tdi.textContent=diaAtual()+'/30';
       var dv=document.getElementById('topDivida');
       if(dv){
         if((save.divida||0)>0){ dv.textContent='⚠️ '+formataReais(save.divida); dv.style.display='block'; }
