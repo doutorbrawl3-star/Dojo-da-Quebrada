@@ -729,6 +729,7 @@
           <div><b>Torneio</b> — chaveamento com os mestres: semifinal, final e o título de campeão — e a finalíssima contra a Dandara "Fênix", campeã defensora, quando ela já é sua rival</div>
           <div><b>Candidatos</b> — vença lutas e gente da quebrada vai querer entrar no seu dojo: aceite ou recuse cada um</div>
           <div><b>Lutadores</b> — o corpo do lutador tem pescoço, ombros, cotovelos e joelhos articulados e punhos com faixa: dá para ver o detalhe de costas na luta e no mundo</div>
+          <div><b>Kimono</b> — a cintura é mais estreita, a gola cruza em V no peito, o emblema do dojo fica nas costas na cor da faixa, a faixa tem duas voltas e a calça tem vinco na frente da coxa e punho no tornozelo</div>
           <div><b>Visual dos alunos</b> — cada aluno tem o seu visual: cor do gi, cabelo, pele e altura — e dá para reconhecer cada um no tatame, na porta do dojo e no sparring; o painel da equipe mostra o visual de cada um</div>
           <div><b>Andar pelo dojo</b> — na aba Dojo, o botão Andar pelo dojo abre o salão em 3D: ande livre com o joystick ou o WASD, com a câmera seguindo por trás. Quem está esperando na porta aparece em pessoa, logo dentro da entrada — chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo; o saco de treino fica à direita do salão, no anel dourado — chegue perto dele para treinar sem abrir o menu; à esquerda fica o canto de sparring, onde o primeiro aluno da equipe espera no anel dourado para um sparring de 30 s que treina o atributo dele — sem aluno na equipe, o canto fica vazio esperando o primeiro aluno; e no centro da frente do tatame fica o círculo de combos, também marcado por um anel dourado — chegue perto para treinar as sequências de socos e chutes sem abrir o menu; e no centro do fundo do tatame fica o círculo de defesa, também marcado por um anel dourado — chegue perto para treinar os bloqueios contra o rival sem abrir o menu; e no canto da frente do tatame, à direita, fica o círculo de reação, também marcado por um anel dourado — chegue perto para treinar o reflexo contra o rival sem abrir o menu</div>
           <div><b>Outros dojos</b> — os dojos rivais também têm gente treinando: cada dia que passa eles ficam mais fortes, e quem você recusa pode aparecer por lá</div>
@@ -1977,15 +1978,22 @@
       var body=new THREE.Group(); body.position.y=.98; root.add(body);
 
       // tronco (kimono) + faixa
-      var torso=new THREE.Mesh(new THREE.CylinderGeometry(.30,.25,.68,12),gi); torso.scale.z=.62; torso.position.y=.32; torso.castShadow=true; body.add(torso);
+      var torso=new THREE.Mesh(new THREE.CylinderGeometry(.30,.23,.68,12),gi); torso.scale.z=.62; torso.position.y=.32; torso.castShadow=true; body.add(torso);
       var lapelL=new THREE.Mesh(new THREE.BoxGeometry(.1,.5,.36),giDark); lapelL.position.set(-.12,.36,0); lapelL.rotation.z=.18; body.add(lapelL);
       var lapelR=lapelL.clone(); lapelR.position.x=.12; lapelR.rotation.z=-.18; body.add(lapelR);
+      // gola cruzada em V no peito: duas faixas escuras do gi cruzadas na frente, do colarinho até a faixa
+      var vL=new THREE.Mesh(new THREE.BoxGeometry(.07,.58,.018),giDark); vL.position.set(-.065,.34,.172); vL.rotation.z=.30; body.add(vL);
+      var vR=new THREE.Mesh(new THREE.BoxGeometry(.07,.58,.018),giDark); vR.position.set(.065,.34,.18); vR.rotation.z=-.30; body.add(vR);
+      // emblema do dojo nas costas: disco da cor da faixa no centro das costas
+      var emblem=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.016,20),beltM); emblem.rotation.x=Math.PI/2; emblem.position.set(0,.40,-.168); body.add(emblem);
       var belt=new THREE.Mesh(new THREE.BoxGeometry(.59,.11,.37),beltM); belt.position.y=.02; belt.castShadow=true; body.add(belt);
+      // segunda volta da faixa: banda fina da mesma cor logo abaixo da faixa principal
+      var belt2=new THREE.Mesh(new THREE.BoxGeometry(.575,.05,.355),beltM); belt2.position.y=-.055; body.add(belt2);
       var knot=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),beltM); knot.scale.set(1.3,.8,.6); knot.position.set(.1,.0,.2); body.add(knot);
       var tail1=new THREE.Mesh(new THREE.BoxGeometry(.05,.2,.02),beltM); tail1.position.set(.07,-.13,.19); tail1.rotation.z=.08; body.add(tail1);
       var tail2=new THREE.Mesh(new THREE.BoxGeometry(.05,.17,.02),beltM); tail2.position.set(.13,-.11,.19); tail2.rotation.z=-.1; body.add(tail2);
       // saia do kimono sobre o quadril
-      var skirt=new THREE.Mesh(new THREE.CylinderGeometry(.25,.30,.22,12),gi); skirt.scale.z=.62; skirt.position.y=-.09; skirt.castShadow=true; body.add(skirt);
+      var skirt=new THREE.Mesh(new THREE.CylinderGeometry(.23,.30,.22,12),gi); skirt.scale.z=.62; skirt.position.y=-.09; skirt.castShadow=true; body.add(skirt);
       // colarinho na base do pescoço
       var collar=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,8,20),giDark); collar.rotation.x=Math.PI/2; collar.position.y=.64; body.add(collar);
       // pescoço: liga o colarinho à cabeça
@@ -2044,9 +2052,11 @@
       function leg(side){
         var hip=new THREE.Group(); hip.position.set(.15*side,0,0); body.add(hip);
         var th=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.3,4,10),gi); th.position.y=-.22; th.castShadow=true; hip.add(th);
+        var crease=new THREE.Mesh(new THREE.BoxGeometry(.018,.28,.014),giDark); crease.position.set(0,-.22,.098); hip.add(crease);
         var kn=new THREE.Group(); kn.position.y=-.48; hip.add(kn);
         var knee=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),giDark); kn.add(knee);
         var sn=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.3,4,10),giDark); sn.position.y=-.2; sn.castShadow=true; kn.add(sn);
+        var ankleCuff=new THREE.Mesh(new THREE.CylinderGeometry(.084,.084,.06,10),gi); ankleCuff.position.y=-.38; kn.add(ankleCuff);
         var foot=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),skin); foot.scale.set(.55,.32,1.15); foot.position.set(0,-.44,.05); foot.castShadow=true; kn.add(foot);
         return {hip:hip,kn:kn};
       }
@@ -2387,9 +2397,10 @@
     {c:82, d:'10/12', t:'Menu simples: Jogar e Competição', x:'O menu abriu simples: dois botões grandes — JOGAR, para lutar contra os mestres rivais, e COMPETIÇÃO, com o torneio, o campeonato e a sobrevivência — e o botão Andar pelo dojo logo abaixo. O resto (treinar, dojo, progresso, ajuda) continua atrás das abas, e a seta ‹ volta ao início.'},
     {c:83, d:'10/12', t:'Campeonato com 16 dojos', x:'O campeonato dobrou: agora são 16 dojos — oitavas, quartas, semifinal e final — com 8 dojos novos de fora da quebrada (Oficina, Galpão, Laje, Rio, Ponte, Campo, Praça e Escola). O seu time pode lutar até 4 vezes numa noite, e o recorde agora passa pelas oitavas até o título de Campeão do Campeonato.'},
     {c:84, d:'10/12', t:'Cada aluno com o seu visual', x:'Os alunos não são mais clones: cada um tem o seu visual — cor do gi, cabelo, pele e altura — que nasce do nome dele e aparece na porta do dojo, no canto de sparring, no sparring, no treino em grupo e no campeonato. O painel da equipe e Os outros dojos mostram o visual de cada aluno.'},
-    {c:85, d:'11/12', t:'O corpo do lutador', x:'Os lutadores deixaram de ser bonecos de peças soltas: agora têm pescoço, trapézio, omoplatas nas costas, queixo, cotovelos e joelhos articulados, o punho da manga do gi, faixa enrolada no punho e polegar. Dá para ver o detalhe de costas na luta e andando pelo dojo — e nada na luta mudou: os pivôs, as animações e os números são os mesmos.'}
+    {c:85, d:'11/12', t:'O corpo do lutador', x:'Os lutadores deixaram de ser bonecos de peças soltas: agora têm pescoço, trapézio, omoplatas nas costas, queixo, cotovelos e joelhos articulados, o punho da manga do gi, faixa enrolada no punho e polegar. Dá para ver o detalhe de costas na luta e andando pelo dojo — e nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
+    {c:86, d:'11/12', t:'O kimono com mais detalhe', x:'O kimono ficou mais caprichado e a cintura mais estreita e humana: a gola agora cruza em V no peito, do colarinho até a faixa, o emblema do dojo aparece num disco da cor da sua faixa no centro das costas — o lado que a câmera mais mostra —, a faixa ganhou uma segunda volta logo abaixo da principal e a calça tem vinco na frente da coxa e punho no tornozelo, igual ao punho da manga. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'}
     ];
-    var NEWS_LATEST=85;
+    var NEWS_LATEST=86;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
