@@ -3087,9 +3087,10 @@
     {c:99, d:'11/12', t:'Mais construções no dojo', x:'4 peças novas penduradas nas vigas do teto (saco de velocidade, argolas, móbile de tsurus e sino de vento) — o dojo agora tem 44 construções.'},
     {c:100, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções — desta vez nas paredes laterais, que nunca tinham recebido uma peça: Pergaminho de caligrafia, Quadro de fotos da equipe, Máscara oni e Leque decorativo — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 48 construções e a medalha Mestre construtor passa a exigir as 48.'},
     {c:101, d:'11/12', t:'Barra do topo sem texto repetido', x:'A barra fixa do topo mostrava o rótulo e o valor repetidos ("NÍVEL NV. 2", "DIA Dia 6/30") — agora o nível mostra só o número e o dia só "6/30". Achado da verificação ao vivo no navegador.'},
-    {c:102, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções — desta vez nos últimos vãos medidos das paredes laterais: Katana decorativa e Bastão bo no fundo, Faixa preta emoldurada e Prateleira alta com bonsais acima das vitrines — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 52 construções e a medalha Mestre construtor passa a exigir as 52.'}
+    {c:102, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções — desta vez nos últimos vãos medidos das paredes laterais: Katana decorativa e Bastão bo no fundo, Faixa preta emoldurada e Prateleira alta com bonsais acima das vitrines — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 52 construções e a medalha Mestre construtor passa a exigir as 52.'},
+    {c:103, d:'11/12', t:'Dica curta no Andar pelo dojo', x:'O painel de orientação do Andar pelo dojo virou uma linha só: "Ande com o joystick — chegue perto de cada coisa para usar". Depois que você começa a andar, a dica some e só aparece um botão pequeno perto de cada estação — saco, sparring, combos, defesa, reação e calendário.'}
     ];
-    var NEWS_LATEST=102;
+    var NEWS_LATEST=103;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -3956,19 +3957,18 @@
       montarFigurasPorta();
       portaGrupo.visible=false;
     }
+    // ciclo 103 (item 55): a dica do passeio é UMA linha curta no
+    // começo — depois que o jogador começa a andar ela some da tela
+    // e só os botões de proximidade de cada estação aparecem
     function textoHintExplorar(){
-      var f=(save.equipe&&save.equipe.candidatos)?save.equipe.candidatos.length:0;
-      var p=parceiroDoMundo();
-      var canto=p?(' À esquerda, '+p.nome+' espera no canto de sparring: chegue perto para treinar com ele.'):(' À esquerda fica o canto de sparring — ele espera o primeiro aluno da equipe.');
-      var circulo=' O círculo de combos está no centro da frente do tatame, no anel dourado: chegue perto para treinar as sequências.';
-      var circuloDef=' O círculo de defesa está no centro do fundo do tatame, no anel dourado: chegue perto para treinar os bloqueios.';
-      var circuloReac=' O círculo de reação está no canto da frente do tatame, à direita, no anel dourado: chegue perto para treinar o reflexo.';
-      var quadro=' O calendário do mês está pendurado na parede do fundo, no centro, abaixo da prateleira de troféus: encoste na parede em frente ao quadro para abrir.';
-      if(f>0)return 'Ande pelo dojo com o joystick ou o WASD. Tem gente esperando na porta — chegue perto para falar. O saco de treino está à direita.'+canto+circulo+circuloDef+circuloReac+quadro;
-      return 'Ninguém na porta agora — o saco de treino está à direita, no anel dourado: chegue perto para treinar.'+canto+circulo+circuloDef+circuloReac+quadro;
+      return 'Ande com o joystick — chegue perto de cada coisa para usar';
     }
     function atualizarExplorarHint(){
       var hint=document.getElementById('explorarHint'); if(hint)hint.textContent=textoHintExplorar();
+    }
+    function esconderHintExplorar(){
+      var hint=document.getElementById('explorarHint');
+      if(hint&&hint.style.display!=='none')hint.style.display='none';
     }
     function atualizarPorta(){
       var cands=(save.equipe&&save.equipe.candidatos)||[];
@@ -4024,6 +4024,8 @@
       var bcm=document.getElementById('btnCalMundo'); if(bcm)bcm.style.display='none';
       var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='flex';
       atualizarPorta();
+      // ciclo 103 (item 55): entrar no passeio mostra a dica curta de novo
+      var hintE=document.getElementById('explorarHint'); if(hintE)hintE.style.display='';
     }
     function endExplorar(){
       document.getElementById('portaCard').classList.add('hidden');
@@ -4148,7 +4150,7 @@
       atualizarPorta();
       var ehV=document.getElementById('explorarHud'); if(ehV)ehV.style.display='flex';
       ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
-      if(aviso){ var hintV=document.getElementById('explorarHint'); if(hintV)hintV.textContent=aviso; }
+      if(aviso){ var hintV=document.getElementById('explorarHint'); if(hintV){ hintV.textContent=aviso; hintV.style.display=''; } }
       else atualizarExplorarHint();
     }
     /* ================= OS OUTROS DOJOS (ciclo 48 — fatia 9, itens 30–31) ================= */
@@ -6334,7 +6336,7 @@
         atualizarPorta();
         var ehV=document.getElementById('explorarHud'); if(ehV)ehV.style.display='flex';
         ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
-        if(avisoV){ var hintV=document.getElementById('explorarHint'); if(hintV)hintV.textContent=avisoV; }
+        if(avisoV){ var hintV=document.getElementById('explorarHint'); if(hintV){ hintV.textContent=avisoV; hintV.style.display=''; } }
         else atualizarExplorarHint();
       }
     }
@@ -6456,7 +6458,7 @@
         atualizarPorta();
         var ehDV=document.getElementById('explorarHud'); if(ehDV)ehDV.style.display='flex';
         ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
-        if(avisoD){ var hintD=document.getElementById('explorarHint'); if(hintD)hintD.textContent=avisoD; }
+        if(avisoD){ var hintD=document.getElementById('explorarHint'); if(hintD){ hintD.textContent=avisoD; hintD.style.display=''; } }
         else atualizarExplorarHint();
       }
     }
@@ -6611,7 +6613,7 @@
         atualizarPorta();
         var ehRV=document.getElementById('explorarHud'); if(ehRV)ehRV.style.display='flex';
         ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
-        if(avisoR){ var hintR=document.getElementById('explorarHint'); if(hintR)hintR.textContent=avisoR; }
+        if(avisoR){ var hintR=document.getElementById('explorarHint'); if(hintR){ hintR.textContent=avisoR; hintR.style.display=''; } }
         else atualizarExplorarHint();
       }
     }
@@ -6806,7 +6808,7 @@
         atualizarPorta();
         var ehCV=document.getElementById('explorarHud'); if(ehCV)ehCV.style.display='flex';
         ctrlEl.classList.add('on'); ctrlEl.classList.add('explorar');
-        if(avisoC){ var hintC=document.getElementById('explorarHint'); if(hintC)hintC.textContent=avisoC; }
+        if(avisoC){ var hintC=document.getElementById('explorarHint'); if(hintC){ hintC.textContent=avisoC; hintC.style.display=''; } }
         else atualizarExplorarHint();
       }
     }
@@ -8069,6 +8071,8 @@
             player.movingFlag=false;
             if(player.state==='idle'&&(Math.abs(kxE)>.12||Math.abs(kzE)>.12)){
               player.x+=kxE*3.0*dt; player.z+=kzE*3.0*dt; player.movingFlag=true;
+              // ciclo 103 (item 55): começou a andar, a dica some da tela
+              esconderHintExplorar();
               if(Math.abs(kxE)>.3)player.face=kxE>0?1:-1;
             }
             // o passeio é limitado ao salão
