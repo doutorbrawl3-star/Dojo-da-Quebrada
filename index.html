@@ -2710,27 +2710,27 @@
       // braços: ombro -> cotovelo
       function arm(side){
         var sh=new THREE.Group(); sh.position.set(.33*side,.58,0); body.add(sh);
-        var shPad=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),gi); shPad.castShadow=true; sh.add(shPad);
-        var up=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.26,4,10),gi); up.position.y=-.17; up.castShadow=true; sh.add(up);
+        var shPad=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),gi); shPad.castShadow=true; sh.add(shPad);
+        var up=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.26,4,10),gi); up.position.y=-.17; up.castShadow=true; sh.add(up);
         var el=new THREE.Group(); el.position.y=-.36; sh.add(el);
-        var elbow=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),skin); el.add(elbow);
-        var cuff=new THREE.Mesh(new THREE.CylinderGeometry(.088,.088,.06,10),gi); cuff.position.y=-.04; el.add(cuff);
-        var fo=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.24,4,10),skin); fo.position.y=-.15; fo.castShadow=true; el.add(fo);
-        var fist=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),skin); fist.position.y=-.33; fist.castShadow=true; el.add(fist);
-        var wrap=new THREE.Mesh(new THREE.TorusGeometry(.085,.02,8,16),mat(0xe8e0cc,.7)); wrap.rotation.x=Math.PI/2; wrap.position.y=-.30; el.add(wrap);
-        var thumb=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),skin); thumb.position.set(.04*side,-.31,.06); el.add(thumb);
+        var elbow=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),skin); el.add(elbow);
+        var cuff=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.06,10),gi); cuff.position.y=-.04; el.add(cuff);
+        var fo=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.24,4,10),skin); fo.position.y=-.15; fo.castShadow=true; el.add(fo);
+        var fist=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),skin); fist.position.y=-.33; fist.castShadow=true; el.add(fist);
+        var wrap=new THREE.Mesh(new THREE.TorusGeometry(.105,.02,8,16),mat(0xe8e0cc,.7)); wrap.rotation.x=Math.PI/2; wrap.position.y=-.30; el.add(wrap);
+        var thumb=new THREE.Mesh(new THREE.SphereGeometry(.04,8,8),skin); thumb.position.set(.045*side,-.31,.07); el.add(thumb);
         return {sh:sh,el:el};
       }
       // pernas: quadril -> joelho
       function leg(side){
         var hip=new THREE.Group(); hip.position.set(.15*side,0,0); body.add(hip);
-        var th=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.3,4,10),gi); th.position.y=-.22; th.castShadow=true; hip.add(th);
-        var crease=new THREE.Mesh(new THREE.BoxGeometry(.018,.28,.014),giDark); crease.position.set(0,-.22,.098); hip.add(crease);
+        var th=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.3,4,10),gi); th.position.y=-.22; th.castShadow=true; hip.add(th);
+        var crease=new THREE.Mesh(new THREE.BoxGeometry(.018,.28,.014),giDark); crease.position.set(0,-.22,.147); hip.add(crease);
         var kn=new THREE.Group(); kn.position.y=-.48; hip.add(kn);
-        var knee=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),giDark); kn.add(knee);
-        var sn=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.3,4,10),giDark); sn.position.y=-.2; sn.castShadow=true; kn.add(sn);
-        var ankleCuff=new THREE.Mesh(new THREE.CylinderGeometry(.084,.084,.06,10),gi); ankleCuff.position.y=-.38; kn.add(ankleCuff);
-        var foot=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),skin); foot.scale.set(.55,.32,1.15); foot.position.set(0,-.44,.05); foot.castShadow=true; kn.add(foot);
+        var knee=new THREE.Mesh(new THREE.SphereGeometry(.10,10,8),giDark); kn.add(knee);
+        var sn=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.3,4,10),giDark); sn.position.y=-.2; sn.castShadow=true; kn.add(sn);
+        var ankleCuff=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.06,10),gi); ankleCuff.position.y=-.38; kn.add(ankleCuff);
+        var foot=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),skin); foot.scale.set(.58,.34,1.2); foot.position.set(0,-.44,.05); foot.castShadow=true; kn.add(foot);
         return {hip:hip,kn:kn};
       }
       var aL=arm(-1), aR=arm(1), lL=leg(-1), lR=leg(1);
@@ -3088,9 +3088,10 @@
     {c:100, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções — desta vez nas paredes laterais, que nunca tinham recebido uma peça: Pergaminho de caligrafia, Quadro de fotos da equipe, Máscara oni e Leque decorativo — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 48 construções e a medalha Mestre construtor passa a exigir as 48.'},
     {c:101, d:'11/12', t:'Barra do topo sem texto repetido', x:'A barra fixa do topo mostrava o rótulo e o valor repetidos ("NÍVEL NV. 2", "DIA Dia 6/30") — agora o nível mostra só o número e o dia só "6/30". Achado da verificação ao vivo no navegador.'},
     {c:102, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções — desta vez nos últimos vãos medidos das paredes laterais: Katana decorativa e Bastão bo no fundo, Faixa preta emoldurada e Prateleira alta com bonsais acima das vitrines — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 52 construções e a medalha Mestre construtor passa a exigir as 52.'},
-    {c:103, d:'11/12', t:'Dica curta no Andar pelo dojo', x:'O painel de orientação do Andar pelo dojo virou uma linha só: "Ande com o joystick — chegue perto de cada coisa para usar". Depois que você começa a andar, a dica some e só aparece um botão pequeno perto de cada estação — saco, sparring, combos, defesa, reação e calendário.'}
+    {c:103, d:'11/12', t:'Dica curta no Andar pelo dojo', x:'O painel de orientação do Andar pelo dojo virou uma linha só: "Ande com o joystick — chegue perto de cada coisa para usar". Depois que você começa a andar, a dica some e só aparece um botão pequeno perto de cada estação — saco, sparring, combos, defesa, reação e calendário.'},
+    {c:104, d:'11/12', t:'Lutadores com volume de verdade', x:'Os braços e as pernas dos lutadores engrossaram de verdade — ombro, braço, antebraço, punho, coxa, joelho, canela e pé ganharam volume e o boneco de palito acabou. Vale para você, os mestres, os alunos e o parceiro de sparring. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'}
     ];
-    var NEWS_LATEST=103;
+    var NEWS_LATEST=104;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
