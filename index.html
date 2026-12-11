@@ -730,6 +730,7 @@
           <div><b>Candidatos</b> — vença lutas e gente da quebrada vai querer entrar no seu dojo: aceite ou recuse cada um</div>
           <div><b>Lutadores</b> — o corpo do lutador tem pescoço, ombros, cotovelos e joelhos articulados e punhos com faixa: dá para ver o detalhe de costas na luta e no mundo</div>
           <div><b>Kimono</b> — a cintura é mais estreita, a gola cruza em V no peito, o emblema do dojo fica nas costas na cor da faixa, a faixa tem duas voltas e a calça tem vinco na frente da coxa e punho no tornozelo</div>
+          <div><b>Rosto</b> — a cabeça ficou menor e proporcional ao corpo, com olhos amendoados, sobrancelha grossa, nariz com ponte e ponta, boca larga com cantinhos, maçãs do rosto, queixo e orelhas no lugar: dá para ver o rosto novo de perto na luta e andando pelo dojo</div>
           <div><b>Visual dos alunos</b> — cada aluno tem o seu visual: cor do gi, cabelo, pele e altura — e dá para reconhecer cada um no tatame, na porta do dojo e no sparring; o painel da equipe mostra o visual de cada um</div>
           <div><b>Andar pelo dojo</b> — na aba Dojo, o botão Andar pelo dojo abre o salão em 3D: ande livre com o joystick ou o WASD, com a câmera seguindo por trás. Quem está esperando na porta aparece em pessoa, logo dentro da entrada — chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo; o saco de treino fica à direita do salão, no anel dourado — chegue perto dele para treinar sem abrir o menu; à esquerda fica o canto de sparring, onde o primeiro aluno da equipe espera no anel dourado para um sparring de 30 s que treina o atributo dele — sem aluno na equipe, o canto fica vazio esperando o primeiro aluno; e no centro da frente do tatame fica o círculo de combos, também marcado por um anel dourado — chegue perto para treinar as sequências de socos e chutes sem abrir o menu; e no centro do fundo do tatame fica o círculo de defesa, também marcado por um anel dourado — chegue perto para treinar os bloqueios contra o rival sem abrir o menu; e no canto da frente do tatame, à direita, fica o círculo de reação, também marcado por um anel dourado — chegue perto para treinar o reflexo contra o rival sem abrir o menu</div>
           <div><b>Outros dojos</b> — os dojos rivais também têm gente treinando: cada dia que passa eles ficam mais fortes, e quem você recusa pode aparecer por lá</div>
@@ -2006,20 +2007,23 @@
       });
       // cabeça
       var headG=new THREE.Group(); headG.position.y=.78; body.add(headG);
-      var head=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),skin); head.position.y=.14; head.castShadow=true; headG.add(head);
+      var head=new THREE.Mesh(new THREE.SphereGeometry(.17,18,14),skin); head.position.y=.14; head.castShadow=true; headG.add(head);
       var eyeM=mat(0x14100c,.5);
       var eyeWhiteM=mat(0xf5f2ea,.4);
       var hairM=mat(opt.hair,.9);
       [-1,1].forEach(function(s){
-        var eyeW=new THREE.Mesh(new THREE.SphereGeometry(.034,10,8),eyeWhiteM); eyeW.position.set(.07*s,.17,.165); headG.add(eyeW);
-        var eye=new THREE.Mesh(new THREE.SphereGeometry(.016,8,8),eyeM); eye.position.set(.07*s,.17,.185); headG.add(eye);
-        var brow=new THREE.Mesh(new THREE.BoxGeometry(.07,.015,.01),hairM); brow.position.set(.07*s,.235,.175); brow.rotation.z=-.12*s; headG.add(brow);
-        var ear=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),skin); ear.scale.set(.5,1,1); ear.position.set(.185*s,.14,0); headG.add(ear);
+        var eyeW=new THREE.Mesh(new THREE.SphereGeometry(.034,10,8),eyeWhiteM); eyeW.scale.set(1.25,.75,.6); eyeW.position.set(.07*s,.17,.15); headG.add(eyeW);
+        var eye=new THREE.Mesh(new THREE.SphereGeometry(.016,8,8),eyeM); eye.position.set(.07*s,.17,.163); headG.add(eye);
+        var brow=new THREE.Mesh(new THREE.BoxGeometry(.07,.02,.01),hairM); brow.position.set(.07*s,.235,.15); brow.rotation.z=-.12*s; headG.add(brow);
+        var ear=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),skin); ear.scale.set(.5,1,1); ear.position.set(.165*s,.14,0); headG.add(ear);
+        var cheek=new THREE.Mesh(new THREE.SphereGeometry(.042,10,8),skin); cheek.scale.set(.95,.8,.4); cheek.position.set(.082*s,.075,.125); headG.add(cheek);
+        var mCorner=new THREE.Mesh(new THREE.SphereGeometry(.0075,8,6),eyeM); mCorner.position.set(.043*s,.016,.11); headG.add(mCorner);
       });
-      var nose=new THREE.Mesh(new THREE.ConeGeometry(.022,.07,8),skin); nose.rotation.x=Math.PI/2; nose.position.set(0,.115,.19); headG.add(nose);
-      var mouth=new THREE.Mesh(new THREE.BoxGeometry(.07,.014,.012),eyeM); mouth.position.set(0,.015,.14); headG.add(mouth);
-      var chin=new THREE.Mesh(new THREE.BoxGeometry(.07,.04,.03),skin); chin.position.set(0,0,.16); headG.add(chin);
-      var hair=new THREE.Mesh(new THREE.SphereGeometry(.195,18,12,0,Math.PI*2,0,Math.PI*.45),hairM);
+      var noseBridge=new THREE.Mesh(new THREE.BoxGeometry(.03,.075,.018),skin); noseBridge.position.set(0,.125,.163); headG.add(noseBridge);
+      var noseTip=new THREE.Mesh(new THREE.SphereGeometry(.024,10,8),skin); noseTip.position.set(0,.098,.168); headG.add(noseTip);
+      var mouth=new THREE.Mesh(new THREE.BoxGeometry(.08,.016,.012),eyeM); mouth.position.set(0,.015,.115); headG.add(mouth);
+      var chin=new THREE.Mesh(new THREE.BoxGeometry(.07,.04,.03),skin); chin.position.set(0,0,.11); headG.add(chin);
+      var hair=new THREE.Mesh(new THREE.SphereGeometry(.175,18,12,0,Math.PI*2,0,Math.PI*.45),hairM);
       hair.position.y=.17; headG.add(hair);
       if(opt.hairStyle==='careca')hair.visible=false; // careca: sem a calota de cabelo (a bandana continua)
       if(opt.hairStyle==='comprido'){
@@ -2029,7 +2033,7 @@
       }else if(opt.hairStyle==='coque'){
         var bun=new THREE.Mesh(new THREE.SphereGeometry(.1,12,10),hairM); bun.position.set(0,.36,-.12); bun.castShadow=true; headG.add(bun);
       }
-      var band=new THREE.Mesh(new THREE.TorusGeometry(.18,.026,8,20),beltM);
+      var band=new THREE.Mesh(new THREE.TorusGeometry(.16,.024,8,20),beltM);
       band.rotation.x=Math.PI/2; band.position.y=.22; headG.add(band);
       [-1,1].forEach(function(s){
         var bt=new THREE.Mesh(new THREE.BoxGeometry(.045,.18,.02),beltM); bt.position.set(.045*s,.16,-.2); bt.rotation.x=.1; headG.add(bt);
@@ -2398,9 +2402,10 @@
     {c:83, d:'10/12', t:'Campeonato com 16 dojos', x:'O campeonato dobrou: agora são 16 dojos — oitavas, quartas, semifinal e final — com 8 dojos novos de fora da quebrada (Oficina, Galpão, Laje, Rio, Ponte, Campo, Praça e Escola). O seu time pode lutar até 4 vezes numa noite, e o recorde agora passa pelas oitavas até o título de Campeão do Campeonato.'},
     {c:84, d:'10/12', t:'Cada aluno com o seu visual', x:'Os alunos não são mais clones: cada um tem o seu visual — cor do gi, cabelo, pele e altura — que nasce do nome dele e aparece na porta do dojo, no canto de sparring, no sparring, no treino em grupo e no campeonato. O painel da equipe e Os outros dojos mostram o visual de cada aluno.'},
     {c:85, d:'11/12', t:'O corpo do lutador', x:'Os lutadores deixaram de ser bonecos de peças soltas: agora têm pescoço, trapézio, omoplatas nas costas, queixo, cotovelos e joelhos articulados, o punho da manga do gi, faixa enrolada no punho e polegar. Dá para ver o detalhe de costas na luta e andando pelo dojo — e nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
-    {c:86, d:'11/12', t:'O kimono com mais detalhe', x:'O kimono ficou mais caprichado e a cintura mais estreita e humana: a gola agora cruza em V no peito, do colarinho até a faixa, o emblema do dojo aparece num disco da cor da sua faixa no centro das costas — o lado que a câmera mais mostra —, a faixa ganhou uma segunda volta logo abaixo da principal e a calça tem vinco na frente da coxa e punho no tornozelo, igual ao punho da manga. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'}
+    {c:86, d:'11/12', t:'O kimono com mais detalhe', x:'O kimono ficou mais caprichado e a cintura mais estreita e humana: a gola agora cruza em V no peito, do colarinho até a faixa, o emblema do dojo aparece num disco da cor da sua faixa no centro das costas — o lado que a câmera mais mostra —, a faixa ganhou uma segunda volta logo abaixo da principal e a calça tem vinco na frente da coxa e punho no tornozelo, igual ao punho da manga. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
+    {c:87, d:'11/12', t:'Rosto e proporções mais realistas', x:'A cabeça encolheu um pouco e ficou proporcional ao corpo, e o rosto ganhou forma de verdade: olhos amendoados com pupila, sobrancelha mais grossa, nariz com ponte e ponta no lugar do cone, boca mais larga com os cantinhos, maçãs do rosto e queixo e orelhas remedidos — cada peça só um fio orgulhosa da face. O cabelo e a bandana acompanharam a cabeça menor. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'}
     ];
-    var NEWS_LATEST=86;
+    var NEWS_LATEST=87;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
