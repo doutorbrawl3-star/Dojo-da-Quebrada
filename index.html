@@ -725,7 +725,7 @@
           <div><b>Combo</b> — acerte sem parar pra somar hits</div>
           <div><b>Combos</b> — siga a sequência no saco: só soco e chute valem; golpe errado ou tempo zerado recomeça a sequência</div>
           <div><b>Treino livre</b> — sparring sem timer contra o rival: pratique soco, chute, pulo, rasteira e especial à vontade; cair só recomeça o round, sem contar vitória, derrota, XP ou dia — e o melhor placar da sessão fica salvo no menu</div>
-          <div><b>Sobrevivência</b> — vença os 4 mestres em sequência; +30 de vida entre as ondas</div>
+          <div><b>Sobrevivência</b> — vença os 5 mestres em sequência; +30 de vida entre as ondas</div>
           <div><b>Torneio</b> — chaveamento com os mestres: semifinal, final e o título de campeão — e a finalíssima contra a Dandara "Fênix", campeã defensora, quando ela já é sua rival</div>
           <div><b>Candidatos</b> — vença lutas e gente da quebrada vai querer entrar no seu dojo: aceite ou recuse cada um</div>
           <div><b>Lutadores</b> — o corpo do lutador tem pescoço, ombros, cotovelos e joelhos articulados e punhos com faixa: dá para ver o detalhe de costas na luta e no mundo</div>
@@ -1106,7 +1106,7 @@
       if(chave==='dandara')return !!save.beaten.dandara;
       if(chave==='ze')return !!save.beaten.ze;
       if(chave==='torneio')return !!save.torneio&&(save.torneio.titulos||0)>=1;
-      if(chave==='sobrevivencia')return !!((save.sobrevivencia&&(save.sobrevivencia.campeao||save.sobrevivencia.melhorOnda>=4))||(save.medalhas&&save.medalhas.sobrevivente));
+      if(chave==='sobrevivencia')return !!((save.sobrevivencia&&(save.sobrevivencia.campeao||save.sobrevivencia.melhorOnda>=5))||(save.medalhas&&save.medalhas.sobrevivente));
       return false;
     }
     function trofeusGanhos(){
@@ -2404,9 +2404,10 @@
     {c:85, d:'11/12', t:'O corpo do lutador', x:'Os lutadores deixaram de ser bonecos de peças soltas: agora têm pescoço, trapézio, omoplatas nas costas, queixo, cotovelos e joelhos articulados, o punho da manga do gi, faixa enrolada no punho e polegar. Dá para ver o detalhe de costas na luta e andando pelo dojo — e nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
     {c:86, d:'11/12', t:'O kimono com mais detalhe', x:'O kimono ficou mais caprichado e a cintura mais estreita e humana: a gola agora cruza em V no peito, do colarinho até a faixa, o emblema do dojo aparece num disco da cor da sua faixa no centro das costas — o lado que a câmera mais mostra —, a faixa ganhou uma segunda volta logo abaixo da principal e a calça tem vinco na frente da coxa e punho no tornozelo, igual ao punho da manga. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
     {c:87, d:'11/12', t:'Rosto e proporções mais realistas', x:'A cabeça encolheu um pouco e ficou proporcional ao corpo, e o rosto ganhou forma de verdade: olhos amendoados com pupila, sobrancelha mais grossa, nariz com ponte e ponta no lugar do cone, boca mais larga com os cantinhos, maçãs do rosto e queixo e orelhas remedidos — cada peça só um fio orgulhosa da face. O cabelo e a bandana acompanharam a cabeça menor. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
-    {c:88, d:'11/12', t:'Capítulo 6 — A Pedra', x:'A carreira ganhou o capítulo final: A Pedra. Derrote o Zé, aprenda o Martelo de Pedra e vença os 5 mestres da quebrada para fechar a história do dojo. O capítulo 5 continua como estava — quem já o completou não perde nada.'}
+    {c:88, d:'11/12', t:'Capítulo 6 — A Pedra', x:'A carreira ganhou o capítulo final: A Pedra. Derrote o Zé, aprenda o Martelo de Pedra e vença os 5 mestres da quebrada para fechar a história do dojo. O capítulo 5 continua como estava — quem já o completou não perde nada.'},
+    {c:89, d:'11/12', t:'A Pedra entrou na Sobrevivência', x:'O Modo Sobrevivência agora tem 5 ondas: Diego, Rafael, Trovão, Fênix e o Zé "Pedra" fecha a corrida no Dojo da Ladeira. Limpar a corrida agora é vencer as 5 ondas — quem já tinha limpado as 4 ondas antes continua campeão, com troféu, medalha e capítulo intactos.'}
     ];
-    var NEWS_LATEST=88;
+    var NEWS_LATEST=89;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2427,7 +2428,7 @@
       {id:'streak3', t:'Embalado', x:'Vença 3 lutas seguidas, sem perder nenhuma.'},
       {id:'muralha', t:'Muralha', x:'Faça 3 bloqueios perfeitos numa luta.'},
       {id:'lenda', t:'Lenda da quebrada', x:'Vença os três mestres da quebrada.'},
-      {id:'sobrevivente', t:'Sobrevivente da quebrada', x:'Vença os 4 mestres em sequência no Modo Sobrevivência.'},
+      {id:'sobrevivente', t:'Sobrevivente da quebrada', x:'Vença os 5 mestres em sequência no Modo Sobrevivência.'},
       {id:'combos', t:'Mestre dos combos', x:'Complete uma sequência de 6 golpes no treino de combos.'},
       {id:'alemdalenda', t:'Além da lenda', x:'Vença os quatro mestres da quebrada.'},
       {id:'cincomestres', t:'Cinco mestres', x:'Vença os cinco mestres da quebrada.'},
@@ -2516,7 +2517,7 @@
        objs:[
          {t:'Aprenda os 3 golpes dos mestres', ok:function(){ return save.learned.length>=3; }},
          {t:'Some 10 vitórias', ok:function(){ return (save.vitorias||0)>=10; }},
-         {t:'Limpe o Modo Sobrevivência', ok:function(){ return !!save.medalhas.sobrevivente||(save.sobrevivencia&&(save.sobrevivencia.campeao||save.sobrevivencia.melhorOnda>=4)); }}
+         {t:'Limpe o Modo Sobrevivência', ok:function(){ return !!save.medalhas.sobrevivente||(save.sobrevivencia&&(save.sobrevivencia.campeao||save.sobrevivencia.melhorOnda>=5)); }}
        ]},
       {n:5, t:'A Fênix',
        x:'Três mestres caíram e a quebrada inteira fala do seu nome. Mas a Dandara, do Dojo da Fênix, veio calar o morro: ela é a mais rápida da quebrada — e a última mestra entre você e a lenda.',
@@ -2674,7 +2675,7 @@
               :{melhor:0,melhorSeq:0,sessoes:0},
             livre:(s.livre&&typeof s.livre==='object') ?{melhorQuedas:s.livre.melhorQuedas||0,melhorDano:s.livre.melhorDano||0,melhorGolpes:s.livre.melhorGolpes||0,sessoes:s.livre.sessoes||0} :{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0},
             sobrevivencia:(s.sobrevivencia&&typeof s.sobrevivencia==='object')
-              ?{melhorOnda:Math.max(0,Math.min(4,(typeof s.sobrevivencia.melhorOnda==='number')?s.sobrevivencia.melhorOnda:0)),sessoes:Math.max(0,(typeof s.sobrevivencia.sessoes==='number')?s.sobrevivencia.sessoes:0),campeao:(typeof s.sobrevivencia.campeao==='boolean')?s.sobrevivencia.campeao:((typeof s.sobrevivencia.melhorOnda==='number')?s.sobrevivencia.melhorOnda>=3:false)}
+              ?{melhorOnda:Math.max(0,Math.min(5,(typeof s.sobrevivencia.melhorOnda==='number')?s.sobrevivencia.melhorOnda:0)),sessoes:Math.max(0,(typeof s.sobrevivencia.sessoes==='number')?s.sobrevivencia.sessoes:0),campeao:(typeof s.sobrevivencia.campeao==='boolean')?s.sobrevivencia.campeao:((typeof s.sobrevivencia.melhorOnda==='number')?s.sobrevivencia.melhorOnda>=3:false)}
               :{melhorOnda:0,sessoes:0,campeao:false},
             torneio:(s.torneio&&typeof s.torneio==='object')
               ?{titulos:Math.max(0,(typeof s.torneio.titulos==='number')?s.torneio.titulos:0),finais:Math.max(0,(typeof s.torneio.finais==='number')?s.torneio.finais:0),melhor:Math.max(0,Math.min(3,(typeof s.torneio.melhor==='number')?s.torneio.melhor:0))}
@@ -5021,7 +5022,7 @@
       var sr=document.getElementById('survRecord');
       if(sr){
         if(save.sobrevivencia&&save.sobrevivencia.sessoes>0){
-          sr.textContent='Sobrevivência: melhor '+save.sobrevivencia.melhorOnda+'/4 ondas · '+save.sobrevivencia.sessoes+(save.sobrevivencia.sessoes===1?' sessão':' sessões');
+          sr.textContent='Sobrevivência: melhor '+save.sobrevivencia.melhorOnda+'/5 ondas · '+save.sobrevivencia.sessoes+(save.sobrevivencia.sessoes===1?' sessão':' sessões');
         }else sr.textContent='';
       }
       var bt=document.getElementById('btnTourn');
@@ -5234,7 +5235,7 @@
 
     /* ================= MODO SOBREVIVÊNCIA ================= */
     var surv=null;
-    var SURV_ORDEM=['diego','rafael','rui','dandara'];
+    var SURV_ORDEM=['diego','rafael','rui','dandara','ze'];
     var SURV_CURA=30;
     function startSurvival(){
       if(!save.beaten.diego)return;
@@ -5263,7 +5264,7 @@
     }
     function endSurvivalRun(champion){
       var famaAntesS=indiceFama();
-      var ondas=champion?4:(surv.wave-1);
+      var ondas=champion?5:(surv.wave-1);
       var recordeAntigo=save.sobrevivencia.melhorOnda;
       var trofeusAntesS=trofeusGanhos();
       save.sobrevivencia.sessoes++;
@@ -5282,7 +5283,7 @@
       var R=RIVALS[surv.ordem[surv.wave-1]];
       if(champion){
         t.textContent='Campeão da Quebrada!'; t.className='win';
-        x.textContent='Você venceu os 4 mestres em sequência — Diego, Rafael, Trovão e Fênix — sem cair. O dojo é seu.';
+        x.textContent='Você venceu os 5 mestres em sequência — Diego, Rafael, Trovão, Fênix e Pedra — sem cair. O dojo é seu.';
       }else{
         t.textContent='Fim da sobrevivência'; t.className='lose';
         x.textContent='Você caiu na onda '+surv.wave+' ('+(R.name+(R.nick?' "'+R.nick+'"':''))+'). Sobreviveu a '+ondas+(ondas===1?' onda.':' ondas.')+(novoRecorde?' Novo recorde!':'');
@@ -5310,7 +5311,7 @@
         document.getElementById('levelNames').textContent='Nível '+subiuS+' — '+resumoAtributos(atrJogador());
         lboxS.style.display='block';
       }else lboxS.style.display='none';
-      document.getElementById('survRecordText').textContent='Melhor: '+save.sobrevivencia.melhorOnda+'/4 ondas · '+save.sobrevivencia.sessoes+(save.sobrevivencia.sessoes===1?' sessão':' sessões')+(novoRecorde?' — Novo recorde!':'');
+      document.getElementById('survRecordText').textContent='Melhor: '+save.sobrevivencia.melhorOnda+'/5 ondas · '+save.sobrevivencia.sessoes+(save.sobrevivencia.sessoes===1?' sessão':' sessões')+(novoRecorde?' — Novo recorde!':'');
       document.getElementById('survRecordBox').style.display='block';
       var mm=Math.floor(surv.tempo/60), ss=Math.floor(surv.tempo%60);
       document.getElementById('stTime').textContent=mm+':'+(ss<10?'0':'')+ss;
@@ -6177,7 +6178,7 @@
           info.textContent='Torneio · '+(tourn.etapa==='finalissima'?'finalíssima':(tourn.etapa==='final'?'final':'semifinal'))+' · '+(R.name+(R.nick?' "'+R.nick+'"':''))+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
           rb.textContent='Recomeçar luta'; qb.textContent='Sair do torneio';
         }else if(surv){
-          info.textContent='Sobrevivência · onda '+surv.wave+'/4 · '+(R.name+(R.nick?' "'+R.nick+'"':''))+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
+          info.textContent='Sobrevivência · onda '+surv.wave+'/5 · '+(R.name+(R.nick?' "'+R.nick+'"':''))+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
           rb.textContent='Recomeçar onda'; qb.textContent='Sair da sobrevivência';
         }else{
           info.textContent=(R.name+(R.nick?' "'+R.nick+'"':''))+' · '+Math.max(0,Math.ceil(G.time))+' s restantes';
@@ -6415,7 +6416,7 @@
         if(surv){
           surv.dano+=fightStats.dano; surv.golpes+=fightStats.golpes; surv.acertos+=fightStats.acertos; surv.bloqueios+=fightStats.bloqueios; surv.perfeitos+=fightStats.perfeitos; surv.tempo+=G.elapsed; surv.maxCombo=Math.max(surv.maxCombo,player.maxCombo);
           avancarDia(); // cada onda passa 1 dia; o marco fica pendente para o fim da corrida
-          if(playerWon&&surv.wave<4){
+          if(playerWon&&surv.wave<5){
             var nvOnda=ganharXP(50); if(nvOnda>0)surv.nvNovo=nvOnda;
             surv.wave++; surv.hp=Math.min(player.maxHp,player.hp+SURV_CURA); surv.meter=player.meter; startSurvWave(); return;
           }
@@ -7248,7 +7249,7 @@
         trDmg.textContent=train.dmg;
       }else{
         timeNum.textContent=Math.max(0,Math.ceil(G.time));
-        timeLabel.textContent=grupoBout?('TREINO EM GRUPO · DUPLA '+(grupo.idx+1)+'/'+grupo.duplas.length):(campBout?('CAMPEONATO · '+(camp.etapa==='oitavas'?'OITAVAS':(camp.etapa==='quartas'?'QUARTAS':(camp.etapa==='final'?'FINAL':'SEMIFINAL')))):(tourn?('TORNEIO · '+(tourn.etapa==='finalissima'?'FINALÍSSIMA':(tourn.etapa==='final'?'FINAL':'SEMIFINAL'))):(surv?('ONDA '+surv.wave+'/4'):(spar?'SPARRING':'TEMPO'))));
+        timeLabel.textContent=grupoBout?('TREINO EM GRUPO · DUPLA '+(grupo.idx+1)+'/'+grupo.duplas.length):(campBout?('CAMPEONATO · '+(camp.etapa==='oitavas'?'OITAVAS':(camp.etapa==='quartas'?'QUARTAS':(camp.etapa==='final'?'FINAL':'SEMIFINAL')))):(tourn?('TORNEIO · '+(tourn.etapa==='finalissima'?'FINALÍSSIMA':(tourn.etapa==='final'?'FINAL':'SEMIFINAL'))):(surv?('ONDA '+surv.wave+'/5'):(spar?'SPARRING':'TEMPO'))));
       }
       if(player.combo>1){ comboEl.classList.add('on'); comboNum.textContent=player.combo; }
       else comboEl.classList.remove('on');
