@@ -3353,9 +3353,10 @@
     {c:104, d:'11/12', t:'Lutadores com volume de verdade', x:'Os braços e as pernas dos lutadores engrossaram de verdade — ombro, braço, antebraço, punho, coxa, joelho, canela e pé ganharam volume e o boneco de palito acabou. Vale para você, os mestres, os alunos e o parceiro de sparring. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
     {c:105, d:'11/12', t:'Dinheiro no mundo, como no GTA', x:'A barra do topo (dinheiro, fama, nível e dia) agora aparece também no Andar pelo dojo — antes ela só existia no menu. Quando o dinheiro muda, o valor ganho ou gasto aparece em verde ou vermelho e some depois de 2 segundos, igual no GTA.'},
     {c:106, d:'11/12', t:'A rua da quebrada', x:'A porta do dojo agora leva para a rua: chegue perto dela no Andar pelo dojo e saia — calçada, asfalto, as casas do outro lado (o Mercadinho, com toldo e placa), postes, árvore, banco, carro estacionado, o cartaz do Campeonato da Quebrada e dois moradores na rua. Ande lá fora e volte pela porta.'},
-    {c:107, d:'11/12', t:'O pulo e a rasteira funcionam no celular', x:'O deslize para pular e para a rasteira não disparava no celular: o jogo exigia quase metade do joystick num único movimento, mas o polegar entrega muitos movimentos pequenos. Agora vale chegar rápido na borda do joystick — em até 0,30 s do centro até o topo para pular, até a base para a rasteira — e andar devagar até a borda continua só andando. As setas ▲▼ no joystick mostram o gesto.'}
+    {c:107, d:'11/12', t:'O pulo e a rasteira funcionam no celular', x:'O deslize para pular e para a rasteira não disparava no celular: o jogo exigia quase metade do joystick num único movimento, mas o polegar entrega muitos movimentos pequenos. Agora vale chegar rápido na borda do joystick — em até 0,30 s do centro até o topo para pular, até a base para a rasteira — e andar devagar até a borda continua só andando. As setas ▲▼ no joystick mostram o gesto.'},
+    {c:108, d:'11/12', t:'Cada aluno tem o seu jeito preferido de treinar', x:'Cada aluno agora tem um jeito preferido de treinar, visível no cartão dele na equipe e no painel de treino, com uma estrela no botão do jeito preferido; treinar do jeito preferido dele rende +2 no atributo, em vez de +1; do outro jeito continua +1; o treino em grupo continua +1 para todo mundo.'}
     ];
-    var NEWS_LATEST=107;
+    var NEWS_LATEST=108;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4114,6 +4115,8 @@
         st.textContent='Força '+c.forca+' · Velocidade '+c.velocidade+' · Defesa '+c.defesa;
         var vs=document.createElement('div'); vs.className='cand-stats';
         vs.textContent='Visual: '+textoVisualAluno(c);
+        var pf=document.createElement('div'); pf.className='cand-stats';
+        pf.textContent=textoPreferenciaTreino(c);
         var fr=document.createElement('p'); fr.className='cand-frase'; fr.textContent='“'+(c.frase||'')+'”';
         var btns=document.createElement('div'); btns.className='cand-btns';
         var ba=document.createElement('button'); ba.type='button'; ba.className='bigbtn'; ba.textContent='Aceitar';
@@ -4121,7 +4124,7 @@
         var br=document.createElement('button'); br.type='button'; br.className='bigbtn ghost'; br.textContent='Recusar';
         br.addEventListener('click',function(){ recusarCandidato(i); });
         btns.appendChild(ba); btns.appendChild(br);
-        item.appendChild(b); item.appendChild(d); item.appendChild(st); item.appendChild(vs); item.appendChild(fr); item.appendChild(btns);
+        item.appendChild(b); item.appendChild(d); item.appendChild(st); item.appendChild(vs); item.appendChild(pf); item.appendChild(fr); item.appendChild(btns);
         list.appendChild(item);
       });
       var tit=document.createElement('div');
@@ -4143,11 +4146,13 @@
         st.textContent='Força '+a.forca+' · Velocidade '+a.velocidade+' · Defesa '+a.defesa+' · Treinos '+(a.treinos||0);
         var vs=document.createElement('div'); vs.className='cand-stats';
         vs.textContent='Visual: '+textoVisualAluno(a);
+        var pf=document.createElement('div'); pf.className='cand-stats';
+        pf.textContent=textoPreferenciaTreino(a);
         var btns=document.createElement('div'); btns.className='cand-btns';
         var bt=document.createElement('button'); bt.type='button'; bt.className='bigbtn'; bt.textContent='Treinar';
         bt.addEventListener('click',function(){ openAlunoTrain(ai); });
         btns.appendChild(bt);
-        it.appendChild(b); it.appendChild(st); it.appendChild(vs); it.appendChild(btns);
+        it.appendChild(b); it.appendChild(st); it.appendChild(vs); it.appendChild(pf); it.appendChild(btns);
         list.appendChild(it);
       });
       var nAlunosGrupo=(eq.alunos||[]).length;
@@ -4387,6 +4392,8 @@
       st.textContent='Força '+c.forca+' · Velocidade '+c.velocidade+' · Defesa '+c.defesa;
       var vs=document.createElement('div'); vs.className='cand-stats';
       vs.textContent='Visual: '+textoVisualAluno(c);
+      var pf=document.createElement('div'); pf.className='cand-stats';
+      pf.textContent=textoPreferenciaTreino(c);
       var fr=document.createElement('p'); fr.className='cand-frase'; fr.textContent='“'+(c.frase||'')+'”';
       var btns=document.createElement('div'); btns.className='cand-btns';
       var ba=document.createElement('button'); ba.type='button'; ba.className='bigbtn'; ba.textContent='Aceitar';
@@ -4394,7 +4401,7 @@
       var br=document.createElement('button'); br.type='button'; br.className='bigbtn ghost'; br.textContent='Recusar';
       br.addEventListener('click',function(){ var idx=portaAtual; closePorta(); recusarCandidato(idx); atualizarPorta(); });
       btns.appendChild(ba); btns.appendChild(br);
-      item.appendChild(b); item.appendChild(d); item.appendChild(st); item.appendChild(vs); item.appendChild(fr); item.appendChild(btns);
+      item.appendChild(b); item.appendChild(d); item.appendChild(st); item.appendChild(vs); item.appendChild(pf); item.appendChild(fr); item.appendChild(btns);
       body.appendChild(item);
       document.getElementById('portaCard').classList.remove('hidden');
     }
@@ -4525,6 +4532,22 @@
     function textoVisualAluno(a){
       var v=visualAluno(a);
       return 'gi '+v.giNome+' · '+(v.hairStyle==='careca'?'careca':'cabelo '+v.hairStyle)+' · '+v.alturaNome;
+    }
+    // ciclo 108 (item 59): cada aluno tem o seu jeito preferido de
+    // treinar — metade prefere técnica no saco, metade prefere
+    // sparring — derivado do nome pelo mesmo hash djb2 do visual, sem
+    // campo novo no save. Treinar do jeito preferido rende +2 no
+    // atributo (até 5); do outro jeito, +1 como antes. O treino em
+    // grupo não muda: continua +1 para todo mundo.
+    function preferenciaTreino(a){
+      var nome=(a&&a.nome)?a.nome:'';
+      return (hashNome(nome)>>>14)%2===0?'saco':'sparring';
+    }
+    function textoPreferenciaTreino(a){
+      return preferenciaTreino(a)==='saco'?'Prefere: treino no saco':'Prefere: sparring';
+    }
+    function ganhoTreinoAluno(a,tipo){
+      return preferenciaTreino(a)===tipo?2:1;
     }
     // aluno novo do Vale: mesmo formato do candidato, com um nome que
     // ainda não existe em nenhum dojo
@@ -4685,8 +4708,8 @@
       var auge=alunoNoAuge(a);
       var sub=document.getElementById('alunoSub');
       if(sub){
-        sub.textContent='Técnica: '+a.tecnica+' — '+(a.desc||'')+' Treinos: '+(a.treinos||0)+'.'+
-          (auge?(' 🏆 '+a.nome+' está no auge (5/5/5) — não há mais o que treinar.'):(' Escolha o atributo e o tipo de treino: sessão concluída sobe +1 no atributo, até 5.'));
+        sub.textContent='Técnica: '+a.tecnica+' — '+(a.desc||'')+' Treinos: '+(a.treinos||0)+'. '+textoPreferenciaTreino(a)+'.'+
+          (auge?(' 🏆 '+a.nome+' está no auge (5/5/5) — não há mais o que treinar.'):(' Escolha o atributo e o tipo de treino: sessão concluída sobe +1 no atributo — ou +2 no jeito preferido dele — até 5.'));
       }
       var body=document.getElementById('alunoBody'); if(!body)return;
       body.innerHTML='';
@@ -4706,15 +4729,15 @@
       var tipo=tipoTecnica(a);
       var meta=10+2*(valor-1);
       var d1=document.createElement('p'); d1.className='style-desc';
-      d1.textContent='Técnica no saco (30 s): '+a.nome+' pratica '+a.tecnica+' — acerte '+meta+' '+(tipo==='kick'?'chutes':'socos')+' no saco antes do tempo acabar e o atributo sobe.';
+      d1.textContent='Técnica no saco (30 s): '+a.nome+' pratica '+a.tecnica+' — acerte '+meta+' '+(tipo==='kick'?'chutes':'socos')+' no saco antes do tempo acabar e o atributo sobe.'+(preferenciaTreino(a)==='saco'?' É o jeito preferido dele: rende +2 no atributo.':'');
       body.appendChild(d1);
-      var b1=document.createElement('button'); b1.type='button'; b1.className='bigbtn'; b1.textContent='Treino de técnica no saco'; b1.disabled=auge;
+      var b1=document.createElement('button'); b1.type='button'; b1.className='bigbtn'; b1.textContent=(preferenciaTreino(a)==='saco'?'★ ':'')+'Treino de técnica no saco'; b1.disabled=auge;
       b1.addEventListener('click',startTecTraining);
       body.appendChild(b1);
       var d2=document.createElement('p'); d2.className='style-desc';
-      d2.textContent='Sparring (30 s): lute contra '+a.nome+' no dojo — vida '+(30+15*(a.defesa||1))+', velocidade e dano pelos atributos dele, sem especial. Venceu, o atributo sobe; perdeu, ele não ganha nada.';
+      d2.textContent='Sparring (30 s): lute contra '+a.nome+' no dojo — vida '+(30+15*(a.defesa||1))+', velocidade e dano pelos atributos dele, sem especial. Venceu, o atributo sobe; perdeu, ele não ganha nada.'+(preferenciaTreino(a)==='sparring'?' É o jeito preferido dele: rende +2 no atributo.':'');
       body.appendChild(d2);
-      var b2=document.createElement('button'); b2.type='button'; b2.className='bigbtn ghost'; b2.textContent='Sparring no dojo'; b2.disabled=auge;
+      var b2=document.createElement('button'); b2.type='button'; b2.className='bigbtn ghost'; b2.textContent=(preferenciaTreino(a)==='sparring'?'★ ':'')+'Sparring no dojo'; b2.disabled=auge;
       b2.addEventListener('click',startSparring);
       body.appendChild(b2);
     }
@@ -4758,7 +4781,7 @@
       save.treino.dano+=train.dmg;
       if(player.maxCombo>save.treino.melhorCombo)save.treino.melhorCombo=player.maxCombo;
       if(concluido&&a){
-        depois=Math.min(5,antes+1);
+        depois=Math.min(5,antes+ganhoTreinoAluno(a,'saco'));
         a[atrId]=depois;
         a.treinos=(a.treinos||0)+1;
       }
@@ -4788,7 +4811,7 @@
       if(arb){
         document.getElementById('alunoResultHead').textContent=concluido?'Treino concluído!':(motivo==='sair'?'Treino interrompido':'Tempo esgotado');
         document.getElementById('alunoResultText').textContent=concluido
-          ?(nome+' treinou '+(a?a.tecnica:'')+': '+tecTrain.acertos+'/'+tecTrain.meta+' '+(tecTrain.tipo==='kick'?'chutes':'socos')+' no saco — '+atrNome+' '+antes+' → '+depois+'! Treinos: '+(a?(a.treinos||0):0)+'.')
+          ?(nome+' treinou '+(a?a.tecnica:'')+': '+tecTrain.acertos+'/'+tecTrain.meta+' '+(tecTrain.tipo==='kick'?'chutes':'socos')+' no saco — '+atrNome+' '+antes+' → '+depois+(depois-antes===2?' (jeito preferido dele: +2)':'')+'! Treinos: '+(a?(a.treinos||0):0)+'.')
           :(motivo==='sair'
             ?(nome+' saiu antes de terminar o treino de técnica — o treino foi interrompido e o atributo não subiu.')
             :(nome+' acertou '+tecTrain.acertos+' de '+tecTrain.meta+' '+(tecTrain.tipo==='kick'?'chutes':'socos')+' — o atributo não subiu. Treine de novo!'));
@@ -7554,7 +7577,7 @@
           var sparAntes=alunoS?(alunoS[spar.atributo]||1):1;
           var sparDepois=sparAntes;
           if(playerWon&&alunoS){
-            sparDepois=Math.min(5,sparAntes+1);
+            sparDepois=Math.min(5,sparAntes+ganhoTreinoAluno(alunoS,'sparring'));
             alunoS[spar.atributo]=sparDepois;
             alunoS.treinos=(alunoS.treinos||0)+1;
             storeSave();
@@ -7569,7 +7592,7 @@
           setRival(G.rival);
           if(playerWon){
             t.textContent='Treino concluído!'; t.className='win';
-            x.textContent='Você venceu o sparring com '+spar.nome+'! '+sparAtrNome+' dele: '+sparAntes+' → '+sparDepois+'. Treinos do aluno: '+(alunoS?(alunoS.treinos||0):0)+'.';
+            x.textContent='Você venceu o sparring com '+spar.nome+'! '+sparAtrNome+' dele: '+sparAntes+' → '+sparDepois+(sparDepois-sparAntes===2?' (jeito preferido dele: +2)':'')+'. Treinos do aluno: '+(alunoS?(alunoS.treinos||0):0)+'.';
           }else{
             t.textContent='O aluno venceu o treino'; t.className='lose';
             x.textContent=spar.nome+' venceu o sparring dessa vez — ele não ganha nada. Ajuste a guarda e treine de novo.';
