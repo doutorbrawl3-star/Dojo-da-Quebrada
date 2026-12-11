@@ -857,7 +857,7 @@
     <div class="overlay hidden" id="medalCard"><div class="card"><div class="belt" id="beltBarMedals"></div><h1>Medalhas <em>do dojo</em></h1><p class="sub">As conquistas do seu caminho no dojo — as douradas você já tem; as apagadas mostram o que falta.</p><div id="medalList"></div><button class="bigbtn ghost" id="btnMedalsBack" type="button">Voltar</button></div></div>
 
     <!-- Carreira -->
-    <div class="overlay hidden" id="careerCard"><div class="card"><div class="belt" id="beltBarCareer"></div><h1>Carreira <em>no dojo</em></h1><p class="sub">A história do seu dojo em 5 capítulos — cada um fecha quando os 3 objetivos estão cumpridos de verdade.</p><div id="careerList"></div><button class="bigbtn ghost" id="btnCareerBack" type="button">Voltar</button></div></div>
+    <div class="overlay hidden" id="careerCard"><div class="card"><div class="belt" id="beltBarCareer"></div><h1>Carreira <em>no dojo</em></h1><p class="sub">A história do seu dojo em 6 capítulos — cada um fecha quando os 3 objetivos estão cumpridos de verdade.</p><div id="careerList"></div><button class="bigbtn ghost" id="btnCareerBack" type="button">Voltar</button></div></div>
 
     <!-- Seu lutador -->
     <div class="overlay hidden" id="fighterCard"><div class="card"><div class="belt" id="beltBarFighter"></div><h1>Seu <em>lutador</em></h1><p class="sub">Lute e treine para ganhar XP. Cada nível deixa você mais forte — de verdade, dentro da luta.</p><div id="fighterList"></div><button class="bigbtn ghost" id="btnFighterBack" type="button">Voltar</button></div></div>
@@ -2403,9 +2403,10 @@
     {c:84, d:'10/12', t:'Cada aluno com o seu visual', x:'Os alunos não são mais clones: cada um tem o seu visual — cor do gi, cabelo, pele e altura — que nasce do nome dele e aparece na porta do dojo, no canto de sparring, no sparring, no treino em grupo e no campeonato. O painel da equipe e Os outros dojos mostram o visual de cada aluno.'},
     {c:85, d:'11/12', t:'O corpo do lutador', x:'Os lutadores deixaram de ser bonecos de peças soltas: agora têm pescoço, trapézio, omoplatas nas costas, queixo, cotovelos e joelhos articulados, o punho da manga do gi, faixa enrolada no punho e polegar. Dá para ver o detalhe de costas na luta e andando pelo dojo — e nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
     {c:86, d:'11/12', t:'O kimono com mais detalhe', x:'O kimono ficou mais caprichado e a cintura mais estreita e humana: a gola agora cruza em V no peito, do colarinho até a faixa, o emblema do dojo aparece num disco da cor da sua faixa no centro das costas — o lado que a câmera mais mostra —, a faixa ganhou uma segunda volta logo abaixo da principal e a calça tem vinco na frente da coxa e punho no tornozelo, igual ao punho da manga. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
-    {c:87, d:'11/12', t:'Rosto e proporções mais realistas', x:'A cabeça encolheu um pouco e ficou proporcional ao corpo, e o rosto ganhou forma de verdade: olhos amendoados com pupila, sobrancelha mais grossa, nariz com ponte e ponta no lugar do cone, boca mais larga com os cantinhos, maçãs do rosto e queixo e orelhas remedidos — cada peça só um fio orgulhosa da face. O cabelo e a bandana acompanharam a cabeça menor. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'}
+    {c:87, d:'11/12', t:'Rosto e proporções mais realistas', x:'A cabeça encolheu um pouco e ficou proporcional ao corpo, e o rosto ganhou forma de verdade: olhos amendoados com pupila, sobrancelha mais grossa, nariz com ponte e ponta no lugar do cone, boca mais larga com os cantinhos, maçãs do rosto e queixo e orelhas remedidos — cada peça só um fio orgulhosa da face. O cabelo e a bandana acompanharam a cabeça menor. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
+    {c:88, d:'11/12', t:'Capítulo 6 — A Pedra', x:'A carreira ganhou o capítulo final: A Pedra. Derrote o Zé, aprenda o Martelo de Pedra e vença os 5 mestres da quebrada para fechar a história do dojo. O capítulo 5 continua como estava — quem já o completou não perde nada.'}
     ];
-    var NEWS_LATEST=87;
+    var NEWS_LATEST=88;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -2523,7 +2524,8 @@
          {t:'Vença a Dandara', ok:function(){ return !!save.beaten.dandara; }},
          {t:'Aprenda as Asas da Fênix', ok:function(){ return save.learned.indexOf('fenix')>=0; }},
          {t:'Vença os 4 mestres da quebrada', ok:function(){ return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui&&save.beaten.dandara); }}
-       ]}
+       ]},
+      {n:6, t:'A Pedra', x:'Quatro mestres caíram e a quebrada inteira fala do seu nome. Mas o Zé, do Dojo da Ladeira, é o último mestre entre você e a lenda: o mais pesado da quebrada — e o golpe dele é o mais forte do jogo.', objs:[{t:'Vença o Zé', ok:function(){ return !!save.beaten.ze; }}, {t:'Aprenda o Martelo de Pedra', ok:function(){ return save.learned.indexOf('pedra')>=0; }}, {t:'Vença os 5 mestres da quebrada', ok:function(){ return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui&&save.beaten.dandara&&save.beaten.ze); }}]}
     ];
     function capituloCompleto(c){ for(var i=0;i<c.objs.length;i++){ if(!c.objs[i].ok())return false; } return true; }
     function capituloAtual(){
