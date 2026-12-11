@@ -251,6 +251,15 @@
         padding:14px 26px;min-height:52px;box-shadow:0 10px 24px rgba(0,0,0,.55);
       }
       #btnCalMundo:active{transform:translateX(-50%) scale(.97);}
+      #btnSairRua,#btnVoltarDojo{
+        position:fixed;left:50%;transform:translateX(-50%);z-index:15;display:none;
+        bottom:calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        pointer-events:auto;cursor:pointer;font-family:inherit;font-weight:900;
+        font-size:16px;letter-spacing:.03em;color:#2e1c02;
+        background:linear-gradient(180deg,#ffc44d,#d9930d);border:0;border-radius:12px;
+        padding:14px 26px;min-height:52px;box-shadow:0 10px 24px rgba(0,0,0,.55);
+      }
+      #btnSairRua:active,#btnVoltarDojo:active{transform:translateX(-50%) scale(.97);}
       #controls.explorar #btns{display:none;}
       #controls.explorar #keysHint{display:none;}
       #portaCard .bigbtn{display:block;width:100%;}
@@ -631,6 +640,8 @@
     <button class="bigbtn" id="btnDefMundo" type="button" style="display:none">🛡️ Treino de defesa</button>
     <button class="bigbtn" id="btnReacMundo" type="button" style="display:none">⚡ Treino de reação</button>
     <button id="btnCalMundo" type="button">📅 Abrir o calendário</button>
+    <button id="btnSairRua" type="button">🚪 Sair para a rua</button>
+    <button id="btnVoltarDojo" type="button">🚪 Voltar para o dojo</button>
 
     <!-- Start -->
     <div class="overlay" id="startCard">
@@ -751,7 +762,7 @@
           <div><b>Kimono</b> — a cintura é mais estreita, a gola cruza em V no peito, o emblema do dojo fica nas costas na cor da faixa, a faixa tem duas voltas e a calça tem vinco na frente da coxa e punho no tornozelo</div>
           <div><b>Rosto</b> — a cabeça ficou menor e proporcional ao corpo, com olhos amendoados, sobrancelha grossa, nariz com ponte e ponta, boca larga com cantinhos, maçãs do rosto, queixo e orelhas no lugar: dá para ver o rosto novo de perto na luta e andando pelo dojo</div>
           <div><b>Visual dos alunos</b> — cada aluno tem o seu visual: cor do gi, cabelo, pele e altura — e dá para reconhecer cada um no tatame, na porta do dojo e no sparring; o painel da equipe mostra o visual de cada um</div>
-          <div><b>Andar pelo dojo</b> — na aba Dojo, o botão Andar pelo dojo abre o salão em 3D: ande livre com o joystick ou o WASD, com a câmera seguindo por trás. Quem está esperando na porta aparece em pessoa, logo dentro da entrada — chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo; o saco de treino fica à direita do salão, no anel dourado — chegue perto dele para treinar sem abrir o menu; à esquerda fica o canto de sparring, onde o primeiro aluno da equipe espera no anel dourado para um sparring de 30 s que treina o atributo dele — sem aluno na equipe, o canto fica vazio esperando o primeiro aluno; e no centro da frente do tatame fica o círculo de combos, também marcado por um anel dourado — chegue perto para treinar as sequências de socos e chutes sem abrir o menu; e no centro do fundo do tatame fica o círculo de defesa, também marcado por um anel dourado — chegue perto para treinar os bloqueios contra o rival sem abrir o menu; e no canto da frente do tatame, à direita, fica o círculo de reação, também marcado por um anel dourado — chegue perto para treinar o reflexo contra o rival sem abrir o menu</div>
+          <div><b>Andar pelo dojo</b> — na aba Dojo, o botão Andar pelo dojo abre o salão em 3D: ande livre com o joystick ou o WASD, com a câmera seguindo por trás. Quem está esperando na porta aparece em pessoa, logo dentro da entrada — chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo; o saco de treino fica à direita do salão, no anel dourado — chegue perto dele para treinar sem abrir o menu; à esquerda fica o canto de sparring, onde o primeiro aluno da equipe espera no anel dourado para um sparring de 30 s que treina o atributo dele — sem aluno na equipe, o canto fica vazio esperando o primeiro aluno; e no centro da frente do tatame fica o círculo de combos, também marcado por um anel dourado — chegue perto para treinar as sequências de socos e chutes sem abrir o menu; e no centro do fundo do tatame fica o círculo de defesa, também marcado por um anel dourado — chegue perto para treinar os bloqueios contra o rival sem abrir o menu; e no canto da frente do tatame, à direita, fica o círculo de reação, também marcado por um anel dourado — chegue perto para treinar o reflexo contra o rival sem abrir o menu; e a porta do dojo leva para a rua da quebrada — chegue perto dela para sair, ande pela rua e volte pela mesma porta</div>
           <div><b>Outros dojos</b> — os dojos rivais também têm gente treinando: cada dia que passa eles ficam mais fortes, e quem você recusa pode aparecer por lá</div>
           <div><b>Treinar aluno</b> — no painel da equipe, cada aluno tem o botão Treinar: técnica no saco ou sparring para subir a força, a velocidade ou a defesa dele até 5</div>
           <div><b>Treino em grupo</b> — com 2 ou mais alunos, treine todo mundo junto: eles lutam em duplas no tatame, você só assiste, e a sessão concluída dá +1 no atributo escolhido para todos (até 5) e +1 treino para cada um</div>
@@ -1095,6 +1106,237 @@
       return m;
     }
     var banners=[banner('FORÇA','#8e2320',-6.6),banner('RESPEITO','#274b33',6.6)];
+
+    /* ---------- a rua da quebrada (ciclo 106 — item 56) ---------- */
+    // A porta da frente do dojo (z=5,0) agora leva para a rua: calçada,
+    // asfalto com faixa tracejada, muros baixos, as 3 casas do outro lado
+    // (a do meio é o Mercadinho, com toldo listrado e placa), o cartaz do
+    // Campeonato da Quebrada, postes, árvore, banco, carro estacionado e
+    // 2 moradores parados — cenário, sem fala nem interação. A rua nasce
+    // no boot, depois das faixas FORÇA/RESPEITO (os canvas dela desenham
+    // texto), e fica sempre visível: dentro do dojo ela está atrás da
+    // câmera. Os pontilhados dos canvas são determinísticos (padrão pelo
+    // índice do laço, sem sorteio no boot) para não deslocar a
+    // sequência de sorte das lutas. Nenhuma luz nova: as lâmpadas dos
+    // postes são só material emissivo quente.
+    var naRua=false;
+    var ruaGrupo=new THREE.Group(); scene.add(ruaGrupo);
+    // chão da rua num plano só: calçada clara na frente do dojo
+    // (z 5,2..6,6) e asfalto escuro (z 6,6..12) com a faixa tracejada
+    // branca no meio (z ~9,3). O canvas tem 80 px por unidade e o topo
+    // dele é o lado do dojo (z=5,2)
+    var ruaTex=canvasTex(1216,544,function(g,w,h){
+      g.fillStyle='#34383e'; g.fillRect(0,0,w,h);
+      // calçada
+      g.fillStyle='#b3a58c'; g.fillRect(0,0,w,112);
+      g.fillStyle='#a2947a'; g.fillRect(0,56,w,3);
+      g.fillStyle='#8d7f68'; g.fillRect(0,104,w,8);
+      for(var jx=0;jx<=w;jx+=152){ g.fillStyle='rgba(70,58,40,.55)'; g.fillRect(jx,0,3,112); }
+      for(var i=0;i<900;i++){
+        g.fillStyle='rgba(90,76,54,'+(0.10+(i%5)*0.04)+')';
+        g.fillRect((i*389)%w,(i*271)%108,3,2);
+      }
+      // meio-fio e sarjeta
+      g.fillStyle='#26292e'; g.fillRect(0,112,w,9);
+      // pontilhado do asfalto
+      for(var k=0;k<3200;k++){
+        g.fillStyle=(k%3)?'rgba(255,255,255,.05)':'rgba(0,0,0,.16)';
+        g.fillRect((k*457)%w,124+((k*613)%(h-130)),3,2);
+      }
+      // faixa tracejada branca no meio da rua (z ~9,3)
+      g.fillStyle='rgba(232,226,210,.88)';
+      for(var dx=24;dx<w-90;dx+=162)g.fillRect(dx,322,92,11);
+      // linha de borda perto das casas (z ~10,7)
+      g.fillStyle='rgba(232,226,210,.35)'; g.fillRect(0,438,w,6);
+      // bueiro redondo no asfalto
+      g.strokeStyle='rgba(16,18,20,.8)'; g.lineWidth=5;
+      g.beginPath(); g.arc(872,268,27,0,Math.PI*2); g.stroke();
+      g.beginPath(); g.arc(872,268,17,0,Math.PI*2); g.stroke();
+      // rachaduras do asfalto
+      g.strokeStyle='rgba(18,20,22,.55)'; g.lineWidth=2;
+      g.beginPath(); g.moveTo(210,392); g.lineTo(286,404); g.lineTo(352,396); g.lineTo(430,414); g.stroke();
+      g.beginPath(); g.moveTo(760,486); g.lineTo(838,474); g.lineTo(906,490); g.stroke();
+    },1,1);
+    var ruaChao=new THREE.Mesh(new THREE.PlaneGeometry(15.2,6.8),
+      new THREE.MeshStandardMaterial({map:ruaTex,roughness:.96}));
+    ruaChao.rotation.x=-Math.PI/2;
+    ruaChao.position.set(0,-0.02,8.6);
+    ruaChao.receiveShadow=true;
+    ruaGrupo.add(ruaChao);
+    // muros baixos nas laterais e o muro do fundo, atrás das casas
+    var muroMat=mat(0x8a6a52,.95), muroTopoMat=mat(0x6e5340,.9);
+    [-7.6,7.6].forEach(function(mx){
+      box(.25,1.4,6.5,muroMat,mx,.7,8.75,ruaGrupo);
+      box(.34,.12,6.5,muroTopoMat,mx,1.46,8.75,ruaGrupo);
+    });
+    box(15.45,2.2,.25,muroMat,0,1.1,12.2,ruaGrupo);
+    box(15.45,.14,.34,muroTopoMat,0,2.27,12.2,ruaGrupo);
+    // as casas do outro lado da rua: frente em z~11, cada uma com
+    // telhado de uma água, 2 janelas acesas e porta
+    var janelaRuaMat=new THREE.MeshStandardMaterial({color:0xffd9a0,roughness:.4,emissive:0xffb45e,emissiveIntensity:.5});
+    var molduraRuaMat=mat(0x3c2c1c,.85);
+    function casaRua(cx,corParede,corTelhado,corPorta,larguraPorta,larguraJanela){
+      var parede=mat(corParede,.92);
+      box(4.6,2.95,1.1,parede,cx,1.475,11.55,ruaGrupo);
+      var telhado=box(5.0,.14,1.45,mat(corTelhado,.9),cx,3.12,11.52,ruaGrupo);
+      telhado.rotation.x=-0.26;
+      [-1.55,1.55].forEach(function(off){
+        box(larguraJanela+.16,1.06,.05,molduraRuaMat,cx+off,1.9,10.98,ruaGrupo);
+        box(larguraJanela,.92,.06,janelaRuaMat,cx+off,1.9,10.96,ruaGrupo);
+        box(.05,.92,.07,molduraRuaMat,cx+off,1.9,10.95,ruaGrupo);
+      });
+      box(larguraPorta+.14,2.0,.05,molduraRuaMat,cx,1.0,10.98,ruaGrupo);
+      box(larguraPorta,1.9,.06,mat(corPorta,.8),cx,.95,10.96,ruaGrupo);
+      var macaneta=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),mat(0xd9a441,.4,.6));
+      macaneta.position.set(cx+larguraPorta/2-.14,1.0,10.9); ruaGrupo.add(macaneta);
+      // degrau na porta
+      box(larguraPorta+.3,.12,.4,mat(0x9a8a72,.95),cx,.06,10.78,ruaGrupo);
+    }
+    casaRua(-5.2,0x3f7d74,0x7a3b26,0x5a3a1e,.85,.7);
+    casaRua(0,0xe3d3ae,0x8a4430,0x274b33,1.1,1.0);
+    casaRua(5.2,0xb05a3c,0x6e3524,0x2b4c6b,.85,.7);
+    // o Mercadinho (casa do meio): toldo listrado vermelho e branco e a
+    // placa MERCADO acima dele
+    var toldoTex=canvasTex(256,64,function(g,w,h){
+      for(var i=0;i<8;i++){ g.fillStyle=(i%2)?'#f2ede2':'#b3312a'; g.fillRect(i*32,0,32,h); }
+    },1,1);
+    var toldo=new THREE.Mesh(new THREE.BoxGeometry(4.2,.06,1.05),
+      new THREE.MeshStandardMaterial({map:toldoTex,roughness:.9}));
+    toldo.position.set(0,2.2,10.5); toldo.rotation.x=-0.42;
+    toldo.castShadow=true; toldo.receiveShadow=true; ruaGrupo.add(toldo);
+    [-1.95,1.95].forEach(function(tx){
+      var haste=box(.04,.72,.04,molduraRuaMat,tx,1.98,10.32,ruaGrupo);
+      haste.rotation.x=0.55;
+    });
+    var placaTex=canvasTex(512,104,function(g,w,h){
+      g.fillStyle='#14663c'; g.fillRect(0,0,w,h);
+      g.strokeStyle='#f2ede2'; g.lineWidth=5; g.strokeRect(7,7,w-14,h-14);
+      g.fillStyle='#f7ead2'; g.textAlign='center'; g.textBaseline='middle';
+      g.font='900 62px "Trebuchet MS",sans-serif';
+      g.fillText('MERCADO',w/2,h/2+3);
+    },1,1);
+    var placaMercado=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.6),
+      new THREE.MeshStandardMaterial({map:placaTex,roughness:.85}));
+    placaMercado.position.set(0,2.6,10.96); placaMercado.rotation.y=Math.PI;
+    ruaGrupo.add(placaMercado);
+    // cartaz do Campeonato da Quebrada colado na casa da esquerda
+    var cartazTex=canvasTex(300,508,function(g,w,h){
+      g.fillStyle='#f3e5c3'; g.fillRect(0,0,w,h);
+      g.fillStyle='#8e2320'; g.fillRect(0,0,w,150);
+      g.fillStyle='#f7ead2'; g.textAlign='center'; g.textBaseline='middle';
+      g.font='900 20px "Trebuchet MS",sans-serif';
+      g.fillText('CAMPEONATO DA QUEBRADA',w/2,62);
+      g.font='900 17px "Trebuchet MS",sans-serif';
+      g.fillText('★ ★ ★',w/2,108);
+      // estrela dourada no meio do cartaz
+      g.fillStyle='#d9930d'; g.beginPath();
+      for(var i=0;i<10;i++){
+        var ang=-Math.PI/2+i*Math.PI/5, raio=(i%2)?34:82;
+        var px=w/2+Math.cos(ang)*raio, py=272+Math.sin(ang)*raio;
+        if(i===0)g.moveTo(px,py); else g.lineTo(px,py);
+      }
+      g.closePath(); g.fill();
+      g.fillStyle='#8e2320'; g.font='900 74px "Trebuchet MS",sans-serif';
+      g.fillText('DIA 30',w/2,438);
+      g.strokeStyle='rgba(90,58,30,.6)'; g.lineWidth=6; g.strokeRect(3,3,w-6,h-6);
+    },1,1);
+    var cartaz=new THREE.Mesh(new THREE.PlaneGeometry(.68,1.15),
+      new THREE.MeshStandardMaterial({map:cartazTex,roughness:.95}));
+    cartaz.position.set(-5.98,1.62,10.96); cartaz.rotation.y=Math.PI;
+    ruaGrupo.add(cartaz);
+    // postes com a lâmpada acesa (só material emissivo, sem luz nova)
+    var posteMat=mat(0x2f3a33,.7,.3);
+    var lampadaMat=new THREE.MeshStandardMaterial({color:0xffe2b0,roughness:.4,emissive:0xffb45e,emissiveIntensity:1.4});
+    [-5,5].forEach(function(px){
+      var base=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.35,10),posteMat);
+      base.position.set(px,.17,6.9); base.castShadow=true; ruaGrupo.add(base);
+      var poste=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,3.4,8),posteMat);
+      poste.position.set(px,1.7,6.9); poste.castShadow=true; ruaGrupo.add(poste);
+      box(.06,.06,.72,posteMat,px,3.36,7.22,ruaGrupo);
+      box(.34,.12,.52,posteMat,px,3.3,7.52,ruaGrupo);
+      box(.26,.06,.42,lampadaMat,px,3.22,7.52,ruaGrupo);
+    });
+    // árvore na calçada, com canteiro
+    var canteiro=new THREE.Mesh(new THREE.CylinderGeometry(.55,.62,.22,12),mat(0x9a8a72,.95));
+    canteiro.position.set(-5.8,.11,5.9); canteiro.castShadow=true; canteiro.receiveShadow=true; ruaGrupo.add(canteiro);
+    var tronco=new THREE.Mesh(new THREE.CylinderGeometry(.13,.19,1.7,8),mat(0x5a3a1e,.95));
+    tronco.position.set(-5.8,.95,5.9); tronco.castShadow=true; ruaGrupo.add(tronco);
+    [[0,2.45,0,.95,0x3e6b34],[-.55,2.1,.15,.68,0x4a7a3a],[.55,2.15,-.1,.72,0x35602c],[.1,2.95,-.05,.66,0x47753a]].forEach(function(copa){
+      var folha=new THREE.Mesh(new THREE.SphereGeometry(copa[3],12,10),mat(copa[4],1));
+      folha.position.set(-5.8+copa[0],copa[1],5.9+copa[2]);
+      folha.castShadow=true; ruaGrupo.add(folha);
+    });
+    // banco na calçada, de frente para a rua
+    var bancoRua=new THREE.Group(); bancoRua.position.set(3.4,0,6.1); ruaGrupo.add(bancoRua);
+    [-.16,0,.16].forEach(function(bz){ box(1.8,.07,.13,darkWood,0,.46,bz,bancoRua); });
+    [.72,.95].forEach(function(by){
+      var encosto=box(1.8,.15,.06,darkWood,0,by,-.26,bancoRua);
+      encosto.rotation.x=-0.16;
+    });
+    [-.78,.78].forEach(function(bx){
+      box(.08,.46,.5,posteMat,bx,.23,0,bancoRua);
+      box(.08,.55,.07,posteMat,bx,.68,-.27,bancoRua);
+    });
+    // carro azul estacionado no asfalto, de frente para o lado
+    var carroRua=new THREE.Group(); carroRua.position.set(4.6,0,8.8); ruaGrupo.add(carroRua);
+    var carroMat=mat(0x2b5ea7,.38,.35);
+    box(2.6,.55,1.15,carroMat,0,.52,0,carroRua);
+    box(2.62,.16,1.17,mat(0x22497f,.45,.3),0,.3,0,carroRua);
+    box(1.35,.48,1.02,mat(0x1c2733,.25,.4),-.15,.99,0,carroRua);
+    box(1.48,.09,1.08,carroMat,-.15,1.26,0,carroRua);
+    [-.85,.85].forEach(function(rx){
+      [-.56,.56].forEach(function(rz){
+        var roda=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.16,16),mat(0x17181a,.9));
+        roda.rotation.x=Math.PI/2; roda.position.set(rx,.32,rz);
+        roda.castShadow=true; carroRua.add(roda);
+        var calota=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.17,12),mat(0xb9bec6,.4,.6));
+        calota.rotation.x=Math.PI/2; calota.position.set(rx,.32,rz); carroRua.add(calota);
+      });
+    });
+    [-.34,.34].forEach(function(fz){
+      box(.07,.15,.3,new THREE.MeshStandardMaterial({color:0xfff2cc,roughness:.3,emissive:0xffdf9e,emissiveIntensity:.35}),1.31,.62,fz,carroRua);
+      box(.07,.13,.3,mat(0xb3312a,.5),-1.31,.62,fz,carroRua);
+    });
+    box(.18,.18,1.18,mat(0x3a3f45,.6,.3),1.34,.36,0,carroRua);
+    box(.18,.18,1.18,mat(0x3a3f45,.6,.3),-1.34,.36,0,carroRua);
+    // 2 moradores parados na rua — só cenário, sem fala nem interação:
+    // um perto do banco, de frente para o dojo; outro na porta do
+    // mercado, de frente para a rua. São figuras civis simples (camisa,
+    // calça, cabeça, cabelo e braços ao lado do corpo), NÃO lutadores:
+    // sem createFighter, sem kimono, sem faixa e sem golpe — cenário
+    // parado, como a árvore ou o banco
+    function moradorRua(corCamisa,corCalca,corPele,corCabelo,mx,mz,rotY){
+      var g=new THREE.Group();
+      var camisa=mat(corCamisa,.85), calca=mat(corCalca,.9);
+      var pele=mat(corPele,.65), cabelo=mat(corCabelo,.9);
+      // pernas (calça)
+      [-.11,.11].forEach(function(px){
+        box(.16,.85,.2,calca,px,.425,0,g);
+      });
+      // tronco (camisa civil)
+      var troncoMorador=new THREE.Mesh(new THREE.CylinderGeometry(.24,.2,.68,12),camisa);
+      troncoMorador.scale.z=.72; troncoMorador.position.y=1.19;
+      troncoMorador.castShadow=true; g.add(troncoMorador);
+      // braços finos ao lado do corpo
+      [-1,1].forEach(function(s){
+        var braco=new THREE.Mesh(new THREE.CylinderGeometry(.055,.05,.62,8),pele);
+        braco.position.set(.31*s,1.16,0); braco.rotation.z=-.08*s;
+        braco.castShadow=true; g.add(braco);
+      });
+      // cabeça e cabelo achatado no topo
+      var cabeca=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),pele);
+      cabeca.position.y=1.72; cabeca.castShadow=true; g.add(cabeca);
+      var cabeloTopo=new THREE.Mesh(new THREE.SphereGeometry(.178,16,10),cabelo);
+      cabeloTopo.scale.y=.55; cabeloTopo.position.y=1.83; g.add(cabeloTopo);
+      g.position.set(mx,0,mz);
+      g.rotation.y=rotY;
+      ruaGrupo.add(g);
+      return g;
+    }
+    var moradoresRua=[
+      moradorRua(0xd96c33,0x2e3a52,0x8a5a34,0x14100c,2.45,6.25,Math.PI),
+      moradorRua(0x3f7d74,0x4a3226,0xe8b48c,0x2a1608,0.7,10.3,0)
+    ];
 
     /* ---------- troféus e faixas na parede ---------- */
     var goldMat=mat(0xe0aa4e,.35,.55);
@@ -3106,9 +3348,10 @@
     {c:102, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções — desta vez nos últimos vãos medidos das paredes laterais: Katana decorativa e Bastão bo no fundo, Faixa preta emoldurada e Prateleira alta com bonsais acima das vitrines — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 52 construções e a medalha Mestre construtor passa a exigir as 52.'},
     {c:103, d:'11/12', t:'Dica curta no Andar pelo dojo', x:'O painel de orientação do Andar pelo dojo virou uma linha só: "Ande com o joystick — chegue perto de cada coisa para usar". Depois que você começa a andar, a dica some e só aparece um botão pequeno perto de cada estação — saco, sparring, combos, defesa, reação e calendário.'},
     {c:104, d:'11/12', t:'Lutadores com volume de verdade', x:'Os braços e as pernas dos lutadores engrossaram de verdade — ombro, braço, antebraço, punho, coxa, joelho, canela e pé ganharam volume e o boneco de palito acabou. Vale para você, os mestres, os alunos e o parceiro de sparring. Nada na luta mudou: os pivôs, as animações e os números são os mesmos.'},
-    {c:105, d:'11/12', t:'Dinheiro no mundo, como no GTA', x:'A barra do topo (dinheiro, fama, nível e dia) agora aparece também no Andar pelo dojo — antes ela só existia no menu. Quando o dinheiro muda, o valor ganho ou gasto aparece em verde ou vermelho e some depois de 2 segundos, igual no GTA.'}
+    {c:105, d:'11/12', t:'Dinheiro no mundo, como no GTA', x:'A barra do topo (dinheiro, fama, nível e dia) agora aparece também no Andar pelo dojo — antes ela só existia no menu. Quando o dinheiro muda, o valor ganho ou gasto aparece em verde ou vermelho e some depois de 2 segundos, igual no GTA.'},
+    {c:106, d:'11/12', t:'A rua da quebrada', x:'A porta do dojo agora leva para a rua: chegue perto dela no Andar pelo dojo e saia — calçada, asfalto, as casas do outro lado (o Mercadinho, com toldo e placa), postes, árvore, banco, carro estacionado, o cartaz do Campeonato da Quebrada e dois moradores na rua. Ande lá fora e volte pela porta.'}
     ];
-    var NEWS_LATEST=105;
+    var NEWS_LATEST=106;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -3979,6 +4222,9 @@
     // começo — depois que o jogador começa a andar ela some da tela
     // e só os botões de proximidade de cada estação aparecem
     function textoHintExplorar(){
+      // ciclo 106 (item 56): na rua, a dica avisa onde o jogador está e
+      // como voltar; dentro do dojo, é a linha curta de sempre
+      if(naRua)return 'Você está na rua da quebrada — ande até a porta do dojo para voltar.';
       return 'Ande com o joystick — chegue perto de cada coisa para usar';
     }
     function atualizarExplorarHint(){
@@ -4033,6 +4279,8 @@
       player.x=-0.85; player.z=3.3; player.y=0; player.vy=0;
       player.state='idle'; player.stateT=0; player.atk=null; player.face=1; player.movingFlag=false; player.blockHeld=false;
       portaPerto=-1; treinoPerto=false; sparringPerto=false; comboPerto=false; defPerto=false; reacPerto=false; calPerto=false;
+      // ciclo 106 (item 56): entrar no passeio zera o estado da rua
+      naRua=false;
       var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
       var bt=document.getElementById('btnTreinoMundo'); if(bt)bt.style.display='none';
       var bs=document.getElementById('btnSparringMundo'); if(bs)bs.style.display='none';
@@ -4040,6 +4288,8 @@
       var bd=document.getElementById('btnDefMundo'); if(bd)bd.style.display='none';
       var br=document.getElementById('btnReacMundo'); if(br)br.style.display='none';
       var bcm=document.getElementById('btnCalMundo'); if(bcm)bcm.style.display='none';
+      var bsr=document.getElementById('btnSairRua'); if(bsr)bsr.style.display='none';
+      var bvd=document.getElementById('btnVoltarDojo'); if(bvd)bvd.style.display='none';
       var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='flex'; atualizarMundoBar();
       atualizarPorta();
       // ciclo 103 (item 55): entrar no passeio mostra a dica curta de novo
@@ -4057,6 +4307,10 @@
       var bd=document.getElementById('btnDefMundo'); if(bd)bd.style.display='none';
       var br=document.getElementById('btnReacMundo'); if(br)br.style.display='none';
       var bcm=document.getElementById('btnCalMundo'); if(bcm)bcm.style.display='none';
+      // ciclo 106 (item 56): sair do passeio zera o estado da rua
+      naRua=false;
+      var bsr=document.getElementById('btnSairRua'); if(bsr)bsr.style.display='none';
+      var bvd=document.getElementById('btnVoltarDojo'); if(bvd)bvd.style.display='none';
       bagPivot.visible=false;
       anelTreino.visible=false;
       // ciclo 77: sair do mundo esconde o canto de sparring junto
@@ -4077,6 +4331,33 @@
       atualizarPorta();
       renderMenu();
     }
+    // ciclo 106 (item 56): a porta da frente leva para a rua da quebrada.
+    // Perto da porta por dentro (e sem candidato esperando nela — o
+    // candidato tem prioridade) aparece "Sair para a rua"; o clique põe
+    // o jogador na calçada, em (-0,85, 6,3). Perto da porta por fora
+    // aparece "Voltar para o dojo"; o clique volta o jogador para dentro
+    // do salão, em (-0,85, 4,3). Sem a porta não dá para atravessar
+    // andando: os limites do passeio mudam com o lado em que ele está.
+    function sairParaRua(){
+      if(G.mode!=='explorar'||naRua)return;
+      naRua=true;
+      player.x=-0.85; player.z=6.3; player.y=0; player.vy=0;
+      player.movingFlag=false;
+      player.root.position.x=player.x; player.root.position.z=player.z;
+      var bsr=document.getElementById('btnSairRua'); if(bsr)bsr.style.display='none';
+      atualizarExplorarHint();
+      var hintR=document.getElementById('explorarHint'); if(hintR)hintR.style.display='';
+    }
+    function voltarParaDojo(){
+      if(G.mode!=='explorar'||!naRua)return;
+      naRua=false;
+      player.x=-0.85; player.z=4.3; player.y=0; player.vy=0;
+      player.movingFlag=false;
+      player.root.position.x=player.x; player.root.position.z=player.z;
+      var bvd=document.getElementById('btnVoltarDojo'); if(bvd)bvd.style.display='none';
+      atualizarExplorarHint();
+      var hintD=document.getElementById('explorarHint'); if(hintD)hintD.style.display='';
+    }
     function openPorta(i){
       var cands=(save.equipe&&save.equipe.candidatos)||[];
       var c=cands[i]; if(!c)return;
@@ -4090,6 +4371,8 @@
       var bd=document.getElementById('btnDefMundo'); if(bd)bd.style.display='none';
       var br=document.getElementById('btnReacMundo'); if(br)br.style.display='none';
       var bcm=document.getElementById('btnCalMundo'); if(bcm)bcm.style.display='none';
+      var bsr=document.getElementById('btnSairRua'); if(bsr)bsr.style.display='none';
+      var bvd=document.getElementById('btnVoltarDojo'); if(bvd)bvd.style.display='none';
       document.getElementById('portaSub').textContent=c.nome+' está esperando na porta do seu dojo.';
       var body=document.getElementById('portaBody'); body.innerHTML='';
       var item=document.createElement('div');
@@ -4993,7 +5276,7 @@
       document.getElementById('calCard').classList.remove('hidden');
       var bb=document.getElementById('btnCalBack'); if(bb)bb.textContent='Voltar ao dojo';
       var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='none'; atualizarMundoBar();
-      ['btnFalar','btnTreinoMundo','btnSparringMundo','btnComboMundo','btnDefMundo','btnReacMundo','btnCalMundo'].forEach(function(id){
+      ['btnFalar','btnTreinoMundo','btnSparringMundo','btnComboMundo','btnDefMundo','btnReacMundo','btnCalMundo','btnSairRua','btnVoltarDojo'].forEach(function(id){
         var b=document.getElementById(id); if(b)b.style.display='none';
       });
     }
@@ -7719,6 +8002,8 @@
     document.getElementById('btnDefMundo').addEventListener('click',function(){ if(defPerto)startDefTraining(); });
     document.getElementById('btnReacMundo').addEventListener('click',function(){ if(reacPerto)startReacTraining(); });
     document.getElementById('btnCalMundo').addEventListener('click',function(){ if(calPerto)openCalendarioMundo(); });
+    document.getElementById('btnSairRua').addEventListener('click',sairParaRua);
+    document.getElementById('btnVoltarDojo').addEventListener('click',voltarParaDojo);
     document.getElementById('btnPortaBack').addEventListener('click',closePorta);
     document.getElementById('btnOutros').addEventListener('click',openOutros);
     document.getElementById('btnOutrosBack').addEventListener('click',closeOutros);
@@ -8144,13 +8429,19 @@
               esconderHintExplorar();
               if(Math.abs(kxE)>.3)player.face=kxE>0?1:-1;
             }
-            // o passeio é limitado ao salão
+            // limites do passeio: dentro do dojo, o salão (z -4,6..4,5);
+            // na rua (ciclo 106), x -6,8..6,8 e z 5,4..10,6 — a soleira
+            // é a porta (z=5,0) e as casas fecham o fundo, então sem a
+            // porta não dá para entrar andando
             player.x=Math.max(-6.8,Math.min(6.8,player.x));
-            player.z=Math.max(-4.6,Math.min(4.5,player.z));
-            // quem espera na porta: perto (menos de 1,4), o botão Falar aparece
+            if(naRua)player.z=Math.max(5.4,Math.min(10.6,player.z));
+            else player.z=Math.max(-4.6,Math.min(4.5,player.z));
+            // quem espera na porta: perto (menos de 1,4), o botão Falar
+            // aparece — só por dentro; na rua, quem espera fica do outro
+            // lado da porta
             var candsE=(save.equipe&&save.equipe.candidatos)||[];
             var pertoE=-1;
-            for(var piE=0;piE<PORTA_FIGURAS.length&&piE<candsE.length;piE++){
+            for(var piE=0;!naRua&&piE<PORTA_FIGURAS.length&&piE<candsE.length;piE++){
               var dxE=player.x-PORTA_FIGURAS[piE].x, dzE=player.z-PORTA_FIGURAS[piE].z;
               if(Math.sqrt(dxE*dxE+dzE*dzE)<1.4){ pertoE=piE; break; }
             }
@@ -8233,6 +8524,20 @@
             if(bcmE){
               if(calPerto&&portaPerto<0&&!treinoPerto&&!sparringPerto&&!comboPerto&&!defPerto&&!reacPerto)bcmE.style.display='block';
               else bcmE.style.display='none';
+            }
+            // ciclo 106 (item 56): perto da porta por dentro aparece
+            // "Sair para a rua" — mas um candidato esperando na porta tem
+            // prioridade, e o botão só aparece quando ninguém espera.
+            // Perto da porta por fora aparece "Voltar para o dojo"
+            var bsrE=document.getElementById('btnSairRua');
+            if(bsrE){
+              if(!naRua&&Math.abs(player.x+0.85)<1.2&&player.z>=3.6&&candsE.length===0){ bsrE.textContent='🚪 Sair para a rua'; bsrE.style.display='block'; }
+              else bsrE.style.display='none';
+            }
+            var bvdE=document.getElementById('btnVoltarDojo');
+            if(bvdE){
+              if(naRua&&Math.abs(player.x+0.85)<1.2&&player.z<=6.9){ bvdE.textContent='🚪 Voltar para o dojo'; bvdE.style.display='block'; }
+              else bvdE.style.display='none';
             }
           }
           // os bonecos da porta respiram parados, de frente para o tatame
