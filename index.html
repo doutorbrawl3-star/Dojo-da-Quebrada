@@ -728,6 +728,7 @@
           <div><b>Sobrevivência</b> — vença os 4 mestres em sequência; +30 de vida entre as ondas</div>
           <div><b>Torneio</b> — chaveamento com os mestres: semifinal, final e o título de campeão — e a finalíssima contra a Dandara "Fênix", campeã defensora, quando ela já é sua rival</div>
           <div><b>Candidatos</b> — vença lutas e gente da quebrada vai querer entrar no seu dojo: aceite ou recuse cada um</div>
+          <div><b>Lutadores</b> — o corpo do lutador tem pescoço, ombros, cotovelos e joelhos articulados e punhos com faixa: dá para ver o detalhe de costas na luta e no mundo</div>
           <div><b>Visual dos alunos</b> — cada aluno tem o seu visual: cor do gi, cabelo, pele e altura — e dá para reconhecer cada um no tatame, na porta do dojo e no sparring; o painel da equipe mostra o visual de cada um</div>
           <div><b>Andar pelo dojo</b> — na aba Dojo, o botão Andar pelo dojo abre o salão em 3D: ande livre com o joystick ou o WASD, com a câmera seguindo por trás. Quem está esperando na porta aparece em pessoa, logo dentro da entrada — chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo; o saco de treino fica à direita do salão, no anel dourado — chegue perto dele para treinar sem abrir o menu; à esquerda fica o canto de sparring, onde o primeiro aluno da equipe espera no anel dourado para um sparring de 30 s que treina o atributo dele — sem aluno na equipe, o canto fica vazio esperando o primeiro aluno; e no centro da frente do tatame fica o círculo de combos, também marcado por um anel dourado — chegue perto para treinar as sequências de socos e chutes sem abrir o menu; e no centro do fundo do tatame fica o círculo de defesa, também marcado por um anel dourado — chegue perto para treinar os bloqueios contra o rival sem abrir o menu; e no canto da frente do tatame, à direita, fica o círculo de reação, também marcado por um anel dourado — chegue perto para treinar o reflexo contra o rival sem abrir o menu</div>
           <div><b>Outros dojos</b> — os dojos rivais também têm gente treinando: cada dia que passa eles ficam mais fortes, e quem você recusa pode aparecer por lá</div>
@@ -1987,6 +1988,14 @@
       var skirt=new THREE.Mesh(new THREE.CylinderGeometry(.25,.30,.22,12),gi); skirt.scale.z=.62; skirt.position.y=-.09; skirt.castShadow=true; body.add(skirt);
       // colarinho na base do pescoço
       var collar=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,8,20),giDark); collar.rotation.x=Math.PI/2; collar.position.y=.64; body.add(collar);
+      // pescoço: liga o colarinho à cabeça
+      var neck=new THREE.Mesh(new THREE.CylinderGeometry(.07,.075,.2,10),skin); neck.position.y=.68; neck.castShadow=true; body.add(neck);
+      // trapézio: do pescoço aos ombros
+      [-1,1].forEach(function(s){
+        var trap=new THREE.Mesh(new THREE.BoxGeometry(.26,.09,.12),gi); trap.position.set(.19*s,.60,-.01); trap.rotation.z=-.35*s; body.add(trap);
+        // omoplatas nas costas
+        var blade=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),giDark); blade.scale.set(1,.9,.4); blade.position.set(.14*s,.38,-.17); body.add(blade);
+      });
       // cabeça
       var headG=new THREE.Group(); headG.position.y=.78; body.add(headG);
       var head=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),skin); head.position.y=.14; head.castShadow=true; headG.add(head);
@@ -2001,6 +2010,7 @@
       });
       var nose=new THREE.Mesh(new THREE.ConeGeometry(.022,.07,8),skin); nose.rotation.x=Math.PI/2; nose.position.set(0,.115,.19); headG.add(nose);
       var mouth=new THREE.Mesh(new THREE.BoxGeometry(.07,.014,.012),eyeM); mouth.position.set(0,.015,.14); headG.add(mouth);
+      var chin=new THREE.Mesh(new THREE.BoxGeometry(.07,.04,.03),skin); chin.position.set(0,0,.16); headG.add(chin);
       var hair=new THREE.Mesh(new THREE.SphereGeometry(.195,18,12,0,Math.PI*2,0,Math.PI*.45),hairM);
       hair.position.y=.17; headG.add(hair);
       if(opt.hairStyle==='careca')hair.visible=false; // careca: sem a calota de cabelo (a bandana continua)
@@ -2022,8 +2032,12 @@
         var shPad=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),gi); shPad.castShadow=true; sh.add(shPad);
         var up=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.26,4,10),gi); up.position.y=-.17; up.castShadow=true; sh.add(up);
         var el=new THREE.Group(); el.position.y=-.36; sh.add(el);
+        var elbow=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),skin); el.add(elbow);
+        var cuff=new THREE.Mesh(new THREE.CylinderGeometry(.088,.088,.06,10),gi); cuff.position.y=-.04; el.add(cuff);
         var fo=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.24,4,10),skin); fo.position.y=-.15; fo.castShadow=true; el.add(fo);
         var fist=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),skin); fist.position.y=-.33; fist.castShadow=true; el.add(fist);
+        var wrap=new THREE.Mesh(new THREE.TorusGeometry(.085,.02,8,16),mat(0xe8e0cc,.7)); wrap.rotation.x=Math.PI/2; wrap.position.y=-.30; el.add(wrap);
+        var thumb=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),skin); thumb.position.set(.04*side,-.31,.06); el.add(thumb);
         return {sh:sh,el:el};
       }
       // pernas: quadril -> joelho
@@ -2031,6 +2045,7 @@
         var hip=new THREE.Group(); hip.position.set(.15*side,0,0); body.add(hip);
         var th=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.3,4,10),gi); th.position.y=-.22; th.castShadow=true; hip.add(th);
         var kn=new THREE.Group(); kn.position.y=-.48; hip.add(kn);
+        var knee=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),giDark); kn.add(knee);
         var sn=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.3,4,10),giDark); sn.position.y=-.2; sn.castShadow=true; kn.add(sn);
         var foot=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),skin); foot.scale.set(.55,.32,1.15); foot.position.set(0,-.44,.05); foot.castShadow=true; kn.add(foot);
         return {hip:hip,kn:kn};
@@ -2371,9 +2386,10 @@
     {c:81, d:'10/12', t:'Calendário na parede', x:'O calendário do dojo virou um quadro de verdade na parede do fundo do salão: moldura de madeira no centro, abaixo da prateleira de troféus, com a grade do mês desenhada — o dia de hoje em dourado e os marcos da agenda (dia 5 inscrição, dia 15 foto do time, dia 30 campeonato) com borda vermelha e o ícone de cada um. O quadro acompanha o dia: passou um dia, ele redesenha. E no modo Andar pelo dojo dá para abrir o calendário ali mesmo: encoste na parede em frente ao quadro, toque em Abrir o calendário e, ao voltar, você continua no salão, no mesmo lugar.'},
     {c:82, d:'10/12', t:'Menu simples: Jogar e Competição', x:'O menu abriu simples: dois botões grandes — JOGAR, para lutar contra os mestres rivais, e COMPETIÇÃO, com o torneio, o campeonato e a sobrevivência — e o botão Andar pelo dojo logo abaixo. O resto (treinar, dojo, progresso, ajuda) continua atrás das abas, e a seta ‹ volta ao início.'},
     {c:83, d:'10/12', t:'Campeonato com 16 dojos', x:'O campeonato dobrou: agora são 16 dojos — oitavas, quartas, semifinal e final — com 8 dojos novos de fora da quebrada (Oficina, Galpão, Laje, Rio, Ponte, Campo, Praça e Escola). O seu time pode lutar até 4 vezes numa noite, e o recorde agora passa pelas oitavas até o título de Campeão do Campeonato.'},
-    {c:84, d:'10/12', t:'Cada aluno com o seu visual', x:'Os alunos não são mais clones: cada um tem o seu visual — cor do gi, cabelo, pele e altura — que nasce do nome dele e aparece na porta do dojo, no canto de sparring, no sparring, no treino em grupo e no campeonato. O painel da equipe e Os outros dojos mostram o visual de cada aluno.'}
+    {c:84, d:'10/12', t:'Cada aluno com o seu visual', x:'Os alunos não são mais clones: cada um tem o seu visual — cor do gi, cabelo, pele e altura — que nasce do nome dele e aparece na porta do dojo, no canto de sparring, no sparring, no treino em grupo e no campeonato. O painel da equipe e Os outros dojos mostram o visual de cada aluno.'},
+    {c:85, d:'11/12', t:'O corpo do lutador', x:'Os lutadores deixaram de ser bonecos de peças soltas: agora têm pescoço, trapézio, omoplatas nas costas, queixo, cotovelos e joelhos articulados, o punho da manga do gi, faixa enrolada no punho e polegar. Dá para ver o detalhe de costas na luta e andando pelo dojo — e nada na luta mudou: os pivôs, as animações e os números são os mesmos.'}
     ];
-    var NEWS_LATEST=84;
+    var NEWS_LATEST=85;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
