@@ -716,7 +716,7 @@
           <div><b>Joystick</b> — andar pelo tatame</div>
           <div><b>SOCO</b> — rápido, enche o especial</div>
           <div><b>CHUTE</b> — mais forte e mais longe</div>
-          <div><b>DEFESA</b> — segure pra bloquear</div>
+          <div><b>DEFESA</b> — segure pra bloquear. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido para cima no joystick (ou E no teclado)</div>
           <div><b>Rasteira</b> — deslize rápido para baixo no joystick (ou Q): passa por baixo da defesa</div>
           <div><b>Golpe no ar</b> — no ar, SOCO ou CHUTE vira golpe aéreo; o chute aéreo acerta quem está no chão</div>
@@ -2807,9 +2807,10 @@
     {c:94, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções para comprar: Vaso de flores da entrada, Suporte de toalhas, Estante de faixas e Quadro de medalhas — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 32 construções no total.'},
     {c:95, d:'11/12', t:'Mais construções no dojo', x:'O dojo ganhou mais 4 construções — desta vez na parede: Quadro de regras, Relógio do dojo, Bandeira do dojo e Lanterna de papel da entrada — cada uma aparece de verdade na arena e vale +1 ponto de fama. O dojo agora tem 36 construções no total. Complete as 36 e ganhe a medalha nova Mestre construtor.'},
     {c:96, d:'11/12', t:'O teto do dojo', x:'O teto do dojo ganhou 4 peças penduradas nas vigas — lustre de papel no centro, sino de bronze no fundo, corda sagrada na frente e um cordão de lanterninhas vermelhas. O dojo agora tem 40 construções e a medalha Mestre construtor passa a exigir as 40.'},
-    {c:97, d:'11/12', t:'Fama sem corte na barra do topo', x:'A barra do topo cortava o nome da fama ("Desconhecido" virava "Desconhec…") — agora ela mostra a forma curta (Desconhecido, Conhecido, Respeitado, Famoso, Lenda) e o nome completo continua no menu. Verificação ao vivo no navegador: o jogo abre, a luta contra o Diego funciona, a derrota mostra a dica do mestre e o painel Construir lista as 40 construções.'}
+    {c:97, d:'11/12', t:'Fama sem corte na barra do topo', x:'A barra do topo cortava o nome da fama ("Desconhecido" virava "Desconhec…") — agora ela mostra a forma curta (Desconhecido, Conhecido, Respeitado, Famoso, Lenda) e o nome completo continua no menu. Verificação ao vivo no navegador: o jogo abre, a luta contra o Diego funciona, a derrota mostra a dica do mestre e o painel Construir lista as 40 construções.'},
+    {c:98, d:'11/12', t:'Defesa que recupera no meio do especial', x:'Segurar a defesa não protegia dos golpes seguintes de um especial quando o primeiro entrava: o atordoamento era de 0,24 s e os golpes da cobra, da rajada e da fênix chegam a cada 0,16–0,20 s. Agora VOCÊ se recupera em 0,10 s — se o primeiro golpe entrar, continue segurando a defesa e os próximos podem ser bloqueados. O rival continua travado 0,24 s quando você acerta, então o seu ataque não mudou: as sequências de soco e os seus especiais seguem travando o rival como antes. O bloqueio perfeito segue igual e a abertura que ele dá no rival continua a mesma.'}
     ];
-    var NEWS_LATEST=97;
+    var NEWS_LATEST=98;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -5552,6 +5553,21 @@
     var G={ mode:'menu', time:99, elapsed:0, rival:'diego', hitstop:0, shake:0, roundOver:false, koSlow:0, paused:false };
     var fightStats={dano:0,golpes:0,acertos:0,bloqueios:0,perfeitos:0};
     var PERFECT_WINDOW=0.18;
+    // ciclo 98 — item 3: atordoamento DO JOGADOR depois de tomar um golpe.
+    // Era de 0,24 s, mais longo que o intervalo entre os golpes dos especiais
+    // multi-hit (cobra 0,16 s, rajada 0,18 s, fênix 0,20 s): se o 1º golpe
+    // entrava sem bloqueio, os seguintes caíam dentro do atordoamento e não
+    // podiam ser bloqueados nem segurando a defesa. Com 0,10 s você se
+    // recupera antes do golpe seguinte do especial e a defesa volta a valer
+    // no meio dele.
+    var HIT_STUN=0.10;
+    // Atordoamento do RIVAL quando você acerta: segue 0,24 s — as suas
+    // sequências de soco e os seus especiais multi-hit seguem travando o
+    // rival como antes. A assimetria é de propósito: a correção é da sua
+    // defesa, não um enfraquecimento do seu ataque.
+    var RIVAL_STUN=0.24;
+    // Cada lutador se recupera no seu tempo — você em 0,10 s, o rival em 0,24 s.
+    function stunDe(f){ return f===player?HIT_STUN:RIVAL_STUN; }
     var ATK={
       punch:  {dmg:6, range:1.3, dur:.30, hitAt:.45, kb:.5, meter:9,  name:'soco'},
       kick:   {dmg:11,range:1.62,dur:.46, hitAt:.5,  kb:.9, meter:13, name:'chute'},
@@ -7129,7 +7145,9 @@
       var hx=(att.x+def.x)/2, hz=(att.z+def.z)/2;
       burst(hx,1.45,hz, perfect?0xffc44d:(blocked?0x9fc2ff:(crit?0xff8a4d:0xffdf8a)), perfect?14:(blocked?6:(kind==='punch'?8:13)), kind==='punch'?.8:1.2);
       if(perfect){
-        // bloqueio perfeito: sem dano, atacante cambaleia aberto e o especial enche
+        // bloqueio perfeito: sem dano, atacante cambaleia aberto e o especial enche.
+        // A abertura total do perfeito segue 0,49 s (0,25 + RIVAL_STUN 0,24,
+        // pois quem cambaleia é o rival).
         att.state='hit'; att.stateT=-0.25; att.atk=null;
         SFX.perfect();
         announcePerfect();
@@ -7599,7 +7617,7 @@
         }
       }
       else if(f.state==='hit'){
-        var ht=Math.max(0,Math.min(1,f.stateT/.24)); var env=ht<.25?ht/.25:Math.max(0,1-(ht-.25)/.75);
+        var ht=Math.max(0,Math.min(1,f.stateT/stunDe(f))); var env=ht<.25?ht/.25:Math.max(0,1-(ht-.25)/.75);
         f.body.rotation.x=-.42*env;
         f.body.position.y=.96;
         f.armR.sh.rotation.x=-.7-.85*env; f.armL.sh.rotation.x=-.7-.65*env;
@@ -7976,7 +7994,7 @@
               if(f.stateT>=a.dur){ f.state='idle'; f.stateT=0; f.atk=null; if(f.body)f.body.rotation.y=0; }
             }else if(f.state==='hit'){
               f.stateT+=dt; if(f.flashT<=0)f.flashT=.12;
-              if(f.stateT>=.24){ f.state='idle'; f.stateT=0; }
+              if(f.stateT>=stunDe(f)){ f.state='idle'; f.stateT=0; }
             }else if(f.state==='ko'){ f.koT+=dt; }
             if(f.comboT>0){ f.comboT-=dt; if(f.comboT<=0)f.combo=0; }
           });
