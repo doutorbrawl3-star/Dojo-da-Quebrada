@@ -3354,9 +3354,10 @@
     {c:105, d:'11/12', t:'Dinheiro no mundo, como no GTA', x:'A barra do topo (dinheiro, fama, nível e dia) agora aparece também no Andar pelo dojo — antes ela só existia no menu. Quando o dinheiro muda, o valor ganho ou gasto aparece em verde ou vermelho e some depois de 2 segundos, igual no GTA.'},
     {c:106, d:'11/12', t:'A rua da quebrada', x:'A porta do dojo agora leva para a rua: chegue perto dela no Andar pelo dojo e saia — calçada, asfalto, as casas do outro lado (o Mercadinho, com toldo e placa), postes, árvore, banco, carro estacionado, o cartaz do Campeonato da Quebrada e dois moradores na rua. Ande lá fora e volte pela porta.'},
     {c:107, d:'11/12', t:'O pulo e a rasteira funcionam no celular', x:'O deslize para pular e para a rasteira não disparava no celular: o jogo exigia quase metade do joystick num único movimento, mas o polegar entrega muitos movimentos pequenos. Agora vale chegar rápido na borda do joystick — em até 0,30 s do centro até o topo para pular, até a base para a rasteira — e andar devagar até a borda continua só andando. As setas ▲▼ no joystick mostram o gesto.'},
-    {c:108, d:'11/12', t:'Cada aluno tem o seu jeito preferido de treinar', x:'Cada aluno agora tem um jeito preferido de treinar, visível no cartão dele na equipe e no painel de treino, com uma estrela no botão do jeito preferido; treinar do jeito preferido dele rende +2 no atributo, em vez de +1; do outro jeito continua +1; o treino em grupo continua +1 para todo mundo.'}
+    {c:108, d:'11/12', t:'Cada aluno tem o seu jeito preferido de treinar', x:'Cada aluno agora tem um jeito preferido de treinar, visível no cartão dele na equipe e no painel de treino, com uma estrela no botão do jeito preferido; treinar do jeito preferido dele rende +2 no atributo, em vez de +1; do outro jeito continua +1; o treino em grupo continua +1 para todo mundo.'},
+    {c:109, d:'11/12', t:'O boneco vira pros 4 lados', x:'No Andar pelo dojo e na rua, o lutador agora vira para o lado que anda — esquerda, direita, cima e baixo — em vez de só para os lados. O giro toma o caminho mais curto, sem volta de 270º.'}
     ];
-    var NEWS_LATEST=108;
+    var NEWS_LATEST=109;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4286,7 +4287,7 @@
       anelReac.visible=true;
       // o jogador entra pela porta da frente, de frente para o tatame
       player.x=-0.85; player.z=3.3; player.y=0; player.vy=0;
-      player.state='idle'; player.stateT=0; player.atk=null; player.face=1; player.movingFlag=false; player.blockHeld=false;
+      player.state='idle'; player.stateT=0; player.atk=null; player.face=1; player.exploreRot=Math.PI/2; player.movingFlag=false; player.blockHeld=false;
       portaPerto=-1; treinoPerto=false; sparringPerto=false; comboPerto=false; defPerto=false; reacPerto=false; calPerto=false;
       // ciclo 106 (item 56): entrar no passeio zera o estado da rua
       naRua=false;
@@ -8310,8 +8311,16 @@
       if(f.state!=='ko'){
         f.root.position.y=f.y;
         var targetRot=f.face>0?Math.PI/2:-Math.PI/2;
-        // lutadores de frente um pro outro (perfil pra câmera)
-        f.root.rotation.y += ((targetRot)-f.root.rotation.y)*Math.min(1,dt*14);
+        // ciclo 109 (item 66): no explorar, o jogador usa a rotação alvo
+        // dos 4 lados; na luta o alvo continua sendo o face (±PI/2)
+        if(G.mode==='explorar'&&f===player&&typeof f.exploreRot==='number')targetRot=f.exploreRot;
+        // lutadores de frente um pro outro (perfil pra câmera); a
+        // diferença angular é normalizada para [-PI, PI] para o giro
+        // tomar o caminho mais curto (sem volta de 270º)
+        var diffRot=targetRot-f.root.rotation.y;
+        while(diffRot>Math.PI)diffRot-=Math.PI*2;
+        while(diffRot<-Math.PI)diffRot+=Math.PI*2;
+        f.root.rotation.y += diffRot*Math.min(1,dt*14);
         if(f.atk!=='spin')f.body.rotation.y*= .8;
       }
       f.faceVisual=1;
@@ -8454,6 +8463,14 @@
               // ciclo 103 (item 55): começou a andar, a dica some da tela
               esconderHintExplorar();
               if(Math.abs(kxE)>.3)player.face=kxE>0?1:-1;
+              // ciclo 109 (item 66): o corpo vira pros 4 lados — o eixo
+              // dominante do movimento decide a rotação alvo (na diagonal
+              // o movimento continua diagonal). Direita/esquerda: ±PI/2;
+              // baixo (+z, em direção à câmera): 0, de frente; cima
+              // (-z, para longe): PI, de costas. O face segue só com
+              // esquerda/direita, como a luta lê.
+              if(Math.abs(kxE)>=Math.abs(kzE))player.exploreRot=kxE>0?Math.PI/2:-Math.PI/2;
+              else player.exploreRot=kzE>0?0:Math.PI;
             }
             // limites do passeio: dentro do dojo, o salão (z -4,6..4,5);
             // na rua (ciclo 106), x -6,8..6,8 e z 5,4..10,6 — a soleira
