@@ -435,6 +435,29 @@
       #btnSpecial:disabled{filter:grayscale(.85) brightness(.6);}
       #btnSpecial.ready{animation:readyPulse .6s infinite alternate;}
       @keyframes readyPulse{from{box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 6px rgba(255,226,89,.5)}to{box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 22px rgba(255,226,89,.95)}}
+      /* ciclo 122: janela do contra-ataque visível — SOCO e CHUTE acendem em dourado */
+      #controls.contra #btnPunch,#controls.contra #btnKick{
+        background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc44d 55%,#c97e12 100%);
+        color:#3a2403;border-color:#ffe259;text-shadow:none;
+        animation:contraPulse .18s infinite alternate;
+      }
+      #controls.contra #btnPunch small,#controls.contra #btnKick small{color:#5a3a05;}
+      @keyframes contraPulse{from{box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 8px rgba(255,226,89,.55)}to{box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 28px rgba(255,226,89,1)}}
+      @media (prefers-reduced-motion: reduce){
+        #controls.contra #btnPunch,#controls.contra #btnKick{animation:none;box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 20px rgba(255,226,89,.9);}
+      }
+      #contraHint{
+        position:absolute;right:12px;width:196px;text-align:center;pointer-events:none;
+        bottom:calc(196px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        font-size:15px;font-weight:900;font-style:italic;letter-spacing:.03em;color:#ffe259;
+        text-shadow:0 2px 0 rgba(58,36,3,.9),0 4px 12px rgba(0,0,0,.85);
+        opacity:0;transform:translateY(6px) scale(.92);
+        transition:opacity .1s, transform .1s;
+      }
+      #contraHint.on{opacity:1;transform:translateY(0) scale(1);}
+      #contraHint small{display:block;font-size:10.5px;letter-spacing:.14em;color:#fff;margin-top:2px;}
+      #contraBar{height:5px;margin:5px 18px 0;background:rgba(0,0,0,.55);border-radius:3px;overflow:hidden;}
+      #contraFill{height:100%;width:100%;background:linear-gradient(90deg,#ffc44d,#ffe259);}
       #keysHint{
         position:absolute;left:50%;transform:translateX(-50%);
         bottom:calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -643,6 +666,7 @@
         <button class="abtn" id="btnPunch" type="button">SOCO<small>J</small></button>
         <button class="abtn" id="btnBlock" type="button">DEFESA<small>SEGURAR</small></button>
       </div>
+      <div id="contraHint">⚡ CONTRA-ATAQUE!<small>SOCO OU CHUTE AGORA</small><div id="contraBar"><div id="contraFill"></div></div></div>
       <div id="keysHint">WASD / setas — andar &nbsp;·&nbsp; J soco &nbsp;·&nbsp; K chute &nbsp;·&nbsp; L defesa &nbsp;·&nbsp; Espaço especial &nbsp;·&nbsp; C trocar especial &nbsp;·&nbsp; E pular &nbsp;·&nbsp; Q rasteira</div>
     </div>
 
@@ -775,7 +799,7 @@
           <div><b>Assinatura do golpe</b> — cada golpe desenha o seu arco e acerta na sua altura: rasteira na poeira do chão, aéreo no alto, e cada especial de mestre com a sua cor</div>
           <div><b>Cotovelada</b> — colado no rival, o soco vira cotovelada: mais forte e empurra longe, mas recupera mais devagar</div>
           <div><b>Joelhada</b> — colado no rival, o chute vira joelhada na barriga: o golpe comum mais forte, empurra longe, mas a recuperação é a mais lenta</div>
-          <div><b>Contra-ataque</b> — logo depois de um bloqueio perfeito, SOCO ou CHUTE vira um cruzado dourado com avanço, mais forte que o chute</div>
+          <div><b>Contra-ataque</b> — logo depois de um bloqueio perfeito, os botões SOCO e CHUTE acendem em dourado: aperte um deles enquanto o aviso estiver na tela e sai um cruzado dourado com avanço, mais forte que o chute</div>
           <div><b>DEFESA</b> — segure pra bloquear. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa</div>
@@ -3491,9 +3515,10 @@
     {c:118, d:'12/12', t:'Os moradores da rua falam', x:'A rua da quebrada ganhou voz: chegue perto da Dona Cida, no banco, ou do Seu Tonho, na porta do Mercadinho, e toque em Falar para ouvir a fofoca da quebrada. Eles comentam o seu dojo de verdade — o próximo mestre, a sua fama, a equipe, a dívida — e dão dicas dos golpes novos. Toque em Ouvir outra fofoca para continuar a conversa.'},
     {c:119, d:'12/12', t:'O celular vibra no impacto', x:'Agora a luta se sente na mão: acertar um golpe vibra leve, apanhar vibra mais forte, o bloqueio perfeito dá um pulso duplo e o nocaute vibra longo. Golpe pesado e especial vibram mais que soco. No saco de pancadas e assistindo à luta do time não vibra, para não virar zumbido. Dano e equilíbrio não mudaram.'},
     {c:120, d:'12/12', t:'Som e vibração sob seu controle', x:'Agora dá para desligar o som e a vibração do jogo: os botões ficam na pausa da luta e na aba Ajuda do menu, e a escolha fica salva para a próxima vez que abrir. Ligar de volta confirma na hora, com um tom curto ou uma vibração curta. Dano e equilíbrio não mudaram.'},
-    {c:121, d:'12/12', t:'O cartaz da rua inscreve seu time', x:'O cartaz do Campeonato da Quebrada, na casa amarela da rua, não fala mais em dia 30: agora anuncia inscrições abertas, sem espera — e encostar nele abre a inscrição do campeonato ali mesmo. Você inscreve o time, luta na hora se quiser, e ao voltar continua na rua, no mesmo lugar.'}
+    {c:121, d:'12/12', t:'O cartaz da rua inscreve seu time', x:'O cartaz do Campeonato da Quebrada, na casa amarela da rua, não fala mais em dia 30: agora anuncia inscrições abertas, sem espera — e encostar nele abre a inscrição do campeonato ali mesmo. Você inscreve o time, luta na hora se quiser, e ao voltar continua na rua, no mesmo lugar.'},
+    {c:122, d:'12/12', t:'O contra-ataque acende os botões', x:'Bloqueou perfeito? Agora você vê a janela aberta: os botões SOCO e CHUTE acendem em dourado e um aviso mostra o tempo que falta para o contra-ataque. Aperte um dos dois enquanto estiver aceso e sai o cruzado dourado. A janela continua a mesma — só ficou visível.'}
     ];
-    var NEWS_LATEST=121;
+    var NEWS_LATEST=122;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -6621,6 +6646,7 @@
     var announceEl=document.getElementById('announce');
     var btnSpecial=document.getElementById('btnSpecial');
     var btnPause=document.getElementById('btnPause');
+    var contraHintEl=document.getElementById('contraHint'), contraFillEl=document.getElementById('contraFill');
     var enemyName=document.getElementById('enemyName'), enemyBelt=document.getElementById('enemyBelt');
 
     function announce(txt){
@@ -6630,6 +6656,14 @@
     function announcePerfect(){
       announceEl.textContent='PERFEITO!';
       announceEl.classList.remove('pop','ko','perfect'); void announceEl.offsetWidth; announceEl.classList.add('pop','perfect');
+    }
+    // ciclo 122: sinal visual da janela do contra-ataque (só leitura de contraAte)
+    function atualizarSinalContra(){
+      if(contraAte>=0&&G.elapsed>contraAte)contraAte=-1;
+      var armado=contraAte>=0&&(G.mode==='fight'||G.mode==='freetrain')&&!G.paused&&!G.roundOver;
+      ctrlEl.classList.toggle('contra',armado);
+      if(contraHintEl)contraHintEl.classList.toggle('on',armado);
+      if(armado&&contraFillEl)contraFillEl.style.width=Math.max(0,(contraAte-G.elapsed)/CONTRA_JANELA*100)+'%';
     }
     function dmgNum(target,val,kind){
       var v=new THREE.Vector3(target.root.position.x,2.2,target.root.position.z).project(camera);
@@ -8796,6 +8830,7 @@
 
     /* ================= HUD ================= */
     function updateHUD(){
+      atualizarSinalContra();
       if(btnPause)btnPause.style.display=(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'||G.mode==='reactrain'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain')?'':'none';
       hpP.style.width=Math.max(0,player.hp/player.maxHp*100)+'%';
       hpE.style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+'%';
