@@ -793,6 +793,11 @@
           <div><b>Pausa automática</b> — se você minimizar o jogo ou trocar de app no meio da luta ou do treino, ele pausa sozinho; ao voltar, toque em Continuar</div>
           <button class="bigbtn ghost" id="btnSomAjuda" type="button" aria-pressed="true">🔊 Som: ligado</button>
           <button class="bigbtn ghost" id="btnVibraAjuda" type="button" aria-pressed="true">📳 Vibração: ligada</button>
+          <div><b>Backup do progresso</b> — seu progresso (equipe, dinheiro, títulos e golpes) fica salvo neste aparelho: limpar o navegador ou trocar de celular apaga tudo. Copie o código de backup e guarde onde quiser (uma conversa, uma nota); para voltar, cole o código aqui e restaure</div>
+          <button class="bigbtn ghost" id="btnBackupCopiar" type="button">📋 Copiar código de backup</button>
+          <textarea id="backupCodigo" rows="3" placeholder="Cole aqui o código de backup para restaurar" style="width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:13px"></textarea>
+          <button class="bigbtn ghost" id="btnBackupRestaurar" type="button">♻️ Restaurar do código colado</button>
+          <p id="backupInfo"></p>
           <div><b>Menu simples</b> — o menu abre com Jogar e Competição: Jogar leva aos mestres rivais e Competição ao torneio, ao campeonato e à sobrevivência; a seta ‹ volta ao início, e Andar pelo dojo entra no salão em 3D</div>
           <div><b>Joystick</b> — andar pelo tatame</div>
           <div><b>SOCO</b> — rápido, enche o especial</div>
@@ -3518,9 +3523,10 @@
     {c:120, d:'12/12', t:'Som e vibração sob seu controle', x:'Agora dá para desligar o som e a vibração do jogo: os botões ficam na pausa da luta e na aba Ajuda do menu, e a escolha fica salva para a próxima vez que abrir. Ligar de volta confirma na hora, com um tom curto ou uma vibração curta. Dano e equilíbrio não mudaram.'},
     {c:121, d:'12/12', t:'O cartaz da rua inscreve seu time', x:'O cartaz do Campeonato da Quebrada, na casa amarela da rua, não fala mais em dia 30: agora anuncia inscrições abertas, sem espera — e encostar nele abre a inscrição do campeonato ali mesmo. Você inscreve o time, luta na hora se quiser, e ao voltar continua na rua, no mesmo lugar.'},
     {c:122, d:'12/12', t:'O contra-ataque acende os botões', x:'Bloqueou perfeito? Agora você vê a janela aberta: os botões SOCO e CHUTE acendem em dourado e um aviso mostra o tempo que falta para o contra-ataque. Aperte um dos dois enquanto estiver aceso e sai o cruzado dourado. A janela continua a mesma — só ficou visível.'},
-    {c:123, d:'12/12', t:'Pausa automática ao sair da tela', x:'Chegou mensagem no meio da luta? Agora o jogo se protege sozinho: se você minimizar ou trocar de app durante a luta ou o treino, ele pausa na hora — e ao voltar você encontra o card de pausa esperando, em vez de cair direto na troca de golpes. Tecla, defesa e joystick presos também são soltos. Toque em Continuar e a luta segue de onde parou.'}
+    {c:123, d:'12/12', t:'Pausa automática ao sair da tela', x:'Chegou mensagem no meio da luta? Agora o jogo se protege sozinho: se você minimizar ou trocar de app durante a luta ou o treino, ele pausa na hora — e ao voltar você encontra o card de pausa esperando, em vez de cair direto na troca de golpes. Tecla, defesa e joystick presos também são soltos. Toque em Continuar e a luta segue de onde parou.'},
+    {c:124, d:'12/12', t:'Backup do progresso', x:'Seu progresso — equipe, dinheiro, títulos e golpes — ficava salvo só neste aparelho: limpar o navegador ou trocar de celular apagava tudo. Agora, na aba Ajuda, o botão Copiar código de backup gera um código com o seu progresso inteiro para guardar onde quiser. Para voltar, cole o código na caixa e toque em Restaurar (ele pede confirmação antes de substituir).'}
     ];
-    var NEWS_LATEST=123;
+    var NEWS_LATEST=124;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -8546,6 +8552,55 @@
       document.getElementById(id).addEventListener('click',function(){ alternarAjuste('vibracao'); });
     });
     atualizarAjustes();
+    /* ---------- backup do progresso (ciclo 124) ---------- */
+    // O progresso vive só no localStorage deste aparelho. O código
+    // de backup é o save inteiro em base64 (prefixo DOJO1. para
+    // reconhecer e versionar), com escape unicode para os nomes
+    // com acento sobreviverem. Restaurar valida ANTES de gravar:
+    // código inválido não toca no save. Como substituir apaga o
+    // progresso atual, são dois toques: o primeiro arma e avisa,
+    // o segundo confirma e recarrega a página (o jogo inteiro
+    // nasce do progresso restaurado, sem estado velho na tela).
+    var backupArmado='';
+    function codigoDeBackup(){
+      return 'DOJO1.'+btoa(unescape(encodeURIComponent(JSON.stringify(save))));
+    }
+    function avisarBackup(txt){ document.getElementById('backupInfo').textContent=txt; }
+    document.getElementById('btnBackupCopiar').addEventListener('click',function(){
+      var ta=document.getElementById('backupCodigo');
+      ta.value=codigoDeBackup();
+      backupArmado='';
+      if(ta.select)ta.select();
+      var copiou=false;
+      try{ if(document.execCommand)copiou=document.execCommand('copy'); }catch(e){}
+      if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(ta.value).then(function(){ avisarBackup('✅ Código copiado! Guarde ele fora do jogo (uma conversa ou nota) — é o seu progresso inteiro.'); },function(){ if(!copiou)avisarBackup('O código está na caixa acima: copie ele na mão e guarde fora do jogo.'); });
+      }
+      avisarBackup(copiou?'✅ Código copiado! Guarde ele fora do jogo (uma conversa ou nota) — é o seu progresso inteiro.':'O código está na caixa acima: copie ele na mão e guarde fora do jogo.');
+    });
+    document.getElementById('backupCodigo').addEventListener('input',function(){ backupArmado=''; });
+    document.getElementById('btnBackupRestaurar').addEventListener('click',function(){
+      var ta=document.getElementById('backupCodigo');
+      var codigo=String(ta.value||'').trim();
+      var dados=null;
+      try{
+        if(codigo.indexOf('DOJO1.')!==0)throw new Error('prefixo');
+        dados=JSON.parse(decodeURIComponent(escape(atob(codigo.slice(6)))));
+      }catch(e){ dados=null; }
+      if(!dados||dados.v!==1||!dados.beaten||typeof dados.beaten!=='object'||Object.prototype.toString.call(dados.learned)!=='[object Array]'){
+        backupArmado='';
+        avisarBackup('❌ Esse código não é um backup válido do Dojo — nada foi alterado. Confira se colou o código inteiro.');
+        return;
+      }
+      if(backupArmado!==codigo){
+        backupArmado=codigo;
+        avisarBackup('⚠️ Restaurar substitui o progresso atual deste aparelho pelo do código. Toque de novo em Restaurar para confirmar.');
+        return;
+      }
+      try{ localStorage.setItem(SAVE_KEY,JSON.stringify(dados)); }catch(e){}
+      avisarBackup('✅ Progresso restaurado! Recarregando o jogo…');
+      if(typeof location!=='undefined'&&location.reload)location.reload();
+    });
     document.getElementById('btnResume').addEventListener('click',closePause);
     document.getElementById('btnRestartPause').addEventListener('click',restartFromPause);
     document.getElementById('btnQuitPause').addEventListener('click',quitFromPause);
