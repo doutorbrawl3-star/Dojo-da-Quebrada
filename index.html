@@ -77,6 +77,9 @@
       .hp-pct{position:absolute;top:0;left:6px;line-height:16px;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;font-variant-numeric:tabular-nums;}
       .fighter-tag.right .hp-pct{left:auto;right:6px;}
       .hp-pct.lider{color:#ffe259;}
+      .hp-pct.virada{animation:viradaPulse .6s ease-out;}
+      @keyframes viradaPulse{0%{transform:scale(1.9);}100%{transform:scale(1);}}
+      @media (prefers-reduced-motion: reduce){.hp-pct.virada{animation:none;}}
       @keyframes lowpulse{from{filter:brightness(1)}to{filter:brightness(1.7)}}
       #timer{
         flex:0 0 auto;width:52px;text-align:center;background:var(--plate);
@@ -832,7 +835,7 @@
           <div><b>Dano fantasma</b> — quando um golpe acerta, um pedaço dourado fica atrás da barra de vida mostrando quanto ele tirou, e depois escorre: vale para a sua vida e para a do rival</div>
           <div><b>Relógio urgente</b> — nos últimos 10 segundos da luta o relógio fica vermelho, pulsa e apita a cada segundo (mais agudo nos 3 finais): é hora de decidir — atacar para virar ou segurar a vantagem</div>
           <div><b>Decisão no tempo</b> — se o relógio zerar sem nocaute, vence quem tiver a maior porcentagem de vida sobrando (não a vida bruta: barra maior não é vantagem); o anúncio é DECISÃO! e o card final mostra o placar em porcentagem</div>
-          <div><b>Quem está vencendo</b> — dentro de cada barra de vida aparece a porcentagem que sobrou; quem está na frente na decisão ganha um ▲ dourado (empate, ninguém ganha). É esse placar que decide se o relógio zerar</div>
+          <div><b>Quem está vencendo</b> — dentro de cada barra de vida aparece a porcentagem que sobrou; quem está na frente na decisão ganha um ▲ dourado (empate, ninguém ganha). É esse placar que decide se o relógio zerar — e se o ▲ trocar de lado nos 10 segundos finais, o jogo anuncia VIRADA!</div>
           <div><b>Tambor da luta</b> — durante o combate um tambor marca o ritmo (com chocalho e dedilhado leve); na pausa, no fim da luta e no menu ele para, e o ajuste de som desliga a trilha junto com os efeitos</div>
           <div><b>Combo</b> — acerte sem parar pra somar hits</div>
           <div><b>Combos</b> — siga a sequência no saco: só soco e chute valem; golpe errado ou tempo zerado recomeça a sequência</div>
@@ -1089,6 +1092,7 @@
       ko:function(){ tone(90,.5,'sine',.25,35); tone(160,.7,'triangle',.22,40); noise(.5,.2,200); },
       bell:function(){ tone(880,.5,'sine',.16); setTimeout(function(){tone(880,.7,'sine',.16);},180); },
       tick:function(final){ tone(final?1320:880,.07,'square',.05); },
+      virada:function(){ tone(659,.12,'triangle',.12); setTimeout(function(){tone(988,.18,'triangle',.12);},90); },
       win:function(){ var n=[523,659,784,1046]; for(var i=0;i<n.length;i++)(function(f,t){setTimeout(function(){tone(f,.28,'triangle',.16);},t);})(n[i],i*130); }
     };
 
@@ -3573,9 +3577,10 @@
     {c:126, d:'12/12', t:'Relógio urgente nos últimos 10 segundos', x:'Antes o relógio contava em silêncio e o fim da luta pegava de surpresa. Agora, nos últimos 10 segundos, ele fica vermelho, pulsa e apita a cada segundo — mais agudo nos 3 finais. É o aviso para decidir: atacar para virar ou segurar a vantagem.'},
     {c:127, d:'12/12', t:'Decisão no tempo, sem K.O. falso', x:'Quando o relógio zerava, a vitória era de quem tinha mais vida bruta — injusto contra quem tem a barra maior — e ainda anunciava K.O.! com o perdedor caindo. Agora a decisão compara a porcentagem de vida de cada um, anuncia DECISÃO! (ou TEMPO! na derrota), ninguém cai sem ser nocauteado e o card final mostra o placar em porcentagem.'},
     {c:128, d:'12/12', t:'A luta ganhou tambor', x:'Entre um golpe e outro, a luta era silêncio. Agora um tambor tipo taiko marca o ritmo do combate, com chocalho e um dedilhado leve por cima — tudo sintetizado, sem arquivo de música. Toca só durante a luta: pausa, fim de luta e menu ficam em silêncio, e o ajuste de som desliga tudo.'},
-    {c:129, d:'12/12', t:'Quem está vencendo, na barra', x:'A decisão no tempo compara a porcentagem de vida, mas na luta ninguém sabia quem estava na frente — barra maior não é vantagem e o olho engana. Agora cada barra de vida mostra a porcentagem dentro dela e quem está vencendo a decisão ganha um ▲ dourado. Nos 10 segundos finais dá para decidir na hora: segurar a vantagem ou partir para cima.'}
+    {c:129, d:'12/12', t:'Quem está vencendo, na barra', x:'A decisão no tempo compara a porcentagem de vida, mas na luta ninguém sabia quem estava na frente — barra maior não é vantagem e o olho engana. Agora cada barra de vida mostra a porcentagem dentro dela e quem está vencendo a decisão ganha um ▲ dourado. Nos 10 segundos finais dá para decidir na hora: segurar a vantagem ou partir para cima.'},
+    {c:130, d:'12/12', t:'VIRADA! nos 10 segundos finais', x:'O placar da decisão mostrava quem estava na frente, mas quando a liderança trocava de lado nos segundos finais ninguém percebia — o olho está no rival, não na barra. Agora, se o ▲ dourado mudar de lado com o relógio vermelho, o jogo anuncia VIRADA!, o ▲ novo pulsa e toca um som curto; se quem assumiu a frente foi você, o celular vibra de leve. Fora dos 10 segundos finais a troca segue silenciosa, para não virar spam.'}
     ];
-    var NEWS_LATEST=129;
+    var NEWS_LATEST=130;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -6710,16 +6715,34 @@
       return { p:Math.min(100,Math.round(fp*100)), e:Math.min(100,Math.round(fe*100)),
                lider:fp>fe?'voce':(fe>fp?'rival':'empate') };
     }
+    // Virada da decisão (ciclo 130): a liderança trocou de lado (voce<->rival,
+    // sem passar por empate como origem/destino) dentro dos 10 s finais da luta.
+    function viradaDecisao(anterior,atual,tempo,modo){ return modo==='fight'&&tempo>0&&tempo<=10&&(anterior==='voce'||anterior==='rival')&&(atual==='voce'||atual==='rival')&&anterior!==atual; }
+    var liderAnteriorDecisao=''; var ultimaViradaEm=-9;
     // Mostra o placar nas barras durante a luta e no fim dela; fora disso, limpa.
     function atualizarPlacarDecisao(){
       if(!hpPctP||!hpPctE)return;
       if(G.mode!=='fight'&&G.mode!=='over'){ hpPctP.textContent=''; hpPctE.textContent='';
-        hpPctP.classList.remove('lider'); hpPctE.classList.remove('lider'); return; }
+        hpPctP.classList.remove('lider'); hpPctE.classList.remove('lider');
+        liderAnteriorDecisao=''; ultimaViradaEm=-9; return; }
       var pl=placarDecisao(player.hp,player.maxHp,enemy.hp,enemy.maxHp);
       hpPctP.textContent=(pl.lider==='voce'?'▲ ':'')+pl.p+'%';
       hpPctE.textContent=(pl.lider==='rival'?'▲ ':'')+pl.e+'%';
       hpPctP.classList.toggle('lider',pl.lider==='voce');
       hpPctE.classList.toggle('lider',pl.lider==='rival');
+      // O líder é acompanhado a luta inteira, mas a VIRADA! só é anunciada na
+      // janela dos 10 s finais e no máximo a cada 1,2 s (sem spam se o placar oscilar).
+      if(pl.lider!=='empate'){
+        if(viradaDecisao(liderAnteriorDecisao,pl.lider,G.time,G.mode)&&!G.paused&&!G.roundOver&&G.elapsed-ultimaViradaEm>=1.2){
+          ultimaViradaEm=G.elapsed;
+          announce('VIRADA!'); SFX.virada();
+          var novoLiderEl=pl.lider==='voce'?hpPctP:hpPctE;
+          novoLiderEl.classList.remove('virada'); void novoLiderEl.offsetWidth; novoLiderEl.classList.add('virada');
+          setTimeout(function(){ novoLiderEl.classList.remove('virada'); },650);
+          if(pl.lider==='voce')vibrar(35);
+        }
+        liderAnteriorDecisao=pl.lider;
+      }
     }
     // Passo puro do fantasma: se a vida subiu (cura/novo round), o fantasma cola
     // nela; durante a espera ele fica parado; depois escorre a 28%/s até a vida.
