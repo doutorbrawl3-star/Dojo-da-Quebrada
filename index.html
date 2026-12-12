@@ -889,7 +889,7 @@
           <div><b>Construir no dojo</b> — gaste o dinheiro do caixa em melhorias que aparecem na arena: banco de descanso, saco de treino novo, cantinho zen, vitrine de faixas, quadro do mestre, espelho de treino, armário de kimonos e mesa de chá; cada construção vale +1 ponto de fama</div>
           <div><b>Lugar do dojo</b> — escolha onde fica o seu dojo: a loja, o quintal ou o parque; o lugar aparece na arena</div>
           <div><b>Calendário</b> — cada luta e cada treino passam 1 dia; o calendário marca os dias e as festas da quebrada, mas não trava nada. O calendário também está pendurado na parede do fundo do salão, no centro, abaixo da prateleira de troféus: no modo Andar pelo dojo, encoste na parede em frente ao quadro para abrir o mês ali mesmo</div>
-          <div><b>Campeonato</b> — sem espera: monte o time com até 6 alunos, inscreva e lute na hora, em qualquer dia, no chaveamento de 16 dojos — oitavas, quartas, semifinal e final — contra os dojos rivais; controle o aluno ou assista; quem lutou, sai — entra o próximo do time</div>
+          <div><b>Campeonato</b> — sem espera: monte o time com até 6 alunos, inscreva e lute na hora, em qualquer dia, no chaveamento de 16 dojos — oitavas, quartas, semifinal e final — contra os dojos rivais; controle o aluno ou assista; quem lutou, sai — entra o próximo do time; cada aluno guarda o cartel dele no campeonato (vitórias e derrotas), anunciado no fim de cada luta do time e visível no painel da equipe e na ficha de montar o time</div>
           <div><b>Times dos dojos de fora</b> — os 8 dojos de fora da quebrada (Oficina, Galpão, Laje, Rio, Ponte, Campo, Praça e Escola) têm o seu time fixo de 3 alunos com nome e técnica, visível no painel do campeonato — e é um deles que o seu aluno enfrenta na final</div>
           <div><b>Instalar</b> — no celular, adicione à tela inicial no menu do navegador e jogue até sem internet</div>
         </div>
@@ -3647,9 +3647,10 @@
     {c:146, d:'12/12', t:'Recorde de sequência', x:'A sequência de vitórias zerava ao perder e a maior sequência da carreira não ficava guardada: depois da medalha Embalado, não havia meta. Agora o recorde de vitórias seguidas fica salvo — ao passar dele (a partir de 3 seguidas), a tela final anuncia o novo recorde com o anterior ao lado — e ele aparece na linha da sequência do menu e no Registro da carreira, no painel Seu lutador.'},
     {c:147, d:'12/12', t:'Painel de recordes da carreira', x:'Os recordes viviam espalhados: notas S só na tela final, títulos só nos painéis do torneio e do campeonato, melhor onda só na Sobrevivência. Agora o Registro da carreira, no painel Seu lutador, ganhou uma segunda linha com tudo junto — notas S nos mestres, títulos, melhor onda da Sobrevivência e medalhas conquistadas — para você ver a carreira inteira num lugar só e saber qual meta falta.'},
     {c:148, d:'12/12', t:'Recorde da vitória mais rápida', x:'O combo e a sequência já tinham recorde, mas o tempo da vitória não ficava guardado em lugar nenhum. Agora a sua vitória mais rápida contra um mestre fica salva: bater o tempo anuncia na tela final, e o Registro da carreira e o painel de recordes mostram o tempo a bater. Vencer rápido também pesa na nota da luta.'},
-    {c:149, d:'12/12', t:'Recorde de tempo contra cada mestre', x:'A vitória mais rápida era um recorde só — e ele sempre vinha do mestre mais fraco, então contra os fortes não havia meta de tempo. Agora cada mestre tem o seu recorde: o cartão dele no menu e a tela de confronto mostram a sua vitória mais rápida contra ele, e bater esse tempo é anunciado na tela final. O recorde geral continua no Registro da carreira.'}
+    {c:149, d:'12/12', t:'Recorde de tempo contra cada mestre', x:'A vitória mais rápida era um recorde só — e ele sempre vinha do mestre mais fraco, então contra os fortes não havia meta de tempo. Agora cada mestre tem o seu recorde: o cartão dele no menu e a tela de confronto mostram a sua vitória mais rápida contra ele, e bater esse tempo é anunciado na tela final. O recorde geral continua no Registro da carreira.'},
+    {c:150, d:'12/12', t:'O cartel de cada aluno', x:'Quem lutava o campeonato era o seu aluno, mas o cartel dele não existia: ao montar o time, a escolha era só pelo atributo. Agora cada aluno guarda as vitórias e derrotas dele no Campeonato da Quebrada — o fim de cada luta do time anuncia o cartel atualizado, o painel da equipe mostra a linha dele e a ficha de montar o time mostra o cartel ao lado dos atributos. Quem já venceu luta grande aparece.'}
     ];
-    var NEWS_LATEST=149;
+    var NEWS_LATEST=150;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4004,7 +4005,8 @@
                 velocidade:(typeof c.velocidade==='number')?c.velocidade:1,
                 defesa:(typeof c.defesa==='number')?c.defesa:1,
                 treinos:(typeof c.treinos==='number')?c.treinos:0,
-                frase:(typeof c.frase==='string')?c.frase:''});
+                frase:(typeof c.frase==='string')?c.frase:'',
+                campV:numCartel(c.campV), campD:numCartel(c.campD)});
             }
           });
         }
@@ -4031,6 +4033,7 @@
         defesa:(typeof c.defesa==='number')?c.defesa:1,
         treinos:(typeof c.treinos==='number')?c.treinos:0,
         frase:(typeof c.frase==='string')?c.frase:'',
+        campV:numCartel(c.campV), campD:numCartel(c.campD),
         exCandidato:!!c.exCandidato};
     }
     function migrarOutrosDojos(s){
@@ -4048,6 +4051,12 @@
     }
     function hist(id){ var h=save.historico&&save.historico[id]; return (h&&typeof h.v==='number'&&typeof h.d==='number')?h:{v:0,d:0}; }
     function registrarConfronto(id,venceu){ if(!save.historico||typeof save.historico!=='object')save.historico={}; var h=hist(id); if(venceu)h.v++; else h.d++; save.historico[id]=h; }
+    // cartel do aluno no campeonato (ciclo 150): cada aluno guarda as
+    // vitórias e derrotas dele no Campeonato da Quebrada; save antigo
+    // migra zerado, sem inventar luta, e lixo vira 0
+    function numCartel(x){ return (typeof x==='number'&&isFinite(x))?Math.max(0,Math.floor(x)):0; }
+    function textoCartelAluno(a){ if(!a||typeof a!=='object')return ''; var v=numCartel(a.campV), d=numCartel(a.campD); if(v+d===0)return ''; return 'Cartel no campeonato: '+v+'V · '+d+'D ('+Math.round(v/(v+d)*100)+'%)'; }
+    function registrarCartelAluno(a,venceu){ if(!a||typeof a!=='object')return ''; a.campV=numCartel(a.campV); a.campD=numCartel(a.campD); if(venceu)a.campV++; else a.campD++; return textoCartelAluno(a); }
     // nota da luta (ciclo 142): veredito S/A/B/C/D da luta contra o mestre —
     // vida que sobrou vale mais, depois rapidez, combo, precisão e perfeitos;
     // perdendo, os pontos travam em 54 (nota máxima C, pois B começa em 55)
@@ -4317,7 +4326,8 @@
         velocidade:1+Math.floor(Math.random()*5),
         defesa:1+Math.floor(Math.random()*5),
         treinos:0,
-        frase:FRASES_CANDIDATO[Math.floor(Math.random()*FRASES_CANDIDATO.length)]
+        frase:FRASES_CANDIDATO[Math.floor(Math.random()*FRASES_CANDIDATO.length)],
+        campV:0, campD:0
       };
     }
     /* ================= FAMA DO DOJO (ciclo 43) ================= */
@@ -4526,11 +4536,15 @@
         vs.textContent='Visual: '+textoVisualAluno(a);
         var pf=document.createElement('div'); pf.className='cand-stats';
         pf.textContent=textoPreferenciaTreino(a);
+        // ciclo 150: aluno que já lutou o campeonato mostra o cartel dele
+        var cartelAlunoTxt=textoCartelAluno(a);
+        var ct=null;
+        if(cartelAlunoTxt){ ct=document.createElement('div'); ct.className='cand-stats'; ct.textContent='🏆 '+cartelAlunoTxt; }
         var btns=document.createElement('div'); btns.className='cand-btns';
         var bt=document.createElement('button'); bt.type='button'; bt.className='bigbtn'; bt.textContent='Treinar';
         bt.addEventListener('click',function(){ openAlunoTrain(ai); });
         btns.appendChild(bt);
-        it.appendChild(b); it.appendChild(st); it.appendChild(vs); it.appendChild(pf); it.appendChild(btns);
+        it.appendChild(b); it.appendChild(st); it.appendChild(vs); it.appendChild(pf); if(ct)it.appendChild(ct); it.appendChild(btns);
         list.appendChild(it);
       });
       var nAlunosGrupo=(eq.alunos||[]).length;
@@ -5001,6 +5015,7 @@
         defesa:1+Math.floor(Math.random()*5),
         treinos:0,
         frase:FRASES_CANDIDATO[Math.floor(Math.random()*FRASES_CANDIDATO.length)],
+        campV:0, campD:0,
         exCandidato:false
       };
     }
@@ -6074,7 +6089,9 @@
         it.className='team-item'+(sel?' chosen':'');
         var b=document.createElement('b'); b.textContent=a.nome+' — '+a.tecnica+(sel?' · no time ✓':'')+' · '+textoVisualAluno(a);
         var st=document.createElement('div'); st.className='cand-stats';
-        st.textContent='Força '+(a.forca||1)+' · Velocidade '+(a.velocidade||1)+' · Defesa '+(a.defesa||1);
+        // ciclo 150: aluno com cartel no campeonato mostra o cartel ao lado dos atributos
+        var campVAluno=numCartel(a.campV), campDAluno=numCartel(a.campD);
+        st.textContent='Força '+(a.forca||1)+' · Velocidade '+(a.velocidade||1)+' · Defesa '+(a.defesa||1)+((campVAluno+campDAluno>0)?' · 🏆 '+campVAluno+'V · '+campDAluno+'D':'');
         it.appendChild(b); it.appendChild(st);
         it.addEventListener('click',function(){ toggleCampSel(a.nome); });
         tl.appendChild(it);
@@ -6146,7 +6163,7 @@
         qB:null, qC:null, qD:null, final2:null, qfOpp:null, sfOpp:null,
         opp:gerarOponenteCamp('morro',1,3),
         dano:0, golpes:0, acertos:0, bloqueios:0, perfeitos:0, maxCombo:0, tempo:0,
-        over:false, resultado:null, nvNovo:0, ultimoHpPct:100, assistir:false};
+        over:false, resultado:null, nvNovo:0, ultimoHpPct:100, assistir:false, cartelFrase:''};
       openCampBracket();
     }
     function openCampBracket(){
@@ -6320,6 +6337,7 @@
         t.textContent='Fim do campeonato'; t.className='lose';
         x.textContent='Seu time caiu '+(chegouFinal?'na final':(camp.etapa==='semi'?'na semifinal':(camp.etapa==='quartas'?'nas quartas de final':'nas oitavas de final')))+' do Campeonato da Quebrada — o time inteiro lutou, mas o título ficou com outro dojo. Treine os alunos e tente de novo quando estiver pronto — sem esperar dia.';
       }
+      if(camp.cartelFrase)x.textContent+=camp.cartelFrase; // ciclo 150: cartel do aluno da última luta
       if(champion&&indiceFama()>famaAntesC)x.textContent+=' Sua fama subiu: '+famaNome()+'!';
       if(marcoPendente){ x.textContent+=' '+marcoPendente; marcoPendente=''; }
       var lboxF=document.getElementById('levelBox');
@@ -8174,6 +8192,11 @@
           var campVenceu=playerWon;
           var campAlunoNome=campBout.aluno.nome, campOppNome=campBout.opp.nome;
           var campEtapa=camp.etapa;
+          // ciclo 150: o cartel do aluno que lutou soma a vitória ou a derrota e fica salvo
+          var campCartelTxt=registrarCartelAluno(campBout.aluno,playerWon);
+          storeSave();
+          var campCartelFrase=campCartelTxt?(' '+campAlunoNome+' — '+campCartelTxt.charAt(0).toLowerCase()+campCartelTxt.slice(1)+'.'):'';
+          camp.cartelFrase=campCartelFrase;
           avancarDia(); // cada luta do campeonato passa 1 dia; a inscrição não expira na virada do mês (ciclo 111)
           campBout=null;
           restaurarLutadoresCamp();
@@ -8205,7 +8228,7 @@
             if(proxQuartas)camp.indice++;
             var lutaQuartas=camp.time[camp.indice];
             t.textContent='Seu time venceu as oitavas de final!'; t.className='win';
-            x.textContent=campAlunoNome+' venceu o aluno do Dojo do Morro e o seu dojo está nas quartas de final! Nas outras oitavas, o '+campDojo(camp.oppDojo).nome+' venceu o seu confronto — as quartas de final são Seu dojo × '+campDojo(camp.oppDojo).nome+'.'+' '+((lutaQuartas&&lutaQuartas.nome!==campAlunoNome)?lutaQuartas.nome+' entra no tatame para as quartas de final.':campAlunoNome+' é o último do time e fica no tatame para as quartas de final.');
+            x.textContent=campAlunoNome+' venceu o aluno do Dojo do Morro e o seu dojo está nas quartas de final! Nas outras oitavas, o '+campDojo(camp.oppDojo).nome+' venceu o seu confronto — as quartas de final são Seu dojo × '+campDojo(camp.oppDojo).nome+'.'+' '+((lutaQuartas&&lutaQuartas.nome!==campAlunoNome)?lutaQuartas.nome+' entra no tatame para as quartas de final.':campAlunoNome+' é o último do time e fica no tatame para as quartas de final.')+campCartelFrase;
             if(marcoPendente){ x.textContent+=' '+marcoPendente; marcoPendente=''; }
             btnAgain.textContent='Lutar as quartas de final';
             fillCampStats();
@@ -8227,7 +8250,7 @@
             if(proxSemi)camp.indice++;
             var lutaSemi=camp.time[camp.indice];
             t.textContent='Seu time venceu as quartas de final!'; t.className='win';
-            x.textContent=campAlunoNome+' venceu o aluno do '+quartasVencida+' e o seu dojo está na semifinal! Nas outras quartas, o '+campDojo(camp.oppDojo).nome+' venceu o seu confronto — a semifinal é Seu dojo × '+campDojo(camp.oppDojo).nome+'.'+' '+((lutaSemi&&lutaSemi.nome!==campAlunoNome)?lutaSemi.nome+' entra no tatame para a semifinal.':campAlunoNome+' é o último do time e fica no tatame para a semifinal.');
+            x.textContent=campAlunoNome+' venceu o aluno do '+quartasVencida+' e o seu dojo está na semifinal! Nas outras quartas, o '+campDojo(camp.oppDojo).nome+' venceu o seu confronto — a semifinal é Seu dojo × '+campDojo(camp.oppDojo).nome+'.'+' '+((lutaSemi&&lutaSemi.nome!==campAlunoNome)?lutaSemi.nome+' entra no tatame para a semifinal.':campAlunoNome+' é o último do time e fica no tatame para a semifinal.')+campCartelFrase;
             if(marcoPendente){ x.textContent+=' '+marcoPendente; marcoPendente=''; }
             btnAgain.textContent='Lutar a semifinal';
             fillCampStats();
@@ -8246,7 +8269,7 @@
             if(proxFinal)camp.indice++;
             var lutaFinal=camp.time[camp.indice];
             t.textContent='Seu time venceu a semifinal!'; t.className='win';
-            x.textContent=campAlunoNome+' venceu o aluno do '+semiVencida+' e o seu dojo está na final! Na outra semifinal, o '+campDojo(camp.final2).nome+' venceu — a final é Seu dojo × '+campDojo(camp.final2).nome+'.'+' '+((lutaFinal&&lutaFinal.nome!==campAlunoNome)?lutaFinal.nome+' entra no tatame para a final.':campAlunoNome+' é o último do time e fica no tatame para a final.');
+            x.textContent=campAlunoNome+' venceu o aluno do '+semiVencida+' e o seu dojo está na final! Na outra semifinal, o '+campDojo(camp.final2).nome+' venceu — a final é Seu dojo × '+campDojo(camp.final2).nome+'.'+' '+((lutaFinal&&lutaFinal.nome!==campAlunoNome)?lutaFinal.nome+' entra no tatame para a final.':campAlunoNome+' é o último do time e fica no tatame para a final.')+campCartelFrase;
             if(marcoPendente){ x.textContent+=' '+marcoPendente; marcoPendente=''; }
             btnAgain.textContent='Lutar a final';
             fillCampStats();
@@ -8258,7 +8281,7 @@
           camp.indice++;
           if(camp.indice<camp.time.length){
             t.textContent='Seu aluno caiu'; t.className='lose';
-            x.textContent=campOppNome+' venceu essa. Quem lutou, sai — o próximo do time entra: '+camp.time[camp.indice].nome+'.';
+            x.textContent=campOppNome+' venceu essa. Quem lutou, sai — o próximo do time entra: '+camp.time[camp.indice].nome+'.'+campCartelFrase;
             if(marcoPendente){ x.textContent+=' '+marcoPendente; marcoPendente=''; }
             btnAgain.textContent='Lutar com o próximo';
             fillCampStats();
