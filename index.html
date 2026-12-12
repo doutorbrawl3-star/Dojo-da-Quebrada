@@ -870,7 +870,7 @@
           <div><b>Decisão no tempo</b> — se o relógio zerar sem nocaute, vence quem tiver a maior porcentagem de vida sobrando (não a vida bruta: barra maior não é vantagem); o anúncio é DECISÃO! e o card final mostra o placar em porcentagem</div>
           <div><b>Quem está vencendo</b> — dentro de cada barra de vida aparece a porcentagem que sobrou; quem está na frente na decisão ganha um ▲ dourado (empate, ninguém ganha). É esse placar que decide se o relógio zerar — e se o ▲ trocar de lado nos 10 segundos finais, o jogo anuncia VIRADA!</div>
           <div><b>Tambor da luta</b> — durante o combate um tambor marca o ritmo (com chocalho e dedilhado leve); na pausa, no fim da luta e no menu ele para, e o ajuste de som desliga a trilha junto com os efeitos; nos 10 segundos finais o tambor acelera (e mais ainda nos 3 finais), junto com o relógio vermelho</div>
-          <div><b>Combo</b> — acerte sem parar pra somar hits: o seu contador fica dourado à direita, com uma barrinha embaixo mostrando quanto tempo falta para a sequência cair; o combo do rival aparece vermelho à esquerda — se ele crescer, segure a defesa até a sequência dele cair; passar do seu recorde de combo (a partir de 4 hits) é anunciado na tela final e o recorde fica no Registro da carreira, no painel Seu lutador; a sua vitória mais rápida contra um mestre também fica guardada lá e bater o tempo é anunciado na tela final; e cada mestre tem o seu próprio recorde de tempo, mostrado no cartão dele no menu e na tela de confronto</div>
+          <div><b>Combo</b> — acerte sem parar pra somar hits: o seu contador fica dourado à direita, com uma barrinha embaixo mostrando quanto tempo falta para a sequência cair; o combo do rival aparece vermelho à esquerda — se ele crescer, segure a defesa até a sequência dele cair; o som do seu impacto sobe de tom a cada hit e o número do contador cresce junto até o 10º hit; passar do seu recorde de combo (a partir de 4 hits) é anunciado na tela final e o recorde fica no Registro da carreira, no painel Seu lutador; a sua vitória mais rápida contra um mestre também fica guardada lá e bater o tempo é anunciado na tela final; e cada mestre tem o seu próprio recorde de tempo, mostrado no cartão dele no menu e na tela de confronto</div>
           <div><b>Nota da luta</b> — no fim da luta contra um mestre, você ganha uma nota de S a D: vida que sobrou vale mais, depois rapidez, maior combo, precisão e bloqueios perfeitos; perdendo, a nota trava no C. A sua melhor nota contra cada mestre fica no cartão dele no menu — tire S de todos e ganhe a medalha Cinco S; a caixa da nota diz o que mais pesou contra você, para treinar aquilo na revanche; o painel de recordes no Registro da carreira (painel Seu lutador) junta notas S, títulos, melhor onda da Sobrevivência e medalhas num lugar só</div>
           <div><b>Crítico</b> — chute e os outros golpes (menos o soco) podem sair críticos pela sua Precisão: dano uma vez e meia maior, com o número anunciando CRÍTICO! em laranja e um brilho sonoro</div>
           <div><b>Treino no saco</b> — bata no saco para carregar o especial e somar golpes e dano; ao sair, a caixa de resultado mostra a sessão e anuncia se o seu melhor combo bateu o recorde no saco</div>
@@ -1126,12 +1126,15 @@
       if(p.chocalho)noise(.04,.022,6000);
       if(p.nota)tone(220*Math.pow(2,p.nota/12),.22,'triangle',.04);
     }
+    // ciclo 154: o combo esquenta — o tom do impacto e o tamanho do contador sobem com a sequência, até o 10º hit (só leitura, sem mudar dano)
+    function fatorTomCombo(combo){ combo=Math.floor(combo); if(!isFinite(combo)||combo<2)return 1; return 1+Math.min(combo-1,9)*.07; }
+    function escalaCombo(combo){ combo=Math.floor(combo); if(!isFinite(combo)||combo<2)return 1; return 1+Math.min(combo-2,8)*.05; }
     var SFX={
       swing:function(){ noise(.09,.10,1400); },
       jump:function(){ tone(300,.12,'sine',.08,520); },
       pouso:function(forca){ var f=Math.max(0,Math.min(1,forca||0)); noise(.08,.05+.09*f,260); tone(95,.12,'sine',.05+.09*f,48); },
       swingBig:function(){ noise(.16,.14,700); },
-      hit:function(hard){ noise(hard?.14:.09, hard?.30:.20, hard?300:500); tone(hard?120:160,.1,'triangle',.18,60); },
+      hit:function(hard,combo){ var f=fatorTomCombo(combo); noise(hard?.14:.09, hard?.30:.20, (hard?300:500)*f); tone((hard?120:160)*f,.1,'triangle',.18,60*f); },
       block:function(){ noise(.06,.14,2200); tone(700,.05,'square',.05,500); },
       perfect:function(seq){ var base=880*(1+Math.min(Math.max((seq||1)-1,0),4)*.12); tone(base,.18,'sine',.16); setTimeout(function(){tone(base*1.5,.3,'sine',.16);},70); },
       hurt:function(){ tone(220,.09,'sawtooth',.06,140); },
@@ -3653,9 +3656,10 @@
     {c:150, d:'12/12', t:'O cartel de cada aluno', x:'Quem lutava o campeonato era o seu aluno, mas o cartel dele não existia: ao montar o time, a escolha era só pelo atributo. Agora cada aluno guarda as vitórias e derrotas dele no Campeonato da Quebrada — o fim de cada luta do time anuncia o cartel atualizado, o painel da equipe mostra a linha dele e a ficha de montar o time mostra o cartel ao lado dos atributos. Quem já venceu luta grande aparece.'},
     {c:151, d:'12/12', t:'A sequência do Desafio do dia', x:'O Desafio do dia pagava e esquecia: completar hoje e voltar amanhã não valia mais do que um dia solto. Agora ele guarda a sua sequência de dias seguidos completando, o recorde e o total — a linha do menu e o painel mostram o 🔥, e quando você fez ontem e ainda não fez o de hoje, o jogo avisa que a sequência está em risco. Pular um dia recomeça a contagem, mas o recorde fica.'},
     {c:152, d:'12/12', t:'O resultado do treino no saco', x:'Defesa, reação, combos e treino livre mostravam o resultado ao sair — o treino no saco era o único que saía em silêncio. Agora, ao encerrar o treino no saco, a caixa mostra os golpes, o dano e o melhor combo da sessão, e anuncia quando o combo bate o seu recorde no saco (ou empata com ele).'},
-    {c:153, d:'12/12', t:'Sequência de bloqueios perfeitos', x:'Bloquear perfeito duas, três vezes seguidas sem tomar golpe limpo agora tem nome: o anúncio vira PERFEITO x2!, PERFEITO x3!..., o som sobe de tom a cada um e a faísca dourada cresce. Tomar um golpe limpo (a rasteira por baixo conta) zera a sequência; o bloqueio comum não quebra. Na tela final, os Perfeitos mostram também a sua melhor sequência da luta.'}
+    {c:153, d:'12/12', t:'Sequência de bloqueios perfeitos', x:'Bloquear perfeito duas, três vezes seguidas sem tomar golpe limpo agora tem nome: o anúncio vira PERFEITO x2!, PERFEITO x3!..., o som sobe de tom a cada um e a faísca dourada cresce. Tomar um golpe limpo (a rasteira por baixo conta) zera a sequência; o bloqueio comum não quebra. Na tela final, os Perfeitos mostram também a sua melhor sequência da luta.'},
+    {c:154, d:'12/12', t:'O combo esquenta', x:'Emendar golpe atrás de golpe agora se ouve e se vê esquentando: o som do impacto sobe de tom a cada hit do seu combo e o número do contador cresce junto, até o 10º hit. Vale na luta e no saco de treino — combo longo soa diferente de combo curto. O dano não mudou, só a leitura da sequência.'}
     ];
-    var NEWS_LATEST=153;
+    var NEWS_LATEST=154;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -8736,7 +8740,7 @@
       else if(blocked){ def.blockFlinchT=.14; SFX.block(); if(def===player&&!campBout&&!grupoBout)vibrar(10); dmgNum(def,dmg,'blocked'); }
       else{
         if(kind==='counter'&&att===player)announce('CONTRA-ATAQUE!'); // ciclo 114
-        SFX.hit(kind!=='punch'); if(crit)SFX.critico(); if(def===player)SFX.hurt();
+        SFX.hit(kind!=='punch', att===player?att.combo+1:0); if(crit)SFX.critico(); if(def===player)SFX.hurt();
         if((att===player||def===player)&&!campBout&&!grupoBout)vibrarGolpe(kind,def===player,crit); // ciclo 119: só controlando, não assistindo ao time
         dmgNum(def,dmg,crit?'crit':'',porBaixo,kind); // ciclo 139; ciclo 140: kind nomeia cotovelada/joelhada
         def.state='hit'; def.stateT=0; def.atk=null;
@@ -8765,7 +8769,7 @@
       if(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')dmg=Math.round(dmg*(estiloJogador().dmgEsp||1));
       if(!second&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
       var impSaco=impactoGolpe(kind); burst(bag.x,impSaco.y,bag.z, crit?0xff8a4d:impSaco.cor, impSaco.n, impSaco.power);
-      SFX.hit(kind!=='punch'); if(crit)SFX.critico();
+      SFX.hit(kind!=='punch', att.combo+1); if(crit)SFX.critico();
       dmgNum(bag,dmg,crit?'crit':'');
       att.combo++; att.comboT=1.15; att.maxCombo=Math.max(att.maxCombo,att.combo);
       att.meter=Math.min(100,att.meter+a.meter*(1+(atrJogador().ene+(estiloJogador().ene||0))/100));
@@ -9530,7 +9534,7 @@
         timeNum.textContent=Math.max(0,Math.ceil(G.time));
         timeLabel.textContent=grupoBout?('TREINO EM GRUPO · DUPLA '+(grupo.idx+1)+'/'+grupo.duplas.length):(campBout?('CAMPEONATO · '+(camp.etapa==='oitavas'?'OITAVAS':(camp.etapa==='quartas'?'QUARTAS':(camp.etapa==='final'?'FINAL':'SEMIFINAL')))):(tourn?('TORNEIO · '+(tourn.etapa==='finalissima'?'FINALÍSSIMA':(tourn.etapa==='final'?'FINAL':(tourn.etapa==='lenda'?'A LENDA':'SEMIFINAL')))):(surv?('ONDA '+surv.wave+'/5'):(spar?'SPARRING':'TEMPO'))));
       }
-      if(player.combo>1){ comboEl.classList.add('on'); comboNum.textContent=player.combo; comboFill.style.width=(fracaoCombo(player.combo,player.comboT)*100)+'%'; }
+      if(player.combo>1){ comboEl.classList.add('on'); comboNum.textContent=player.combo; comboNum.style.transform='scale('+escalaCombo(player.combo)+')'; comboFill.style.width=(fracaoCombo(player.combo,player.comboT)*100)+'%'; }
       else comboEl.classList.remove('on');
       if(enemy.combo>1){ comboRivalEl.classList.add('on'); comboRivalNum.textContent=enemy.combo; comboRivalFill.style.width=(fracaoCombo(enemy.combo,enemy.comboT)*100)+'%'; }
       else comboRivalEl.classList.remove('on');
