@@ -864,6 +864,7 @@
           <div><b>Rival no alto</b> — de média distância o rival (e os alunos) às vezes pula para cima de você e bate com chute ou soco aéreo: defenda, saia de baixo ou acerte nele no ar — no alto ele não defende e fica aberto</div>
           <div><b>Rival por baixo</b> — se você ficar só segurando a defesa, o rival (e os alunos) às vezes varre a sua perna com a rasteira, que passa por baixo da guarda: pule por cima (POR CIMA!) ou saia do alcance — defender parado não é mais seguro</div>
           <div><b>Perfeito do rival</b> — às vezes o rival (e os alunos) levanta a guarda bem na hora do seu golpe e anuncia PERFEITO DO RIVAL!: você cambaleia e ele responde com o contra-ataque dourado — mas a resposta demora um instante, então segure a DEFESA para bloquear (ou até devolver um perfeito) e varie o ritmo dos ataques para ele não ler a hora do golpe</div>
+          <div><b>Toque guardado</b> — apertou soco, chute, rasteira, especial ou pulo um instante antes de o golpe anterior acabar? O jogo guarda o toque e o golpe sai sozinho assim que o lutador libera — emende os golpes no ritmo, sem apertar duas vezes</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender. Pular por cima de um golpe de chão (rasteira inclusive) anuncia POR CIMA! em ciano — é a esquiva que ensina a hora do pulo</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
@@ -3681,9 +3682,10 @@
     {c:158, d:'12/12', t:'Acertar no alto tem nome: NO AR!', x:'Pular por cima de golpe de chão anuncia POR CIMA! e interromper anuncia INTERROMPEU!, mas acertar quem está no alto com soco ou chute aéreo — a resposta certa ao pulo do rival — mostrava número comum, igual a acertar quem está no chão. Agora o acerto no alto anuncia NO AR! em azul-céu, com um som subindo, dos dois lados da luta. O dano continua o mesmo: o que é novo é a leitura — quando o rival pular para cima de você, pule junto e bata nele no ar.'},
     {c:159, d:'12/12', t:'O rival aprende a pular', x:'Até agora só você pulava: o rival vinha sempre pelo chão, então o NO AR! quase nunca acontecia. Agora ele às vezes pula para cima de você de média distância e bate com chute ou soco aéreo — e os alunos também. Quando ele vier pelo alto, defenda, saia de baixo ou pule junto e acerte nele no ar para anunciar NO AR! No ar ele não defende: quem pula fica aberto.'},
     {c:160, d:'12/12', t:'O rival aprende a rasteira', x:'Segurar a defesa o tempo todo era seguro demais: o rival batia na sua guarda e nunca punia por baixo. Agora ele às vezes varre a sua perna com a rasteira — principalmente quando você fica só defendendo, porque ela passa por baixo da guarda e anuncia POR BAIXO! Os alunos também aprenderam. A resposta é a mesma que você usa contra ele: pule por cima para anunciar POR CIMA!, ou saia de perto — de longe a rasteira não alcança.'},
-    {c:161, d:'12/12', t:'O rival aprende o bloqueio perfeito', x:'Até agora só você bloqueava perfeito: o rival defendia, mas nunca bem na hora. Agora ele às vezes levanta a guarda no instante do seu golpe e anuncia PERFEITO DO RIVAL! — você cambaleia aberto e ele responde com o contra-ataque dourado, igual ao seu. A resposta demora um instante para sair: dá tempo de se recuperar do cambaleio e segurar a DEFESA para bloquear — e variar o ritmo dos ataques ajuda, porque golpe sempre no mesmo compasso é fácil de ler. Os alunos também aprenderam.'}
+    {c:161, d:'12/12', t:'O rival aprende o bloqueio perfeito', x:'Até agora só você bloqueava perfeito: o rival defendia, mas nunca bem na hora. Agora ele às vezes levanta a guarda no instante do seu golpe e anuncia PERFEITO DO RIVAL! — você cambaleia aberto e ele responde com o contra-ataque dourado, igual ao seu. A resposta demora um instante para sair: dá tempo de se recuperar do cambaleio e segurar a DEFESA para bloquear — e variar o ritmo dos ataques ajuda, porque golpe sempre no mesmo compasso é fácil de ler. Os alunos também aprenderam.'},
+    {c:162, d:'12/12', t:'O toque não se perde', x:'Apertar o soco um instante antes de o golpe anterior acabar não fazia nada — o toque era engolido e parecia que o botão não respondeu. Agora o jogo guarda o seu toque por um instante: soco, chute, rasteira, especial e pulo apertados no fim da recuperação (ou caindo do pulo) saem sozinhos assim que o lutador libera. Dá para emendar os golpes no ritmo, sem apertar duas vezes.'}
     ];
-    var NEWS_LATEST=161;
+    var NEWS_LATEST=162;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -6972,6 +6974,50 @@
     var RIVAL_STUN=0.24;
     // Cada lutador se recupera no seu tempo — você em 0,10 s, o rival em 0,24 s.
     function stunDe(f){ return f===player?HIT_STUN:RIVAL_STUN; }
+    // ciclo 162: buffer de entrada — apertar soco/chute/rasteira/especial/
+    // pulo um instante antes de o golpe anterior acabar (ou caindo do pulo)
+    // não fazia nada: o toque era engolido e parecia que o botão não
+    // respondeu. Agora o toque fica guardado por até 0,12 s e sai sozinho
+    // assim que o lutador libera, reavaliando distância/altura na hora de
+    // sair (de perto vira cotovelada/joelhada, no ar vira golpe aéreo,
+    // contra-ataque mantém prioridade). Cambaleando não guarda: apanhou, a
+    // próxima decisão é nova.
+    var golpeGuardado=null;
+    // Pura: o toque guardado ainda vale? Ação conhecida e janela de 0,12 s.
+    function golpeGuardadoValido(acao,guardadoEm,agora){
+      if(acao!=='punch'&&acao!=='kick'&&acao!=='sweep'&&acao!=='special'&&acao!=='jump')return false;
+      if(typeof guardadoEm!=='number'||typeof agora!=='number'||!isFinite(guardadoEm)||!isFinite(agora))return false;
+      var idade=agora-guardadoEm;
+      return idade>=0&&idade<=0.12;
+    }
+    // Só guarda no fim do próprio golpe; livre, o toque sai na hora pelo
+    // caminho normal e não precisa de buffer.
+    function guardarGolpe(acao){
+      if(player.state==='attack')golpeGuardado={acao:acao,em:G.elapsed};
+    }
+    // Chamado a cada quadro no loop da luta/treino: descarta fora dos modos
+    // de combate ou vencida a janela, espera o lutador liberar e então
+    // dispara o try correspondente.
+    function executarGolpeGuardado(){
+      if(!golpeGuardado)return;
+      if(!(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain')){ golpeGuardado=null; return; }
+      if(!golpeGuardadoValido(golpeGuardado.acao,golpeGuardado.em,G.elapsed)){ golpeGuardado=null; return; }
+      if(player.state==='attack'||player.state==='hit'||player.state==='ko')return;
+      // pulo guardado ainda no ar: aguarda o pouso SEM renovar o prazo —
+      // chamar tryJump aqui regravaria o toque a cada quadro e a janela de
+      // 0,12 s nunca venceria; apertado caindo, sai ao tocar o chão
+      if(golpeGuardado.acao==='jump'&&player.y>0)return;
+      // golpe guardado longe do rival não sai no vazio: o toque era para
+      // emendar, não para travar o lutador socando o ar enquanto o rival se
+      // afasta (especial e pulo não têm essa trava)
+      if((golpeGuardado.acao==='punch'||golpeGuardado.acao==='kick'||golpeGuardado.acao==='sweep')&&(G.mode==='fight'||G.mode==='freetrain')&&dist(player,enemy)>1.9){ golpeGuardado=null; return; }
+      var acao=golpeGuardado.acao; golpeGuardado=null;
+      if(acao==='punch')tryPunch();
+      else if(acao==='kick')tryKick();
+      else if(acao==='sweep')trySweep();
+      else if(acao==='special')trySpecial();
+      else if(acao==='jump')tryJump();
+    }
     var ATK={
       punch:  {dmg:6, range:1.3, dur:.30, hitAt:.45, kb:.5, meter:9,  name:'soco'},
       elbow:  {dmg:9, range:1.05,dur:.40, hitAt:.5,  kb:1.3,meter:10, name:'cotovelada'},
@@ -8674,6 +8720,7 @@
       if((kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')&&f.y>0)return false;
       if(f===player&&(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')&&f.meter<100)return false;
       f.state='attack'; f.stateT=0; f.atk=kind; f.atkHitDone=false; f.atkHit2Done=false; f.atkHit3Done=false;
+      if(f===player)golpeGuardado=null; // ciclo 162: golpe novo apaga toque guardado antigo
       arcoGolpe(f,kind); // ciclo 112 — item 65: o arco do golpe desenha o movimento
       if(f===player&&G.mode==='fight')fightStats.golpes++;
       if(kind==='punch'||kind==='airpunch')SFX.swing();
@@ -8929,7 +8976,7 @@
       // ciclo 113 (item 65): colado no RIVAL, o soco vira cotovelada — nunca
       // no saco (o jogador fica sempre a 0,85 dele; o treino segue só soco)
       var dePerto=(G.mode==='fight'||G.mode==='freetrain')&&dist(player,enemy)<=1.0;
-      startAttack(player,player.y>0?'airpunch':(dePerto?'elbow':'punch'));
+      if(!startAttack(player,player.y>0?'airpunch':(dePerto?'elbow':'punch')))guardarGolpe('punch'); // ciclo 162: toque no fim do golpe anterior fica guardado
     }
     function tryKick(){
       if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return;
@@ -8938,18 +8985,18 @@
       // ciclo 117 (item 65): colado no RIVAL, o chute vira joelhada — nunca
       // no saco (o jogador fica sempre a 0,85 dele; o treino segue só chute)
       var dePerto=(G.mode==='fight'||G.mode==='freetrain')&&dist(player,enemy)<=1.0;
-      startAttack(player,player.y>0?'airkick':(dePerto?'knee':'kick'));
+      if(!startAttack(player,player.y>0?'airkick':(dePerto?'knee':'kick')))guardarGolpe('kick'); // ciclo 162: toque no fim do golpe anterior fica guardado
     }
     function tryJump(){
       if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return;
       if(!(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain'))return;
-      if(player.state==='attack'||player.state==='hit'||player.state==='ko')return;
+      if(player.state==='attack'||player.state==='hit'||player.state==='ko'){ guardarGolpe('jump'); return; } // ciclo 162
       if(player.blockHeld)return;
-      if(player.y!==0)return;
+      if(player.y>0){ golpeGuardado={acao:'jump',em:G.elapsed}; return; } // ciclo 162: pulo apertado caindo sai ao tocar o chão
       player.vy=4.8; player.y=0.001; SFX.jump();
     }
-    function trySweep(){ if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain')startAttack(player,'sweep'); }
-    function trySpecial(){ if(G.paused)return; if(campBout||grupoBout)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain')startAttack(player, save.equipped||'special'); }
+    function trySweep(){ if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain'){ if(!startAttack(player,'sweep'))guardarGolpe('sweep'); } } // ciclo 162
+    function trySpecial(){ if(G.paused)return; if(campBout||grupoBout)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain'){ if(!startAttack(player, save.equipped||'special')&&player.meter>=100)guardarGolpe('special'); } } // ciclo 162: sem barra cheia não guarda
     bindBtn('btnPunch',tryPunch);
     bindBtn('btnKick',tryKick);
     bindBtn('btnSpecial',trySpecial);
@@ -9897,7 +9944,7 @@
         }
 
         if(G.mode==='fight'||G.mode==='over'||G.mode==='train'||G.mode==='deftrain'||G.mode==='reactrain'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain'){
-          G.elapsed+=dt; if(G.mode!=='train'&&G.mode!=='combotrain'&&G.mode!=='freetrain')G.time-=dt;
+          G.elapsed+=dt; executarGolpeGuardado(); if(G.mode!=='train'&&G.mode!=='combotrain'&&G.mode!=='freetrain')G.time-=dt;
           if(G.time<=0&&G.mode==='fight'){ G.time=0; endFight(decisaoTempo(player.hp,player.maxHp,enemy.hp,enemy.maxHp),true); }
           if(G.time<=0&&G.mode==='deftrain'){ G.time=0; endDefTraining('tempo'); }
           if(G.time<=0&&G.mode==='reactrain'){ G.time=0; endReacTraining('tempo'); }
