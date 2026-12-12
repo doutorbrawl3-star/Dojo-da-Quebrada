@@ -496,6 +496,12 @@
       @media (prefers-reduced-motion: reduce){
         .joyUp.alerta{animation:none;text-shadow:0 0 14px rgba(80,255,140,1),0 0 26px rgba(80,255,140,.8),0 1px 2px rgba(0,0,0,.8);}
       }
+      /* ciclo 173: o ESP acende no alcance — dourado pulsante (.ready) = barra pronta; anel branco rápido por cima = pronto E no alcance, hora de gastar a barra (errar de longe zera a barra do mesmo jeito) */
+      #btnSpecial.ready.noalcance{border-color:#fff;filter:brightness(1.22) saturate(1.1);animation:espAlcance .3s infinite alternate;}
+      @keyframes espAlcance{from{box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.9),0 0 18px rgba(255,226,89,.85)}to{box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 5px rgba(255,255,255,1),0 0 30px rgba(255,226,89,1)}}
+      @media (prefers-reduced-motion: reduce){
+        #btnSpecial.ready.noalcance{animation:none;box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 4px rgba(255,255,255,1),0 0 24px rgba(255,226,89,.95);}
+      }
       #contraHint{
         position:absolute;right:12px;width:196px;text-align:center;pointer-events:none;
         bottom:calc(196px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -891,6 +897,7 @@
           <div><b>Botões no alcance</b> — SOCO e CHUTE ganham um anel branco quando o rival entra no alcance real do golpe: o CHUTE acende primeiro (a perna alcança mais longe que o braço), então avance até o anel aparecer antes de apertar — no ar vale o alcance do golpe aéreo, e o dourado do contra-ataque tem prioridade sobre o anel</div>
           <div><b>DEFESA acende</b> — quando o golpe do rival está vindo e pode te alcançar, o botão DEFESA ganha um anel azul pulsante: aperte na hora que acender para a defesa perfeita (sem dano, rival cambaleando); já segurando a defesa não acende, e na rasteira também não — ela passa por baixo da guarda, contra ela pule</div>
           <div><b>Seta ▲ acende</b> — quando a rasteira do rival está vindo e pode te alcançar, a seta ▲ do joystick acende verde pulsante: deslize rápido para cima (ou E) e passe por cima (POR CIMA!); acende até segurando a defesa — solte a guarda e pule, porque defender não para a rasteira</div>
+          <div><b>ESP acende no alcance</b> — com a barra cheia, o ESP pulsa dourado (pronto); quando o rival entra no alcance do especial equipado, ganha também um anel branco pulsante rápido: apertar agora conecta, e errar de longe zera a barra do mesmo jeito — sem anel, aproxime antes de gastar</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender. Pular por cima de um golpe de chão (rasteira inclusive) anuncia POR CIMA! em ciano — é a esquiva que ensina a hora do pulo</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
@@ -3721,9 +3728,10 @@
     {c:169, d:'12/12', t:'O rival lê o seu ritmo', x:'Repetir o mesmo golpe para sempre era seguro demais: o rival defendia o décimo soco seguido com a mesma chance do primeiro. Agora ele lê o seu ritmo — no terceiro soco ou chute seguido (cotovelada, joelhada e golpe no ar contam na mesma família) o jogo anuncia LEU SEU RITMO! e, enquanto você repetir, ele defende bem mais e bloqueia perfeito mais vezes. Variou o golpe — ou o golpe lido resolveu, defendido ou não — a leitura zera: misture soco, chute, rasteira e especial.'},
     {c:170, d:'12/12', t:'Os botões acendem no alcance', x:'Socar e chutar no vazio era o erro clássico de quem está começando: nada mostrava a distância de cada golpe. Agora os botões SOCO e CHUTE ganham um anel branco quando o rival entra no alcance de verdade — e repare: o CHUTE acende primeiro, porque a perna alcança mais longe que o braço. No ar vale o alcance do golpe aéreo. O dourado do contra-ataque continua mandando quando a janela abre.'},
     {c:171, d:'12/12', t:'A DEFESA acende quando o golpe vem', x:'O anel de alcance ensinou a hora de atacar — faltava a hora de defender. Agora o botão DEFESA ganha um anel azul pulsante quando o golpe do rival está vindo e pode te alcançar: aperte NA HORA que acender e a defesa sai perfeita, sem dano e com o rival cambaleando aberto. Segurar a defesa o tempo todo não acende nada — e repare: na rasteira o botão NÃO acende, porque ela passa por baixo da guarda; contra ela, pule.'},
-    {c:172, d:'12/12', t:'A seta ▲ acende na rasteira', x:'Faltava o sinal da rasteira: a DEFESA não acende nela porque ela passa por baixo da guarda, mas nada dizia o que fazer. Agora a seta ▲ do joystick acende verde pulsante quando a rasteira do rival está vindo e pode te alcançar — deslize rápido para cima (ou aperte E) e passe por cima dela, anunciando POR CIMA! Acende até segurando a defesa: solte a guarda e pule. Golpe comum não acende a seta; para ele, o sinal é o anel azul da DEFESA.'}
+    {c:172, d:'12/12', t:'A seta ▲ acende na rasteira', x:'Faltava o sinal da rasteira: a DEFESA não acende nela porque ela passa por baixo da guarda, mas nada dizia o que fazer. Agora a seta ▲ do joystick acende verde pulsante quando a rasteira do rival está vindo e pode te alcançar — deslize rápido para cima (ou aperte E) e passe por cima dela, anunciando POR CIMA! Acende até segurando a defesa: solte a guarda e pule. Golpe comum não acende a seta; para ele, o sinal é o anel azul da DEFESA.'},
+    {c:173, d:'12/12', t:'O ESP acende no alcance', x:'O anel de alcance ensinava a distância do soco e do chute, mas não a do golpe mais caro de errar: o especial zera a barra ao sair, acerte ou não. Agora, com a barra cheia e o rival dentro do alcance do seu especial, o botão ESP ganha um anel branco pulsante rápido além do dourado de pronto — apertar agora conecta. Longe demais fica só o dourado: aproxime antes de gastar a barra. No ar ou com o rival no alto o anel não acende, porque o especial é golpe de chão.'}
     ];
-    var NEWS_LATEST=172;
+    var NEWS_LATEST=173;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -7194,10 +7202,16 @@
     }
     // ciclo 170: botão acende (anel branco) quando o rival entra no alcance real do golpe — só luta e treino livre, sem pausa nem fim de round; distância/alcance não finitos viram false
     function botaoNoAlcance(distancia,alcance,modo,pausado,acabou){ if(modo!=='fight'&&modo!=='freetrain')return false; if(pausado||acabou)return false; if(!isFinite(distancia)||!isFinite(alcance))return false; return distancia<=alcance; }
+    // ciclo 173: o ESP acende no alcance — o especial zera a barra ao sair, acerte ou não, então o anel branco rápido por cima do dourado de pronto diz "agora ele alcança"; sem barra cheia, no ar ou com o rival no alto (o especial é golpe de chão e passa por baixo de quem está no alto) não acende
+    function espNoAlcance(distancia,alcance,modo,pausado,acabou,barraCheia,jogadorNoChao,rivalNoChao){ if(!barraCheia||!jogadorNoChao||!rivalNoChao)return false; return botaoNoAlcance(distancia,alcance,modo,pausado,acabou); }
     function atualizarBotoesAlcance(){ // ciclo 170: no ar vale o alcance do golpe aéreo; o CHUTE (perna) acende antes do SOCO (braço)
       var d=dist(player,enemy);
       if(btnPunchEl)btnPunchEl.classList.toggle('noalcance',botaoNoAlcance(d,player.y>0?ATK.airpunch.range:ATK.punch.range,G.mode,G.paused,G.roundOver));
       if(btnKickEl)btnKickEl.classList.toggle('noalcance',botaoNoAlcance(d,player.y>0?ATK.airkick.range:ATK.kick.range,G.mode,G.paused,G.roundOver));
+      // ciclo 173: além de SOCO/CHUTE, o ESP ganha o anel quando a barra está cheia e o rival entra no alcance do especial equipado; aluno não tem especial nas lutas do time (campBout/grupoBout, o mesmo guarda de trySpecial)
+      var alcanceEsp=(ATK[save.equipped||'special']||ATK.special).range;
+      var barraCheia=player.meter>=100&&!campBout&&!grupoBout;
+      if(btnSpecial)btnSpecial.classList.toggle('noalcance',espNoAlcance(d,alcanceEsp,G.mode,G.paused,G.roundOver,barraCheia,player.y<=0,enemy.y<=0.55));
     }
     // ciclo 171: a DEFESA acende (anel azul pulsante) quando o golpe do rival está vindo e pode alcançar — só leitura; já segurando a defesa não acende, e na rasteira também não (ela passa por baixo da guarda: contra ela, pule)
     function defesaAlerta(modo,pausado,acabou,rivalAtacando,jaConectou,distancia,alcance,jogadorPodeDefender){
