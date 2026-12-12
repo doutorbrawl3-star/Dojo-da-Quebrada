@@ -12,7 +12,7 @@ O jogo instala na tela inicial como um app: ícone próprio (o lutador de kimono
 - **Soco:** botão de soco / tecla J
 - **Chute:** botão de chute / tecla K
 - **Defesa:** segure o botão de defesa / tecla L
-- **Bloqueio perfeito:** aperte a defesa bem na hora do golpe (tecla L) — sem dano e o rival fica aberto
+- **Bloqueio perfeito:** aperte a defesa bem na hora do golpe (tecla L) — sem dano e o rival fica aberto; perfeitos seguidos sem tomar golpe limpo viram sequência (PERFEITO x2!, x3!...), com o som subindo de tom — golpe limpo zera, bloqueio comum não quebra
 - **Contra-ataque:** logo depois de um bloqueio perfeito, os botões SOCO e CHUTE acendem em dourado com o aviso na tela — aperte um dos dois enquanto estiver aceso e sai um cruzado dourado com avanço, mais forte que o chute (um por bloqueio perfeito, janela curta com barrinha mostrando o tempo que falta)
 - **Especial:** botão de especial quando o medidor estiver cheio / tecla Espaço
 - **Trocar especial:** com um golpe na reserva, toque no chip ⇄ acima do botão de especial ou aperte C — troca o especial no meio da luta, sem gastar o medidor
@@ -125,6 +125,8 @@ O menu também tem o botão **Treino de combos**: o saco mostra uma sequência d
 Abra o `index.html` no navegador, ou jogue pela versão hospedada no Muse.
 
 ## Estado
+
+Ciclo 153 (2026-12-12): Sequência de bloqueios perfeitos (P3/B+G, gameplay/áudio) — ideia (2) do ciclo 152: cada bloqueio perfeito anunciava o mesmo PERFEITO! isolado, e dois ou três seguidos sem tomar golpe limpo não tinham leitura nenhuma. Agora a sequência aparece no anúncio (PERFEITO x2!, x3!...), o tom do som sobe a cada perfeito, a faísca dourada cresce, o golpe limpo (a rasteira por baixo conta) zera a sequência, o bloqueio comum mantém, e a tela final mostra a melhor sequência ao lado do total de Perfeitos. Ajuda (linha PERFEITO!) e NEWS 153 ensinam. Nenhum dano, medidor, XP ou save mudou. Teste de fumaça seção 162 nas duas versões (arquivos 6287/6287 verde; export 6257/6262, só a cascata conhecida da sobrevivência com o bot caindo). GitHub main a seguir, sw.js VERSÃO 129.
 
 Ciclo 152 (2026-12-12): O resultado do treino no saco (P4/E+F, interface/progressão) — gap da auditoria: defesa, reação, combos, treino livre e treino com aluno mostram caixa de resultado ao sair, mas o treino no saco, o mais antigo, saía em silêncio: golpes, dano e melhor combo da sessão somavam no save sem o jogador ver, e o recorde de combo no saco subia sem anúncio. Agora sair do saco mostra a caixa "Treino no saco" com a sessão e anuncia recorde novo (com o anterior ao lado), primeiro recorde ou empate; voltando para o mundo, o resultado vira a dica do passeio quando não há anúncio maior. Ajuda (linha Treino no saco) e NEWS 152 ensinam. Nenhum XP, medalha, desafio, dano ou save novo mudou. Teste de fumaça seção 161 nas duas versões (arquivos 6257/6266, export 6249/6252 — só flakes conhecidos de combate; o teste pegou o combo da sessão zerado pelo resetPositions antes da caixa, corrigido nas duas versões). GitHub main a seguir, sw.js VERSÃO 128.
 
