@@ -750,6 +750,7 @@
           <div><b>Joystick</b> — andar pelo tatame</div>
           <div><b>SOCO</b> — rápido, enche o especial</div>
           <div><b>CHUTE</b> — mais forte e mais longe</div>
+          <div><b>Assinatura do golpe</b> — cada golpe desenha o seu arco e acerta na sua altura: rasteira na poeira do chão, aéreo no alto, e cada especial de mestre com a sua cor</div>
           <div><b>DEFESA</b> — segure pra bloquear. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa</div>
@@ -3147,6 +3148,37 @@
       }
     }
 
+    /* ciclo 112 (item 65): assinatura visual de cada golpe — cor, altura
+       de impacto e o arco que desenha o movimento. Só visual: dano,
+       alcance, duração, medidor e IA não mudam. */
+    var VISUAL_GOLPE={
+      punch:   {cor:0xfff1c9, y:1.45, raio:.55,  tubo:.045, arco:1.5, vida:.20, n:8,  power:.8},
+      kick:    {cor:0xff9a3c, y:1.15, raio:.85,  tubo:.06,  arco:2.0, vida:.26, n:13, power:1.2},
+      sweep:   {cor:0xc8a566, y:.28,  raio:.95,  tubo:.05,  arco:2.4, vida:.30, n:14, power:.9, chao:true},
+      airpunch:{cor:0x7fe8ff, y:1.75, raio:.60,  tubo:.045, arco:1.6, vida:.22, n:9,  power:.9},
+      airkick: {cor:0x4dc9ff, y:1.55, raio:.90,  tubo:.06,  arco:2.1, vida:.28, n:13, power:1.2},
+      special: {cor:0xffd23c, y:1.45, raio:.95,  tubo:.075, arco:2.2, vida:.34, n:16, power:1.4},
+      spin:    {cor:0xff4d3c, y:1.05, raio:1.05, tubo:.07,  arco:5.6, vida:.42, n:16, power:1.4, chao:true},
+      cobra:   {cor:0x5ce86b, y:1.45, raio:.70,  tubo:.055, arco:1.8, vida:.26, n:12, power:1.2},
+      rajada:  {cor:0xffe93c, y:1.35, raio:.80,  tubo:.055, arco:2.0, vida:.28, n:14, power:1.3},
+      fenix:   {cor:0xff6a2a, y:1.00, raio:1.00, tubo:.07,  arco:2.8, vida:.38, n:16, power:1.4},
+      pedra:   {cor:0xb8b0a4, y:.85,  raio:.90,  tubo:.09,  arco:1.9, vida:.36, n:18, power:1.5}
+    };
+    var arcosGolpe=[];
+    function impactoGolpe(kind){ return VISUAL_GOLPE[kind]||{cor:0xffdf8a,y:1.45,n:13,power:1.2}; }
+    function arcoGolpe(f,kind){
+      if(REDUCED)return; // movimento reduzido: sem arco, o impacto colorido fica
+      var v=VISUAL_GOLPE[kind]; if(!v)return;
+      var m=new THREE.Mesh(new THREE.TorusGeometry(v.raio,v.tubo,8,28,v.arco),
+        new THREE.MeshBasicMaterial({color:v.cor,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));
+      m.position.set(f.x+(v.chao?0:f.face*.55), v.y+(f.y||0), f.z);
+      if(v.chao)m.rotation.x=-Math.PI/2;
+      else m.rotation.z=f.face>0?-.6:Math.PI+.6-v.arco;
+      m.userData.life=v.vida; m.userData.vidaTotal=v.vida;
+      m.userData.chao=!!v.chao; m.userData.face=f.face;
+      scene.add(m); arcosGolpe.push(m);
+    }
+
     /* ================= ESTADO DO JOGO ================= */
     /* ================= RIVAIS, GOLPES E SAVE ================= */
     var RIVALS={
@@ -3365,9 +3397,10 @@
     {c:108, d:'11/12', t:'Cada aluno tem o seu jeito preferido de treinar', x:'Cada aluno agora tem um jeito preferido de treinar, visível no cartão dele na equipe e no painel de treino, com uma estrela no botão do jeito preferido; treinar do jeito preferido dele rende +2 no atributo, em vez de +1; do outro jeito continua +1; o treino em grupo continua +1 para todo mundo.'},
     {c:109, d:'11/12', t:'O boneco vira pros 4 lados', x:'No Andar pelo dojo e na rua, o lutador agora vira para o lado que anda — esquerda, direita, cima e baixo — em vez de só para os lados. O giro toma o caminho mais curto, sem volta de 270º.'},
     {c:110, d:'11/12', t:'Espie o treino e aprenda a técnica do dojo', x:'Os outros dojos agora mostram a técnica de cada mestre — espie o treino do Dojo do Morro e aprenda a Mordida da Cobra para treinar os seus alunos com ela. O Dojo da Ladeira (Zé) entrou para o painel.'},
-    {c:111, d:'11/12', t:'Sem espera: desafie na hora', x:'Acabou a espera do calendário: agora dá para inscrever o time e lutar o Campeonato da Quebrada em qualquer dia, quando você estiver pronto — sem lutar só para passar dia. O calendário continua marcando os dias e as festas da quebrada, mas não trava mais nada.'}
+    {c:111, d:'11/12', t:'Sem espera: desafie na hora', x:'Acabou a espera do calendário: agora dá para inscrever o time e lutar o Campeonato da Quebrada em qualquer dia, quando você estiver pronto — sem lutar só para passar dia. O calendário continua marcando os dias e as festas da quebrada, mas não trava mais nada.'},
+    {c:112, d:'11/12', t:'Cada golpe com a sua cara', x:'Os golpes ganharam assinatura visual: o soco risca claro e curto, o chute desenha um arco laranja, a rasteira levanta poeira baixa no chão, os golpes no ar brilham ciano e cada especial de mestre tem a sua cor — giratório vermelho, cobra verde, rajada amarela, fênix em chamas e martelo cinza pesado. Dá para ler a luta pelo desenho de cada golpe.'}
     ];
-    var NEWS_LATEST=111;
+    var NEWS_LATEST=112;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -7868,6 +7901,7 @@
       if((kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')&&f.y>0)return false;
       if(f===player&&(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')&&f.meter<100)return false;
       f.state='attack'; f.stateT=0; f.atk=kind; f.atkHitDone=false; f.atkHit2Done=false; f.atkHit3Done=false;
+      arcoGolpe(f,kind); // ciclo 112 — item 65: o arco do golpe desenha o movimento
       if(f===player&&G.mode==='fight')fightStats.golpes++;
       if(kind==='punch'||kind==='airpunch')SFX.swing();
       else if(kind==='kick'||kind==='sweep'||kind==='airkick')SFX.swingBig();
@@ -7940,7 +7974,7 @@
         def.vz+=(def.z-att.z)*.3;
       }
       var hx=(att.x+def.x)/2, hz=(att.z+def.z)/2;
-      burst(hx,1.45,hz, perfect?0xffc44d:(blocked?0x9fc2ff:(crit?0xff8a4d:0xffdf8a)), perfect?14:(blocked?6:(kind==='punch'?8:13)), kind==='punch'?.8:1.2);
+      var imp=impactoGolpe(kind); burst(hx,imp.y+(def.y||0),hz, perfect?0xffc44d:(blocked?0x9fc2ff:(crit?0xff8a4d:imp.cor)), perfect?14:(blocked?6:imp.n), imp.power);
       if(perfect){
         // bloqueio perfeito: sem dano, atacante cambaleia aberto e o especial enche.
         // A abertura total do perfeito segue 0,49 s (0,25 + RIVAL_STUN 0,24,
@@ -7979,7 +8013,7 @@
       dmg=Math.round(dmg*estiloJogador().dmg);
       if(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')dmg=Math.round(dmg*(estiloJogador().dmgEsp||1));
       if(!second&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
-      burst(bag.x,1.45,bag.z, crit?0xff8a4d:0xffdf8a, kind==='punch'?8:13, kind==='punch'?.8:1.2);
+      var impSaco=impactoGolpe(kind); burst(bag.x,impSaco.y,bag.z, crit?0xff8a4d:impSaco.cor, impSaco.n, impSaco.power);
       SFX.hit(kind!=='punch');
       dmgNum(bag,dmg,crit?'crit':'');
       att.combo++; att.comboT=1.15; att.maxCombo=Math.max(att.maxCombo,att.combo);
@@ -8587,6 +8621,15 @@
           s.userData.v.y-=4.5*dt;
           s.material.opacity=Math.min(1,s.userData.life*2.4);
           s.lookAt(camera.position);
+        }
+        // arcos de golpe (ciclo 112): crescem, giram no sentido do golpe e somem
+        for(var ai=arcosGolpe.length-1;ai>=0;ai--){
+          var am=arcosGolpe[ai]; am.userData.life-=dt;
+          if(am.userData.life<=0){ scene.remove(am); arcosGolpe.splice(ai,1); continue; }
+          var ap=1-am.userData.life/am.userData.vidaTotal;
+          var asc=.85+.3*ap; am.scale.set(asc,asc,asc);
+          am.material.opacity=.85*(1-ap);
+          am.rotation.z-=dt*(am.userData.chao?7:5)*am.userData.face;
         }
 
         if(G.mode==='explorar'||G.mode==='porta'){
