@@ -760,6 +760,7 @@
           <div><b>CHUTE</b> — mais forte e mais longe</div>
           <div><b>Assinatura do golpe</b> — cada golpe desenha o seu arco e acerta na sua altura: rasteira na poeira do chão, aéreo no alto, e cada especial de mestre com a sua cor</div>
           <div><b>Cotovelada</b> — colado no rival, o soco vira cotovelada: mais forte e empurra longe, mas recupera mais devagar</div>
+          <div><b>Joelhada</b> — colado no rival, o chute vira joelhada na barriga: o golpe comum mais forte, empurra longe, mas a recuperação é a mais lenta</div>
           <div><b>Contra-ataque</b> — logo depois de um bloqueio perfeito, SOCO ou CHUTE vira um cruzado dourado com avanço, mais forte que o chute</div>
           <div><b>DEFESA</b> — segure pra bloquear. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado</div>
@@ -3194,6 +3195,7 @@
       punch:   {cor:0xfff1c9, y:1.45, raio:.55,  tubo:.045, arco:1.5, vida:.20, n:8,  power:.8},
       elbow:   {cor:0xc77dff, y:1.50, raio:.45,  tubo:.07,  arco:1.2, vida:.22, n:10, power:1.1},
       counter: {cor:0xffc44d, y:1.50, raio:.80,  tubo:.08,  arco:2.2, vida:.30, n:16, power:1.4},
+      knee:    {cor:0x2ee6a8, y:1.05, raio:.50,  tubo:.075, arco:1.1, vida:.24, n:12, power:1.3},
       kick:    {cor:0xff9a3c, y:1.15, raio:.85,  tubo:.06,  arco:2.0, vida:.26, n:13, power:1.2},
       sweep:   {cor:0xc8a566, y:.28,  raio:.95,  tubo:.05,  arco:2.4, vida:.30, n:14, power:.9, chao:true},
       airpunch:{cor:0x7fe8ff, y:1.75, raio:.60,  tubo:.045, arco:1.6, vida:.22, n:9,  power:.9},
@@ -3443,9 +3445,10 @@
     {c:113, d:'11/12', t:'Cotovelada de perto', x:'Colado no rival, o botão de soco agora vira cotovelada: mais forte que o soco, empurra o rival para longe e desenha um arco roxo curto — mas a recuperação é mais lenta, então errar de perto custa. O rival também usa quando encosta em você. De longe, o soco segue o mesmo.'},
     {c:114, d:'11/12', t:'Contra-ataque após o bloqueio perfeito', x:'Bloqueou perfeito? Agora a janela tem golpe próprio: logo depois do PERFEITO!, aperte SOCO ou CHUTE e sai o contra-ataque — um cruzado dourado com avanço, mais forte que o chute, que empurra o rival longe. Tem que ser rápido: a janela é curta e o rival se recupera. Um contra-ataque por bloqueio perfeito.'},
     {c:115, d:'12/12', t:'Rosto novo dos lutadores', x:'O rosto tava feio e ganhou desenho novo: cabeça menos redonda, com mandíbula e queixo redondo, olhos com íris marrom, brilho e pálpebra, sobrancelha curva, nariz mais fino, lábios de verdade e cabelo com franja e costeletas. Dá para ver de frente na tela de confronto e na luta — e nada na luta mudou.'},
-    {c:116, d:'12/12', t:'Ícone novo: o lutador chutando', x:'O ícone do jogo tava ruim e não dizia do que o jogo se trata. Agora é um lutador de kimono branco e faixa preta dando um chute alto na frente do sol vermelho do dojo — dá para reconhecer de longe e bem pequeno, na tela inicial e quando você abaixa o jogo. A foto do link também mostra o lutador. Nada na luta mudou.'}
+    {c:116, d:'12/12', t:'Ícone novo: o lutador chutando', x:'O ícone do jogo tava ruim e não dizia do que o jogo se trata. Agora é um lutador de kimono branco e faixa preta dando um chute alto na frente do sol vermelho do dojo — dá para reconhecer de longe e bem pequeno, na tela inicial e quando você abaixa o jogo. A foto do link também mostra o lutador. Nada na luta mudou.'},
+    {c:117, d:'12/12', t:'Joelhada de perto', x:'Colado no rival, o botão de chute agora vira joelhada na barriga: é o golpe comum mais forte do jogo, empurra o rival para longe e desenha um arco verde-água curto — mas a recuperação é a mais lenta, então errar de perto custa caro. O rival também usa quando encosta em você. De longe, o chute continua chute. Junto com a cotovelada, o corpo a corpo agora tem os dois golpes: soco vira cotovelada, chute vira joelhada.'}
     ];
-    var NEWS_LATEST=116;
+    var NEWS_LATEST=117;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4976,6 +4979,7 @@
     // chamado de dentro de applyBagHit, só no modo tectrain: conta os golpes do tipo da técnica do aluno
     function registrarGolpeTecnica(kind){
       if(kind==='elbow')kind='punch'; // ciclo 113: a cotovelada conta como soco no treino
+      if(kind==='knee')kind='kick'; // ciclo 117: a joelhada conta como chute no treino
       if(kind!==tecTrain.tipo)return;
       tecTrain.acertos++;
       if(tecTrain.acertos>=tecTrain.meta)endTecTraining(true);
@@ -6453,6 +6457,7 @@
       punch:  {dmg:6, range:1.3, dur:.30, hitAt:.45, kb:.5, meter:9,  name:'soco'},
       elbow:  {dmg:9, range:1.05,dur:.40, hitAt:.5,  kb:1.3,meter:10, name:'cotovelada'},
       counter:{dmg:14,range:1.75,dur:.34, hitAt:.45, kb:1.5,meter:12, name:'contra-ataque'},
+      knee:   {dmg:13,range:1.05,dur:.48, hitAt:.5,  kb:1.5,meter:11, name:'joelhada'},
       kick:   {dmg:11,range:1.62,dur:.46, hitAt:.5,  kb:.9, meter:13, name:'chute'},
       special:{dmg:22,range:1.75,dur:.62, hitAt:.55, kb:1.7, meter:0,  name:'especial'},
       spin:   {dmg:20,range:1.8, dur:.66, hitAt:.5,  kb:1.6, meter:0,  name:'giratório'},
@@ -7255,6 +7260,7 @@
     // chamado de dentro de applyBagHit, só no modo combotrain: confere o golpe na ordem
     function registrarGolpeCombo(kind){
       if(kind==='elbow')kind='punch'; // ciclo 113: a cotovelada conta como soco no treino
+      if(kind==='knee')kind='kick'; // ciclo 117: a joelhada conta como chute no treino
       var esperado=comboTrain.seq[comboTrain.passo];
       if(kind===esperado){
         comboTrain.passo++;
@@ -7954,6 +7960,7 @@
       // travas de altura: rasteira e especial só no chão; golpes aéreos só no ar
       if(kind==='sweep'&&f.y>0)return false;
       if(kind==='elbow'&&f.y>0)return false; // ciclo 113: cotovelada só no chão
+      if(kind==='knee'&&f.y>0)return false; // ciclo 117: joelhada só no chão
       if(kind==='counter'&&f.y>0)return false; // ciclo 114: contra-ataque só no chão
       if((kind==='airpunch'||kind==='airkick')&&f.y<=0)return false;
       if((kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')&&f.y>0)return false;
@@ -7962,7 +7969,7 @@
       arcoGolpe(f,kind); // ciclo 112 — item 65: o arco do golpe desenha o movimento
       if(f===player&&G.mode==='fight')fightStats.golpes++;
       if(kind==='punch'||kind==='airpunch')SFX.swing();
-      else if(kind==='kick'||kind==='sweep'||kind==='airkick'||kind==='elbow'||kind==='counter')SFX.swingBig();
+      else if(kind==='kick'||kind==='sweep'||kind==='airkick'||kind==='elbow'||kind==='knee'||kind==='counter')SFX.swingBig();
       else { SFX.special(); if(f===player)f.meter=0; }
       return true;
     }
@@ -8160,7 +8167,11 @@
     function tryKick(){
       if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return;
       if(tentarContra())return;
-      if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain')startAttack(player,player.y>0?'airkick':'kick');
+      if(!(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain'))return;
+      // ciclo 117 (item 65): colado no RIVAL, o chute vira joelhada — nunca
+      // no saco (o jogador fica sempre a 0,85 dele; o treino segue só chute)
+      var dePerto=(G.mode==='fight'||G.mode==='freetrain')&&dist(player,enemy)<=1.0;
+      startAttack(player,player.y>0?'airkick':(dePerto?'knee':'kick'));
     }
     function tryJump(){
       if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return;
@@ -8347,7 +8358,8 @@
         var r=Math.random();
         var kind=null;
         if(specialKind&&f.specCd<=0&&d<1.9&&r<A.specChance)kind=specialKind;
-        else if(r<.62)kind='kick';
+        // ciclo 117: colado, metade das vezes o chute do rival vira joelhada
+        else if(r<.62)kind=(d<=1.0&&Math.random()<.5)?'knee':'kick';
         // ciclo 113: colado, metade das vezes o soco do rival vira cotovelada
         // (o treino de reação não muda: lá o golpe segue sendo soco)
         else kind=(d<=1.0&&Math.random()<.5&&!(G.mode==='reactrain'&&f===enemy))?'elbow':'punch';
@@ -8464,6 +8476,15 @@
           f.legR.hip.rotation.x=.22-.35*extc; f.legL.hip.rotation.x=-.3+.3*extc; // passo para dentro
           f.body.position.y=.96;
           if(p<.5)f.x+=f.face*3.4*dt*(p<.25?1.4:.6); // avanço na primeira metade, mais rápido no começo
+        }else if(f.atk==='knee'){ // joelhada: coxa sobe, canela bem dobrada e os braços puxam como clinch
+          var ekn=curvaGolpe(p,.30,.55,0), extkn=Math.max(0,ekn), reckn=Math.max(0,-ekn);
+          f.legR.hip.rotation.x=.22-1.55*extkn+.45*reckn; // coxa de .22 a -1.33 no auge
+          f.legR.kn.rotation.x=.28+1.57*extkn+.6*reckn; // canela dobra até ~1.85: quem acerta é a ponta do joelho
+          f.legL.hip.rotation.x=-.3+.15*extkn; f.legL.kn.rotation.x=.42-.1*extkn; // perna esquerda de apoio, firme
+          f.armR.sh.rotation.x=-.7-.9*extkn; f.armL.sh.rotation.x=-.7-.9*extkn; // os dois braços puxam para baixo, clinch
+          f.armR.el.rotation.x=-.9-.4*extkn; f.armL.el.rotation.x=-1.05-.25*extkn; // cotovelos dobrando até -1.3
+          f.body.rotation.x=.16*extkn; // tronco inclina para a frente
+          f.body.position.y=.96+.05*extkn; // corpo sobe levemente
         }else if(f.atk==='kick'){
           var ek=curvaGolpe(p,.32,.58,0), extk=Math.max(0,ek), reck=Math.max(0,-ek)/.45;
           f.legR.hip.rotation.x=.22-1.12*reck-1.87*extk; f.legR.kn.rotation.x=.28+.87*reck-.03*extk;
