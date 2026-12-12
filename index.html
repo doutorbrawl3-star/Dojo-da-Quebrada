@@ -751,6 +751,7 @@
           <div><b>SOCO</b> — rápido, enche o especial</div>
           <div><b>CHUTE</b> — mais forte e mais longe</div>
           <div><b>Assinatura do golpe</b> — cada golpe desenha o seu arco e acerta na sua altura: rasteira na poeira do chão, aéreo no alto, e cada especial de mestre com a sua cor</div>
+          <div><b>Cotovelada</b> — colado no rival, o soco vira cotovelada: mais forte e empurra longe, mas recupera mais devagar</div>
           <div><b>DEFESA</b> — segure pra bloquear. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa</div>
@@ -3153,6 +3154,7 @@
        alcance, duração, medidor e IA não mudam. */
     var VISUAL_GOLPE={
       punch:   {cor:0xfff1c9, y:1.45, raio:.55,  tubo:.045, arco:1.5, vida:.20, n:8,  power:.8},
+      elbow:   {cor:0xc77dff, y:1.50, raio:.45,  tubo:.07,  arco:1.2, vida:.22, n:10, power:1.1},
       kick:    {cor:0xff9a3c, y:1.15, raio:.85,  tubo:.06,  arco:2.0, vida:.26, n:13, power:1.2},
       sweep:   {cor:0xc8a566, y:.28,  raio:.95,  tubo:.05,  arco:2.4, vida:.30, n:14, power:.9, chao:true},
       airpunch:{cor:0x7fe8ff, y:1.75, raio:.60,  tubo:.045, arco:1.6, vida:.22, n:9,  power:.9},
@@ -3398,9 +3400,10 @@
     {c:109, d:'11/12', t:'O boneco vira pros 4 lados', x:'No Andar pelo dojo e na rua, o lutador agora vira para o lado que anda — esquerda, direita, cima e baixo — em vez de só para os lados. O giro toma o caminho mais curto, sem volta de 270º.'},
     {c:110, d:'11/12', t:'Espie o treino e aprenda a técnica do dojo', x:'Os outros dojos agora mostram a técnica de cada mestre — espie o treino do Dojo do Morro e aprenda a Mordida da Cobra para treinar os seus alunos com ela. O Dojo da Ladeira (Zé) entrou para o painel.'},
     {c:111, d:'11/12', t:'Sem espera: desafie na hora', x:'Acabou a espera do calendário: agora dá para inscrever o time e lutar o Campeonato da Quebrada em qualquer dia, quando você estiver pronto — sem lutar só para passar dia. O calendário continua marcando os dias e as festas da quebrada, mas não trava mais nada.'},
-    {c:112, d:'11/12', t:'Cada golpe com a sua cara', x:'Os golpes ganharam assinatura visual: o soco risca claro e curto, o chute desenha um arco laranja, a rasteira levanta poeira baixa no chão, os golpes no ar brilham ciano e cada especial de mestre tem a sua cor — giratório vermelho, cobra verde, rajada amarela, fênix em chamas e martelo cinza pesado. Dá para ler a luta pelo desenho de cada golpe.'}
+    {c:112, d:'11/12', t:'Cada golpe com a sua cara', x:'Os golpes ganharam assinatura visual: o soco risca claro e curto, o chute desenha um arco laranja, a rasteira levanta poeira baixa no chão, os golpes no ar brilham ciano e cada especial de mestre tem a sua cor — giratório vermelho, cobra verde, rajada amarela, fênix em chamas e martelo cinza pesado. Dá para ler a luta pelo desenho de cada golpe.'},
+    {c:113, d:'11/12', t:'Cotovelada de perto', x:'Colado no rival, o botão de soco agora vira cotovelada: mais forte que o soco, empurra o rival para longe e desenha um arco roxo curto — mas a recuperação é mais lenta, então errar de perto custa. O rival também usa quando encosta em você. De longe, o soco segue o mesmo.'}
     ];
-    var NEWS_LATEST=112;
+    var NEWS_LATEST=113;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4930,6 +4933,7 @@
     }
     // chamado de dentro de applyBagHit, só no modo tectrain: conta os golpes do tipo da técnica do aluno
     function registrarGolpeTecnica(kind){
+      if(kind==='elbow')kind='punch'; // ciclo 113: a cotovelada conta como soco no treino
       if(kind!==tecTrain.tipo)return;
       tecTrain.acertos++;
       if(tecTrain.acertos>=tecTrain.meta)endTecTraining(true);
@@ -6400,6 +6404,7 @@
     function stunDe(f){ return f===player?HIT_STUN:RIVAL_STUN; }
     var ATK={
       punch:  {dmg:6, range:1.3, dur:.30, hitAt:.45, kb:.5, meter:9,  name:'soco'},
+      elbow:  {dmg:9, range:1.05,dur:.40, hitAt:.5,  kb:1.3,meter:10, name:'cotovelada'},
       kick:   {dmg:11,range:1.62,dur:.46, hitAt:.5,  kb:.9, meter:13, name:'chute'},
       special:{dmg:22,range:1.75,dur:.62, hitAt:.55, kb:1.7, meter:0,  name:'especial'},
       spin:   {dmg:20,range:1.8, dur:.66, hitAt:.5,  kb:1.6, meter:0,  name:'giratório'},
@@ -7200,6 +7205,7 @@
     }
     // chamado de dentro de applyBagHit, só no modo combotrain: confere o golpe na ordem
     function registrarGolpeCombo(kind){
+      if(kind==='elbow')kind='punch'; // ciclo 113: a cotovelada conta como soco no treino
       var esperado=comboTrain.seq[comboTrain.passo];
       if(kind===esperado){
         comboTrain.passo++;
@@ -7897,6 +7903,7 @@
       var a=ATK[kind]; if(!a)return false;
       // travas de altura: rasteira e especial só no chão; golpes aéreos só no ar
       if(kind==='sweep'&&f.y>0)return false;
+      if(kind==='elbow'&&f.y>0)return false; // ciclo 113: cotovelada só no chão
       if((kind==='airpunch'||kind==='airkick')&&f.y<=0)return false;
       if((kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')&&f.y>0)return false;
       if(f===player&&(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')&&f.meter<100)return false;
@@ -7904,7 +7911,7 @@
       arcoGolpe(f,kind); // ciclo 112 — item 65: o arco do golpe desenha o movimento
       if(f===player&&G.mode==='fight')fightStats.golpes++;
       if(kind==='punch'||kind==='airpunch')SFX.swing();
-      else if(kind==='kick'||kind==='sweep'||kind==='airkick')SFX.swingBig();
+      else if(kind==='kick'||kind==='sweep'||kind==='airkick'||kind==='elbow')SFX.swingBig();
       else { SFX.special(); if(f===player)f.meter=0; }
       return true;
     }
@@ -8079,7 +8086,14 @@
       el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); el.addEventListener('pointerleave',end);
       el.addEventListener('contextmenu',function(e){e.preventDefault();});
     }
-    function tryPunch(){ if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain')startAttack(player,player.y>0?'airpunch':'punch'); }
+    function tryPunch(){
+      if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return;
+      if(!(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain'))return;
+      // ciclo 113 (item 65): colado no RIVAL, o soco vira cotovelada — nunca
+      // no saco (o jogador fica sempre a 0,85 dele; o treino segue só soco)
+      var dePerto=(G.mode==='fight'||G.mode==='freetrain')&&dist(player,enemy)<=1.0;
+      startAttack(player,player.y>0?'airpunch':(dePerto?'elbow':'punch'));
+    }
     function tryKick(){ if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain')startAttack(player,player.y>0?'airkick':'kick'); }
     function tryJump(){
       if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return;
@@ -8267,7 +8281,9 @@
         var kind=null;
         if(specialKind&&f.specCd<=0&&d<1.9&&r<A.specChance)kind=specialKind;
         else if(r<.62)kind='kick';
-        else kind='punch';
+        // ciclo 113: colado, metade das vezes o soco do rival vira cotovelada
+        // (o treino de reação não muda: lá o golpe segue sendo soco)
+        else kind=(d<=1.0&&Math.random()<.5&&!(G.mode==='reactrain'&&f===enemy))?'elbow':'punch';
         if(G.mode==='reactrain'&&f===enemy){
           // treino de reação: o rival ESCOLHE o golpe aqui, mas só avisa —
           // o golpe sai quando o aviso zera, na contagem do enemyAI
@@ -8364,6 +8380,13 @@
           f.armL.sh.rotation.x=-.7-.1*ext; f.armL.el.rotation.x=-1.05-.15*ext;
           f.body.rotation.y=(-.35*ext+.28*rec)*f.faceVisual;
           f.body.position.y=.97;
+        }else if(f.atk==='elbow'){ // cotovelada: braço bem dobrado e tronco girando de lado
+          var ee=curvaGolpe(p,.30,.55,0), exte=Math.max(0,ee), rece=Math.max(0,-ee);
+          f.armR.sh.rotation.x=-.7-.55*exte+.45*rece; f.armR.sh.rotation.z=(-.35-.75*exte+.35*rece)*f.faceVisual;
+          f.armR.el.rotation.x=-.9-1.0*exte+.3*rece; // cotovelo ~-1.9 no impacto
+          f.armL.sh.rotation.x=-.7+.35*exte; f.armL.el.rotation.x=-1.05-.25*exte;
+          f.body.rotation.y=(-.65*exte+.45*rece)*f.faceVisual;
+          f.body.position.y=.96;
         }else if(f.atk==='kick'){
           var ek=curvaGolpe(p,.32,.58,0), extk=Math.max(0,ek), reck=Math.max(0,-ek)/.45;
           f.legR.hip.rotation.x=.22-1.12*reck-1.87*extk; f.legR.kn.rotation.x=.28+.87*reck-.03*extk;
