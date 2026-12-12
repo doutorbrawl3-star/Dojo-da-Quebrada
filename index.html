@@ -288,6 +288,9 @@
       #grupoBody .bigbtn{width:100%;}
       #grupoBody .bigbtn:disabled{opacity:.55;}
       #teamList .bigbtn:disabled{opacity:.55;}
+      #outrosList .bigbtn:disabled{opacity:.55;}
+      #espiaoCard .bigbtn{display:block;width:100%;}
+      #espiaoCard .bigbtn:disabled{opacity:.55;}
       .move-chip:disabled{cursor:default;}
       .attr-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid rgba(255,255,255,.10);text-align:left;}
       .attr-row .av{font-weight:900;color:var(--gold);font-size:14.5px;white-space:nowrap;}
@@ -903,7 +906,10 @@
     <div class="overlay hidden" id="portaCard"><div class="card"><div class="belt" id="beltBarPorta"></div><h1>Na porta <em>do dojo</em></h1><p class="sub" id="portaSub"></p><div id="portaBody"></div><button class="bigbtn ghost" id="btnPortaBack" type="button">Voltar a andar</button></div></div>
 
     <!-- Os outros dojos -->
-    <div class="overlay hidden" id="outrosCard"><div class="card"><div class="belt" id="beltBarOutros"></div><h1>Os outros <em>dojos</em></h1><p class="sub">Os dojos rivais também têm gente treinando — e a cada dia que passa no calendário, um aluno de cada dojo fica mais forte. Quem você recusa no seu dojo pode aparecer treinando por lá.</p><div id="outrosList"></div><button class="bigbtn ghost" id="btnOutrosBack" type="button">Voltar</button></div></div>
+    <div class="overlay hidden" id="outrosCard"><div class="card"><div class="belt" id="beltBarOutros"></div><h1>Os outros <em>dojos</em></h1><p class="sub">Os dojos rivais também têm gente treinando — e a cada dia que passa no calendário, um aluno de cada dojo fica mais forte. Quem você recusa no seu dojo pode aparecer treinando por lá. Cada dojo tem a sua técnica: espie o treino para aprender e treinar os seus alunos com ela.</p><div id="outrosList"></div><button class="bigbtn ghost" id="btnOutrosBack" type="button">Voltar</button></div></div>
+
+    <!-- Espiar o treino do outro dojo (ciclo 110) -->
+    <div class="overlay hidden" id="espiaoCard"><div class="card"><div class="belt" id="beltBarEspiao"></div><h1>Espiando o <em id="espiaoDojo">dojo</em></h1><p class="sub" id="espiaoTexto"></p><div id="espiaoAlunos"></div><button class="bigbtn" id="btnEspiaoAprender" type="button">Anotar a técnica</button><button class="bigbtn ghost" id="btnEspiaoVoltar" type="button">Voltar sem anotar</button></div></div>
 
     <!-- Treinar com o aluno -->
     <div class="overlay hidden" id="alunoCard"><div class="card"><div class="belt" id="beltBarAluno"></div><h1>Treinar com <em id="alunoNome">aluno</em></h1><p class="sub" id="alunoSub"></p><div id="alunoBody"></div><button class="bigbtn ghost" id="btnAlunoBack" type="button">Voltar</button></div></div>
@@ -3355,9 +3361,10 @@
     {c:106, d:'11/12', t:'A rua da quebrada', x:'A porta do dojo agora leva para a rua: chegue perto dela no Andar pelo dojo e saia — calçada, asfalto, as casas do outro lado (o Mercadinho, com toldo e placa), postes, árvore, banco, carro estacionado, o cartaz do Campeonato da Quebrada e dois moradores na rua. Ande lá fora e volte pela porta.'},
     {c:107, d:'11/12', t:'O pulo e a rasteira funcionam no celular', x:'O deslize para pular e para a rasteira não disparava no celular: o jogo exigia quase metade do joystick num único movimento, mas o polegar entrega muitos movimentos pequenos. Agora vale chegar rápido na borda do joystick — em até 0,30 s do centro até o topo para pular, até a base para a rasteira — e andar devagar até a borda continua só andando. As setas ▲▼ no joystick mostram o gesto.'},
     {c:108, d:'11/12', t:'Cada aluno tem o seu jeito preferido de treinar', x:'Cada aluno agora tem um jeito preferido de treinar, visível no cartão dele na equipe e no painel de treino, com uma estrela no botão do jeito preferido; treinar do jeito preferido dele rende +2 no atributo, em vez de +1; do outro jeito continua +1; o treino em grupo continua +1 para todo mundo.'},
-    {c:109, d:'11/12', t:'O boneco vira pros 4 lados', x:'No Andar pelo dojo e na rua, o lutador agora vira para o lado que anda — esquerda, direita, cima e baixo — em vez de só para os lados. O giro toma o caminho mais curto, sem volta de 270º.'}
+    {c:109, d:'11/12', t:'O boneco vira pros 4 lados', x:'No Andar pelo dojo e na rua, o lutador agora vira para o lado que anda — esquerda, direita, cima e baixo — em vez de só para os lados. O giro toma o caminho mais curto, sem volta de 270º.'},
+    {c:110, d:'11/12', t:'Espie o treino e aprenda a técnica do dojo', x:'Os outros dojos agora mostram a técnica de cada mestre — espie o treino do Dojo do Morro e aprenda a Mordida da Cobra para treinar os seus alunos com ela. O Dojo da Ladeira (Zé) entrou para o painel.'}
     ];
-    var NEWS_LATEST=109;
+    var NEWS_LATEST=110;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -3646,12 +3653,15 @@
             campeonato:migrarCampeonato(s),
             // os outros dojos (ciclo 48): saves antigos migram com os elencos vazios
             outrosDojos:migrarOutrosDojos(s),
+            // técnicas de dojo aprendidas espiando (ciclo 110): saves antigos migram sem nenhuma;
+            // NÃO referenciar TECNICAS_DOJO aqui — a tabela só é definida depois do loadSave rodar
+            tecnicasDojo:(Object.prototype.toString.call(s.tecnicasDojo)==='[object Array]')?s.tecnicasDojo.filter(function(x){ return typeof x==='string'; }):[],
             // construir no dojo (ciclo 62): saves antigos migram sem construções
             construcoes:(s.construcoes&&typeof s.construcoes==='object')?s.construcoes:{},
             // desafio do dia (ciclo 66): saves antigos migram com o desafio de hoje
             desafio:migrarDesafio(s)};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, reserva:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0},ze:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, livre:{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true,melhor16:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[]}, construcoes:{}, desafio:{data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false}};
+      return {v:1, beaten:{}, learned:[], equipped:null, reserva:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0},ze:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, livre:{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true,melhor16:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[],ze:[]}, tecnicasDojo:[], construcoes:{}, desafio:{data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false}};
     }
     var save=loadSave();
     storeSave(); // persiste já no boot o save migrado (ex.: o recorde do campeonato na escala de 16 dojos)
@@ -3725,10 +3735,10 @@
         exCandidato:!!c.exCandidato};
     }
     function migrarOutrosDojos(s){
-      var out={diego:[],rafael:[],rui:[],dandara:[]};
+      var out={diego:[],rafael:[],rui:[],dandara:[],ze:[]};
       var src=s&&s.outrosDojos;
       if(!src||typeof src!=='object')return out;
-      ['diego','rafael','rui','dandara'].forEach(function(id){
+      ['diego','rafael','rui','dandara','ze'].forEach(function(id){
         var arr=src[id], limpos=[];
         if(Object.prototype.toString.call(arr)==='[object Array]'){
           arr.forEach(function(c){ var l=limparAlunoDoVale(c); if(l)limpos.push(l); });
@@ -3917,7 +3927,18 @@
       {nome:'Chute voador', desc:'Salta e chuta no ar, do jeito que a quebrada gosta.'},
       {nome:'Cotovelada', desc:'Cotovelada curta e seca no meio da guarda.'}
     ];
-    var DOJOS_DESTINO=['Dojo do Morro','Dojo do Trovão','Dojo da Fênix','Dojo Rival'];
+    // ciclo 110 (itens 60/61): cada dojo rival tem a sua técnica — a do
+    // mestre. Espiando o treino do outro dojo, o jogador aprende a
+    // técnica e pode treinar os alunos dele com ela (treina o atributo
+    // da técnica, com golpes do tipo dela no saco).
+    var TECNICAS_DOJO={
+      diego:{nome:'Chute Giratório', desc:'O giro do Diego: o corpo inteiro gira e o chute varre de longe. Treinar o giro é treinar a perna.', tipo:'kick', atributo:'velocidade'},
+      rafael:{nome:'Mordida da Cobra', desc:'Dois socos seguidos com avanço, a mordida dupla do Morro. Treinar a mordida é treinar o soco.', tipo:'punch', atributo:'forca'},
+      rui:{nome:'Rajada do Trovão', desc:'Três golpes em sequência, rápidos como o trovão. Treinar a rajada é treinar a sequência.', tipo:'punch', atributo:'velocidade'},
+      dandara:{nome:'Asas da Fênix', desc:'Salto com chute no ar, as asas da Fênix. A fênix renasce das cinzas: treinar as asas é treinar a resistência.', tipo:'kick', atributo:'defesa'},
+      ze:{nome:'Martelo de Pedra', desc:'Um golpe só, pesado, de cima para baixo. Treinar o martelo é treinar o impacto.', tipo:'punch', atributo:'forca'}
+    };
+    var DOJOS_DESTINO=['Dojo do Morro','Dojo do Trovão','Dojo da Fênix','Dojo Rival','Dojo da Ladeira'];
     var FRASES_CANDIDATO=[
       'Quero treinar no seu dojo, sensei. Não vou te decepcionar.',
       'Ouvi que aqui é o melhor dojo da quebrada. Me dá uma chance?',
@@ -4468,7 +4489,7 @@
     }
     /* ================= OS OUTROS DOJOS (ciclo 48 — fatia 9, itens 30–31) ================= */
     // Os dojos rivais agora têm gente treinando de verdade: cada um dos
-    // 4 dojos tem um elenco de alunos (save.outrosDojos) que nasce com
+    // 5 dojos tem um elenco de alunos (save.outrosDojos) que nasce com
     // OUTROS_POR_DOJO alunos e treina todo dia — a cada dia que passa no
     // calendário, exatamente um aluno por dojo ganha +1 num atributo
     // abaixo do teto 5 e soma 1 treino. Quem o jogador recusa e "entra
@@ -4479,7 +4500,8 @@
       {id:'diego', nome:'Dojo Rival', mestre:'Diego', apelido:null},
       {id:'rafael', nome:'Dojo do Morro', mestre:'Rafael', apelido:'Cobra'},
       {id:'rui', nome:'Dojo do Trovão', mestre:'Rui', apelido:'Trovão'},
-      {id:'dandara', nome:'Dojo da Fênix', mestre:'Dandara', apelido:'Fênix'}
+      {id:'dandara', nome:'Dojo da Fênix', mestre:'Dandara', apelido:'Fênix'},
+      {id:'ze', nome:'Dojo da Ladeira', mestre:'Zé', apelido:'Pedra'}
     ];
     function outrosDojoPorNome(nome){
       for(var i=0;i<OUTROS_DOJOS.length;i++)if(OUTROS_DOJOS[i].nome===nome)return OUTROS_DOJOS[i];
@@ -4570,7 +4592,7 @@
     }
     // no boot: cada dojo rival fica com pelo menos OUTROS_POR_DOJO alunos
     function garantirOutrosDojos(){
-      if(!save.outrosDojos||typeof save.outrosDojos!=='object')save.outrosDojos={diego:[],rafael:[],rui:[],dandara:[]};
+      if(!save.outrosDojos||typeof save.outrosDojos!=='object')save.outrosDojos={diego:[],rafael:[],rui:[],dandara:[],ze:[]};
       var mudou=false;
       OUTROS_DOJOS.forEach(function(d){
         if(Object.prototype.toString.call(save.outrosDojos[d.id])!=='[object Array]'){ save.outrosDojos[d.id]=[]; mudou=true; }
@@ -4605,7 +4627,7 @@
     // se ele estiver cheio (OUTROS_MAX), tenta os outros dojos com vaga.
     // Devolve o nome do dojo onde ele entrou, ou null se nenhum tinha vaga.
     function entrarEmOutroDojo(c,nomeSorteado){
-      if(!save.outrosDojos||typeof save.outrosDojos!=='object')save.outrosDojos={diego:[],rafael:[],rui:[],dandara:[]};
+      if(!save.outrosDojos||typeof save.outrosDojos!=='object')save.outrosDojos={diego:[],rafael:[],rui:[],dandara:[],ze:[]};
       var ordem=[];
       var primeiro=outrosDojoPorNome(nomeSorteado);
       if(primeiro)ordem.push(primeiro);
@@ -4636,7 +4658,7 @@
     function renderOutros(){
       var list=document.getElementById('outrosList'); if(!list)return;
       list.innerHTML='';
-      var od=save.outrosDojos||{};
+      var od=save.outrosDojos||{diego:[],rafael:[],rui:[],dandara:[],ze:[]};
       OUTROS_DOJOS.forEach(function(d){
         var alunos=od[d.id]||[];
         var head=document.createElement('div');
@@ -4645,7 +4667,21 @@
         hb.textContent=d.nome+' — '+d.mestre+(d.apelido?(' "'+d.apelido+'"'):'');
         var hp=document.createElement('p');
         hp.textContent=alunos.length+(alunos.length===1?' aluno treinando':' alunos treinando')+' neste dojo.';
-        head.appendChild(hb); head.appendChild(hp);
+        head.appendChild(hb);
+        var tecDojo=TECNICAS_DOJO[d.id];
+        if(tecDojo){
+          var tp=document.createElement('p');
+          tp.textContent='Técnica do dojo: '+tecDojo.nome+' — '+tecDojo.desc+' Treina '+nomeAtributoAluno(tecDojo.atributo)+'.';
+          head.appendChild(tp);
+          var btnEsp=document.createElement('button'); btnEsp.type='button'; btnEsp.className='bigbtn ghost';
+          if(tecnicaDojoAprendida(d.id)){ btnEsp.textContent='✓ Técnica aprendida — treine com seus alunos'; btnEsp.disabled=true; }
+          else{
+            btnEsp.textContent='👁 Espiar treino';
+            (function(id){ btnEsp.addEventListener('click',function(){ openEspiao(id); }); })(d.id);
+          }
+          head.appendChild(btnEsp);
+        }
+        head.appendChild(hp);
         list.appendChild(head);
         alunos.forEach(function(a){
           var item=document.createElement('div');
@@ -4664,6 +4700,56 @@
     }
     function openOutros(){ renderOutros(); document.getElementById('startCard').classList.add('hidden'); document.getElementById('outrosCard').classList.remove('hidden'); }
     function closeOutros(){ document.getElementById('outrosCard').classList.add('hidden'); document.getElementById('startCard').classList.remove('hidden'); renderMenu(); }
+    /* ================= ESPIAR O TREINO DO OUTRO DOJO (ciclo 110 — itens 60/61) ================= */
+    // Do painel "Os outros dojos", o jogador espia o treino de um dojo
+    // rival e anota a técnica do mestre: aprende de verdade
+    // (save.tecnicasDojo), ganha +10 XP e passa 1 dia no calendário.
+    // Voltar sem anotar não aprende nada e não passa o dia.
+    var espiaoAtual=null;
+    function tecnicaDojoAprendida(id){ return (save.tecnicasDojo||[]).indexOf(id)>=0; }
+    function outrosDojoPorId(id){ for(var i=0;i<OUTROS_DOJOS.length;i++)if(OUTROS_DOJOS[i].id===id)return OUTROS_DOJOS[i]; return null; }
+    function openEspiao(id){
+      var d=outrosDojoPorId(id), tec=TECNICAS_DOJO[id];
+      if(!d||!tec)return;
+      if(tecnicaDojoAprendida(id))return;
+      espiaoAtual=id;
+      document.getElementById('espiaoDojo').textContent=d.nome;
+      document.getElementById('espiaoTexto').textContent='Você se esconde atrás do muro e observa o treino: os alunos do '+d.nome+' treinam '+tec.nome+' — '+tec.desc+' Treina '+nomeAtributoAluno(tec.atributo)+'. Anote a técnica para treinar os seus alunos com ela.';
+      var lista=document.getElementById('espiaoAlunos'); lista.innerHTML='';
+      ((save.outrosDojos||{})[id]||[]).forEach(function(a){
+        var item=document.createElement('div'); item.className='team-item';
+        var b=document.createElement('b'); b.textContent=a.nome+' — '+a.tecnica;
+        var st=document.createElement('div'); st.className='cand-stats';
+        st.textContent='Força '+(a.forca||1)+' · Velocidade '+(a.velocidade||1)+' · Defesa '+(a.defesa||1)+' · Treinos '+(a.treinos||0);
+        item.appendChild(b); item.appendChild(st); lista.appendChild(item);
+      });
+      var btn=document.getElementById('btnEspiaoAprender');
+      btn.textContent='Anotar a técnica: '+tec.nome; btn.disabled=false;
+      document.getElementById('btnEspiaoVoltar').textContent='Voltar sem anotar';
+      document.getElementById('outrosCard').classList.add('hidden');
+      document.getElementById('espiaoCard').classList.remove('hidden');
+    }
+    function aprenderTecnicaDojo(){
+      var id=espiaoAtual; if(!id)return;
+      var d=outrosDojoPorId(id), tec=TECNICAS_DOJO[id];
+      if(!d||!tec||tecnicaDojoAprendida(id))return;
+      if(Object.prototype.toString.call(save.tecnicasDojo)!=='[object Array]')save.tecnicasDojo=[];
+      save.tecnicasDojo.push(id);
+      var nv=ganharXP(10);
+      var evento=avancarDia(); // espiar e anotar passa 1 dia no calendário
+      marcoPendente=''; // o evento do dia é mostrado aqui na cena
+      storeSave();
+      document.getElementById('espiaoTexto').textContent='Você aprendeu a técnica '+tec.nome+' ('+d.nome+')! Agora os seus alunos podem treinar ela no painel de treino — treina '+nomeAtributoAluno(tec.atributo)+'. +10 XP. Passou 1 dia no calendário.'+(nv>0?(' — nível '+nv+'!'):'')+(evento?(' '+evento):'');
+      document.getElementById('espiaoAlunos').innerHTML='';
+      var btn=document.getElementById('btnEspiaoAprender');
+      btn.textContent='✓ Técnica aprendida'; btn.disabled=true;
+      document.getElementById('btnEspiaoVoltar').textContent='Voltar';
+    }
+    function closeEspiao(){
+      document.getElementById('espiaoCard').classList.add('hidden');
+      renderOutros();
+      document.getElementById('outrosCard').classList.remove('hidden');
+    }
     /* ================= TREINO COM O ALUNO (ciclo 45 — fatia 6, itens 30–31) ================= */
     // No painel da equipe, cada aluno ganha o botão Treinar, que abre o
     // painel "Treinar com <nome>": o jogador escolhe o atributo (Força,
@@ -4682,7 +4768,7 @@
     var TECNICA_TIPO={'Soco giratório':'punch','Chute alto':'kick','Rasteira':'kick','Joelhada':'kick','Palma aberta':'punch','Defesa de ferro':'punch','Chute voador':'kick','Cotovelada':'punch'};
     var ATRIB_ALUNO=[{id:'forca',nome:'Força'},{id:'velocidade',nome:'Velocidade'},{id:'defesa',nome:'Defesa'}];
     var alunoTreino={idx:-1, atributo:'forca'};
-    var tecTrain={tipo:'punch', meta:10, acertos:0};
+    var tecTrain={tipo:'punch', meta:10, acertos:0, dojoId:null};
     var spar=null;
     function tipoTecnica(a){ return TECNICA_TIPO[a.tecnica]==='kick'?'kick':'punch'; }
     function nomeAtributoAluno(id){ for(var i=0;i<ATRIB_ALUNO.length;i++)if(ATRIB_ALUNO[i].id===id)return ATRIB_ALUNO[i].nome; return id; }
@@ -4741,14 +4827,55 @@
       var b2=document.createElement('button'); b2.type='button'; b2.className='bigbtn ghost'; b2.textContent=(preferenciaTreino(a)==='sparring'?'★ ':'')+'Sparring no dojo'; b2.disabled=auge;
       b2.addEventListener('click',startSparring);
       body.appendChild(b2);
+      // ciclo 110 (itens 60/61): técnicas de dojo aprendidas espiando
+      var titTec=document.createElement('div'); titTec.className='moves-title'; titTec.textContent='Técnicas de dojo aprendidas'; body.appendChild(titTec);
+      var aprendidas=(save.tecnicasDojo||[]).filter(function(id){ return !!TECNICAS_DOJO[id]; });
+      if(!aprendidas.length){
+        var d0=document.createElement('p'); d0.className='style-desc';
+        d0.textContent='Nenhuma técnica de dojo aprendida — espie o treino dos outros dojos (menu → Os outros dojos) para aprender a técnica de cada mestre e treinar os seus alunos com ela.';
+        body.appendChild(d0);
+      }
+      aprendidas.forEach(function(id){
+        var tec=TECNICAS_DOJO[id];
+        var dojo=outrosDojoPorId(id), dojoNome=dojo?dojo.nome:id;
+        var vTec=a[tec.atributo]||1;
+        var metaTec=10+2*(vTec-1);
+        var prefSaco=preferenciaTreino(a)==='saco';
+        var dTec=document.createElement('p'); dTec.className='style-desc';
+        dTec.textContent='🥋 '+tec.nome+' ('+dojoNome+'): treina '+nomeAtributoAluno(tec.atributo)+' — acerte '+metaTec+' '+(tec.tipo==='kick'?'chutes':'socos')+' no saco em 30 s.'+(prefSaco?' ★ É o jeito preferido dele: rende +2.':'');
+        body.appendChild(dTec);
+        var bTec=document.createElement('button'); bTec.type='button'; bTec.className='bigbtn ghost';
+        bTec.textContent='Treinar '+tec.nome+' — treina '+nomeAtributoAluno(tec.atributo)+(prefSaco?' ★':'');
+        bTec.disabled=auge||vTec>=5;
+        bTec.addEventListener('click',function(){ startDojoTecTraining(id); });
+        body.appendChild(bTec);
+      });
     }
     function startTecTraining(){
       var a=alunoDoTreino(); if(!a)return;
       var valor=a[alunoTreino.atributo]||1;
       if(valor>=5)return;
+      tecTrain.dojoId=null;
       tecTrain.tipo=tipoTecnica(a);
       tecTrain.meta=10+2*(valor-1);
       tecTrain.acertos=0;
+      iniciarTreinoTecnicaSaco();
+    }
+    // ciclo 110 (itens 60/61): o mesmo treino de técnica no saco, mas com
+    // a técnica aprendida do outro dojo — tipo e atributo são os dela
+    function startDojoTecTraining(id){
+      var a=alunoDoTreino(); if(!a)return;
+      var tec=TECNICAS_DOJO[id]; if(!tec)return;
+      var valor=a[tec.atributo]||1;
+      if(valor>=5)return;
+      alunoTreino.atributo=tec.atributo;
+      tecTrain.dojoId=id;
+      tecTrain.tipo=tec.tipo;
+      tecTrain.meta=10+2*(valor-1);
+      tecTrain.acertos=0;
+      iniciarTreinoTecnicaSaco();
+    }
+    function iniciarTreinoTecnicaSaco(){
       audio();
       resetPositions();
       G.mode='tectrain';
@@ -4811,8 +4938,10 @@
       var arb=document.getElementById('alunoResultBox');
       if(arb){
         document.getElementById('alunoResultHead').textContent=concluido?'Treino concluído!':(motivo==='sair'?'Treino interrompido':'Tempo esgotado');
+        var tecDojoFim=tecTrain.dojoId?TECNICAS_DOJO[tecTrain.dojoId]:null;
+        var dojoFim=tecTrain.dojoId?outrosDojoPorId(tecTrain.dojoId):null;
         document.getElementById('alunoResultText').textContent=concluido
-          ?(nome+' treinou '+(a?a.tecnica:'')+': '+tecTrain.acertos+'/'+tecTrain.meta+' '+(tecTrain.tipo==='kick'?'chutes':'socos')+' no saco — '+atrNome+' '+antes+' → '+depois+(depois-antes===2?' (jeito preferido dele: +2)':'')+'! Treinos: '+(a?(a.treinos||0):0)+'.')
+          ?(nome+' treinou '+(tecDojoFim?(tecDojoFim.nome+' ('+(dojoFim?dojoFim.nome:tecTrain.dojoId)+')'):(a?a.tecnica:''))+': '+tecTrain.acertos+'/'+tecTrain.meta+' '+(tecTrain.tipo==='kick'?'chutes':'socos')+' no saco — '+atrNome+' '+antes+' → '+depois+(depois-antes===2?' (jeito preferido dele: +2)':'')+'! Treinos: '+(a?(a.treinos||0):0)+'.')
           :(motivo==='sair'
             ?(nome+' saiu antes de terminar o treino de técnica — o treino foi interrompido e o atributo não subiu.')
             :(nome+' acertou '+tecTrain.acertos+' de '+tecTrain.meta+' '+(tecTrain.tipo==='kick'?'chutes':'socos')+' — o atributo não subiu. Treine de novo!'));
@@ -4839,6 +4968,7 @@
           tlbTec.style.display='block';
         }else tlbTec.style.display='none';
       }
+      tecTrain.dojoId=null;
     }
     function startSparring(){
       var a=alunoDoTreino(); if(!a)return;
@@ -7325,7 +7455,7 @@
       if(G.mode==='reactrain'){ startReacTraining(); return; }
       if(G.mode==='combotrain'){ startComboTraining(); return; }
       if(G.mode==='freetrain'){ startFreeTraining(); return; }
-      if(G.mode==='tectrain'){ startTecTraining(); return; }
+      if(G.mode==='tectrain'){ if(tecTrain.dojoId)startDojoTecTraining(tecTrain.dojoId); else startTecTraining(); return; }
       if(grupoBout){ startGrupoBout(); return; }
       // recomeçar a luta do time refaz a MESMA luta, no mesmo modo (controlar/assistir)
       if(campBout){ startCampBout(campBout.assistir); return; }
@@ -8034,6 +8164,8 @@
     document.getElementById('btnPortaBack').addEventListener('click',closePorta);
     document.getElementById('btnOutros').addEventListener('click',openOutros);
     document.getElementById('btnOutrosBack').addEventListener('click',closeOutros);
+    document.getElementById('btnEspiaoAprender').addEventListener('click',aprenderTecnicaDojo);
+    document.getElementById('btnEspiaoVoltar').addEventListener('click',closeEspiao);
     document.getElementById('btnAlunoBack').addEventListener('click',closeAlunoTrain);
     document.getElementById('btnGrupoBack').addEventListener('click',closeGrupo);
     document.getElementById('btnPlace').addEventListener('click',openPlace);
