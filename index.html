@@ -870,7 +870,7 @@
           <div><b>Quem está vencendo</b> — dentro de cada barra de vida aparece a porcentagem que sobrou; quem está na frente na decisão ganha um ▲ dourado (empate, ninguém ganha). É esse placar que decide se o relógio zerar — e se o ▲ trocar de lado nos 10 segundos finais, o jogo anuncia VIRADA!</div>
           <div><b>Tambor da luta</b> — durante o combate um tambor marca o ritmo (com chocalho e dedilhado leve); na pausa, no fim da luta e no menu ele para, e o ajuste de som desliga a trilha junto com os efeitos; nos 10 segundos finais o tambor acelera (e mais ainda nos 3 finais), junto com o relógio vermelho</div>
           <div><b>Combo</b> — acerte sem parar pra somar hits: o seu contador fica dourado à direita, com uma barrinha embaixo mostrando quanto tempo falta para a sequência cair; o combo do rival aparece vermelho à esquerda — se ele crescer, segure a defesa até a sequência dele cair; passar do seu recorde de combo (a partir de 4 hits) é anunciado na tela final e o recorde fica no Registro da carreira, no painel Seu lutador</div>
-          <div><b>Nota da luta</b> — no fim da luta contra um mestre, você ganha uma nota de S a D: vida que sobrou vale mais, depois rapidez, maior combo, precisão e bloqueios perfeitos; perdendo, a nota trava no C. A sua melhor nota contra cada mestre fica no cartão dele no menu — tire S de todos e ganhe a medalha Cinco S; a caixa da nota diz o que mais pesou contra você, para treinar aquilo na revanche</div>
+          <div><b>Nota da luta</b> — no fim da luta contra um mestre, você ganha uma nota de S a D: vida que sobrou vale mais, depois rapidez, maior combo, precisão e bloqueios perfeitos; perdendo, a nota trava no C. A sua melhor nota contra cada mestre fica no cartão dele no menu — tire S de todos e ganhe a medalha Cinco S; a caixa da nota diz o que mais pesou contra você, para treinar aquilo na revanche; o painel de recordes no Registro da carreira (painel Seu lutador) junta notas S, títulos, melhor onda da Sobrevivência e medalhas num lugar só</div>
           <div><b>Crítico</b> — chute e os outros golpes (menos o soco) podem sair críticos pela sua Precisão: dano uma vez e meia maior, com o número anunciando CRÍTICO! em laranja e um brilho sonoro</div>
           <div><b>Combos</b> — siga a sequência no saco: só soco e chute valem; golpe errado ou tempo zerado recomeça a sequência</div>
           <div><b>Treino livre</b> — sparring sem timer contra o rival: pratique soco, chute, pulo, rasteira e especial à vontade; cair só recomeça o round, sem contar vitória, derrota, XP ou dia — e o melhor placar da sessão fica salvo no menu</div>
@@ -3643,9 +3643,10 @@
     {c:143, d:'12/12', t:'Medalha Cinco S', x:'A nota da luta criou uma meta — tirar S de todos os mestres — mas ela não tinha recompensa nem contador. Agora tem: a medalha Cinco S cai quando a sua melhor nota é S contra os cinco mestres, a caixa da nota mostra quantos S você já tem (S em 2/5 mestres, por exemplo) e o painel de medalhas mostra o progresso até ela cair. São 21 medalhas no total.'},
     {c:144, d:'12/12', t:'A nota diz o que faltou', x:'A nota da luta mostrava a letra e os pontos, mas não dizia o que melhorar para tirar S. Agora a caixa da nota aponta o que mais pesou contra você — vida que sobrou, rapidez, maior combo, precisão ou bloqueios perfeitos — com os pontos que aquilo custou: é só treinar aquilo na revanche. Tirando S, não há dica: a luta já foi de lenda.'},
     {c:145, d:'12/12', t:'Recorde de combo', x:'O seu maior combo da carreira era guardado em silêncio: ninguém sabia o recorde nem quando batia. Agora, ao passar do recorde (a partir de 4 hits), a tela final anuncia o novo recorde de combo com o anterior ao lado — vale na luta contra o mestre e na Sobrevivência — e o Registro da carreira, no painel Seu lutador, mostra o recorde atual.'},
-    {c:146, d:'12/12', t:'Recorde de sequência', x:'A sequência de vitórias zerava ao perder e a maior sequência da carreira não ficava guardada: depois da medalha Embalado, não havia meta. Agora o recorde de vitórias seguidas fica salvo — ao passar dele (a partir de 3 seguidas), a tela final anuncia o novo recorde com o anterior ao lado — e ele aparece na linha da sequência do menu e no Registro da carreira, no painel Seu lutador.'}
+    {c:146, d:'12/12', t:'Recorde de sequência', x:'A sequência de vitórias zerava ao perder e a maior sequência da carreira não ficava guardada: depois da medalha Embalado, não havia meta. Agora o recorde de vitórias seguidas fica salvo — ao passar dele (a partir de 3 seguidas), a tela final anuncia o novo recorde com o anterior ao lado — e ele aparece na linha da sequência do menu e no Registro da carreira, no painel Seu lutador.'},
+    {c:147, d:'12/12', t:'Painel de recordes da carreira', x:'Os recordes viviam espalhados: notas S só na tela final, títulos só nos painéis do torneio e do campeonato, melhor onda só na Sobrevivência. Agora o Registro da carreira, no painel Seu lutador, ganhou uma segunda linha com tudo junto — notas S nos mestres, títulos, melhor onda da Sobrevivência e medalhas conquistadas — para você ver a carreira inteira num lugar só e saber qual meta falta.'}
     ];
-    var NEWS_LATEST=146;
+    var NEWS_LATEST=147;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4063,6 +4064,25 @@
       if(antes<=0)return 'Primeiro recorde de sequência: '+seq+' vitórias seguidas!';
       return 'Novo recorde de sequência: '+seq+' vitórias seguidas (antes: '+antes+')';
     }
+    // painel de recordes da carreira (ciclo 147): junta numa linha só as
+    // conquistas já contadas (notas S, títulos, Sobrevivência, medalhas);
+    // sem conquista nenhuma — ou entrada lixo — devolve '' e a linha some
+    function textoRecordesCarreira(d){
+      if(!d||typeof d!=='object')return '';
+      function n(v){ if(typeof v!=='number'||!isFinite(v))return 0; v=Math.floor(v); return v>0?v:0; }
+      var partes=[];
+      var ns=Math.min(n(d.notasS),5);
+      if(ns>0)partes.push('notas S em '+ns+'/5 mestres');
+      var tt=n(d.titulosTorneio);
+      if(tt>0)partes.push(tt+(tt===1?' título do Torneio':' títulos do Torneio'));
+      var tc=n(d.titulosCampeonato);
+      if(tc>0)partes.push(tc+(tc===1?' título do Campeonato':' títulos do Campeonato'));
+      if(d.campeaoSobrevivencia)partes.push('campeão da Sobrevivência');
+      else { var mo=Math.min(n(d.melhorOnda),5); if(mo>0)partes.push('melhor onda da Sobrevivência: '+mo+'/5'); }
+      var med=n(d.medalhas), tot=n(d.medalhasTotal);
+      if(med>0&&tot>0)partes.push('medalhas '+Math.min(med,tot)+'/'+tot);
+      return partes.join(' · ');
+    }
     function textoConfronto(id){ var h=hist(id); if(h.v===0&&h.d===0)return 'Sem confrontos ainda'; var mn=melhorNota(id); return 'Confrontos: '+h.v+'V · '+h.d+'D'+(mn?' · melhor nota '+mn:''); }
     /* ================= REVANCHE: RIVAIS QUE VOLTAM MAIS FORTES (NOVA ERA — B) ================= */
     var revNvAtual=1;
@@ -4171,7 +4191,9 @@
       var recT=document.createElement('b'); recT.textContent='Registro da carreira';
       var recD=document.createElement('div');
       recD.textContent=lutas+(lutas===1?' luta':' lutas')+' · '+vits+(vits===1?' vitória':' vitórias')+' · '+ders+(ders===1?' derrota':' derrotas')+' · '+aprov+'% de aproveitamento'+(save.melhorCombo>0?' · recorde de combo '+save.melhorCombo+' hits':'')+(save.melhorStreak>0?' · recorde de sequência '+save.melhorStreak+' vitórias seguidas':''); // ciclo 146: recorde de sequência no Registro da carreira
+      var txtRecordes=textoRecordesCarreira({notasS:notasS(save.notas), titulosTorneio:(save.torneio&&save.torneio.titulos)||0, titulosCampeonato:(save.campeonato&&save.campeonato.titulos)||0, melhorOnda:(save.sobrevivencia&&save.sobrevivencia.melhorOnda)||0, campeaoSobrevivencia:!!(save.sobrevivencia&&save.sobrevivencia.campeao), medalhas:medalhasCount(), medalhasTotal:MEDALHAS.length});
       rec.appendChild(recT); rec.appendChild(recD);
+      if(txtRecordes){ var recR=document.createElement('div'); recR.textContent='🏆 '+txtRecordes; rec.appendChild(recR); }
       list.appendChild(rec);
       var atualId=ESTILOS[save.estilo]?save.estilo:'equilibrado';
       var atual=estiloJogador();
