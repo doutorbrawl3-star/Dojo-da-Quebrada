@@ -867,6 +867,7 @@
           <div><b>Toque guardado</b> — apertou soco, chute, rasteira, especial ou pulo um instante antes de o golpe anterior acabar? O jogo guarda o toque e o golpe sai sozinho assim que o lutador libera — emende os golpes no ritmo, sem apertar duas vezes</div>
           <div><b>Passo rápido</b> — deslize rápido para a esquerda ou para a direita no joystick (Shift + direção no teclado; Shift sozinho recua) e o lutador dá um passo rápido naquela direção: saia do alcance, feche a distância ou escape do canto — com um respiro curto entre passos, e sem invulnerabilidade</div>
           <div><b>Rival escapa do canto</b> — o rival (e os alunos) também aprendeu o passo rápido: encurralado perto da borda do tatame, ele escapa de volta para o meio com poeira nos pés — feche o canto de novo ou acerte no caminho, porque o passo dele também não é escudo</div>
+          <div><b>Rival respeita a barra cheia</b> — com o seu especial pronto, o rival hesita em fechar, defende mais e não pula para cima: guarde o especial para mandar no tatame, ou use logo — errar zera a barra e ele volta a fechar</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender. Pular por cima de um golpe de chão (rasteira inclusive) anuncia POR CIMA! em ciano — é a esquiva que ensina a hora do pulo</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
@@ -3688,9 +3689,10 @@
     {c:161, d:'12/12', t:'O rival aprende o bloqueio perfeito', x:'Até agora só você bloqueava perfeito: o rival defendia, mas nunca bem na hora. Agora ele às vezes levanta a guarda no instante do seu golpe e anuncia PERFEITO DO RIVAL! — você cambaleia aberto e ele responde com o contra-ataque dourado, igual ao seu. A resposta demora um instante para sair: dá tempo de se recuperar do cambaleio e segurar a DEFESA para bloquear — e variar o ritmo dos ataques ajuda, porque golpe sempre no mesmo compasso é fácil de ler. Os alunos também aprenderam.'},
     {c:162, d:'12/12', t:'O toque não se perde', x:'Apertar o soco um instante antes de o golpe anterior acabar não fazia nada — o toque era engolido e parecia que o botão não respondeu. Agora o jogo guarda o seu toque por um instante: soco, chute, rasteira, especial e pulo apertados no fim da recuperação (ou caindo do pulo) saem sozinhos assim que o lutador libera. Dá para emendar os golpes no ritmo, sem apertar duas vezes.'},
     {c:163, d:'12/12', t:'Passo rápido: deslize para o lado', x:'Para sair do alcance do rival ou fechar a distância, só dava para andar na velocidade normal — e o canto do tatame prendia você. Agora deslize rápido para a esquerda ou para a direita no joystick e o lutador dá um passo rápido naquela direção, com poeira nos pés (no teclado: Shift com a direção, ou Shift sozinho para recuar). Tem um respiro curto entre um passo e outro, e passo mal dado ainda apanha: é movimento, não escudo.'},
-    {c:164, d:'12/12', t:'O rival escapa do canto', x:'O passo rápido era só seu: encurralar o rival no canto do tatame era vitória grátis, porque ele só andava na velocidade normal preso na borda. Agora o rival (e os alunos) também dá o passo rápido, com a mesma poeira nos pés — principalmente encurralado perto da borda, para escapar para o meio do tatame. No meio ele quase nunca usa, tem respiro mais longo que o seu e passo mal dado ainda apanha: encurralar continua valendo, só não é mais de graça.'}
+    {c:164, d:'12/12', t:'O rival escapa do canto', x:'O passo rápido era só seu: encurralar o rival no canto do tatame era vitória grátis, porque ele só andava na velocidade normal preso na borda. Agora o rival (e os alunos) também dá o passo rápido, com a mesma poeira nos pés — principalmente encurralado perto da borda, para escapar para o meio do tatame. No meio ele quase nunca usa, tem respiro mais longo que o seu e passo mal dado ainda apanha: encurralar continua valendo, só não é mais de graça.'},
+    {c:165, d:'12/12', t:'O rival respeita a barra cheia', x:'Com o seu especial pronto, o rival andava para cima de você como se a barra cheia não existisse. Agora ele lê a ameaça: com a barra cheia, o rival (e os alunos) hesita em fechar a distância, defende com mais vontade e não pula para cima de você. Guardar o especial vira pressão — ele circula longe e você manda no tatame. Usou ou errou, a barra zera e o respeito acaba: ele volta a fechar a distância na hora.'}
     ];
-    var NEWS_LATEST=164;
+    var NEWS_LATEST=165;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -9332,8 +9334,20 @@
       if(d<0.7||d>1.9)return false;
       return sorteio<(encurralado?0.35:0.05);
     }
+    // ciclo 165: a IA respeita a barra cheia do oponente? Só luta e treino
+    // livre — os treinos de defesa e reação seguem como foram desenhados.
+    // Barra cheia (100) é ameaça lida: guardar o especial vira pressão.
+    function respeitaEspecial(medidor,modo){
+      if(modo!=='fight'&&modo!=='freetrain')return false;
+      if(!isFinite(medidor))return false;
+      return medidor>=100;
+    }
     function fighterAI(f,opp,dt,A,specialKind){
       var d=dist(f,opp);
+      // ciclo 165: com o especial do oponente pronto, a IA lê a ameaça —
+      // hesita em fechar de longe, defende com mais vontade e não pula
+      // para cima. Usou ou errou, a barra zera e o respeito acaba.
+      var respeita=respeitaEspecial(opp.meter,G.mode);
       f.aiCd-=dt; f.specCd-=dt; f.aiThink-=dt;
       var estavaDefendendo=!!f.blockHeld; // ciclo 161: para saber se a guarda ACABA de subir
       f.blockHeld=false;
@@ -9351,7 +9365,8 @@
       }
       // defesa reativa: às vezes bloqueia quando o oponente ataca perto
       // (ciclo 159: só no chão — no ar a IA não defende, igual ao jogador)
-      if(f.y<=0&&opp.state==='attack'&&d<2&&Math.random()<A.blockChance){
+      // (ciclo 165: respeitando a barra cheia, defende com mais vontade)
+      if(f.y<=0&&opp.state==='attack'&&d<2&&Math.random()<A.blockChance*(respeita?1.5:1)){
         f.blockHeld=true;
         // ciclo 161: a guarda acabou de subir — marca a hora e sorteia a
         // tentativa de perfeito; se armou, o respiro de 2,5 s impede a
@@ -9365,7 +9380,10 @@
       }
       f.perfeitoArmado=false; // ciclo 161: não está defendendo, sem tentativa armada
       var mvx=0,mvz=0;
-      if(d>1.25){ mvx=(opp.x-f.x)/d; mvz=(opp.z-f.z)/d; }
+      // ciclo 165: de longe, respeitando a barra cheia, hesita em fechar
+      // a distância (45% do vetor normal); perto, luta normal, sem fugir
+      if(d>1.85&&respeita){ mvx=(opp.x-f.x)/d*.45; mvz=(opp.z-f.z)/d*.45; }
+      else if(d>1.25){ mvx=(opp.x-f.x)/d; mvz=(opp.z-f.z)/d; }
       else if(d<.8){ mvx=-(opp.x-f.x)/d*.6; mvz=-(opp.z-f.z)/d*.6; }
       else if(f.aiThink<=0){ f.aiThink=.5+Math.random()*.7; f.userDataStrafe=(Math.random()-.5); }
       mvz+=(f.userDataStrafe||0)*.5;
@@ -9400,7 +9418,8 @@
       // vy=4.8). O aiCd curto faz o golpe aéreo sair no alto já chegando
       // perto; não pulou, espera um pouco para decidir de novo andando.
       if(f.y<=0&&f.aiCd<=0&&d>=1.85){
-        if(querPularIA(d,Math.random(),G.mode)){ f.vy=4.8; f.y=0.001; if(f===enemy)SFX.jump(); f.aiCd=0.40; }
+        // ciclo 165: respeitando a barra cheia, não pula para cima
+        if(querPularIA(d,Math.random(),G.mode)&&!respeita){ f.vy=4.8; f.y=0.001; if(f===enemy)SFX.jump(); f.aiCd=0.40; }
         else if(d<=2.9&&(G.mode==='fight'||G.mode==='freetrain'))f.aiCd=0.5+Math.random()*0.6;
       }
       if(f.aiCd<=0&&d<1.85){
