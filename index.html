@@ -260,6 +260,16 @@
         padding:14px 26px;min-height:52px;box-shadow:0 10px 24px rgba(0,0,0,.55);
       }
       #btnCalMundo:active{transform:translateX(-50%) scale(.97);}
+      /* ciclo 121: o botão do cartaz do campeonato na rua */
+      #btnCartazMundo{
+        position:fixed;left:50%;transform:translateX(-50%);z-index:15;display:none;
+        bottom:118px;
+        pointer-events:auto;cursor:pointer;font-family:inherit;font-weight:900;
+        font-size:16px;letter-spacing:.03em;color:#2e1c02;
+        background:linear-gradient(180deg,#ffc44d,#d9930d);border:0;border-radius:12px;
+        padding:14px 26px;min-height:52px;box-shadow:0 10px 24px rgba(0,0,0,.55);
+      }
+      #btnCartazMundo:active{transform:translateX(-50%) scale(.97);}
       #btnSairRua,#btnVoltarDojo{
         position:fixed;left:50%;transform:translateX(-50%);z-index:15;display:none;
         bottom:calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -657,6 +667,7 @@
     <button id="btnCalMundo" type="button">📅 Abrir o calendário</button>
     <button id="btnSairRua" type="button">🚪 Sair para a rua</button>
     <button id="btnVoltarDojo" type="button">🚪 Voltar para o dojo</button>
+    <button class="bigbtn" id="btnCartazMundo" type="button" style="display:none">🏆 Inscrição do campeonato</button>
 
     <!-- Start -->
     <div class="overlay" id="startCard">
@@ -1275,8 +1286,15 @@
         if(i===0)g.moveTo(px,py); else g.lineTo(px,py);
       }
       g.closePath(); g.fill();
-      g.fillStyle='#8e2320'; g.font='900 74px "Trebuchet MS",sans-serif';
-      g.fillText('DIA 30',w/2,438);
+      // ciclo 121: sem espera desde o ciclo 111, o cartaz não fala mais
+      // em dia 30 — anuncia as inscrições abertas
+      g.fillStyle='#8e2320';
+      g.font='900 40px "Trebuchet MS",sans-serif';
+      g.fillText('INSCRIÇÕES',w/2,390);
+      g.font='900 56px "Trebuchet MS",sans-serif';
+      g.fillText('ABERTAS',w/2,438);
+      g.font='900 30px "Trebuchet MS",sans-serif';
+      g.fillText('SEM ESPERA',w/2,480);
       g.strokeStyle='rgba(90,58,30,.6)'; g.lineWidth=6; g.strokeRect(3,3,w-6,h-6);
     },1,1);
     var cartaz=new THREE.Mesh(new THREE.PlaneGeometry(.68,1.15),
@@ -3160,6 +3178,9 @@
     // defesa (0,-2,3), então os dois botões nunca aparecem juntos.
     var CAL_X=0, CAL_Z=-3.8;
     var calPerto=false, calDoExplorar=false;
+    // ciclo 121: o cartaz do campeonato na rua também abre o painel
+    // ali mesmo, e a volta é para a rua
+    var cartazPerto=false, campDoExplorar=false;
     // o parceiro do mundo é sempre o primeiro aluno da equipe (ou nulo)
     function parceiroDoMundo(){
       var alunos=(save.equipe&&save.equipe.alunos)||[];
@@ -3469,9 +3490,10 @@
     {c:117, d:'12/12', t:'Joelhada de perto', x:'Colado no rival, o botão de chute agora vira joelhada na barriga: é o golpe comum mais forte do jogo, empurra o rival para longe e desenha um arco verde-água curto — mas a recuperação é a mais lenta, então errar de perto custa caro. O rival também usa quando encosta em você. De longe, o chute continua chute. Junto com a cotovelada, o corpo a corpo agora tem os dois golpes: soco vira cotovelada, chute vira joelhada.'},
     {c:118, d:'12/12', t:'Os moradores da rua falam', x:'A rua da quebrada ganhou voz: chegue perto da Dona Cida, no banco, ou do Seu Tonho, na porta do Mercadinho, e toque em Falar para ouvir a fofoca da quebrada. Eles comentam o seu dojo de verdade — o próximo mestre, a sua fama, a equipe, a dívida — e dão dicas dos golpes novos. Toque em Ouvir outra fofoca para continuar a conversa.'},
     {c:119, d:'12/12', t:'O celular vibra no impacto', x:'Agora a luta se sente na mão: acertar um golpe vibra leve, apanhar vibra mais forte, o bloqueio perfeito dá um pulso duplo e o nocaute vibra longo. Golpe pesado e especial vibram mais que soco. No saco de pancadas e assistindo à luta do time não vibra, para não virar zumbido. Dano e equilíbrio não mudaram.'},
-    {c:120, d:'12/12', t:'Som e vibração sob seu controle', x:'Agora dá para desligar o som e a vibração do jogo: os botões ficam na pausa da luta e na aba Ajuda do menu, e a escolha fica salva para a próxima vez que abrir. Ligar de volta confirma na hora, com um tom curto ou uma vibração curta. Dano e equilíbrio não mudaram.'}
+    {c:120, d:'12/12', t:'Som e vibração sob seu controle', x:'Agora dá para desligar o som e a vibração do jogo: os botões ficam na pausa da luta e na aba Ajuda do menu, e a escolha fica salva para a próxima vez que abrir. Ligar de volta confirma na hora, com um tom curto ou uma vibração curta. Dano e equilíbrio não mudaram.'},
+    {c:121, d:'12/12', t:'O cartaz da rua inscreve seu time', x:'O cartaz do Campeonato da Quebrada, na casa amarela da rua, não fala mais em dia 30: agora anuncia inscrições abertas, sem espera — e encostar nele abre a inscrição do campeonato ali mesmo. Você inscreve o time, luta na hora se quiser, e ao voltar continua na rua, no mesmo lugar.'}
     ];
-    var NEWS_LATEST=120;
+    var NEWS_LATEST=121;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4419,7 +4441,7 @@
       // o jogador entra pela porta da frente, de frente para o tatame
       player.x=-0.85; player.z=3.3; player.y=0; player.vy=0;
       player.state='idle'; player.stateT=0; player.atk=null; player.face=1; player.exploreRot=Math.PI/2; player.movingFlag=false; player.blockHeld=false;
-      portaPerto=-1; treinoPerto=false; sparringPerto=false; comboPerto=false; defPerto=false; reacPerto=false; calPerto=false;
+      portaPerto=-1; treinoPerto=false; sparringPerto=false; comboPerto=false; defPerto=false; reacPerto=false; calPerto=false; cartazPerto=false;
       // ciclo 106 (item 56): entrar no passeio zera o estado da rua
       naRua=false;
       var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
@@ -4431,6 +4453,7 @@
       var bcm=document.getElementById('btnCalMundo'); if(bcm)bcm.style.display='none';
       var bsr=document.getElementById('btnSairRua'); if(bsr)bsr.style.display='none';
       var bvd=document.getElementById('btnVoltarDojo'); if(bvd)bvd.style.display='none';
+      var bcz=document.getElementById('btnCartazMundo'); if(bcz)bcz.style.display='none';
       var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='flex'; atualizarMundoBar();
       atualizarPorta();
       // ciclo 103 (item 55): entrar no passeio mostra a dica curta de novo
@@ -4452,6 +4475,7 @@
       naRua=false;
       var bsr=document.getElementById('btnSairRua'); if(bsr)bsr.style.display='none';
       var bvd=document.getElementById('btnVoltarDojo'); if(bvd)bvd.style.display='none';
+      var bcz=document.getElementById('btnCartazMundo'); if(bcz)bcz.style.display='none';
       bagPivot.visible=false;
       anelTreino.visible=false;
       // ciclo 77: sair do mundo esconde o canto de sparring junto
@@ -4463,7 +4487,7 @@
       // ciclo 80: e o círculo de reação também
       anelReac.visible=false;
       if(parceiroFig)parceiroFig.root.visible=false;
-      treinoPerto=false; sparringPerto=false; comboPerto=false; defPerto=false; reacPerto=false; calPerto=false;
+      treinoPerto=false; sparringPerto=false; comboPerto=false; defPerto=false; reacPerto=false; calPerto=false; cartazPerto=false;
       portaPerto=-1; portaAtual=-1;
       enemy.root.visible=true;
       document.getElementById('startCard').classList.remove('hidden');
@@ -4496,6 +4520,7 @@
       player.movingFlag=false;
       player.root.position.x=player.x; player.root.position.z=player.z;
       var bvd=document.getElementById('btnVoltarDojo'); if(bvd)bvd.style.display='none';
+      var bcz=document.getElementById('btnCartazMundo'); if(bcz)bcz.style.display='none';
       atualizarExplorarHint();
       var hintD=document.getElementById('explorarHint'); if(hintD)hintD.style.display='';
     }
@@ -4514,6 +4539,7 @@
       var bcm=document.getElementById('btnCalMundo'); if(bcm)bcm.style.display='none';
       var bsr=document.getElementById('btnSairRua'); if(bsr)bsr.style.display='none';
       var bvd=document.getElementById('btnVoltarDojo'); if(bvd)bvd.style.display='none';
+      var bcz=document.getElementById('btnCartazMundo'); if(bcz)bcz.style.display='none';
       document.getElementById('portaSub').textContent=c.nome+' está esperando na porta do seu dojo.';
       var body=document.getElementById('portaBody'); body.innerHTML='';
       var item=document.createElement('div');
@@ -4586,6 +4612,7 @@
       item.appendChild(fr); body.appendChild(item);
       var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
       var bvd=document.getElementById('btnVoltarDojo'); if(bvd)bvd.style.display='none';
+      var bcz=document.getElementById('btnCartazMundo'); if(bcz)bcz.style.display='none';
       document.getElementById('moradorCard').classList.remove('hidden');
       G.mode='porta';
     }
@@ -5729,6 +5756,29 @@
       function atr(){ return minAtr+Math.floor(Math.random()*(maxAtr-minAtr+1)); }
       return {nome:nome, tecnica:tec.nome, desc:tec.desc, forca:atr(), velocidade:atr(), defesa:atr(), treinos:0, frase:''};
     }
+    // ciclo 121: abrir a inscrição pelo cartaz da rua — é o mesmo painel
+    // do menu, mas a volta é para a rua: o HUD do passeio e os botões do
+    // mundo somem e o Voltar dos painéis vira "Voltar para a rua"
+    function openCampDoMundo(){
+      campDoExplorar=true;
+      var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='none'; atualizarMundoBar();
+      ['btnFalar','btnCartazMundo','btnVoltarDojo'].forEach(function(id){
+        var b=document.getElementById(id); if(b)b.style.display='none';
+      });
+      var bb=document.getElementById('btnCampBack'); if(bb)bb.textContent='Voltar para a rua';
+      var bb2=document.getElementById('btnCampBracketBack'); if(bb2)bb2.textContent='Voltar para a rua';
+      openCamp();
+    }
+    // ciclo 121: fechar vindo do cartaz volta para a rua, no mesmo lugar
+    // — o menu não abre nesse caminho
+    function voltarDoCampParaRua(){
+      campDoExplorar=false;
+      var bb=document.getElementById('btnCampBack'); if(bb)bb.textContent='Voltar ao menu';
+      var bb2=document.getElementById('btnCampBracketBack'); if(bb2)bb2.textContent='Voltar ao menu';
+      G.mode='explorar';
+      var eh=document.getElementById('explorarHud'); if(eh)eh.style.display='flex'; atualizarMundoBar();
+      atualizarExplorarHint();
+    }
     function openCamp(){
       audio();
       if(camp&&!camp.over){ openCampBracket(); return; }
@@ -5747,6 +5797,8 @@
     }
     function closeCampPanel(){
       document.getElementById('campCard').classList.add('hidden');
+      // ciclo 121: vindo do cartaz da rua, fechar volta para a rua
+      if(campDoExplorar){ voltarDoCampParaRua(); return; }
       document.getElementById('startCard').classList.remove('hidden');
       G.mode='menu';
       renderMenu();
@@ -5833,6 +5885,13 @@
       // na hora, em qualquer dia; sem inscrição, não começa nada
       if(!save.campeonato||!save.campeonato.inscrito)return;
       if(!(save.campeonato.time||[]).length)return;
+      // ciclo 121: começou a lutar, a volta é pelo fluxo normal — mesmo
+      // tendo aberto a inscrição pelo cartaz da rua
+      if(campDoExplorar){
+        campDoExplorar=false;
+        var bb=document.getElementById('btnCampBack'); if(bb)bb.textContent='Voltar ao menu';
+        var bb2=document.getElementById('btnCampBracketBack'); if(bb2)bb2.textContent='Voltar ao menu';
+      }
       startCampRun();
     }
     function cancelarCamp(){
@@ -5872,6 +5931,8 @@
     }
     function closeCampBracket(){
       document.getElementById('campBracketCard').classList.add('hidden');
+      // ciclo 121: vindo do cartaz da rua, fechar volta para a rua
+      if(campDoExplorar){ voltarDoCampParaRua(); return; }
       document.getElementById('startCard').classList.remove('hidden');
       G.mode='menu';
       renderMenu();
@@ -8375,6 +8436,7 @@
     document.getElementById('btnCalMundo').addEventListener('click',function(){ if(calPerto)openCalendarioMundo(); });
     document.getElementById('btnSairRua').addEventListener('click',sairParaRua);
     document.getElementById('btnVoltarDojo').addEventListener('click',voltarParaDojo);
+    document.getElementById('btnCartazMundo').addEventListener('click',function(){ if(cartazPerto)openCampDoMundo(); });
     document.getElementById('btnPortaBack').addEventListener('click',closePorta);
     document.getElementById('btnMoradorMais').addEventListener('click',function(){ if(moradorAberto>=0)openMorador(moradorAberto); });
     document.getElementById('btnMoradorBack').addEventListener('click',closeMorador);
@@ -9006,6 +9068,18 @@
             if(bvdE){
               if(naRua&&Math.abs(player.x+0.85)<1.2&&player.z<=6.9){ bvdE.textContent='🚪 Voltar para o dojo'; bvdE.style.display='block'; }
               else bvdE.style.display='none';
+            }
+            // ciclo 121: encostado no cartaz do Campeonato da Quebrada,
+            // na casa amarela da rua, aparece o botão da inscrição — um
+            // morador perto tem prioridade (o botão Falar é dele)
+            cartazPerto=(naRua&&dist(player,{x:-5.2,z:10.6})<1.6);
+            var bczE=document.getElementById('btnCartazMundo');
+            if(bczE){
+              if(cartazPerto&&moradorPerto<0){
+                bczE.textContent=(save.campeonato&&save.campeonato.inscrito)?'🏆 Campeonato — time inscrito':'🏆 Inscrição do campeonato';
+                bczE.style.display='block';
+              }
+              else bczE.style.display='none';
             }
           }
           // os bonecos da porta respiram parados, de frente para o tatame
