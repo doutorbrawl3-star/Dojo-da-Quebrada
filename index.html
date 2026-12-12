@@ -420,6 +420,7 @@
       .dmgnum.joelhada{color:#2ee6a8;font-size:24px;} /* ciclo 140: verde-água do arco da joelhada */
       .dmgnum.crit{color:#ff7a4d;font-size:30px;}
       .dmgnum.porbaixo{color:#b6ff5e;font-size:24px;} /* ciclo 139: rasteira por baixo da defesa */
+      .dmgnum.porcima{color:#4dc9ff;font-size:24px;} /* ciclo 156: pulo por cima do golpe de chão (ciano do chute aéreo) */
       @keyframes dmgfly{0%{opacity:0;transform:translateY(6px) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-52px) scale(1)}}
       /* ---------- Touch controls ---------- */
       #controls{position:fixed;inset:0;pointer-events:none;display:none;}
@@ -857,7 +858,7 @@
           <div><b>Joelhada</b> — colado no rival, o chute vira joelhada na barriga: o golpe comum mais forte, empurra longe, mas a recuperação é a mais lenta; o número de dano anuncia JOELHADA! em verde-água — viu o nome do rival, contra-ataque na recuperação dele</div>
           <div><b>Contra-ataque</b> — logo depois de um bloqueio perfeito, os botões SOCO e CHUTE acendem em dourado: aperte um deles enquanto o aviso estiver na tela e sai um cruzado dourado com avanço, mais forte que o chute</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
-          <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender</div>
+          <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender. Pular por cima de um golpe de chão (rasteira inclusive) anuncia POR CIMA! em ciano — é a esquiva que ensina a hora do pulo</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
           <div><b>Golpe no ar</b> — no ar, SOCO ou CHUTE vira golpe aéreo; o chute aéreo acerta quem está no chão</div>
           <div><b>PERFEITO!</b> — aperte DEFESA bem na hora do golpe: sem dano e o rival fica aberto. Perfeitos seguidos sem tomar golpe limpo viram sequência (PERFEITO x2!, x3!...), com o som subindo; golpe limpo zera, bloqueio comum não quebra</div>
@@ -1154,6 +1155,7 @@
       vidaBaixa:function(){ tone(98,.22,'sine',.2); setTimeout(function(){tone(73,.3,'sine',.2);},160); },
       rivalBaixo:function(){ tone(587,.12,'triangle',.12); setTimeout(function(){tone(880,.2,'triangle',.12);},90); },
       critico:function(){ tone(1175,.1,'triangle',.14); setTimeout(function(){tone(1568,.16,'triangle',.14);},60); },
+      porCima:function(){ noise(.14,.07,1800); tone(520,.16,'sine',.09,940); }, /* ciclo 156: sopro curto subindo da esquiva por cima */
       win:function(){ var n=[523,659,784,1046]; for(var i=0;i<n.length;i++)(function(f,t){setTimeout(function(){tone(f,.28,'triangle',.16);},t);})(n[i],i*130); }
     };
 
@@ -3664,9 +3666,10 @@
     {c:152, d:'12/12', t:'O resultado do treino no saco', x:'Defesa, reação, combos e treino livre mostravam o resultado ao sair — o treino no saco era o único que saía em silêncio. Agora, ao encerrar o treino no saco, a caixa mostra os golpes, o dano e o melhor combo da sessão, e anuncia quando o combo bate o seu recorde no saco (ou empata com ele).'},
     {c:153, d:'12/12', t:'Sequência de bloqueios perfeitos', x:'Bloquear perfeito duas, três vezes seguidas sem tomar golpe limpo agora tem nome: o anúncio vira PERFEITO x2!, PERFEITO x3!..., o som sobe de tom a cada um e a faísca dourada cresce. Tomar um golpe limpo (a rasteira por baixo conta) zera a sequência; o bloqueio comum não quebra. Na tela final, os Perfeitos mostram também a sua melhor sequência da luta.'},
     {c:154, d:'12/12', t:'O combo esquenta', x:'Emendar golpe atrás de golpe agora se ouve e se vê esquentando: o som do impacto sobe de tom a cada hit do seu combo e o número do contador cresce junto, até o 10º hit. Vale na luta e no saco de treino — combo longo soa diferente de combo curto. O dano não mudou, só a leitura da sequência.'},
-    {c:155, d:'12/12', t:'O combo do rival também esquenta', x:'O perigo agora se ouve e se sente crescendo: quando o rival emenda golpe atrás de golpe em você, o contador vermelho dele cresce junto, o som de apanhar fica mais grave a cada hit e o celular vibra mais pesado — sinal claro para segurar a defesa até a sequência cair. O dano não mudou, só a leitura do perigo.'}
+    {c:155, d:'12/12', t:'O combo do rival também esquenta', x:'O perigo agora se ouve e se sente crescendo: quando o rival emenda golpe atrás de golpe em você, o contador vermelho dele cresce junto, o som de apanhar fica mais grave a cada hit e o celular vibra mais pesado — sinal claro para segurar a defesa até a sequência cair. O dano não mudou, só a leitura do perigo.'},
+    {c:156, d:'12/12', t:'Pular por cima tem nome: POR CIMA!', x:'A rasteira que fura a guarda já anunciava POR BAIXO!, mas o outro lado da leitura não existia: pular por cima de um golpe de chão fazia o golpe passar em silêncio total — quem pulou não recebia o crédito da esquiva e quem atacou não entendia por que errou de perto. Agora pular por cima de rasteira, soco, chute ou especial anuncia POR CIMA! em ciano, com um sopro subindo e uma vibração curtinha quando é você quem esquiva. O golpe continua errando igual, sem dano nem combo: só a leitura da esquiva é nova — e ela ensina a hora do pulo.'}
     ];
-    var NEWS_LATEST=155;
+    var NEWS_LATEST=156;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -7083,8 +7086,10 @@
       if(seg>0&&seg!==ultimoSegundoUrgente)SFX.tick(seg<=3);
       ultimoSegundoUrgente=seg;
     }
-    // ciclo 136: texto do número de dano; ciclo 138: bloqueio mostra o arranhão (BLOQUEOU -N); ciclo 139: rasteira em quem defendia anuncia POR BAIXO!; ciclo 140: cotovelada/joelhada anunciam o nome
-    function textoDano(val,kind,porBaixo,golpe){ if(kind==='blocked')return val>0?'BLOQUEOU -'+val:'BLOQUEOU'; if(porBaixo)return (kind==='crit'?'CRÍTICO POR BAIXO! -':'POR BAIXO! -')+val; if(golpe==='elbow'||golpe==='knee'){ var nome=golpe==='elbow'?'COTOVELADA':'JOELHADA'; return (kind==='crit'?'CRÍTICO '+nome+'! -':nome+'! -')+val; } if(kind==='crit')return 'CRÍTICO! -'+val; return (val>0?'-':'')+val; }
+    // ciclo 156: pular por cima de golpe de chão é esquiva com nome — golpe de chão (não aéreo), defensor no alto (mesmo limiar 0,55 que já faz o golpe errar) e atacante no chão; lixo/NaN vira false
+    function passouPorCima(kind,defY,attY){ if(typeof kind!=='string'||!kind||kind==='airpunch'||kind==='airkick')return false; if(typeof defY!=='number'||typeof attY!=='number'||!isFinite(defY)||!isFinite(attY))return false; return defY>0.55&&attY<=0.55; }
+    // ciclo 136: texto do número de dano; ciclo 138: bloqueio mostra o arranhão (BLOQUEOU -N); ciclo 139: rasteira em quem defendia anuncia POR BAIXO!; ciclo 140: cotovelada/joelhada anunciam o nome; ciclo 156: esquiva por cima anuncia POR CIMA!
+    function textoDano(val,kind,porBaixo,golpe){ if(kind==='porcima')return 'POR CIMA!'; if(kind==='blocked')return val>0?'BLOQUEOU -'+val:'BLOQUEOU'; if(porBaixo)return (kind==='crit'?'CRÍTICO POR BAIXO! -':'POR BAIXO! -')+val; if(golpe==='elbow'||golpe==='knee'){ var nome=golpe==='elbow'?'COTOVELADA':'JOELHADA'; return (kind==='crit'?'CRÍTICO '+nome+'! -':nome+'! -')+val; } if(kind==='crit')return 'CRÍTICO! -'+val; return (val>0?'-':'')+val; }
     function dmgNum(target,val,kind,porBaixo,golpe){ // ciclo 139: porBaixo pinta o número da rasteira que passou da guarda; ciclo 140: golpe nomeia cotovelada/joelhada
       var v=new THREE.Vector3(target.root.position.x,2.2,target.root.position.z).project(camera);
       var el=document.createElement('div');
@@ -8668,7 +8673,13 @@
     function applyHit(att,def,kind,second){
       var a=ATK[kind];
       // golpe de chão não alcança quem está no alto (nem quem ataca do alto com golpe de chão)
-      if(kind!=='airpunch'&&kind!=='airkick'&&(def.y>0.55||att.y>0.55))return;
+      if(kind!=='airpunch'&&kind!=='airkick'&&(def.y>0.55||att.y>0.55)){
+        // ciclo 156: quem pulou por cima recebe o crédito da esquiva (uma vez
+        // só por golpe — especial de vários hits anuncia no primeiro); o golpe
+        // continua errando igual, sem dano, sem combo e sem medidor
+        if(!second&&passouPorCima(kind,def.y,att.y)){ dmgNum(def,0,'porcima'); SFX.porCima(); if(def===player&&!campBout&&!grupoBout)vibrar(12); }
+        return;
+      }
       var blocked=def.blockHeld&&def.state!=='attack'&&def.state!=='hit';
       // a rasteira passa por baixo da defesa; ciclo 139: guarda se estava defendendo para anunciar POR BAIXO!
       var porBaixo=kind==='sweep'&&blocked;
