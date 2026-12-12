@@ -865,6 +865,7 @@
           <div><b>Rival por baixo</b> — se você ficar só segurando a defesa, o rival (e os alunos) às vezes varre a sua perna com a rasteira, que passa por baixo da guarda: pule por cima (POR CIMA!) ou saia do alcance — defender parado não é mais seguro</div>
           <div><b>Perfeito do rival</b> — às vezes o rival (e os alunos) levanta a guarda bem na hora do seu golpe e anuncia PERFEITO DO RIVAL!: você cambaleia e ele responde com o contra-ataque dourado — mas a resposta demora um instante, então segure a DEFESA para bloquear (ou até devolver um perfeito) e varie o ritmo dos ataques para ele não ler a hora do golpe</div>
           <div><b>Toque guardado</b> — apertou soco, chute, rasteira, especial ou pulo um instante antes de o golpe anterior acabar? O jogo guarda o toque e o golpe sai sozinho assim que o lutador libera — emende os golpes no ritmo, sem apertar duas vezes</div>
+          <div><b>Passo rápido</b> — deslize rápido para a esquerda ou para a direita no joystick (Shift + direção no teclado; Shift sozinho recua) e o lutador dá um passo rápido naquela direção: saia do alcance, feche a distância ou escape do canto — com um respiro curto entre passos, e sem invulnerabilidade</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender. Pular por cima de um golpe de chão (rasteira inclusive) anuncia POR CIMA! em ciano — é a esquiva que ensina a hora do pulo</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
@@ -1166,6 +1167,7 @@
       porCima:function(){ noise(.14,.07,1800); tone(520,.16,'sine',.09,940); }, /* ciclo 156: sopro curto subindo da esquiva por cima */
       interrompeu:function(){ tone(988,.07,'square',.05,1319); noise(.06,.10,1800); }, /* ciclo 157: corte seco do golpe interrompido */
       noAr:function(){ tone(880,.12,'sine',.08,1560); noise(.08,.06,2600); }, /* ciclo 158: assobio subindo do acerto no alto */
+      passo:function(){ noise(.10,.07,900); }, /* ciclo 163: poeira do passo rápido */
       win:function(){ var n=[523,659,784,1046]; for(var i=0;i<n.length;i++)(function(f,t){setTimeout(function(){tone(f,.28,'triangle',.16);},t);})(n[i],i*130); }
     };
 
@@ -3683,9 +3685,10 @@
     {c:159, d:'12/12', t:'O rival aprende a pular', x:'Até agora só você pulava: o rival vinha sempre pelo chão, então o NO AR! quase nunca acontecia. Agora ele às vezes pula para cima de você de média distância e bate com chute ou soco aéreo — e os alunos também. Quando ele vier pelo alto, defenda, saia de baixo ou pule junto e acerte nele no ar para anunciar NO AR! No ar ele não defende: quem pula fica aberto.'},
     {c:160, d:'12/12', t:'O rival aprende a rasteira', x:'Segurar a defesa o tempo todo era seguro demais: o rival batia na sua guarda e nunca punia por baixo. Agora ele às vezes varre a sua perna com a rasteira — principalmente quando você fica só defendendo, porque ela passa por baixo da guarda e anuncia POR BAIXO! Os alunos também aprenderam. A resposta é a mesma que você usa contra ele: pule por cima para anunciar POR CIMA!, ou saia de perto — de longe a rasteira não alcança.'},
     {c:161, d:'12/12', t:'O rival aprende o bloqueio perfeito', x:'Até agora só você bloqueava perfeito: o rival defendia, mas nunca bem na hora. Agora ele às vezes levanta a guarda no instante do seu golpe e anuncia PERFEITO DO RIVAL! — você cambaleia aberto e ele responde com o contra-ataque dourado, igual ao seu. A resposta demora um instante para sair: dá tempo de se recuperar do cambaleio e segurar a DEFESA para bloquear — e variar o ritmo dos ataques ajuda, porque golpe sempre no mesmo compasso é fácil de ler. Os alunos também aprenderam.'},
-    {c:162, d:'12/12', t:'O toque não se perde', x:'Apertar o soco um instante antes de o golpe anterior acabar não fazia nada — o toque era engolido e parecia que o botão não respondeu. Agora o jogo guarda o seu toque por um instante: soco, chute, rasteira, especial e pulo apertados no fim da recuperação (ou caindo do pulo) saem sozinhos assim que o lutador libera. Dá para emendar os golpes no ritmo, sem apertar duas vezes.'}
+    {c:162, d:'12/12', t:'O toque não se perde', x:'Apertar o soco um instante antes de o golpe anterior acabar não fazia nada — o toque era engolido e parecia que o botão não respondeu. Agora o jogo guarda o seu toque por um instante: soco, chute, rasteira, especial e pulo apertados no fim da recuperação (ou caindo do pulo) saem sozinhos assim que o lutador libera. Dá para emendar os golpes no ritmo, sem apertar duas vezes.'},
+    {c:163, d:'12/12', t:'Passo rápido: deslize para o lado', x:'Para sair do alcance do rival ou fechar a distância, só dava para andar na velocidade normal — e o canto do tatame prendia você. Agora deslize rápido para a esquerda ou para a direita no joystick e o lutador dá um passo rápido naquela direção, com poeira nos pés (no teclado: Shift com a direção, ou Shift sozinho para recuar). Tem um respiro curto entre um passo e outro, e passo mal dado ainda apanha: é movimento, não escudo.'}
     ];
-    var NEWS_LATEST=162;
+    var NEWS_LATEST=163;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -6990,6 +6993,19 @@
       var idade=agora-guardadoEm;
       return idade>=0&&idade<=0.12;
     }
+    // ciclo 163: passo rápido — deslize lateral no joystick (ou Shift no
+    // teclado) dá um passo rápido na direção, com respiro de 0,8 s entre
+    // passos e sem invulnerabilidade: é movimento, não escudo.
+    var passoRapidoAte=0;
+    // Pura: pode dar o passo? Só na luta/treino livre, livre (idle), no
+    // chão e fora do respiro.
+    function podePassoRapido(modo,estado,y,agora,liberadoEm){
+      if(modo!=='fight'&&modo!=='freetrain')return false;
+      if(estado!=='idle')return false;
+      if(!isFinite(y)||y>0)return false;
+      if(!isFinite(agora)||!isFinite(liberadoEm))return false;
+      return agora>=liberadoEm;
+    }
     // Só guarda no fim do próprio golpe; livre, o toque sai na hora pelo
     // caminho normal e não precisa de buffer.
     function guardarGolpe(acao){
@@ -7176,7 +7192,7 @@
       });
       player.meter=0; enemy.meter=35; enemy.aiCd=1; enemy.specCd=4; enemy.specTotal=4;
       G.time=99; G.elapsed=0; G.roundOver=false; G.hitstop=0; G.shake=0; G.koSlow=0; koZoomCur=0;
-      contraAte=-1; // ciclo 114: nenhuma janela de contra-ataque atravessa o reset
+      contraAte=-1; passoRapidoAte=0; // ciclo 114/163: nenhuma janela de contra-ataque nem respiro do passo rápido atravessa o reset (o G.elapsed volta a 0)
       seqPerfeitos=0; melhorSeqPerfeitos=0; // ciclo 153: a sequência de perfeitos recomeça a cada reset
       atualizarTrofeus();
       atualizarDojo();
@@ -8147,7 +8163,7 @@
       player.root.position.x=player.x; player.root.position.z=player.z;
       enemy.root.position.x=enemy.x; enemy.root.position.z=enemy.z;
       player.meter=0; enemy.meter=35; enemy.aiCd=1; enemy.specCd=4; enemy.specTotal=4;
-      contraAte=-1; // ciclo 114: o round novo começa sem janela de contra-ataque
+      contraAte=-1; passoRapidoAte=0; // ciclo 114/163: o round novo começa sem janela de contra-ataque nem respiro do passo rápido
       updateHUD();
     }
     function endFreeTraining(){
@@ -8907,6 +8923,7 @@
         if(e.code==='KeyQ')trySweep();
         if(e.code==='Space'){ trySpecial(); e.preventDefault(); }
         if(e.code==='KeyC')trocarEspecial();
+        if(e.code==='ShiftLeft'||e.code==='ShiftRight')tryPassoRapido((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)); // ciclo 163: Shift + direção; Shift sozinho recua
       }
       if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0)e.preventDefault();
     });
@@ -8922,11 +8939,15 @@
       var len=Math.sqrt(dx*dx+dy*dy); if(len>max){ dx*=max/len; dy*=max/len; }
       knob.style.transform='translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px))';
       joyVec.x=dx/max; joyVec.y=dy/max;
-      // deslize rápido: do centro até a borda em até FLICK_MAX_T — para cima pula, para baixo dá a rasteira
-      var ny=joyVec.y;
-      if(Math.abs(ny)<0.3){ joyFlickArm=true; joyFlickT0=G.elapsed; }
-      else if(joyFlickArm&&Math.abs(ny)>=0.8){
-        if(G.elapsed-joyFlickT0<=FLICK_MAX_T){ if(ny<=-0.8)tryJump(); else trySweep(); }
+      // deslize rápido: do centro até a borda em até FLICK_MAX_T — para cima pula, para baixo dá a rasteira, para o lado dá o passo rápido (ciclo 163)
+      var nx=joyVec.x, ny=joyVec.y;
+      if(Math.abs(ny)<0.3&&Math.abs(nx)<0.3){ joyFlickArm=true; joyFlickT0=G.elapsed; }
+      else if(joyFlickArm&&(Math.abs(ny)>=0.8||Math.abs(nx)>=0.8)){
+        if(G.elapsed-joyFlickT0<=FLICK_MAX_T){
+          if(Math.abs(nx)>Math.abs(ny))tryPassoRapido(nx,ny);
+          else if(ny<=-0.8)tryJump();
+          else trySweep();
+        }
         joyFlickArm=false;
       }
     }
@@ -8997,6 +9018,23 @@
     }
     function trySweep(){ if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain'){ if(!startAttack(player,'sweep'))guardarGolpe('sweep'); } } // ciclo 162
     function trySpecial(){ if(G.paused)return; if(campBout||grupoBout)return; if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain'){ if(!startAttack(player, save.equipped||'special')&&player.meter>=100)guardarGolpe('special'); } } // ciclo 162: sem barra cheia não guarda
+    // ciclo 163: passo rápido na direção pedida; sem direção, recua para
+    // longe do rival. Sem invulnerabilidade nenhuma.
+    function tryPassoRapido(dirX,dirZ){
+      if(G.paused)return false;
+      if(campBout&&campBout.assistir)return false;
+      if(grupoBout)return false;
+      if(!podePassoRapido(G.mode,player.state,player.y,G.elapsed,passoRapidoAte))return false;
+      var dx=isFinite(dirX)?dirX:0, dz=isFinite(dirZ)?dirZ:0;
+      var len=Math.sqrt(dx*dx+dz*dz);
+      if(len<0.01){ dx=player.x-enemy.x; dz=player.z-enemy.z; len=Math.sqrt(dx*dx+dz*dz); if(len<0.01){ dx=-player.face; dz=0; len=1; } }
+      dx/=len; dz/=len;
+      passoRapidoAte=G.elapsed+0.8;
+      player.vx=dx*2.3; player.vz=dz*2.3;
+      burst(player.x,.12,player.z,0xc8a566,7,.45);
+      SFX.passo(); vibrar(8);
+      return true;
+    }
     bindBtn('btnPunch',tryPunch);
     bindBtn('btnKick',tryKick);
     bindBtn('btnSpecial',trySpecial);
