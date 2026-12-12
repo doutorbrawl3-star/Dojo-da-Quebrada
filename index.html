@@ -860,7 +860,7 @@
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
           <div><b>Golpe no ar</b> — no ar, SOCO ou CHUTE vira golpe aéreo; o chute aéreo acerta quem está no chão</div>
-          <div><b>PERFEITO!</b> — aperte DEFESA bem na hora do golpe: sem dano e o rival fica aberto</div>
+          <div><b>PERFEITO!</b> — aperte DEFESA bem na hora do golpe: sem dano e o rival fica aberto. Perfeitos seguidos sem tomar golpe limpo viram sequência (PERFEITO x2!, x3!...), com o som subindo; golpe limpo zera, bloqueio comum não quebra</div>
           <div><b>ESP</b> — especial quando a barra encher; quando ela enche, o jogo avisa com dois tons subindo e uma vibração dupla, para você não precisar olhar para baixo</div>
           <div><b>CATÁLOGO</b> — dois slots de especial: o SLOT A sai no ESP e o SLOT B fica na reserva; troque no meio da luta pelo chip acima do ESP ou pela tecla C</div>
           <div><b>Desafio do dia</b> — todo dia um desafio novo no menu: vença lutas, treine no saco, bloqueie no treino de defesa, complete sequências de combos ou faça bloqueios perfeitos; complete e ganhe dinheiro e XP na hora; completar em dias seguidos soma na sua sequência 🔥 (mostrada no menu e no painel do desafio, com o recorde e o total) — pular um dia recomeça a sequência</div>
@@ -1133,7 +1133,7 @@
       swingBig:function(){ noise(.16,.14,700); },
       hit:function(hard){ noise(hard?.14:.09, hard?.30:.20, hard?300:500); tone(hard?120:160,.1,'triangle',.18,60); },
       block:function(){ noise(.06,.14,2200); tone(700,.05,'square',.05,500); },
-      perfect:function(){ tone(880,.18,'sine',.16); setTimeout(function(){tone(1318,.3,'sine',.16);},70); },
+      perfect:function(seq){ var base=880*(1+Math.min(Math.max((seq||1)-1,0),4)*.12); tone(base,.18,'sine',.16); setTimeout(function(){tone(base*1.5,.3,'sine',.16);},70); },
       hurt:function(){ tone(220,.09,'sawtooth',.06,140); },
       special:function(){ tone(300,.35,'sawtooth',.10,900); noise(.3,.08,500); },
       ko:function(){ tone(90,.5,'sine',.25,35); tone(160,.7,'triangle',.22,40); noise(.5,.2,200); },
@@ -3652,9 +3652,10 @@
     {c:149, d:'12/12', t:'Recorde de tempo contra cada mestre', x:'A vitória mais rápida era um recorde só — e ele sempre vinha do mestre mais fraco, então contra os fortes não havia meta de tempo. Agora cada mestre tem o seu recorde: o cartão dele no menu e a tela de confronto mostram a sua vitória mais rápida contra ele, e bater esse tempo é anunciado na tela final. O recorde geral continua no Registro da carreira.'},
     {c:150, d:'12/12', t:'O cartel de cada aluno', x:'Quem lutava o campeonato era o seu aluno, mas o cartel dele não existia: ao montar o time, a escolha era só pelo atributo. Agora cada aluno guarda as vitórias e derrotas dele no Campeonato da Quebrada — o fim de cada luta do time anuncia o cartel atualizado, o painel da equipe mostra a linha dele e a ficha de montar o time mostra o cartel ao lado dos atributos. Quem já venceu luta grande aparece.'},
     {c:151, d:'12/12', t:'A sequência do Desafio do dia', x:'O Desafio do dia pagava e esquecia: completar hoje e voltar amanhã não valia mais do que um dia solto. Agora ele guarda a sua sequência de dias seguidos completando, o recorde e o total — a linha do menu e o painel mostram o 🔥, e quando você fez ontem e ainda não fez o de hoje, o jogo avisa que a sequência está em risco. Pular um dia recomeça a contagem, mas o recorde fica.'},
-    {c:152, d:'12/12', t:'O resultado do treino no saco', x:'Defesa, reação, combos e treino livre mostravam o resultado ao sair — o treino no saco era o único que saía em silêncio. Agora, ao encerrar o treino no saco, a caixa mostra os golpes, o dano e o melhor combo da sessão, e anuncia quando o combo bate o seu recorde no saco (ou empata com ele).'}
+    {c:152, d:'12/12', t:'O resultado do treino no saco', x:'Defesa, reação, combos e treino livre mostravam o resultado ao sair — o treino no saco era o único que saía em silêncio. Agora, ao encerrar o treino no saco, a caixa mostra os golpes, o dano e o melhor combo da sessão, e anuncia quando o combo bate o seu recorde no saco (ou empata com ele).'},
+    {c:153, d:'12/12', t:'Sequência de bloqueios perfeitos', x:'Bloquear perfeito duas, três vezes seguidas sem tomar golpe limpo agora tem nome: o anúncio vira PERFEITO x2!, PERFEITO x3!..., o som sobe de tom a cada um e a faísca dourada cresce. Tomar um golpe limpo (a rasteira por baixo conta) zera a sequência; o bloqueio comum não quebra. Na tela final, os Perfeitos mostram também a sua melhor sequência da luta.'}
     ];
-    var NEWS_LATEST=152;
+    var NEWS_LATEST=153;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -6926,6 +6927,8 @@
     // cruzado dourado (um por bloqueio perfeito, consome ao sair).
     var CONTRA_JANELA=0.9;
     var contraAte=-1;
+    // ciclo 153: sequência de bloqueios perfeitos do jogador na luta (e a melhor da luta)
+    var seqPerfeitos=0, melhorSeqPerfeitos=0;
     // ciclo 98 — item 3: atordoamento DO JOGADOR depois de tomar um golpe.
     // Era de 0,24 s, mais longo que o intervalo entre os golpes dos especiais
     // multi-hit (cobra 0,16 s, rajada 0,18 s, fênix 0,20 s): se o 1º golpe
@@ -7045,8 +7048,10 @@
       announceEl.textContent=txt;
       announceEl.classList.remove('pop','ko','perfect'); void announceEl.offsetWidth; announceEl.classList.add('pop');
     }
-    function announcePerfect(){
-      announceEl.textContent='PERFEITO!';
+    // ciclo 153: texto do anúncio conforme a sequência de perfeitos
+    function textoSequenciaPerfeitos(seq){ seq=Math.floor(seq); if(!isFinite(seq)||seq<2)return 'PERFEITO!'; return 'PERFEITO x'+seq+'!'; }
+    function announcePerfect(seq){
+      announceEl.textContent=textoSequenciaPerfeitos(seq);
       announceEl.classList.remove('pop','ko','perfect'); void announceEl.offsetWidth; announceEl.classList.add('pop','perfect');
     }
     // ciclo 122: sinal visual da janela do contra-ataque (só leitura de contraAte)
@@ -7092,6 +7097,7 @@
       player.meter=0; enemy.meter=35; enemy.aiCd=1; enemy.specCd=4; enemy.specTotal=4;
       G.time=99; G.elapsed=0; G.roundOver=false; G.hitstop=0; G.shake=0; G.koSlow=0; koZoomCur=0;
       contraAte=-1; // ciclo 114: nenhuma janela de contra-ataque atravessa o reset
+      seqPerfeitos=0; melhorSeqPerfeitos=0; // ciclo 153: a sequência de perfeitos recomeça a cada reset
       atualizarTrofeus();
       atualizarDojo();
       atualizarLugar();
@@ -8615,7 +8621,7 @@
         document.getElementById('stDano').textContent=fightStats.dano;
         document.getElementById('stPrec').textContent=(fightStats.golpes>0?Math.round(fightStats.acertos/fightStats.golpes*100):0)+'%';
         document.getElementById('stBloq').textContent=fightStats.bloqueios;
-        document.getElementById('stPerf').textContent=fightStats.perfeitos;
+        document.getElementById('stPerf').textContent=fightStats.perfeitos+(melhorSeqPerfeitos>=2?' · seq. '+melhorSeqPerfeitos:''); // ciclo 153: melhor sequência de perfeitos
         document.getElementById('stStreak').textContent=save.streak||0;
         document.getElementById('endCard').classList.remove('hidden');
       },1500);
@@ -8702,22 +8708,29 @@
       else if(G.mode==='freetrain'){
         if(att===player){ freeTrain.golpes++; freeTrain.dano+=dmg; }
       }
+      // ciclo 153: sequência de perfeitos do jogador (luta normal e treino livre;
+      // luta do time não conta). Golpe limpo zera — a rasteira por baixo já vem
+      // blocked=false — e o bloqueio comum mantém a sequência.
+      if(def===player&&(G.mode==='fight'||G.mode==='freetrain')&&!campBout&&!grupoBout){
+        if(perfect){ seqPerfeitos++; if(seqPerfeitos>melhorSeqPerfeitos)melhorSeqPerfeitos=seqPerfeitos; }
+        else if(!blocked)seqPerfeitos=0;
+      }
       var dir=def.x>=att.x?1:-1;
       if(!perfect){
         def.vx+=dir*a.kb*(blocked?.3:1);
         def.vz+=(def.z-att.z)*.3;
       }
       var hx=(att.x+def.x)/2, hz=(att.z+def.z)/2;
-      var imp=impactoGolpe(kind); burst(hx,imp.y+(def.y||0),hz, perfect?0xffc44d:(blocked?0x9fc2ff:(crit?0xff8a4d:imp.cor)), perfect?14:(blocked?6:imp.n), imp.power);
+      var imp=impactoGolpe(kind); burst(hx,imp.y+(def.y||0),hz, perfect?0xffc44d:(blocked?0x9fc2ff:(crit?0xff8a4d:imp.cor)), perfect?14+Math.min(seqPerfeitos,5)*4:(blocked?6:imp.n), imp.power);
       if(perfect){
         // bloqueio perfeito: sem dano, atacante cambaleia aberto e o especial enche.
         // A abertura total do perfeito segue 0,49 s (0,25 + RIVAL_STUN 0,24,
         // pois quem cambaleia é o rival).
         att.state='hit'; att.stateT=-0.25; att.atk=null;
         contraAte=G.elapsed+CONTRA_JANELA; // ciclo 114: abre a janela do contra-ataque
-        SFX.perfect();
+        SFX.perfect(seqPerfeitos); // ciclo 153: o tom sobe com a sequência
         vibrar([20,40,20]); // ciclo 119: bloqueio perfeito = pulso duplo
-        announcePerfect();
+        announcePerfect(seqPerfeitos); // ciclo 153: PERFEITO x2!, x3!...
         G.hitstop=Math.max(G.hitstop,.05);
       }
       else if(blocked){ def.blockFlinchT=.14; SFX.block(); if(def===player&&!campBout&&!grupoBout)vibrar(10); dmgNum(def,dmg,'blocked'); }
