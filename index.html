@@ -50,6 +50,7 @@
       }
       .fname small{display:block;font-size:10px;color:var(--gold2);letter-spacing:.14em;}
       .hpwrap{
+        position:relative;
         margin-top:4px;height:16px;background:rgba(0,0,0,.65);
         border:1px solid rgba(232,182,76,.55);border-radius:4px;overflow:hidden;
         box-shadow:0 2px 10px rgba(0,0,0,.5);
@@ -65,7 +66,10 @@
       .espec-row.ready .espec-fill{background:linear-gradient(90deg,#ffb03a,#ffe259);}
       .espec-row.ready .espec-bar{animation:especPulse .55s infinite alternate;}
       @keyframes especPulse{from{box-shadow:0 0 2px rgba(255,226,89,.4)}to{box-shadow:0 0 10px rgba(255,226,89,.95)}}
-      .hpfill{height:100%;width:100%;transition:width .18s ease-out;}
+      .hpfill{position:relative;height:100%;width:100%;transition:width .18s ease-out;}
+      /* dano fantasma (ciclo 125): pedaço dourado atrás da barra mostrando o tamanho do golpe */
+      .hpghost{position:absolute;top:0;bottom:0;left:0;width:100%;background:linear-gradient(180deg,#fff3c4,#e8b64c 60%,#b9832e);}
+      .fighter-tag.right .hpghost{left:auto;right:0;}
       .hpfill.p{background:linear-gradient(180deg,#7fd0ff,#2b6fd6 60%,#1d4f9e);}
       .hpfill.e{background:linear-gradient(180deg,#ff9a7a,#d63a2b 60%,#9e241d);}
       .hpfill.low{animation:lowpulse .5s infinite alternate;}
@@ -631,13 +635,13 @@
       <div class="topbar">
         <div class="fighter-tag">
           <div class="fname"><span id="playerName">Você</span> <small><span id="playerBelt">Faixa azul</span> · <span id="playerLevel">Nv. 1</span> · <span id="playerStyle">Estilo Equilibrado</span></small></div>
-          <div class="hpwrap"><div class="hpfill p" id="hpP"></div></div>
+          <div class="hpwrap"><div class="hpghost" id="hpGhostP"></div><div class="hpfill p" id="hpP"></div></div>
         </div>
         <div id="timer"><b id="timeNum">99</b><span id="timeLabel">TEMPO</span></div>
         <button id="btnPause" type="button" title="Pausar (Esc)">II</button>
         <div class="fighter-tag right">
           <div class="fname"><span id="enemyName">Diego</span> <small id="enemyBelt">Faixa vermelha</small></div>
-          <div class="hpwrap"><div class="hpfill e" id="hpE"></div></div>
+          <div class="hpwrap"><div class="hpghost" id="hpGhostE"></div><div class="hpfill e" id="hpE"></div></div>
           <div class="espec-row" id="especRow">
             <span class="espec-lab" id="especLab">ESP. RIVAL</span>
             <div class="espec-bar"><div class="espec-fill" id="especFill"></div></div>
@@ -815,6 +819,7 @@
           <div><b>CATÁLOGO</b> — dois slots de especial: o SLOT A sai no ESP e o SLOT B fica na reserva; troque no meio da luta pelo chip acima do ESP ou pela tecla C</div>
           <div><b>Desafio do dia</b> — todo dia um desafio novo no menu: vença lutas, treine no saco, bloqueie no treino de defesa, complete sequências de combos ou faça bloqueios perfeitos; complete e ganhe dinheiro e XP na hora</div>
           <div><b>ESP. RIVAL</b> — a barrinha sob a vida do rival enche quando o especial dele está quase pronto: afaste ou segure a defesa</div>
+          <div><b>Dano fantasma</b> — quando um golpe acerta, um pedaço dourado fica atrás da barra de vida mostrando quanto ele tirou, e depois escorre: vale para a sua vida e para a do rival</div>
           <div><b>Combo</b> — acerte sem parar pra somar hits</div>
           <div><b>Combos</b> — siga a sequência no saco: só soco e chute valem; golpe errado ou tempo zerado recomeça a sequência</div>
           <div><b>Treino livre</b> — sparring sem timer contra o rival: pratique soco, chute, pulo, rasteira e especial à vontade; cair só recomeça o round, sem contar vitória, derrota, XP ou dia — e o melhor placar da sessão fica salvo no menu</div>
@@ -3524,9 +3529,10 @@
     {c:121, d:'12/12', t:'O cartaz da rua inscreve seu time', x:'O cartaz do Campeonato da Quebrada, na casa amarela da rua, não fala mais em dia 30: agora anuncia inscrições abertas, sem espera — e encostar nele abre a inscrição do campeonato ali mesmo. Você inscreve o time, luta na hora se quiser, e ao voltar continua na rua, no mesmo lugar.'},
     {c:122, d:'12/12', t:'O contra-ataque acende os botões', x:'Bloqueou perfeito? Agora você vê a janela aberta: os botões SOCO e CHUTE acendem em dourado e um aviso mostra o tempo que falta para o contra-ataque. Aperte um dos dois enquanto estiver aceso e sai o cruzado dourado. A janela continua a mesma — só ficou visível.'},
     {c:123, d:'12/12', t:'Pausa automática ao sair da tela', x:'Chegou mensagem no meio da luta? Agora o jogo se protege sozinho: se você minimizar ou trocar de app durante a luta ou o treino, ele pausa na hora — e ao voltar você encontra o card de pausa esperando, em vez de cair direto na troca de golpes. Tecla, defesa e joystick presos também são soltos. Toque em Continuar e a luta segue de onde parou.'},
-    {c:124, d:'12/12', t:'Backup do progresso', x:'Seu progresso — equipe, dinheiro, títulos e golpes — ficava salvo só neste aparelho: limpar o navegador ou trocar de celular apagava tudo. Agora, na aba Ajuda, o botão Copiar código de backup gera um código com o seu progresso inteiro para guardar onde quiser. Para voltar, cole o código na caixa e toque em Restaurar (ele pede confirmação antes de substituir).'}
+    {c:124, d:'12/12', t:'Backup do progresso', x:'Seu progresso — equipe, dinheiro, títulos e golpes — ficava salvo só neste aparelho: limpar o navegador ou trocar de celular apagava tudo. Agora, na aba Ajuda, o botão Copiar código de backup gera um código com o seu progresso inteiro para guardar onde quiser. Para voltar, cole o código na caixa e toque em Restaurar (ele pede confirmação antes de substituir).'},
+    {c:125, d:'12/12', t:'Dano fantasma nas barras de vida', x:'Antes a barra de vida só caía e você não via quanto cada golpe tirou. Agora, quando um golpe acerta, um pedaço dourado fica atrás da barra mostrando o tamanho do estrago — na sua vida e na do rival — e depois escorre devagar. Dá para ler na hora se o golpe foi leve ou pesado.'}
     ];
-    var NEWS_LATEST=124;
+    var NEWS_LATEST=125;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -6644,6 +6650,18 @@
 
     var hudEl=document.getElementById('hud'), ctrlEl=document.getElementById('controls');
     var hpP=document.getElementById('hpP'), hpE=document.getElementById('hpE');
+    // ---- dano fantasma nas barras de vida (ciclo 125) ----
+    // Quando um golpe acerta, a barra cai na hora, mas um pedaço dourado fica
+    // atrás mostrando quanto o golpe tirou; depois de uma espera curta ele
+    // escorre até a vida atual. Vale para a barra do jogador e a do rival.
+    var hpGhostP=document.getElementById('hpGhostP'), hpGhostE=document.getElementById('hpGhostE');
+    // Passo puro do fantasma: se a vida subiu (cura/novo round), o fantasma cola
+    // nela; durante a espera ele fica parado; depois escorre a 28%/s até a vida.
+    function passoFantasmaVida(fantasma,vida,espera,dt){ if(vida>=fantasma)return {f:vida,espera:0}; if(espera>0)return {f:fantasma,espera:Math.max(0,espera-dt)}; return {f:Math.max(vida,fantasma-28*dt),espera:0}; }
+    var fantasmaP={f:100,vida:100,espera:0}, fantasmaE={f:100,vida:100,espera:0}; var fantasmaUltimoT=0;
+    // Atualiza um fantasma: queda de vida renova a espera de 0,45s; com movimento
+    // reduzido (REDUCED) o fantasma cola direto na vida, sem escorrer.
+    function atualizarFantasmaVida(estado,el,vida,dt){ if(vida<estado.vida-0.01)estado.espera=0.45; estado.vida=vida; if(REDUCED){ estado.f=vida; estado.espera=0; } else{ var p=passoFantasmaVida(estado.f,vida,estado.espera,dt); estado.f=p.f; estado.espera=p.espera; } if(el)el.style.width=Math.max(0,estado.f)+'%'; }
     var timeNum=document.getElementById('timeNum');
     var timeLabel=document.getElementById('timeLabel');
     var trHits=document.getElementById('trHits'), trCombo=document.getElementById('trCombo'), trDmg=document.getElementById('trDmg');
@@ -8909,6 +8927,12 @@
       if(btnPause)btnPause.style.display=(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'||G.mode==='reactrain'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain')?'':'none';
       hpP.style.width=Math.max(0,player.hp/player.maxHp*100)+'%';
       hpE.style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+'%';
+      // dano fantasma (ciclo 125): o pedaço dourado atrás de cada barra
+      var agoraFantasma=(typeof performance!=='undefined'&&performance.now)?performance.now():0;
+      var dtFantasma=fantasmaUltimoT?Math.min(0.05,Math.max(0,(agoraFantasma-fantasmaUltimoT)/1000)):0;
+      fantasmaUltimoT=agoraFantasma;
+      atualizarFantasmaVida(fantasmaP,hpGhostP,Math.max(0,player.hp/player.maxHp*100),dtFantasma);
+      atualizarFantasmaVida(fantasmaE,hpGhostE,Math.max(0,enemy.hp/enemy.maxHp*100),dtFantasma);
       hpP.classList.toggle('low',player.hp<=player.maxHp*.25);
       hpE.classList.toggle('low',enemy.hp<=enemy.maxHp*.25);
       meterFill.style.width=player.meter+'%';
