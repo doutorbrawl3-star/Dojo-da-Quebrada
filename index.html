@@ -829,7 +829,7 @@
         </div>
         <div class="menu-sec hidden" id="abaProgresso">
         <button class="bigbtn ghost" id="btnNews" type="button">Novidades<span class="news-badge" id="newsBadge">NOVO</span></button>
-        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/21</span></button>
+        <button class="bigbtn ghost" id="btnMedals" type="button">Medalhas<span class="news-badge" id="medalBadge">0/22</span></button>
         <button class="bigbtn ghost" id="btnCareer" type="button">Carreira<span class="news-badge" id="careerBadge">CAP. 1</span></button>
         <button class="bigbtn ghost" id="btnFighter" type="button">Seu lutador<span class="news-badge" id="fighterBadge">NV. 1</span></button>
         <button class="bigbtn ghost" id="btnCatalog" type="button">Catálogo de golpes<span class="news-badge" id="catalogBadge">0/5</span></button>
@@ -898,6 +898,7 @@
           <div><b>DEFESA acende</b> — quando o golpe do rival está vindo e pode te alcançar, o botão DEFESA ganha um anel azul pulsante: aperte na hora que acender para a defesa perfeita (sem dano, rival cambaleando); já segurando a defesa não acende, e na rasteira também não — ela passa por baixo da guarda, contra ela pule</div>
           <div><b>Seta ▲ acende</b> — quando a rasteira do rival está vindo e pode te alcançar, a seta ▲ do joystick acende verde pulsante: deslize rápido para cima (ou E) e passe por cima (POR CIMA!); acende até segurando a defesa — solte a guarda e pule, porque defender não para a rasteira</div>
           <div><b>ESP acende no alcance</b> — com a barra cheia, o ESP pulsa dourado (pronto); quando o rival entra no alcance do especial equipado, ganha também um anel branco pulsante rápido: apertar agora conecta, e errar de longe zera a barra do mesmo jeito — sem anel, aproxime antes de gastar</div>
+          <div><b>Virada da quebrada</b> — se a sua vida cair a 20% ou menos numa luta contra um mestre e você mesmo assim vencer, a tela final anuncia a VIRADA com a menor vida que você teve; na primeira vez, cai a medalha Virada da quebrada</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender. Pular por cima de um golpe de chão (rasteira inclusive) anuncia POR CIMA! em ciano — é a esquiva que ensina a hora do pulo</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
@@ -3729,9 +3730,10 @@
     {c:170, d:'12/12', t:'Os botões acendem no alcance', x:'Socar e chutar no vazio era o erro clássico de quem está começando: nada mostrava a distância de cada golpe. Agora os botões SOCO e CHUTE ganham um anel branco quando o rival entra no alcance de verdade — e repare: o CHUTE acende primeiro, porque a perna alcança mais longe que o braço. No ar vale o alcance do golpe aéreo. O dourado do contra-ataque continua mandando quando a janela abre.'},
     {c:171, d:'12/12', t:'A DEFESA acende quando o golpe vem', x:'O anel de alcance ensinou a hora de atacar — faltava a hora de defender. Agora o botão DEFESA ganha um anel azul pulsante quando o golpe do rival está vindo e pode te alcançar: aperte NA HORA que acender e a defesa sai perfeita, sem dano e com o rival cambaleando aberto. Segurar a defesa o tempo todo não acende nada — e repare: na rasteira o botão NÃO acende, porque ela passa por baixo da guarda; contra ela, pule.'},
     {c:172, d:'12/12', t:'A seta ▲ acende na rasteira', x:'Faltava o sinal da rasteira: a DEFESA não acende nela porque ela passa por baixo da guarda, mas nada dizia o que fazer. Agora a seta ▲ do joystick acende verde pulsante quando a rasteira do rival está vindo e pode te alcançar — deslize rápido para cima (ou aperte E) e passe por cima dela, anunciando POR CIMA! Acende até segurando a defesa: solte a guarda e pule. Golpe comum não acende a seta; para ele, o sinal é o anel azul da DEFESA.'},
-    {c:173, d:'12/12', t:'O ESP acende no alcance', x:'O anel de alcance ensinava a distância do soco e do chute, mas não a do golpe mais caro de errar: o especial zera a barra ao sair, acerte ou não. Agora, com a barra cheia e o rival dentro do alcance do seu especial, o botão ESP ganha um anel branco pulsante rápido além do dourado de pronto — apertar agora conecta. Longe demais fica só o dourado: aproxime antes de gastar a barra. No ar ou com o rival no alto o anel não acende, porque o especial é golpe de chão.'}
+    {c:173, d:'12/12', t:'O ESP acende no alcance', x:'O anel de alcance ensinava a distância do soco e do chute, mas não a do golpe mais caro de errar: o especial zera a barra ao sair, acerte ou não. Agora, com a barra cheia e o rival dentro do alcance do seu especial, o botão ESP ganha um anel branco pulsante rápido além do dourado de pronto — apertar agora conecta. Longe demais fica só o dourado: aproxime antes de gastar a barra. No ar ou com o rival no alto o anel não acende, porque o especial é golpe de chão.'},
+    {c:174, d:'12/12', t:'A virada vira medalha', x:'Vencer depois de quase cair é o momento mais emocionante da luta, mas o jogo não guardava isso — a nota até pune a vida baixa, sem reconhecer a recuperação. Agora a luta lembra a menor vida que você teve: se você caiu a 20% ou menos e mesmo assim venceu o mestre, a tela final anuncia a VIRADA com a porcentagem, e na primeira vez cai a medalha nova Virada da quebrada. São 22 medalhas no total.'}
     ];
-    var NEWS_LATEST=173;
+    var NEWS_LATEST=174;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -3761,8 +3763,12 @@
       {id:'mestreEquipe', t:'Mestre de equipe', x:'Complete 3 treinos em grupo com a sua equipe.'},
       {id:'famaLenda', t:'Lenda viva', x:'Alcance a fama Lenda da quebrada (15 pontos de fama).'},
       {id:'mestreConstrutor', t:'Mestre construtor', x:'Complete as 52 construções do dojo.'},
-      {id:'cincoS', t:'Cinco S', x:'Tire nota S contra os cinco mestres da quebrada.'}
+      {id:'cincoS', t:'Cinco S', x:'Tire nota S contra os cinco mestres da quebrada.'},
+      {id:'virada', t:'Virada da quebrada', x:'Vença um mestre depois de a sua vida cair a 20% ou menos na luta.'}
     ];
+    // ciclo 174: a virada — vencer depois de a vida cair a 20% ou menos (sem cair de vez: 0% não é virada)
+    function ehVirada(venceu,menorVidaPct){ return !!venceu&&typeof menorVidaPct==='number'&&isFinite(menorVidaPct)&&menorVidaPct>0&&menorVidaPct<=20; }
+    function textoVirada(venceu,menorVidaPct){ return ehVirada(venceu,menorVidaPct)?' · VIRADA! Você caiu a '+Math.round(menorVidaPct)+'% de vida e venceu mesmo assim':''; }
     function medalhaCumprida(m,ctx){
       ctx=ctx||{};
       switch(m.id){
@@ -3787,6 +3793,7 @@
         case 'alemdalenda': return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui&&save.beaten.dandara);
         case 'cincomestres': return !!(save.beaten.diego&&save.beaten.rafael&&save.beaten.rui&&save.beaten.dandara&&save.beaten.ze);
         case 'cincoS': return notasS(save.notas)>=5;
+        case 'virada': return ehVirada(ctx.won,ctx.menorVida);
       }
       return false;
     }
@@ -5588,7 +5595,7 @@
       enemy.specCd=9999; enemy.specTotal=9999; // o aluno não tem especial
       enemyName.textContent=a.nome+' · aluno';
       enemyBelt.textContent='Seu aluno · '+a.tecnica;
-      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
+      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0; fightStats.menorVida=100;
       G.mode='fight';
       G.time=30;
       bagPivot.visible=false;
@@ -5742,7 +5749,7 @@
       var plG=document.getElementById('playerLevel'); if(plG)plG.textContent=a.nome+' · seu aluno';
       var pnG=document.getElementById('playerName'); if(pnG)pnG.textContent=a.nome;
       var psG=document.getElementById('playerStyle'); if(psG)psG.textContent='F'+(a.forca||1)+' · V'+(a.velocidade||1)+' · D'+(a.defesa||1);
-      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
+      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0; fightStats.menorVida=100;
       G.mode='fight';
       G.time=20;
       bagPivot.visible=false;
@@ -6465,7 +6472,7 @@
       var plC=document.getElementById('playerLevel'); if(plC)plC.textContent=a.nome+' · seu aluno';
       var pnC=document.getElementById('playerName'); if(pnC)pnC.textContent=a.nome;
       var psC=document.getElementById('playerStyle'); if(psC)psC.textContent='F'+(a.forca||1)+' · V'+(a.velocidade||1)+' · D'+(a.defesa||1);
-      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
+      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0; fightStats.menorVida=100;
       G.mode='fight';
       G.time=30;
       bagPivot.visible=false;
@@ -6996,7 +7003,7 @@
     }
 
     var G={ mode:'menu', time:99, elapsed:0, rival:'diego', hitstop:0, shake:0, roundOver:false, koSlow:0, paused:false };
-    var fightStats={dano:0,golpes:0,acertos:0,bloqueios:0,perfeitos:0};
+    var fightStats={dano:0,golpes:0,acertos:0,bloqueios:0,perfeitos:0,menorVida:100}; // ciclo 174: menorVida = menor porcentagem de vida do jogador na luta contra o mestre
     var PERFECT_WINDOW=0.18;
     // ciclo 114 (item 65): janela do contra-ataque após o bloqueio perfeito.
     // O perfeito arma contraAte; SOCO ou CHUTE dentro da janela vira o
@@ -7331,7 +7338,7 @@
       enemy.hp=enemy.maxHp;
       enemyName.textContent=RR.name+(RR.nick?' "'+RR.nick+'"':'')+(revNvAtual>1?' · Nv. '+revNvAtual:'');
       var pnF=document.getElementById('playerName'); if(pnF)pnF.textContent='Você';
-      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
+      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0; fightStats.menorVida=100;
       G.mode='fight';
       bagPivot.visible=false;
       enemy.root.visible=true;
@@ -7358,7 +7365,7 @@
       revNvAtual=1;
       var R=RIVALS[surv.ordem[surv.wave-1]];
       setRival(R.id);
-      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
+      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0; fightStats.menorVida=100;
       player.hp=Math.min(player.maxHp,surv.hp);
       player.meter=surv.meter;
       G.mode='fight';
@@ -7513,7 +7520,7 @@
       revNvAtual=1;
       setRival(rivalId);
       resetPositions();
-      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0;
+      fightStats.dano=0; fightStats.golpes=0; fightStats.acertos=0; fightStats.bloqueios=0; fightStats.perfeitos=0; fightStats.menorVida=100;
       G.mode='fight';
       bagPivot.visible=false;
       enemy.root.visible=true;
@@ -8770,9 +8777,9 @@
         }
         document.getElementById('notaLetra').textContent=nota.letra+' — '+NOTA_TITULO[nota.letra];
         var dica=dicaNota(playerWon,Math.max(0,Math.round(player.hp/player.maxHp*100)),G.elapsed,player.maxCombo,(fightStats.golpes>0?Math.round(fightStats.acertos/fightStats.golpes*100):0),fightStats.perfeitos);
-        document.getElementById('notaTexto').textContent=nota.pontos+' pontos'+(notaNova?' · sua melhor nota contra '+R.name+'!':(playerWon?' · melhor nota contra '+R.name+': '+melhorNota(G.rival):' · vencendo, a nota entra no cartão do mestre'))+((playerWon&&notasS(save.notas)>0)?' · S em '+notasS(save.notas)+'/5 mestres':'')+(dica?' · '+dica:'');
+        document.getElementById('notaTexto').textContent=nota.pontos+' pontos'+(notaNova?' · sua melhor nota contra '+R.name+'!':(playerWon?' · melhor nota contra '+R.name+': '+melhorNota(G.rival):' · vencendo, a nota entra no cartão do mestre'))+((playerWon&&notasS(save.notas)>0)?' · S em '+notasS(save.notas)+'/5 mestres':'')+(dica?' · '+dica:'')+textoVirada(playerWon,fightStats.menorVida);
         document.getElementById('notaBox').style.display='block';
-        var novasMedalhas=checarMedalhas({won:playerWon,maxCombo:player.maxCombo,hpPct:Math.max(0,Math.round(player.hp/player.maxHp*100)),perfeitos:fightStats.perfeitos});
+        var novasMedalhas=checarMedalhas({won:playerWon,maxCombo:player.maxCombo,hpPct:Math.max(0,Math.round(player.hp/player.maxHp*100)),perfeitos:fightStats.perfeitos,menorVida:fightStats.menorVida});
         storeSave();
         var mbox=document.getElementById('medalBox');
         if(novasMedalhas.length){
@@ -8907,6 +8914,8 @@
         else if(!blocked){ reac.falhas++; reac.seq=0; }
       }
       def.hp=Math.max(0,def.hp-dmg);
+      // ciclo 174: a virada vira medalha — guarda a menor vida do jogador na luta contra o mestre (luta do time não conta)
+      if(G.mode==='fight'&&def===player&&dmg>0&&!campBout&&!grupoBout&&player.maxHp>0)fightStats.menorVida=Math.min(fightStats.menorVida, Math.round(player.hp/player.maxHp*100));
       // estatísticas da luta (só no modo fight)
       if(G.mode==='fight'){
         if(att===player){ fightStats.dano+=dmg; if(!second)fightStats.acertos++; }
