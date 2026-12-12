@@ -482,6 +482,8 @@
       @media (prefers-reduced-motion: reduce){
         #controls.contra #btnPunch,#controls.contra #btnKick{animation:none;box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 20px rgba(255,226,89,.9);}
       }
+      /* ciclo 170: SOCO e CHUTE ganham anel branco quando o rival entra no alcance real do golpe (o dourado do contra-ataque, regra mais específica, continua mandando) */
+      #btnPunch.noalcance,#btnKick.noalcance{filter:brightness(1.28) saturate(1.15);border-color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.92),0 0 18px rgba(255,255,255,.55);}
       #contraHint{
         position:absolute;right:12px;width:196px;text-align:center;pointer-events:none;
         bottom:calc(196px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -874,6 +876,7 @@
           <div><b>Rival e o relógio</b> — nos 10 segundos finais, vencendo a decisão o rival segura a vantagem e defende mais; perdendo, ele pressiona e ataca com menos respiro: de olho no ▲ e no relógio</div>
           <div><b>Rival desesperado</b> — com a vida nos 25% finais, o rival parte para o tudo ou nada: fecha a distância mais rápido e ataca com menos respiro, mas defende menos — segure a defesa no primeiro golpe e contra-ataque na abertura</div>
           <div><b>Rival lê o ritmo</b> — repetir o mesmo golpe ensina o rival: no 3º soco ou chute seguido (cotovelada, joelhada e aéreo contam na família) aparece LEU SEU RITMO! e, enquanto você repetir, ele defende bem mais e bloqueia perfeito mais vezes — varie o golpe para zerar a leitura (o golpe lido resolvido também zera)</div>
+          <div><b>Botões no alcance</b> — SOCO e CHUTE ganham um anel branco quando o rival entra no alcance real do golpe: o CHUTE acende primeiro (a perna alcança mais longe que o braço), então avance até o anel aparecer antes de apertar — no ar vale o alcance do golpe aéreo, e o dourado do contra-ataque tem prioridade sobre o anel</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender. Pular por cima de um golpe de chão (rasteira inclusive) anuncia POR CIMA! em ciano — é a esquiva que ensina a hora do pulo</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
@@ -3701,9 +3704,10 @@
     {c:166, d:'12/12', t:'O rival joga com o relógio', x:'Nos 10 segundos finais, a decisão compara a porcentagem de vida — mas o rival lutava igualzinho, sem olhar o placar. Agora ele joga com o relógio: vencendo a decisão, ele segura a vantagem (hesita em fechar, defende com mais vontade e não pula para cima); perdendo, ele pressiona (fecha a distância mais rápido e ataca com menos respiro). Faltando pouco tempo, segurar a vantagem ou partir para cima vira decisão dos dois lados.'},
     {c:167, d:'12/12', t:'O rival desesperado', x:'Com a vida nos 25% finais, o rival lutava igualzinho, como se não estivesse por um fio. Agora ele fica desesperado: parte para o tudo ou nada, fechando a distância mais rápido e atacando com menos respiro entre um golpe e outro — mas, na pressa, defende menos. O fim da luta ganha tensão dos dois lados: ele aperta, e a abertura para o seu contra-ataque aparece. Segure a defesa no primeiro golpe e finalize na brecha.'},
     {c:168, d:'12/12', t:'As setas do joystick acendem', x:'O joystick só mostrava as setas de cima e de baixo — o passo rápido para o lado não tinha marca nenhuma, e nenhuma seta reagia ao seu polegar. Agora as quatro setas estão lá (▲ pulo, ▼ rasteira, ◀ ▶ passo rápido) e a seta da direção que você está empurrando acende na hora: dá para ler para onde o lutador vai antes de ele andar. Soltou o joystick, apagou.'},
-    {c:169, d:'12/12', t:'O rival lê o seu ritmo', x:'Repetir o mesmo golpe para sempre era seguro demais: o rival defendia o décimo soco seguido com a mesma chance do primeiro. Agora ele lê o seu ritmo — no terceiro soco ou chute seguido (cotovelada, joelhada e golpe no ar contam na mesma família) o jogo anuncia LEU SEU RITMO! e, enquanto você repetir, ele defende bem mais e bloqueia perfeito mais vezes. Variou o golpe — ou o golpe lido resolveu, defendido ou não — a leitura zera: misture soco, chute, rasteira e especial.'}
+    {c:169, d:'12/12', t:'O rival lê o seu ritmo', x:'Repetir o mesmo golpe para sempre era seguro demais: o rival defendia o décimo soco seguido com a mesma chance do primeiro. Agora ele lê o seu ritmo — no terceiro soco ou chute seguido (cotovelada, joelhada e golpe no ar contam na mesma família) o jogo anuncia LEU SEU RITMO! e, enquanto você repetir, ele defende bem mais e bloqueia perfeito mais vezes. Variou o golpe — ou o golpe lido resolveu, defendido ou não — a leitura zera: misture soco, chute, rasteira e especial.'},
+    {c:170, d:'12/12', t:'Os botões acendem no alcance', x:'Socar e chutar no vazio era o erro clássico de quem está começando: nada mostrava a distância de cada golpe. Agora os botões SOCO e CHUTE ganham um anel branco quando o rival entra no alcance de verdade — e repare: o CHUTE acende primeiro, porque a perna alcança mais longe que o braço. No ar vale o alcance do golpe aéreo. O dourado do contra-ataque continua mandando quando a janela abre.'}
     ];
-    var NEWS_LATEST=169;
+    var NEWS_LATEST=170;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -7148,6 +7152,7 @@
     function fracaoCombo(combo,tempo){ if(combo<=1||tempo<=0)return 0; var f=tempo/1.15; return f>1?1:f; }
     var announceEl=document.getElementById('announce');
     var btnSpecial=document.getElementById('btnSpecial');
+    var btnPunchEl=document.getElementById('btnPunch'), btnKickEl=document.getElementById('btnKick'); // ciclo 170: botões que acendem no alcance
     var btnPause=document.getElementById('btnPause');
     var contraHintEl=document.getElementById('contraHint'), contraFillEl=document.getElementById('contraFill');
     var enemyName=document.getElementById('enemyName'), enemyBelt=document.getElementById('enemyBelt');
@@ -7169,6 +7174,13 @@
       ctrlEl.classList.toggle('contra',armado);
       if(contraHintEl)contraHintEl.classList.toggle('on',armado);
       if(armado&&contraFillEl)contraFillEl.style.width=Math.max(0,(contraAte-G.elapsed)/CONTRA_JANELA*100)+'%';
+    }
+    // ciclo 170: botão acende (anel branco) quando o rival entra no alcance real do golpe — só luta e treino livre, sem pausa nem fim de round; distância/alcance não finitos viram false
+    function botaoNoAlcance(distancia,alcance,modo,pausado,acabou){ if(modo!=='fight'&&modo!=='freetrain')return false; if(pausado||acabou)return false; if(!isFinite(distancia)||!isFinite(alcance))return false; return distancia<=alcance; }
+    function atualizarBotoesAlcance(){ // ciclo 170: no ar vale o alcance do golpe aéreo; o CHUTE (perna) acende antes do SOCO (braço)
+      var d=dist(player,enemy);
+      if(btnPunchEl)btnPunchEl.classList.toggle('noalcance',botaoNoAlcance(d,player.y>0?ATK.airpunch.range:ATK.punch.range,G.mode,G.paused,G.roundOver));
+      if(btnKickEl)btnKickEl.classList.toggle('noalcance',botaoNoAlcance(d,player.y>0?ATK.airkick.range:ATK.kick.range,G.mode,G.paused,G.roundOver));
     }
     // ciclo 126: urgência do relógio nos últimos 10 s da luta (só modo fight;
     // treinos não apitam nem ficam vermelhos)
@@ -9789,6 +9801,7 @@
     /* ================= HUD ================= */
     function updateHUD(){
       atualizarSinalContra();
+      atualizarBotoesAlcance(); // ciclo 170
       atualizarUrgenciaRelogio();
       atualizarMusicaLuta(); // ciclo 128
       atualizarPlacarDecisao(); // ciclo 129
