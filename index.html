@@ -828,6 +828,7 @@
           <div><b>Dano fantasma</b> — quando um golpe acerta, um pedaço dourado fica atrás da barra de vida mostrando quanto ele tirou, e depois escorre: vale para a sua vida e para a do rival</div>
           <div><b>Relógio urgente</b> — nos últimos 10 segundos da luta o relógio fica vermelho, pulsa e apita a cada segundo (mais agudo nos 3 finais): é hora de decidir — atacar para virar ou segurar a vantagem</div>
           <div><b>Decisão no tempo</b> — se o relógio zerar sem nocaute, vence quem tiver a maior porcentagem de vida sobrando (não a vida bruta: barra maior não é vantagem); o anúncio é DECISÃO! e o card final mostra o placar em porcentagem</div>
+          <div><b>Tambor da luta</b> — durante o combate um tambor marca o ritmo (com chocalho e dedilhado leve); na pausa, no fim da luta e no menu ele para, e o ajuste de som desliga a trilha junto com os efeitos</div>
           <div><b>Combo</b> — acerte sem parar pra somar hits</div>
           <div><b>Combos</b> — siga a sequência no saco: só soco e chute valem; golpe errado ou tempo zerado recomeça a sequência</div>
           <div><b>Treino livre</b> — sparring sem timer contra o rival: pratique soco, chute, pulo, rasteira e especial à vontade; cair só recomeça o round, sem contar vitória, derrota, XP ou dia — e o melhor placar da sessão fica salvo no menu</div>
@@ -1046,6 +1047,30 @@
       var f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq||900; f.Q.value=.8;
       var g=ac.createGain(); g.gain.value=vol||.2;
       src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+    }
+    /* Trilha da luta (ciclo 128): tambor tipo taiko sintetizado, com
+       chocalho e dedilhado leve, em loop de 16 passos (colcheias a
+       132 bpm). Só toca durante o combate: pausa, fim de luta, menu
+       e ajuste de som desligado silenciam a trilha. */
+    var MUSICA_LUTA={ bpm:132,
+      tambor:  [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,1,0,0],
+      chocalho:[0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,1],
+      nota:    [0,0,0,0, 3,0,0,0, 0,0,5,0, 3,0,0,0] };
+    function passoMusicaLuta(passo){ var n=MUSICA_LUTA.tambor.length; var i=((passo%n)+n)%n;
+      return { tambor:!!MUSICA_LUTA.tambor[i], chocalho:!!MUSICA_LUTA.chocalho[i], nota:MUSICA_LUTA.nota[i] }; }
+    function deveTocarMusica(modo,pausado,acabou,som){ return modo==='fight'&&!pausado&&!acabou&&som!==false; }
+    var musicaPasso=0, musicaProximoT=0;
+    function atualizarMusicaLuta(){
+      var som=(typeof save!=='undefined'&&save&&save.ajustes)?save.ajustes.som:true;
+      if(!deveTocarMusica(G.mode,G.paused,G.roundOver,som)){ musicaProximoT=0; musicaPasso=0; return; }
+      var agora=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+      if(musicaProximoT&&agora<musicaProximoT)return;
+      var passoMs=60000/MUSICA_LUTA.bpm/2;
+      musicaProximoT=(musicaProximoT&&agora-musicaProximoT<passoMs*2)?musicaProximoT+passoMs:agora+passoMs;
+      var p=passoMusicaLuta(musicaPasso); musicaPasso++;
+      if(p.tambor){ tone(95,.18,'sine',.10,45); noise(.05,.03,300); }
+      if(p.chocalho)noise(.04,.022,6000);
+      if(p.nota)tone(220*Math.pow(2,p.nota/12),.22,'triangle',.04);
     }
     var SFX={
       swing:function(){ noise(.09,.10,1400); },
@@ -3541,9 +3566,10 @@
     {c:124, d:'12/12', t:'Backup do progresso', x:'Seu progresso — equipe, dinheiro, títulos e golpes — ficava salvo só neste aparelho: limpar o navegador ou trocar de celular apagava tudo. Agora, na aba Ajuda, o botão Copiar código de backup gera um código com o seu progresso inteiro para guardar onde quiser. Para voltar, cole o código na caixa e toque em Restaurar (ele pede confirmação antes de substituir).'},
     {c:125, d:'12/12', t:'Dano fantasma nas barras de vida', x:'Antes a barra de vida só caía e você não via quanto cada golpe tirou. Agora, quando um golpe acerta, um pedaço dourado fica atrás da barra mostrando o tamanho do estrago — na sua vida e na do rival — e depois escorre devagar. Dá para ler na hora se o golpe foi leve ou pesado.'},
     {c:126, d:'12/12', t:'Relógio urgente nos últimos 10 segundos', x:'Antes o relógio contava em silêncio e o fim da luta pegava de surpresa. Agora, nos últimos 10 segundos, ele fica vermelho, pulsa e apita a cada segundo — mais agudo nos 3 finais. É o aviso para decidir: atacar para virar ou segurar a vantagem.'},
-    {c:127, d:'12/12', t:'Decisão no tempo, sem K.O. falso', x:'Quando o relógio zerava, a vitória era de quem tinha mais vida bruta — injusto contra quem tem a barra maior — e ainda anunciava K.O.! com o perdedor caindo. Agora a decisão compara a porcentagem de vida de cada um, anuncia DECISÃO! (ou TEMPO! na derrota), ninguém cai sem ser nocauteado e o card final mostra o placar em porcentagem.'}
+    {c:127, d:'12/12', t:'Decisão no tempo, sem K.O. falso', x:'Quando o relógio zerava, a vitória era de quem tinha mais vida bruta — injusto contra quem tem a barra maior — e ainda anunciava K.O.! com o perdedor caindo. Agora a decisão compara a porcentagem de vida de cada um, anuncia DECISÃO! (ou TEMPO! na derrota), ninguém cai sem ser nocauteado e o card final mostra o placar em porcentagem.'},
+    {c:128, d:'12/12', t:'A luta ganhou tambor', x:'Entre um golpe e outro, a luta era silêncio. Agora um tambor tipo taiko marca o ritmo do combate, com chocalho e um dedilhado leve por cima — tudo sintetizado, sem arquivo de música. Toca só durante a luta: pausa, fim de luta e menu ficam em silêncio, e o ajuste de som desliga tudo.'}
     ];
-    var NEWS_LATEST=127;
+    var NEWS_LATEST=128;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -8971,6 +8997,7 @@
     function updateHUD(){
       atualizarSinalContra();
       atualizarUrgenciaRelogio();
+      atualizarMusicaLuta(); // ciclo 128
       if(btnPause)btnPause.style.display=(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'||G.mode==='reactrain'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain')?'':'none';
       hpP.style.width=Math.max(0,player.hp/player.maxHp*100)+'%';
       hpE.style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+'%';
