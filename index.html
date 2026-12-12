@@ -416,6 +416,8 @@
         animation:dmgfly .7s ease-out forwards;font-variant-numeric:tabular-nums;
       }
       .dmgnum.blocked{color:#bcd7ff;font-size:16px;}
+      .dmgnum.cotovelada{color:#c77dff;font-size:24px;} /* ciclo 140: roxo do arco da cotovelada */
+      .dmgnum.joelhada{color:#2ee6a8;font-size:24px;} /* ciclo 140: verde-água do arco da joelhada */
       .dmgnum.crit{color:#ff7a4d;font-size:30px;}
       .dmgnum.porbaixo{color:#b6ff5e;font-size:24px;} /* ciclo 139: rasteira por baixo da defesa */
       @keyframes dmgfly{0%{opacity:0;transform:translateY(6px) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-52px) scale(1)}}
@@ -850,8 +852,8 @@
           <div><b>SOCO</b> — rápido, enche o especial</div>
           <div><b>CHUTE</b> — mais forte e mais longe</div>
           <div><b>Assinatura do golpe</b> — cada golpe desenha o seu arco e acerta na sua altura: rasteira na poeira do chão, aéreo no alto, e cada especial de mestre com a sua cor</div>
-          <div><b>Cotovelada</b> — colado no rival, o soco vira cotovelada: mais forte e empurra longe, mas recupera mais devagar</div>
-          <div><b>Joelhada</b> — colado no rival, o chute vira joelhada na barriga: o golpe comum mais forte, empurra longe, mas a recuperação é a mais lenta</div>
+          <div><b>Cotovelada</b> — colado no rival, o soco vira cotovelada: mais forte e empurra longe, mas recupera mais devagar; o número de dano anuncia COTOVELADA! em roxo</div>
+          <div><b>Joelhada</b> — colado no rival, o chute vira joelhada na barriga: o golpe comum mais forte, empurra longe, mas a recuperação é a mais lenta; o número de dano anuncia JOELHADA! em verde-água — viu o nome do rival, contra-ataque na recuperação dele</div>
           <div><b>Contra-ataque</b> — logo depois de um bloqueio perfeito, os botões SOCO e CHUTE acendem em dourado: aperte um deles enquanto o aviso estiver na tela e sai um cruzado dourado com avanço, mais forte que o chute</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado</div>
@@ -3629,9 +3631,10 @@
     {c:136, d:'12/12', t:'Crítico tem nome', x:'Quando um golpe seu saía crítico — dano uma vez e meia maior, pela sua Precisão — só o número mudava de cor: laranja e maior, sem dizer o que era. Agora o número anuncia CRÍTICO! junto do dano e um brilho sonoro marca o acerto, na luta e no saco de treino. Soco não dá crítico; chute, rasteira, golpe no ar, cotovelada, joelhada, contra-ataque e especial podem dar.'},
     {c:137, d:'12/12', t:'Combo dos dois lados', x:'Antes só o seu combo aparecia na tela, dourado à direita, e caía de repente sem avisar. Agora embaixo dele tem uma barrinha mostrando quanto tempo falta para a sequência acabar — acerte de novo antes de ela esvaziar para manter o combo. E o combo do rival também aparece, vermelho à esquerda: se ele crescer, é sinal de segurar a defesa até a sequência dele cair.'},
     {c:138, d:'12/12', t:'Bloqueio mostra o arranhão', x:'Bloquear não é grátis: o golpe na guarda arranha a sua vida, tirando um pedaço do dano. Antes o número na tela dizia só BLOQUEOU e a vida caía em silêncio — segurar a defesa para sempre parecia seguro. Agora ele mostra quanto arranhou, tipo BLOQUEOU -2: se o arranhão estiver comendo a sua vida, é hora de sair da guarda e contra-atacar. No treino de defesa e de reação o bloqueio continua sem tirar vida, e lá o aviso segue só BLOQUEOU.'},
-    {c:139, d:'12/12', t:'Rasteira anuncia POR BAIXO!', x:'A rasteira sempre passou por baixo da defesa, mas quem estava defendendo tomava o golpe cheio com um número comum — parecia bug: eu estava defendendo! Agora, quando a rasteira acerta quem estava segurando a defesa, o número anuncia POR BAIXO! com o dano, para os dois lados entenderem o que aconteceu. É o castigo de quem fica só na guarda: se o rival fechar a defesa, derruba ele por baixo. Rasteira em quem não está defendendo segue com o número comum.'}
+    {c:139, d:'12/12', t:'Rasteira anuncia POR BAIXO!', x:'A rasteira sempre passou por baixo da defesa, mas quem estava defendendo tomava o golpe cheio com um número comum — parecia bug: eu estava defendendo! Agora, quando a rasteira acerta quem estava segurando a defesa, o número anuncia POR BAIXO! com o dano, para os dois lados entenderem o que aconteceu. É o castigo de quem fica só na guarda: se o rival fechar a defesa, derruba ele por baixo. Rasteira em quem não está defendendo segue com o número comum.'},
+    {c:140, d:'12/12', t:'Cotovelada e joelhada têm nome', x:'Colado no rival, o soco vira cotovelada e o chute vira joelhada — golpes mais fortes, que empurram longe, mas com recuperação lenta. Só que o número de dano era comum, igual ao soco e ao chute: quem apanhava não sabia por que tomou tanto, nem que o rival tinha ficado aberto. Agora o número anuncia COTOVELADA! em roxo e JOELHADA! em verde-água, as cores dos arcos dos golpes, com o dano junto; se sair crítico, vira CRÍTICO COTOVELADA! ou CRÍTICO JOELHADA!. Vale dos dois lados: quando o rival cotovelar ou joelhar você, o nome aparece também — e é a sua chance de contra-atacar na recuperação lenta dele.'}
     ];
-    var NEWS_LATEST=139;
+    var NEWS_LATEST=140;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -6856,13 +6859,13 @@
       if(seg>0&&seg!==ultimoSegundoUrgente)SFX.tick(seg<=3);
       ultimoSegundoUrgente=seg;
     }
-    // ciclo 136: texto do número de dano; ciclo 138: bloqueio mostra o arranhão (BLOQUEOU -N); ciclo 139: rasteira em quem defendia anuncia POR BAIXO!
-    function textoDano(val,kind,porBaixo){ if(kind==='blocked')return val>0?'BLOQUEOU -'+val:'BLOQUEOU'; if(porBaixo)return (kind==='crit'?'CRÍTICO POR BAIXO! -':'POR BAIXO! -')+val; if(kind==='crit')return 'CRÍTICO! -'+val; return (val>0?'-':'')+val; }
-    function dmgNum(target,val,kind,porBaixo){ // ciclo 139: porBaixo pinta o número da rasteira que passou da guarda
+    // ciclo 136: texto do número de dano; ciclo 138: bloqueio mostra o arranhão (BLOQUEOU -N); ciclo 139: rasteira em quem defendia anuncia POR BAIXO!; ciclo 140: cotovelada/joelhada anunciam o nome
+    function textoDano(val,kind,porBaixo,golpe){ if(kind==='blocked')return val>0?'BLOQUEOU -'+val:'BLOQUEOU'; if(porBaixo)return (kind==='crit'?'CRÍTICO POR BAIXO! -':'POR BAIXO! -')+val; if(golpe==='elbow'||golpe==='knee'){ var nome=golpe==='elbow'?'COTOVELADA':'JOELHADA'; return (kind==='crit'?'CRÍTICO '+nome+'! -':nome+'! -')+val; } if(kind==='crit')return 'CRÍTICO! -'+val; return (val>0?'-':'')+val; }
+    function dmgNum(target,val,kind,porBaixo,golpe){ // ciclo 139: porBaixo pinta o número da rasteira que passou da guarda; ciclo 140: golpe nomeia cotovelada/joelhada
       var v=new THREE.Vector3(target.root.position.x,2.2,target.root.position.z).project(camera);
       var el=document.createElement('div');
-      el.className='dmgnum'+(kind?' '+kind:'')+(porBaixo?' porbaixo':'');
-      el.textContent=textoDano(val,kind,porBaixo);
+      el.className='dmgnum'+(kind?' '+kind:'')+(porBaixo?' porbaixo':'')+(golpe==='elbow'?' cotovelada':golpe==='knee'?' joelhada':'');
+      el.textContent=textoDano(val,kind,porBaixo,golpe);
       el.style.left=((v.x*.5+.5)*innerWidth+(Math.random()*30-15))+'px';
       el.style.top=((-v.y*.5+.5)*innerHeight)+'px';
       document.body.appendChild(el);
@@ -8447,7 +8450,7 @@
         if(kind==='counter'&&att===player)announce('CONTRA-ATAQUE!'); // ciclo 114
         SFX.hit(kind!=='punch'); if(crit)SFX.critico(); if(def===player)SFX.hurt();
         if((att===player||def===player)&&!campBout&&!grupoBout)vibrarGolpe(kind,def===player,crit); // ciclo 119: só controlando, não assistindo ao time
-        dmgNum(def,dmg,crit?'crit':'',porBaixo); // ciclo 139
+        dmgNum(def,dmg,crit?'crit':'',porBaixo,kind); // ciclo 139; ciclo 140: kind nomeia cotovelada/joelhada
         def.state='hit'; def.stateT=0; def.atk=null;
         att.combo++; att.comboT=1.15; att.maxCombo=Math.max(att.maxCombo,att.combo);
         G.hitstop = kind==='punch'?.028:.055;
