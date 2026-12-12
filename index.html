@@ -852,7 +852,7 @@
           <div><b>Cotovelada</b> — colado no rival, o soco vira cotovelada: mais forte e empurra longe, mas recupera mais devagar</div>
           <div><b>Joelhada</b> — colado no rival, o chute vira joelhada na barriga: o golpe comum mais forte, empurra longe, mas a recuperação é a mais lenta</div>
           <div><b>Contra-ataque</b> — logo depois de um bloqueio perfeito, os botões SOCO e CHUTE acendem em dourado: aperte um deles enquanto o aviso estiver na tela e sai um cruzado dourado com avanço, mais forte que o chute</div>
-          <div><b>DEFESA</b> — segure pra bloquear. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
+          <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa</div>
           <div><b>Golpe no ar</b> — no ar, SOCO ou CHUTE vira golpe aéreo; o chute aéreo acerta quem está no chão</div>
@@ -3626,9 +3626,10 @@
     {c:134, d:'12/12', t:'Especial pronto avisa', x:'O medidor enchia em silêncio: o botão ESP pulsava, mas o olho está no rival, e você só descobria o especial pronto olhando para baixo. Agora, quando a barra enche, o jogo avisa na hora — dois tons subindo e uma vibração dupla no celular. E o especial do rival também avisa quando fica pronto, com dois tons descendo: é o sinal para afastar ou segurar a defesa. Os avisos respeitam os ajustes de som e vibração.'},
     {c:135, d:'12/12', t:'Vida baixa avisa', x:'A barra de vida só mudava de cor ao entrar nos 25% finais — e o olho está no rival, não na barra: você descobria que estava morrendo no K.O. Agora, quando a sua vida entra na zona de perigo, o jogo avisa com dois graves e uma vibração longa no celular: é a hora de defender e escolher o golpe. E quando é o rival que fica por um fio, dois tons subindo avisam que é hora de finalizar. Os avisos respeitam os ajustes de som e vibração.'},
     {c:136, d:'12/12', t:'Crítico tem nome', x:'Quando um golpe seu saía crítico — dano uma vez e meia maior, pela sua Precisão — só o número mudava de cor: laranja e maior, sem dizer o que era. Agora o número anuncia CRÍTICO! junto do dano e um brilho sonoro marca o acerto, na luta e no saco de treino. Soco não dá crítico; chute, rasteira, golpe no ar, cotovelada, joelhada, contra-ataque e especial podem dar.'},
-    {c:137, d:'12/12', t:'Combo dos dois lados', x:'Antes só o seu combo aparecia na tela, dourado à direita, e caía de repente sem avisar. Agora embaixo dele tem uma barrinha mostrando quanto tempo falta para a sequência acabar — acerte de novo antes de ela esvaziar para manter o combo. E o combo do rival também aparece, vermelho à esquerda: se ele crescer, é sinal de segurar a defesa até a sequência dele cair.'}
+    {c:137, d:'12/12', t:'Combo dos dois lados', x:'Antes só o seu combo aparecia na tela, dourado à direita, e caía de repente sem avisar. Agora embaixo dele tem uma barrinha mostrando quanto tempo falta para a sequência acabar — acerte de novo antes de ela esvaziar para manter o combo. E o combo do rival também aparece, vermelho à esquerda: se ele crescer, é sinal de segurar a defesa até a sequência dele cair.'},
+    {c:138, d:'12/12', t:'Bloqueio mostra o arranhão', x:'Bloquear não é grátis: o golpe na guarda arranha a sua vida, tirando um pedaço do dano. Antes o número na tela dizia só BLOQUEOU e a vida caía em silêncio — segurar a defesa para sempre parecia seguro. Agora ele mostra quanto arranhou, tipo BLOQUEOU -2: se o arranhão estiver comendo a sua vida, é hora de sair da guarda e contra-atacar. No treino de defesa e de reação o bloqueio continua sem tirar vida, e lá o aviso segue só BLOQUEOU.'}
     ];
-    var NEWS_LATEST=137;
+    var NEWS_LATEST=138;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -6853,7 +6854,8 @@
       if(seg>0&&seg!==ultimoSegundoUrgente)SFX.tick(seg<=3);
       ultimoSegundoUrgente=seg;
     }
-    function textoDano(val,kind){ if(kind==='blocked')return 'BLOQUEOU'; if(kind==='crit')return 'CRÍTICO! -'+val; return (val>0?'-':'')+val; }
+    // ciclo 136: texto do número de dano; ciclo 138: bloqueio mostra o arranhão (BLOQUEOU -N)
+    function textoDano(val,kind){ if(kind==='blocked')return val>0?'BLOQUEOU -'+val:'BLOQUEOU'; if(kind==='crit')return 'CRÍTICO! -'+val; return (val>0?'-':'')+val; }
     function dmgNum(target,val,kind){
       var v=new THREE.Vector3(target.root.position.x,2.2,target.root.position.z).project(camera);
       var el=document.createElement('div');
