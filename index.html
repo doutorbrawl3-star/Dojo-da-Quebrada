@@ -11,6 +11,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Dojo da Quebrada" />
+    <meta name="description" content="Luta 3D no dojo da quebrada: vença os mestres rivais, aprenda o golpe especial de cada um, monte sua equipe e fique mais forte." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Dojo da Quebrada" />
+    <meta property="og:description" content="Luta 3D no dojo da quebrada: vença os mestres rivais, aprenda o golpe especial de cada um, monte sua equipe e fique mais forte." />
+    <meta property="og:image" content="icons/icon-512.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Dojo da Quebrada" />
+    <meta name="twitter:image" content="icons/icon-512.png" />
     <title>Dojo da Quebrada — Teste</title>
     <style>
       :root{
@@ -3434,9 +3442,10 @@
     {c:112, d:'11/12', t:'Cada golpe com a sua cara', x:'Os golpes ganharam assinatura visual: o soco risca claro e curto, o chute desenha um arco laranja, a rasteira levanta poeira baixa no chão, os golpes no ar brilham ciano e cada especial de mestre tem a sua cor — giratório vermelho, cobra verde, rajada amarela, fênix em chamas e martelo cinza pesado. Dá para ler a luta pelo desenho de cada golpe.'},
     {c:113, d:'11/12', t:'Cotovelada de perto', x:'Colado no rival, o botão de soco agora vira cotovelada: mais forte que o soco, empurra o rival para longe e desenha um arco roxo curto — mas a recuperação é mais lenta, então errar de perto custa. O rival também usa quando encosta em você. De longe, o soco segue o mesmo.'},
     {c:114, d:'11/12', t:'Contra-ataque após o bloqueio perfeito', x:'Bloqueou perfeito? Agora a janela tem golpe próprio: logo depois do PERFEITO!, aperte SOCO ou CHUTE e sai o contra-ataque — um cruzado dourado com avanço, mais forte que o chute, que empurra o rival longe. Tem que ser rápido: a janela é curta e o rival se recupera. Um contra-ataque por bloqueio perfeito.'},
-    {c:115, d:'12/12', t:'Rosto novo dos lutadores', x:'O rosto tava feio e ganhou desenho novo: cabeça menos redonda, com mandíbula e queixo redondo, olhos com íris marrom, brilho e pálpebra, sobrancelha curva, nariz mais fino, lábios de verdade e cabelo com franja e costeletas. Dá para ver de frente na tela de confronto e na luta — e nada na luta mudou.'}
+    {c:115, d:'12/12', t:'Rosto novo dos lutadores', x:'O rosto tava feio e ganhou desenho novo: cabeça menos redonda, com mandíbula e queixo redondo, olhos com íris marrom, brilho e pálpebra, sobrancelha curva, nariz mais fino, lábios de verdade e cabelo com franja e costeletas. Dá para ver de frente na tela de confronto e na luta — e nada na luta mudou.'},
+    {c:116, d:'12/12', t:'Ícone novo: o lutador chutando', x:'O ícone do jogo tava ruim e não dizia do que o jogo se trata. Agora é um lutador de kimono branco e faixa preta dando um chute alto na frente do sol vermelho do dojo — dá para reconhecer de longe e bem pequeno, na tela inicial e quando você abaixa o jogo. A foto do link também mostra o lutador. Nada na luta mudou.'}
     ];
-    var NEWS_LATEST=115;
+    var NEWS_LATEST=116;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
