@@ -439,9 +439,12 @@
         background:radial-gradient(circle at 38% 32%,#ffe9b0,#c98f2e 65%,#8a5f16);
         border:2px solid rgba(0,0,0,.45);box-shadow:0 6px 14px rgba(0,0,0,.55);
       }
-      .joyMark{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;line-height:1;color:rgba(255,226,89,.9);pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.8);z-index:1;}
+      .joyMark{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;line-height:1;color:rgba(255,226,89,.9);pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.8);z-index:1;opacity:.55;transition:opacity .08s,color .08s;}
       .joyUp{top:4px;}
       .joyDown{bottom:4px;}
+      .joyLeft{left:5px;top:50%;transform:translateY(-50%);}
+      .joyRight{left:auto;right:5px;top:50%;transform:translateY(-50%);}
+      .joyMark.on{opacity:1;color:#fff;text-shadow:0 0 8px rgba(255,226,89,.95),0 1px 2px rgba(0,0,0,.8);}
       #btns{
         position:absolute;right:12px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
         width:196px;height:168px;pointer-events:none;
@@ -708,7 +711,7 @@
 
     <!-- Touch controls -->
     <div id="controls">
-      <div id="joy"><div id="joyKnob"></div><span class="joyMark joyUp">▲</span><span class="joyMark joyDown">▼</span></div>
+      <div id="joy"><div id="joyKnob"></div><span class="joyMark joyUp">▲</span><span class="joyMark joyDown">▼</span><span class="joyMark joyLeft">◀</span><span class="joyMark joyRight">▶</span></div>
       <div id="btns">
         <button class="abtn" id="btnSwap" type="button">⇄</button>
         <button class="abtn" id="btnSpecial" type="button">ESP<small>ESPECIAL</small></button>
@@ -852,7 +855,7 @@
           <button class="bigbtn ghost" id="btnBackupRestaurar" type="button">♻️ Restaurar do código colado</button>
           <p id="backupInfo"></p>
           <div><b>Menu simples</b> — o menu abre com Jogar e Competição: Jogar leva aos mestres rivais e Competição ao torneio, ao campeonato e à sobrevivência; a seta ‹ volta ao início, e Andar pelo dojo entra no salão em 3D</div>
-          <div><b>Joystick</b> — andar pelo tatame</div>
+          <div><b>Joystick</b> — andar pelo tatame; as quatro setas mostram os deslizes (▲ pulo, ▼ rasteira, ◀ ▶ passo rápido) e a seta da direção empurrada acende</div>
           <div><b>SOCO</b> — rápido, enche o especial</div>
           <div><b>CHUTE</b> — mais forte e mais longe</div>
           <div><b>Assinatura do golpe</b> — cada golpe desenha o seu arco e acerta na sua altura: rasteira na poeira do chão, aéreo no alto, e cada especial de mestre com a sua cor</div>
@@ -865,7 +868,7 @@
           <div><b>Rival por baixo</b> — se você ficar só segurando a defesa, o rival (e os alunos) às vezes varre a sua perna com a rasteira, que passa por baixo da guarda: pule por cima (POR CIMA!) ou saia do alcance — defender parado não é mais seguro</div>
           <div><b>Perfeito do rival</b> — às vezes o rival (e os alunos) levanta a guarda bem na hora do seu golpe e anuncia PERFEITO DO RIVAL!: você cambaleia e ele responde com o contra-ataque dourado — mas a resposta demora um instante, então segure a DEFESA para bloquear (ou até devolver um perfeito) e varie o ritmo dos ataques para ele não ler a hora do golpe</div>
           <div><b>Toque guardado</b> — apertou soco, chute, rasteira, especial ou pulo um instante antes de o golpe anterior acabar? O jogo guarda o toque e o golpe sai sozinho assim que o lutador libera — emende os golpes no ritmo, sem apertar duas vezes</div>
-          <div><b>Passo rápido</b> — deslize rápido para a esquerda ou para a direita no joystick (Shift + direção no teclado; Shift sozinho recua) e o lutador dá um passo rápido naquela direção: saia do alcance, feche a distância ou escape do canto — com um respiro curto entre passos, e sem invulnerabilidade</div>
+          <div><b>Passo rápido</b> — deslize rápido para a esquerda ou para a direita no joystick, nas setas ◀ ▶ (Shift + direção no teclado; Shift sozinho recua) e o lutador dá um passo rápido naquela direção: saia do alcance, feche a distância ou escape do canto — com um respiro curto entre passos, e sem invulnerabilidade</div>
           <div><b>Rival escapa do canto</b> — o rival (e os alunos) também aprendeu o passo rápido: encurralado perto da borda do tatame, ele escapa de volta para o meio com poeira nos pés — feche o canto de novo ou acerte no caminho, porque o passo dele também não é escudo</div>
           <div><b>Rival respeita a barra cheia</b> — com o seu especial pronto, o rival hesita em fechar, defende mais e não pula para cima: guarde o especial para mandar no tatame, ou use logo — errar zera a barra e ele volta a fechar</div>
           <div><b>Rival e o relógio</b> — nos 10 segundos finais, vencendo a decisão o rival segura a vantagem e defende mais; perdendo, ele pressiona e ataca com menos respiro: de olho no ▲ e no relógio</div>
@@ -3694,9 +3697,10 @@
     {c:164, d:'12/12', t:'O rival escapa do canto', x:'O passo rápido era só seu: encurralar o rival no canto do tatame era vitória grátis, porque ele só andava na velocidade normal preso na borda. Agora o rival (e os alunos) também dá o passo rápido, com a mesma poeira nos pés — principalmente encurralado perto da borda, para escapar para o meio do tatame. No meio ele quase nunca usa, tem respiro mais longo que o seu e passo mal dado ainda apanha: encurralar continua valendo, só não é mais de graça.'},
     {c:165, d:'12/12', t:'O rival respeita a barra cheia', x:'Com o seu especial pronto, o rival andava para cima de você como se a barra cheia não existisse. Agora ele lê a ameaça: com a barra cheia, o rival (e os alunos) hesita em fechar a distância, defende com mais vontade e não pula para cima de você. Guardar o especial vira pressão — ele circula longe e você manda no tatame. Usou ou errou, a barra zera e o respeito acaba: ele volta a fechar a distância na hora.'},
     {c:166, d:'12/12', t:'O rival joga com o relógio', x:'Nos 10 segundos finais, a decisão compara a porcentagem de vida — mas o rival lutava igualzinho, sem olhar o placar. Agora ele joga com o relógio: vencendo a decisão, ele segura a vantagem (hesita em fechar, defende com mais vontade e não pula para cima); perdendo, ele pressiona (fecha a distância mais rápido e ataca com menos respiro). Faltando pouco tempo, segurar a vantagem ou partir para cima vira decisão dos dois lados.'},
-    {c:167, d:'12/12', t:'O rival desesperado', x:'Com a vida nos 25% finais, o rival lutava igualzinho, como se não estivesse por um fio. Agora ele fica desesperado: parte para o tudo ou nada, fechando a distância mais rápido e atacando com menos respiro entre um golpe e outro — mas, na pressa, defende menos. O fim da luta ganha tensão dos dois lados: ele aperta, e a abertura para o seu contra-ataque aparece. Segure a defesa no primeiro golpe e finalize na brecha.'}
+    {c:167, d:'12/12', t:'O rival desesperado', x:'Com a vida nos 25% finais, o rival lutava igualzinho, como se não estivesse por um fio. Agora ele fica desesperado: parte para o tudo ou nada, fechando a distância mais rápido e atacando com menos respiro entre um golpe e outro — mas, na pressa, defende menos. O fim da luta ganha tensão dos dois lados: ele aperta, e a abertura para o seu contra-ataque aparece. Segure a defesa no primeiro golpe e finalize na brecha.'},
+    {c:168, d:'12/12', t:'As setas do joystick acendem', x:'O joystick só mostrava as setas de cima e de baixo — o passo rápido para o lado não tinha marca nenhuma, e nenhuma seta reagia ao seu polegar. Agora as quatro setas estão lá (▲ pulo, ▼ rasteira, ◀ ▶ passo rápido) e a seta da direção que você está empurrando acende na hora: dá para ler para onde o lutador vai antes de ele andar. Soltou o joystick, apagou.'}
     ];
-    var NEWS_LATEST=167;
+    var NEWS_LATEST=168;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -8939,6 +8943,17 @@
 
     var joyEl=document.getElementById('joy'), knob=document.getElementById('joyKnob');
     var joyId=null, joyVec={x:0,y:0};
+    function direcaoJoystick(nx,ny){
+      if(!isFinite(nx)||!isFinite(ny))return '';
+      if(Math.max(Math.abs(nx),Math.abs(ny))<0.35)return '';
+      if(Math.abs(ny)>=Math.abs(nx))return ny<0?'cima':'baixo';
+      return nx<0?'esquerda':'direita';
+    }
+    var joyMarks={cima:joyEl.querySelector('.joyUp'),baixo:joyEl.querySelector('.joyDown'),esquerda:joyEl.querySelector('.joyLeft'),direita:joyEl.querySelector('.joyRight')};
+    function atualizarMarcasJoystick(nx,ny){
+      var dir=direcaoJoystick(nx,ny);
+      for(var k in joyMarks){ if(joyMarks[k])joyMarks[k].classList.toggle('on',k===dir); }
+    }
     var joyFlickArm=true, joyFlickT0=0;
     var FLICK_MAX_T=0.30;
     function joyPos(e){
@@ -8949,6 +8964,7 @@
       joyVec.x=dx/max; joyVec.y=dy/max;
       // deslize rápido: do centro até a borda em até FLICK_MAX_T — para cima pula, para baixo dá a rasteira, para o lado dá o passo rápido (ciclo 163)
       var nx=joyVec.x, ny=joyVec.y;
+      atualizarMarcasJoystick(nx,ny);
       if(Math.abs(ny)<0.3&&Math.abs(nx)<0.3){ joyFlickArm=true; joyFlickT0=G.elapsed; }
       else if(joyFlickArm&&(Math.abs(ny)>=0.8||Math.abs(nx)>=0.8)){
         if(G.elapsed-joyFlickT0<=FLICK_MAX_T){
@@ -8961,7 +8977,7 @@
     }
     joyEl.addEventListener('pointerdown',function(e){ joyId=e.pointerId; joyEl.setPointerCapture(joyId); joyPos(e); audio(); });
     joyEl.addEventListener('pointermove',function(e){ if(e.pointerId===joyId)joyPos(e); });
-    function joyEnd(e){ if(e.pointerId===joyId){ joyId=null; joyVec.x=0; joyVec.y=0; joyFlickArm=true; knob.style.transform='translate(-50%,-50%)'; } }
+    function joyEnd(e){ if(e.pointerId===joyId){ joyId=null; joyVec.x=0; joyVec.y=0; joyFlickArm=true; atualizarMarcasJoystick(0,0); knob.style.transform='translate(-50%,-50%)'; } }
     joyEl.addEventListener('pointerup',joyEnd); joyEl.addEventListener('pointercancel',joyEnd);
 
     // ciclo 123 (P1/B + P4/E): pausa automática ao sair da tela — minimizar o
@@ -8973,6 +8989,7 @@
       for(var k in keys)keys[k]=false;
       input.block=false;
       joyVec.x=0; joyVec.y=0; joyId=null;
+      atualizarMarcasJoystick(0,0);
       knob.style.transform='translate(-50%,-50%)';
       if(G.paused||G.roundOver)return;
       openPause();
