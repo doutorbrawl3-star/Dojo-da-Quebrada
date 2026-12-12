@@ -790,6 +790,7 @@
         <div class="menu-sec hidden" id="abaAjuda">
         <div class="howto">
           <div><b>Ajustes</b> — desligue o som ou a vibração aqui ou na pausa da luta; a escolha fica salva</div>
+          <div><b>Pausa automática</b> — se você minimizar o jogo ou trocar de app no meio da luta ou do treino, ele pausa sozinho; ao voltar, toque em Continuar</div>
           <button class="bigbtn ghost" id="btnSomAjuda" type="button" aria-pressed="true">🔊 Som: ligado</button>
           <button class="bigbtn ghost" id="btnVibraAjuda" type="button" aria-pressed="true">📳 Vibração: ligada</button>
           <div><b>Menu simples</b> — o menu abre com Jogar e Competição: Jogar leva aos mestres rivais e Competição ao torneio, ao campeonato e à sobrevivência; a seta ‹ volta ao início, e Andar pelo dojo entra no salão em 3D</div>
@@ -3516,9 +3517,10 @@
     {c:119, d:'12/12', t:'O celular vibra no impacto', x:'Agora a luta se sente na mão: acertar um golpe vibra leve, apanhar vibra mais forte, o bloqueio perfeito dá um pulso duplo e o nocaute vibra longo. Golpe pesado e especial vibram mais que soco. No saco de pancadas e assistindo à luta do time não vibra, para não virar zumbido. Dano e equilíbrio não mudaram.'},
     {c:120, d:'12/12', t:'Som e vibração sob seu controle', x:'Agora dá para desligar o som e a vibração do jogo: os botões ficam na pausa da luta e na aba Ajuda do menu, e a escolha fica salva para a próxima vez que abrir. Ligar de volta confirma na hora, com um tom curto ou uma vibração curta. Dano e equilíbrio não mudaram.'},
     {c:121, d:'12/12', t:'O cartaz da rua inscreve seu time', x:'O cartaz do Campeonato da Quebrada, na casa amarela da rua, não fala mais em dia 30: agora anuncia inscrições abertas, sem espera — e encostar nele abre a inscrição do campeonato ali mesmo. Você inscreve o time, luta na hora se quiser, e ao voltar continua na rua, no mesmo lugar.'},
-    {c:122, d:'12/12', t:'O contra-ataque acende os botões', x:'Bloqueou perfeito? Agora você vê a janela aberta: os botões SOCO e CHUTE acendem em dourado e um aviso mostra o tempo que falta para o contra-ataque. Aperte um dos dois enquanto estiver aceso e sai o cruzado dourado. A janela continua a mesma — só ficou visível.'}
+    {c:122, d:'12/12', t:'O contra-ataque acende os botões', x:'Bloqueou perfeito? Agora você vê a janela aberta: os botões SOCO e CHUTE acendem em dourado e um aviso mostra o tempo que falta para o contra-ataque. Aperte um dos dois enquanto estiver aceso e sai o cruzado dourado. A janela continua a mesma — só ficou visível.'},
+    {c:123, d:'12/12', t:'Pausa automática ao sair da tela', x:'Chegou mensagem no meio da luta? Agora o jogo se protege sozinho: se você minimizar ou trocar de app durante a luta ou o treino, ele pausa na hora — e ao voltar você encontra o card de pausa esperando, em vez de cair direto na troca de golpes. Tecla, defesa e joystick presos também são soltos. Toque em Continuar e a luta segue de onde parou.'}
     ];
-    var NEWS_LATEST=122;
+    var NEWS_LATEST=123;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -8314,6 +8316,24 @@
     joyEl.addEventListener('pointermove',function(e){ if(e.pointerId===joyId)joyPos(e); });
     function joyEnd(e){ if(e.pointerId===joyId){ joyId=null; joyVec.x=0; joyVec.y=0; joyFlickArm=true; knob.style.transform='translate(-50%,-50%)'; } }
     joyEl.addEventListener('pointerup',joyEnd); joyEl.addEventListener('pointercancel',joyEnd);
+
+    // ciclo 123 (P1/B + P4/E): pausa automática ao sair da tela — minimizar o
+    // jogo ou trocar de app no meio da luta/treino pausa na hora, e solta
+    // tecla, defesa e joystick que podem ficar "presos" porque o soltar
+    // aconteceu fora da tela. No menu e no Andar pelo dojo, openPause não
+    // pausa nada: só a limpeza do input acontece.
+    function pausarAoSairDaTela(){
+      for(var k in keys)keys[k]=false;
+      input.block=false;
+      joyVec.x=0; joyVec.y=0; joyId=null;
+      knob.style.transform='translate(-50%,-50%)';
+      if(G.paused||G.roundOver)return;
+      openPause();
+      if(G.paused)document.getElementById('pauseInfo').textContent+=' · pausado ao sair da tela';
+    }
+    document.addEventListener('visibilitychange',function(){ if(document.hidden)pausarAoSairDaTela(); });
+    window.addEventListener('blur',pausarAoSairDaTela);
+    window.addEventListener('pagehide',pausarAoSairDaTela);
 
     function bindBtn(id,down,up){
       var el=document.getElementById(id);
