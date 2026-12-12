@@ -490,6 +490,12 @@
       @media (prefers-reduced-motion: reduce){
         #btnBlock.alerta{animation:none;box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 4px rgba(120,220,255,1),0 0 18px rgba(120,220,255,.8);}
       }
+      /* ciclo 172: a seta ▲ acende verde pulsante na rasteira — deslize para cima e pule por cima (a DEFESA não acende nela: ela passa por baixo da guarda) */
+      .joyUp.alerta{opacity:1;color:#7dff9a;font-size:15px;animation:puloAlerta .28s infinite alternate;}
+      @keyframes puloAlerta{from{text-shadow:0 0 4px rgba(80,255,140,.7),0 1px 2px rgba(0,0,0,.8)}to{text-shadow:0 0 14px rgba(80,255,140,1),0 0 26px rgba(80,255,140,.8),0 1px 2px rgba(0,0,0,.8)}}
+      @media (prefers-reduced-motion: reduce){
+        .joyUp.alerta{animation:none;text-shadow:0 0 14px rgba(80,255,140,1),0 0 26px rgba(80,255,140,.8),0 1px 2px rgba(0,0,0,.8);}
+      }
       #contraHint{
         position:absolute;right:12px;width:196px;text-align:center;pointer-events:none;
         bottom:calc(196px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -884,6 +890,7 @@
           <div><b>Rival lê o ritmo</b> — repetir o mesmo golpe ensina o rival: no 3º soco ou chute seguido (cotovelada, joelhada e aéreo contam na família) aparece LEU SEU RITMO! e, enquanto você repetir, ele defende bem mais e bloqueia perfeito mais vezes — varie o golpe para zerar a leitura (o golpe lido resolvido também zera)</div>
           <div><b>Botões no alcance</b> — SOCO e CHUTE ganham um anel branco quando o rival entra no alcance real do golpe: o CHUTE acende primeiro (a perna alcança mais longe que o braço), então avance até o anel aparecer antes de apertar — no ar vale o alcance do golpe aéreo, e o dourado do contra-ataque tem prioridade sobre o anel</div>
           <div><b>DEFESA acende</b> — quando o golpe do rival está vindo e pode te alcançar, o botão DEFESA ganha um anel azul pulsante: aperte na hora que acender para a defesa perfeita (sem dano, rival cambaleando); já segurando a defesa não acende, e na rasteira também não — ela passa por baixo da guarda, contra ela pule</div>
+          <div><b>Seta ▲ acende</b> — quando a rasteira do rival está vindo e pode te alcançar, a seta ▲ do joystick acende verde pulsante: deslize rápido para cima (ou E) e passe por cima (POR CIMA!); acende até segurando a defesa — solte a guarda e pule, porque defender não para a rasteira</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender. Pular por cima de um golpe de chão (rasteira inclusive) anuncia POR CIMA! em ciano — é a esquiva que ensina a hora do pulo</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
@@ -3713,9 +3720,10 @@
     {c:168, d:'12/12', t:'As setas do joystick acendem', x:'O joystick só mostrava as setas de cima e de baixo — o passo rápido para o lado não tinha marca nenhuma, e nenhuma seta reagia ao seu polegar. Agora as quatro setas estão lá (▲ pulo, ▼ rasteira, ◀ ▶ passo rápido) e a seta da direção que você está empurrando acende na hora: dá para ler para onde o lutador vai antes de ele andar. Soltou o joystick, apagou.'},
     {c:169, d:'12/12', t:'O rival lê o seu ritmo', x:'Repetir o mesmo golpe para sempre era seguro demais: o rival defendia o décimo soco seguido com a mesma chance do primeiro. Agora ele lê o seu ritmo — no terceiro soco ou chute seguido (cotovelada, joelhada e golpe no ar contam na mesma família) o jogo anuncia LEU SEU RITMO! e, enquanto você repetir, ele defende bem mais e bloqueia perfeito mais vezes. Variou o golpe — ou o golpe lido resolveu, defendido ou não — a leitura zera: misture soco, chute, rasteira e especial.'},
     {c:170, d:'12/12', t:'Os botões acendem no alcance', x:'Socar e chutar no vazio era o erro clássico de quem está começando: nada mostrava a distância de cada golpe. Agora os botões SOCO e CHUTE ganham um anel branco quando o rival entra no alcance de verdade — e repare: o CHUTE acende primeiro, porque a perna alcança mais longe que o braço. No ar vale o alcance do golpe aéreo. O dourado do contra-ataque continua mandando quando a janela abre.'},
-    {c:171, d:'12/12', t:'A DEFESA acende quando o golpe vem', x:'O anel de alcance ensinou a hora de atacar — faltava a hora de defender. Agora o botão DEFESA ganha um anel azul pulsante quando o golpe do rival está vindo e pode te alcançar: aperte NA HORA que acender e a defesa sai perfeita, sem dano e com o rival cambaleando aberto. Segurar a defesa o tempo todo não acende nada — e repare: na rasteira o botão NÃO acende, porque ela passa por baixo da guarda; contra ela, pule.'}
+    {c:171, d:'12/12', t:'A DEFESA acende quando o golpe vem', x:'O anel de alcance ensinou a hora de atacar — faltava a hora de defender. Agora o botão DEFESA ganha um anel azul pulsante quando o golpe do rival está vindo e pode te alcançar: aperte NA HORA que acender e a defesa sai perfeita, sem dano e com o rival cambaleando aberto. Segurar a defesa o tempo todo não acende nada — e repare: na rasteira o botão NÃO acende, porque ela passa por baixo da guarda; contra ela, pule.'},
+    {c:172, d:'12/12', t:'A seta ▲ acende na rasteira', x:'Faltava o sinal da rasteira: a DEFESA não acende nela porque ela passa por baixo da guarda, mas nada dizia o que fazer. Agora a seta ▲ do joystick acende verde pulsante quando a rasteira do rival está vindo e pode te alcançar — deslize rápido para cima (ou aperte E) e passe por cima dela, anunciando POR CIMA! Acende até segurando a defesa: solte a guarda e pule. Golpe comum não acende a seta; para ele, o sinal é o anel azul da DEFESA.'}
     ];
-    var NEWS_LATEST=171;
+    var NEWS_LATEST=172;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -7204,6 +7212,19 @@
       var acende=!!golpe&&enemy.atk!=='sweep'&&defesaAlerta(G.mode,G.paused,G.roundOver,enemy.state==='attack',!!enemy.atkHitDone,dist(player,enemy),golpe.range,pode);
       if(btnBlockEl)btnBlockEl.classList.toggle('alerta',acende);
     }
+    // ciclo 172: a seta ▲ acende verde pulsante na rasteira — só leitura; acende até segurando a defesa (quem está na guarda é a vítima da rasteira: solte e pule); nos treinos de defesa/reação o pulo não dispara, então lá não acende
+    function puloAlerta(modo,pausado,acabou,rivalAtacando,jaConectou,distancia,alcance,jogadorPodePular){
+      if(modo!=='fight'&&modo!=='freetrain')return false;
+      if(pausado||acabou||!rivalAtacando||jaConectou||!jogadorPodePular)return false;
+      if(!isFinite(distancia)||!isFinite(alcance))return false;
+      return distancia<=alcance+0.35;
+    }
+    function atualizarAlertaPulo(){
+      var golpe=enemy.atk&&ATK[enemy.atk];
+      var pode=player.state==='idle'&&player.y<=0;
+      var acende=!!golpe&&enemy.atk==='sweep'&&puloAlerta(G.mode,G.paused,G.roundOver,enemy.state==='attack',!!enemy.atkHitDone,dist(player,enemy),golpe.range,pode);
+      if(typeof joyMarks!=='undefined'&&joyMarks&&joyMarks.cima)joyMarks.cima.classList.toggle('alerta',acende);
+    }
     // ciclo 126: urgência do relógio nos últimos 10 s da luta (só modo fight;
     // treinos não apitam nem ficam vermelhos)
     function urgenciaRelogio(tempo,modo){ if(modo!=='fight'||tempo<=0||tempo>10)return 0; return Math.ceil(tempo); }
@@ -9825,6 +9846,7 @@
       atualizarSinalContra();
       atualizarBotoesAlcance(); // ciclo 170
       atualizarAlertaDefesa(); // ciclo 171: o anel azul de defesa
+      atualizarAlertaPulo(); // ciclo 172: a seta ▲ verde na rasteira
       atualizarUrgenciaRelogio();
       atualizarMusicaLuta(); // ciclo 128
       atualizarPlacarDecisao(); // ciclo 129
