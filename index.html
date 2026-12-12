@@ -866,6 +866,7 @@
           <div><b>Perfeito do rival</b> — às vezes o rival (e os alunos) levanta a guarda bem na hora do seu golpe e anuncia PERFEITO DO RIVAL!: você cambaleia e ele responde com o contra-ataque dourado — mas a resposta demora um instante, então segure a DEFESA para bloquear (ou até devolver um perfeito) e varie o ritmo dos ataques para ele não ler a hora do golpe</div>
           <div><b>Toque guardado</b> — apertou soco, chute, rasteira, especial ou pulo um instante antes de o golpe anterior acabar? O jogo guarda o toque e o golpe sai sozinho assim que o lutador libera — emende os golpes no ritmo, sem apertar duas vezes</div>
           <div><b>Passo rápido</b> — deslize rápido para a esquerda ou para a direita no joystick (Shift + direção no teclado; Shift sozinho recua) e o lutador dá um passo rápido naquela direção: saia do alcance, feche a distância ou escape do canto — com um respiro curto entre passos, e sem invulnerabilidade</div>
+          <div><b>Rival escapa do canto</b> — o rival (e os alunos) também aprendeu o passo rápido: encurralado perto da borda do tatame, ele escapa de volta para o meio com poeira nos pés — feche o canto de novo ou acerte no caminho, porque o passo dele também não é escudo</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender. Pular por cima de um golpe de chão (rasteira inclusive) anuncia POR CIMA! em ciano — é a esquiva que ensina a hora do pulo</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
@@ -3686,9 +3687,10 @@
     {c:160, d:'12/12', t:'O rival aprende a rasteira', x:'Segurar a defesa o tempo todo era seguro demais: o rival batia na sua guarda e nunca punia por baixo. Agora ele às vezes varre a sua perna com a rasteira — principalmente quando você fica só defendendo, porque ela passa por baixo da guarda e anuncia POR BAIXO! Os alunos também aprenderam. A resposta é a mesma que você usa contra ele: pule por cima para anunciar POR CIMA!, ou saia de perto — de longe a rasteira não alcança.'},
     {c:161, d:'12/12', t:'O rival aprende o bloqueio perfeito', x:'Até agora só você bloqueava perfeito: o rival defendia, mas nunca bem na hora. Agora ele às vezes levanta a guarda no instante do seu golpe e anuncia PERFEITO DO RIVAL! — você cambaleia aberto e ele responde com o contra-ataque dourado, igual ao seu. A resposta demora um instante para sair: dá tempo de se recuperar do cambaleio e segurar a DEFESA para bloquear — e variar o ritmo dos ataques ajuda, porque golpe sempre no mesmo compasso é fácil de ler. Os alunos também aprenderam.'},
     {c:162, d:'12/12', t:'O toque não se perde', x:'Apertar o soco um instante antes de o golpe anterior acabar não fazia nada — o toque era engolido e parecia que o botão não respondeu. Agora o jogo guarda o seu toque por um instante: soco, chute, rasteira, especial e pulo apertados no fim da recuperação (ou caindo do pulo) saem sozinhos assim que o lutador libera. Dá para emendar os golpes no ritmo, sem apertar duas vezes.'},
-    {c:163, d:'12/12', t:'Passo rápido: deslize para o lado', x:'Para sair do alcance do rival ou fechar a distância, só dava para andar na velocidade normal — e o canto do tatame prendia você. Agora deslize rápido para a esquerda ou para a direita no joystick e o lutador dá um passo rápido naquela direção, com poeira nos pés (no teclado: Shift com a direção, ou Shift sozinho para recuar). Tem um respiro curto entre um passo e outro, e passo mal dado ainda apanha: é movimento, não escudo.'}
+    {c:163, d:'12/12', t:'Passo rápido: deslize para o lado', x:'Para sair do alcance do rival ou fechar a distância, só dava para andar na velocidade normal — e o canto do tatame prendia você. Agora deslize rápido para a esquerda ou para a direita no joystick e o lutador dá um passo rápido naquela direção, com poeira nos pés (no teclado: Shift com a direção, ou Shift sozinho para recuar). Tem um respiro curto entre um passo e outro, e passo mal dado ainda apanha: é movimento, não escudo.'},
+    {c:164, d:'12/12', t:'O rival escapa do canto', x:'O passo rápido era só seu: encurralar o rival no canto do tatame era vitória grátis, porque ele só andava na velocidade normal preso na borda. Agora o rival (e os alunos) também dá o passo rápido, com a mesma poeira nos pés — principalmente encurralado perto da borda, para escapar para o meio do tatame. No meio ele quase nunca usa, tem respiro mais longo que o seu e passo mal dado ainda apanha: encurralar continua valendo, só não é mais de graça.'}
     ];
-    var NEWS_LATEST=163;
+    var NEWS_LATEST=164;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -7186,7 +7188,7 @@
       player.maxHp=atrJogador().hp;
       [player,enemy].forEach(function(f){
         f.hp=f.maxHp; f.state='idle'; f.stateT=0; f.atk=null; f.combo=0; f.comboT=0; f.maxCombo=0;
-        f.blockStart=-1; f.blockFlinchT=0; f.perfeitoArmado=false; f.perfeitoCd=0; f.contraIAem=0; // ciclo 161: nenhum perfeito/contra da IA atravessa o reset
+        f.blockStart=-1; f.blockFlinchT=0; f.perfeitoArmado=false; f.perfeitoCd=0; f.passoCd=0; f.contraIAem=0; // ciclo 161/164: nenhum perfeito/contra nem respiro do passo da IA atravessa o reset
         f.vx=0; f.vz=0; f.y=0; f.vy=0; f.flashT=0; f.koT=0; f.pousoT=0; f.pousoForca=0; f.body.scale.set(1,1,1); f.root.rotation.set(0,0,0); f.body.rotation.set(0,0,0);
         restaurarFlash(f); // ciclo 73 — item 48: o reset zerava o flash sem devolver a cor
       });
@@ -8155,7 +8157,7 @@
       G.shake=REDUCED?0:.5;
       [player,enemy].forEach(function(f){
         f.hp=f.maxHp; f.state='idle'; f.stateT=0; f.atk=null; f.combo=0; f.comboT=0; f.maxCombo=0;
-        f.blockStart=-1; f.blockFlinchT=0; f.perfeitoArmado=false; f.perfeitoCd=0; f.contraIAem=0; // ciclo 161: nenhum perfeito/contra da IA atravessa o reset
+        f.blockStart=-1; f.blockFlinchT=0; f.perfeitoArmado=false; f.perfeitoCd=0; f.passoCd=0; f.contraIAem=0; // ciclo 161/164: nenhum perfeito/contra nem respiro do passo da IA atravessa o reset
         f.vx=0; f.vz=0; f.y=0; f.vy=0; f.flashT=0; f.koT=0; f.pousoT=0; f.pousoForca=0; f.body.scale.set(1,1,1); f.root.rotation.set(0,0,0); f.body.rotation.set(0,0,0);
         restaurarFlash(f); // ciclo 73 — item 48: o reset zerava o flash sem devolver a cor
       });
@@ -9317,6 +9319,19 @@
       if(typeof sorteio!=='number'||!isFinite(sorteio))return false;
       return sorteio<0.20;
     }
+    // ciclo 164: a IA decide dar o passo rápido? Só luta e treino livre —
+    // os treinos de defesa e reação seguem como foram desenhados. A
+    // distância precisa ser de combate (0,7 a 1,9: colado demais já é
+    // hora de bater ou defender, longe demais o passo não muda nada) e
+    // o passo é principalmente fuga do canto: encurralado perto da
+    // borda, escapa com frequência; no meio do tatame, quase nunca.
+    function querPassoIA(d,sorteio,modo,encurralado){
+      if(modo!=='fight'&&modo!=='freetrain')return false;
+      if(typeof d!=='number'||!isFinite(d))return false;
+      if(typeof sorteio!=='number'||!isFinite(sorteio))return false;
+      if(d<0.7||d>1.9)return false;
+      return sorteio<(encurralado?0.35:0.05);
+    }
     function fighterAI(f,opp,dt,A,specialKind){
       var d=dist(f,opp);
       f.aiCd-=dt; f.specCd-=dt; f.aiThink-=dt;
@@ -9356,6 +9371,30 @@
       mvz+=(f.userDataStrafe||0)*.5;
       var sp=A.speed*(1+.05*(revNvAtual-1));
       f.x+=mvx*sp*dt; f.z+=mvz*sp*dt;
+      // ciclo 164: o rival (e os alunos) também dá o passo rápido —
+      // principalmente encurralado perto da borda, deslizando pela
+      // lateral para o lado do meio do tatame, sem atravessar quem
+      // encurralou. Mesmo impulso e mesma poeira do passo do jogador,
+      // respiro mais longo (2,4 s) e sem invulnerabilidade: passo mal
+      // dado ainda apanha. Não deu o passo, decide de novo daqui a 1 s.
+      if(f.y<=0&&d>0.01&&G.elapsed>=(f.passoCd||0)){
+        var encurralado=Math.abs(f.x)>3.9||Math.abs(f.z)>2.2;
+        if(querPassoIA(d,Math.random(),G.mode,encurralado)){
+          var pdx=-(opp.z-f.z)/d, pdz=(opp.x-f.x)/d;
+          if(pdx*-f.x+pdz*-f.z<0){ pdx=-pdx; pdz=-pdz; }
+          pdx-=f.x*0.35; pdz-=f.z*0.5;
+          var plen=Math.sqrt(pdx*pdx+pdz*pdz);
+          if(plen<=0.01){ f.passoCd=G.elapsed+1.0; }
+          else{
+            pdx/=plen; pdz/=plen;
+            f.vx=pdx*2.3; f.vz=pdz*2.3;
+            burst(f.x,.12,f.z,0xc8a566,7,.45);
+            if(f===enemy)SFX.passo();
+            f.passoCd=G.elapsed+2.4;
+            f.aiCd=Math.max(f.aiCd,0.35);
+          }
+        }else f.passoCd=G.elapsed+1.0;
+      }
       // ciclo 159: o rival aprende a pular — de média distância, às vezes
       // ele pula para cima do jogador (mesma altura do pulo do jogador,
       // vy=4.8). O aiCd curto faz o golpe aéreo sair no alto já chegando
