@@ -770,7 +770,7 @@
           <div><b>Candidatos</b> — vença lutas e gente da quebrada vai querer entrar no seu dojo: aceite ou recuse cada um</div>
           <div><b>Lutadores</b> — o corpo do lutador tem pescoço, ombros, cotovelos e joelhos articulados e punhos com faixa: dá para ver o detalhe de costas na luta e no mundo</div>
           <div><b>Kimono</b> — a cintura é mais estreita, a gola cruza em V no peito, o emblema do dojo fica nas costas na cor da faixa, a faixa tem duas voltas e a calça tem vinco na frente da coxa e punho no tornozelo</div>
-          <div><b>Rosto</b> — a cabeça ficou menor e proporcional ao corpo, com olhos amendoados, sobrancelha grossa, nariz com ponte e ponta, boca larga com cantinhos, maçãs do rosto, queixo e orelhas no lugar: dá para ver o rosto novo de perto na luta e andando pelo dojo</div>
+          <div><b>Rosto</b> — o rosto tem mandíbula e queixo redondo, olhos com íris marrom, brilho e pálpebra, sobrancelha curva, nariz fino com base, lábios suaves e cabelo com franja e costeletas: dá para ver o rosto novo de perto na luta e andando pelo dojo</div>
           <div><b>Visual dos alunos</b> — cada aluno tem o seu visual: cor do gi, cabelo, pele e altura — e dá para reconhecer cada um no tatame, na porta do dojo e no sparring; o painel da equipe mostra o visual de cada um</div>
           <div><b>Andar pelo dojo</b> — na aba Dojo, o botão Andar pelo dojo abre o salão em 3D: ande livre com o joystick ou o WASD, com a câmera seguindo por trás. Quem está esperando na porta aparece em pessoa, logo dentro da entrada — chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo; o saco de treino fica à direita do salão, no anel dourado — chegue perto dele para treinar sem abrir o menu; à esquerda fica o canto de sparring, onde o primeiro aluno da equipe espera no anel dourado para um sparring de 30 s que treina o atributo dele — sem aluno na equipe, o canto fica vazio esperando o primeiro aluno; e no centro da frente do tatame fica o círculo de combos, também marcado por um anel dourado — chegue perto para treinar as sequências de socos e chutes sem abrir o menu; e no centro do fundo do tatame fica o círculo de defesa, também marcado por um anel dourado — chegue perto para treinar os bloqueios contra o rival sem abrir o menu; e no canto da frente do tatame, à direita, fica o círculo de reação, também marcado por um anel dourado — chegue perto para treinar o reflexo contra o rival sem abrir o menu; e a porta do dojo leva para a rua da quebrada — chegue perto dela para sair, ande pela rua e volte pela mesma porta</div>
           <div><b>Outros dojos</b> — os dojos rivais também têm gente treinando: cada dia que passa eles ficam mais fortes, e quem você recusa pode aparecer por lá</div>
@@ -2946,27 +2946,56 @@
         // omoplatas nas costas
         var blade=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),giDark); blade.scale.set(1,.9,.4); blade.position.set(.14*s,.38,-.17); body.add(blade);
       });
-      // cabeça
+      // cabeça — ciclo 115 — item 67: rosto redesenhado (só visual; pivô headG igual)
       var headG=new THREE.Group(); headG.position.y=.78; body.add(headG);
-      var head=new THREE.Mesh(new THREE.SphereGeometry(.17,18,14),skin); head.position.y=.14; head.castShadow=true; headG.add(head);
+      var head=new THREE.Mesh(new THREE.SphereGeometry(.17,18,14),skin); head.scale.set(.94,1.07,.97); head.position.y=.14; head.castShadow=true; headG.add(head);
+      // mandíbula: volume baixo do rosto, para a cabeça deixar de ser uma bola — ciclo 115 — item 67
+      var jaw=new THREE.Mesh(new THREE.SphereGeometry(.115,14,10),skin); jaw.scale.set(.92,.95,.9); jaw.position.set(0,.015,.025); headG.add(jaw);
       var eyeM=mat(0x14100c,.5);
       var eyeWhiteM=mat(0xf5f2ea,.4);
+      var irisM=mat(0x4a2c14,.45);
+      var earInM=mat(0x8a5a3c,.7);
+      var mouthM=mat(0x8a4438,.6);
       var hairM=mat(opt.hair,.9);
       [-1,1].forEach(function(s){
-        var eyeW=new THREE.Mesh(new THREE.SphereGeometry(.034,10,8),eyeWhiteM); eyeW.scale.set(1.25,.75,.6); eyeW.position.set(.07*s,.17,.15); headG.add(eyeW);
-        var eye=new THREE.Mesh(new THREE.SphereGeometry(.016,8,8),eyeM); eye.position.set(.07*s,.17,.163); headG.add(eye);
-        var brow=new THREE.Mesh(new THREE.BoxGeometry(.07,.02,.01),hairM); brow.position.set(.07*s,.235,.15); brow.rotation.z=-.12*s; headG.add(brow);
-        var ear=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),skin); ear.scale.set(.5,1,1); ear.position.set(.165*s,.14,0); headG.add(ear);
-        var cheek=new THREE.Mesh(new THREE.SphereGeometry(.042,10,8),skin); cheek.scale.set(.95,.8,.4); cheek.position.set(.082*s,.075,.125); headG.add(cheek);
-        var mCorner=new THREE.Mesh(new THREE.SphereGeometry(.0075,8,6),eyeM); mCorner.position.set(.043*s,.016,.11); headG.add(mCorner);
+        // olho achatado com íris marrom, pupila, brilho e pálpebra — ciclo 115 — item 67
+        var eyeW=new THREE.Mesh(new THREE.SphereGeometry(.034,10,8),eyeWhiteM); eyeW.scale.set(1.3,.8,.38); eyeW.position.set(.066*s,.175,.148); headG.add(eyeW);
+        var iris=new THREE.Mesh(new THREE.SphereGeometry(.02,10,8),irisM); iris.scale.set(1,1,.45); iris.position.set(.066*s,.175,.158); headG.add(iris);
+        var eye=new THREE.Mesh(new THREE.SphereGeometry(.011,8,8),eyeM); eye.scale.set(1,1,.5); eye.position.set(.066*s,.175,.166); headG.add(eye);
+        var glint=new THREE.Mesh(new THREE.SphereGeometry(.005,6,6),eyeWhiteM); glint.position.set(.066*s+.007,.183,.172); headG.add(glint);
+        var lid=new THREE.Mesh(new THREE.TorusGeometry(.04,.006,6,14,Math.PI),eyeM); lid.scale.set(1.15,.72,1); lid.position.set(.066*s,.178,.16); headG.add(lid);
+        // sobrancelha curva (cápsula inclinada, sem caixa) — ciclo 115 — item 67
+        var brow=new THREE.Mesh(new THREE.CapsuleGeometry(.009,.052,3,8),hairM); brow.position.set(.068*s,.232,.148); brow.rotation.z=Math.PI/2-.2*s; headG.add(brow);
+        var ear=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),skin); ear.scale.set(.5,1,1); ear.position.set(.158*s,.14,0); headG.add(ear);
+        var earIn=new THREE.Mesh(new THREE.SphereGeometry(.018,8,8),earInM); earIn.scale.set(.35,.8,.55); earIn.position.set(.172*s,.14,.005); headG.add(earIn);
+        var cheek=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),skin); cheek.scale.set(1,.7,.4); cheek.position.set(.105*s,.07,.082); headG.add(cheek);
+        var mc=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),mouthM); mc.position.set(.042*s,.013,.122); headG.add(mc);
       });
-      var noseBridge=new THREE.Mesh(new THREE.BoxGeometry(.03,.075,.018),skin); noseBridge.position.set(0,.125,.163); headG.add(noseBridge);
-      var noseTip=new THREE.Mesh(new THREE.SphereGeometry(.024,10,8),skin); noseTip.position.set(0,.098,.168); headG.add(noseTip);
-      var mouth=new THREE.Mesh(new THREE.BoxGeometry(.08,.016,.012),eyeM); mouth.position.set(0,.015,.115); headG.add(mouth);
-      var chin=new THREE.Mesh(new THREE.BoxGeometry(.07,.04,.03),skin); chin.position.set(0,0,.11); headG.add(chin);
+      // nariz fino com ponte, ponta e base — ciclo 115 — item 67
+      var noseBridge=new THREE.Mesh(new THREE.CapsuleGeometry(.013,.055,3,8),skin); noseBridge.position.set(0,.15,.158); noseBridge.rotation.x=.12; headG.add(noseBridge);
+      var noseTip=new THREE.Mesh(new THREE.SphereGeometry(.021,10,8),skin); noseTip.scale.set(1.15,.85,1); noseTip.position.set(0,.098,.162); headG.add(noseTip);
+      var noseBase=new THREE.Mesh(new THREE.SphereGeometry(.03,10,8),skin); noseBase.scale.set(1.25,.55,.7); noseBase.position.set(0,.082,.15); headG.add(noseBase);
+      // lábios suaves e queixo redondo (a caixa do queixo saiu) — ciclo 115 — item 67
+      var mouth=new THREE.Mesh(new THREE.CapsuleGeometry(.009,.05,3,8),mouthM); mouth.rotation.z=Math.PI/2; mouth.position.set(0,.022,.128); headG.add(mouth);
+      var lipLow=new THREE.Mesh(new THREE.CapsuleGeometry(.011,.042,3,8),mouthM); lipLow.rotation.z=Math.PI/2; lipLow.position.set(0,.004,.126); headG.add(lipLow);
+      var chin=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),skin); chin.scale.set(1,.8,.75); chin.position.set(0,-.045,.085); headG.add(chin);
+      // cabelo com franja, costeletas e nuca — ciclo 115 — item 67
       var hair=new THREE.Mesh(new THREE.SphereGeometry(.175,18,12,0,Math.PI*2,0,Math.PI*.45),hairM);
-      hair.position.y=.17; headG.add(hair);
-      if(opt.hairStyle==='careca')hair.visible=false; // careca: sem a calota de cabelo (a bandana continua)
+      hair.position.y=.175; hair.scale.set(.96,1.05,.99); headG.add(hair);
+      var hairExtras=[];
+      [-.09,-.045,0,.045,.09].forEach(function(x,k){
+        var fringe=new THREE.Mesh(new THREE.CapsuleGeometry(.02,.045,3,8),hairM);
+        fringe.position.set(x,.255-Math.abs(x)*.25,.138-Math.abs(x)*.35);
+        fringe.rotation.z=(k-2)*.16; fringe.rotation.x=.25;
+        headG.add(fringe); hairExtras.push(fringe);
+      });
+      [-1,1].forEach(function(s){
+        var sideburn=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.06,3,8),hairM);
+        sideburn.position.set(.148*s,.16,.045);
+        headG.add(sideburn); hairExtras.push(sideburn);
+      });
+      var nape=new THREE.Mesh(new THREE.SphereGeometry(.15,14,10),hairM); nape.scale.set(.95,.85,.6); nape.position.set(0,.12,-.085); headG.add(nape); hairExtras.push(nape);
+      if(opt.hairStyle==='careca'){ hair.visible=false; hairExtras.forEach(function(h){ h.visible=false; }); } // careca: sem calota, franja, costeletas nem nuca (a bandana continua) — ciclo 115 — item 67
       if(opt.hairStyle==='comprido'){
         var longHair=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.30,4,10),hairM); longHair.position.set(0,-.02,-.17); longHair.castShadow=true; headG.add(longHair);
       }else if(opt.hairStyle==='mestre'){
@@ -3404,9 +3433,10 @@
     {c:111, d:'11/12', t:'Sem espera: desafie na hora', x:'Acabou a espera do calendário: agora dá para inscrever o time e lutar o Campeonato da Quebrada em qualquer dia, quando você estiver pronto — sem lutar só para passar dia. O calendário continua marcando os dias e as festas da quebrada, mas não trava mais nada.'},
     {c:112, d:'11/12', t:'Cada golpe com a sua cara', x:'Os golpes ganharam assinatura visual: o soco risca claro e curto, o chute desenha um arco laranja, a rasteira levanta poeira baixa no chão, os golpes no ar brilham ciano e cada especial de mestre tem a sua cor — giratório vermelho, cobra verde, rajada amarela, fênix em chamas e martelo cinza pesado. Dá para ler a luta pelo desenho de cada golpe.'},
     {c:113, d:'11/12', t:'Cotovelada de perto', x:'Colado no rival, o botão de soco agora vira cotovelada: mais forte que o soco, empurra o rival para longe e desenha um arco roxo curto — mas a recuperação é mais lenta, então errar de perto custa. O rival também usa quando encosta em você. De longe, o soco segue o mesmo.'},
-    {c:114, d:'11/12', t:'Contra-ataque após o bloqueio perfeito', x:'Bloqueou perfeito? Agora a janela tem golpe próprio: logo depois do PERFEITO!, aperte SOCO ou CHUTE e sai o contra-ataque — um cruzado dourado com avanço, mais forte que o chute, que empurra o rival longe. Tem que ser rápido: a janela é curta e o rival se recupera. Um contra-ataque por bloqueio perfeito.'}
+    {c:114, d:'11/12', t:'Contra-ataque após o bloqueio perfeito', x:'Bloqueou perfeito? Agora a janela tem golpe próprio: logo depois do PERFEITO!, aperte SOCO ou CHUTE e sai o contra-ataque — um cruzado dourado com avanço, mais forte que o chute, que empurra o rival longe. Tem que ser rápido: a janela é curta e o rival se recupera. Um contra-ataque por bloqueio perfeito.'},
+    {c:115, d:'12/12', t:'Rosto novo dos lutadores', x:'O rosto tava feio e ganhou desenho novo: cabeça menos redonda, com mandíbula e queixo redondo, olhos com íris marrom, brilho e pálpebra, sobrancelha curva, nariz mais fino, lábios de verdade e cabelo com franja e costeletas. Dá para ver de frente na tela de confronto e na luta — e nada na luta mudou.'}
     ];
-    var NEWS_LATEST=114;
+    var NEWS_LATEST=115;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
