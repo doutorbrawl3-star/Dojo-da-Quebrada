@@ -912,7 +912,7 @@
           <div><b>Relógio urgente</b> — nos últimos 10 segundos da luta o relógio fica vermelho, pulsa e apita a cada segundo (mais agudo nos 3 finais): é hora de decidir — atacar para virar ou segurar a vantagem</div>
           <div><b>Decisão no tempo</b> — se o relógio zerar sem nocaute, vence quem tiver a maior porcentagem de vida sobrando (não a vida bruta: barra maior não é vantagem); o anúncio é DECISÃO! e o card final mostra o placar em porcentagem</div>
           <div><b>Quem está vencendo</b> — dentro de cada barra de vida aparece a porcentagem que sobrou; quem está na frente na decisão ganha um ▲ dourado (empate, ninguém ganha). É esse placar que decide se o relógio zerar — e se o ▲ trocar de lado nos 10 segundos finais, o jogo anuncia VIRADA!</div>
-          <div><b>Tambor da luta</b> — durante o combate um tambor marca o ritmo (com chocalho e dedilhado leve); na pausa, no fim da luta e no menu ele para, e o ajuste de som desliga a trilha junto com os efeitos; nos 10 segundos finais o tambor acelera (e mais ainda nos 3 finais), junto com o relógio vermelho</div>
+          <div><b>Tambor da luta</b> — durante o combate um tambor marca o ritmo (com chocalho e dedilhado leve); na pausa, no fim da luta e no menu ele para, e o ajuste de som desliga a trilha junto com os efeitos; nos 10 segundos finais o tambor acelera (e mais ainda nos 3 finais), junto com o relógio vermelho; e quando a vida de qualquer lutador cai a 25% ou menos ele acelera também (mais ainda a 10% ou menos) — ouviu o tambor correr, alguém está quase caindo</div>
           <div><b>Combo</b> — acerte sem parar pra somar hits: o seu contador fica dourado à direita, com uma barrinha embaixo mostrando quanto tempo falta para a sequência cair; o combo do rival aparece vermelho à esquerda, com o número crescendo junto, o som de apanhar ficando mais grave e a vibração mais pesada a cada hit dele — se ele crescer, segure a defesa até a sequência dele cair; o som do seu impacto sobe de tom a cada hit e o número do contador cresce junto até o 10º hit; passar do seu recorde de combo (a partir de 4 hits) é anunciado na tela final e o recorde fica no Registro da carreira, no painel Seu lutador; a sua vitória mais rápida contra um mestre também fica guardada lá e bater o tempo é anunciado na tela final; e cada mestre tem o seu próprio recorde de tempo, mostrado no cartão dele no menu e na tela de confronto</div>
           <div><b>Nota da luta</b> — no fim da luta contra um mestre, você ganha uma nota de S a D: vida que sobrou vale mais, depois rapidez, maior combo, precisão e bloqueios perfeitos; perdendo, a nota trava no C. A sua melhor nota contra cada mestre fica no cartão dele no menu — tire S de todos e ganhe a medalha Cinco S; a caixa da nota diz o que mais pesou contra você, para treinar aquilo na revanche; o painel de recordes no Registro da carreira (painel Seu lutador) junta notas S, títulos, melhor onda da Sobrevivência e medalhas num lugar só</div>
           <div><b>Crítico</b> — chute e os outros golpes (menos o soco) podem sair críticos pela sua Precisão: dano uma vez e meia maior, com o número anunciando CRÍTICO! em laranja e um brilho sonoro</div>
@@ -1150,11 +1150,16 @@
     function passoMusicaLuta(passo){ var n=MUSICA_LUTA.tambor.length; var i=((passo%n)+n)%n;
       return { tambor:!!MUSICA_LUTA.tambor[i], chocalho:!!MUSICA_LUTA.chocalho[i], nota:MUSICA_LUTA.nota[i] }; }
     function deveTocarMusica(modo,pausado,acabou,som){ return modo==='fight'&&!pausado&&!acabou&&som!==false; }
-    function bpmMusicaLuta(tempo,modo){
+    function bpmMusicaLuta(tempo,modo,vidaMinPct){
       if(modo!=='fight'||!(tempo>0))return MUSICA_LUTA.bpm;
-      if(tempo<=3)return MUSICA_LUTA.bpmFinal;
-      if(tempo<=10)return MUSICA_LUTA.bpmUrgente;
-      return MUSICA_LUTA.bpm;
+      var bpm=MUSICA_LUTA.bpm;
+      if(tempo<=10)bpm=Math.max(bpm,MUSICA_LUTA.bpmUrgente);
+      if(tempo<=3)bpm=Math.max(bpm,MUSICA_LUTA.bpmFinal);
+      if(typeof vidaMinPct==='number'&&isFinite(vidaMinPct)&&vidaMinPct>0){
+        if(vidaMinPct<=25)bpm=Math.max(bpm,MUSICA_LUTA.bpmUrgente);
+        if(vidaMinPct<=10)bpm=Math.max(bpm,MUSICA_LUTA.bpmFinal);
+      }
+      return bpm;
     }
     var musicaPasso=0, musicaProximoT=0;
     function atualizarMusicaLuta(){
@@ -1162,7 +1167,10 @@
       if(!deveTocarMusica(G.mode,G.paused,G.roundOver,som)){ musicaProximoT=0; musicaPasso=0; return; }
       var agora=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
       if(musicaProximoT&&agora<musicaProximoT)return;
-      var passoMs=60000/bpmMusicaLuta(G.time,G.mode)/2;
+      var vidaMinPct=100;
+      if(typeof player!=='undefined'&&player&&player.maxHp>0)vidaMinPct=Math.min(vidaMinPct,player.hp/player.maxHp*100);
+      if(typeof enemy!=='undefined'&&enemy&&enemy.maxHp>0)vidaMinPct=Math.min(vidaMinPct,enemy.hp/enemy.maxHp*100);
+      var passoMs=60000/bpmMusicaLuta(G.time,G.mode,vidaMinPct)/2;
       musicaProximoT=(musicaProximoT&&agora-musicaProximoT<passoMs*2)?musicaProximoT+passoMs:agora+passoMs;
       var p=passoMusicaLuta(musicaPasso); musicaPasso++;
       if(p.tambor){ tone(95,.18,'sine',.10,45); noise(.05,.03,300); }
@@ -3731,9 +3739,10 @@
     {c:171, d:'12/12', t:'A DEFESA acende quando o golpe vem', x:'O anel de alcance ensinou a hora de atacar — faltava a hora de defender. Agora o botão DEFESA ganha um anel azul pulsante quando o golpe do rival está vindo e pode te alcançar: aperte NA HORA que acender e a defesa sai perfeita, sem dano e com o rival cambaleando aberto. Segurar a defesa o tempo todo não acende nada — e repare: na rasteira o botão NÃO acende, porque ela passa por baixo da guarda; contra ela, pule.'},
     {c:172, d:'12/12', t:'A seta ▲ acende na rasteira', x:'Faltava o sinal da rasteira: a DEFESA não acende nela porque ela passa por baixo da guarda, mas nada dizia o que fazer. Agora a seta ▲ do joystick acende verde pulsante quando a rasteira do rival está vindo e pode te alcançar — deslize rápido para cima (ou aperte E) e passe por cima dela, anunciando POR CIMA! Acende até segurando a defesa: solte a guarda e pule. Golpe comum não acende a seta; para ele, o sinal é o anel azul da DEFESA.'},
     {c:173, d:'12/12', t:'O ESP acende no alcance', x:'O anel de alcance ensinava a distância do soco e do chute, mas não a do golpe mais caro de errar: o especial zera a barra ao sair, acerte ou não. Agora, com a barra cheia e o rival dentro do alcance do seu especial, o botão ESP ganha um anel branco pulsante rápido além do dourado de pronto — apertar agora conecta. Longe demais fica só o dourado: aproxime antes de gastar a barra. No ar ou com o rival no alto o anel não acende, porque o especial é golpe de chão.'},
-    {c:174, d:'12/12', t:'A virada vira medalha', x:'Vencer depois de quase cair é o momento mais emocionante da luta, mas o jogo não guardava isso — a nota até pune a vida baixa, sem reconhecer a recuperação. Agora a luta lembra a menor vida que você teve: se você caiu a 20% ou menos e mesmo assim venceu o mestre, a tela final anuncia a VIRADA com a porcentagem, e na primeira vez cai a medalha nova Virada da quebrada. São 22 medalhas no total.'}
+    {c:174, d:'12/12', t:'A virada vira medalha', x:'Vencer depois de quase cair é o momento mais emocionante da luta, mas o jogo não guardava isso — a nota até pune a vida baixa, sem reconhecer a recuperação. Agora a luta lembra a menor vida que você teve: se você caiu a 20% ou menos e mesmo assim venceu o mestre, a tela final anuncia a VIRADA com a porcentagem, e na primeira vez cai a medalha nova Virada da quebrada. São 22 medalhas no total.'},
+    {c:175, d:'12/12', t:'O tambor sente a vida baixa', x:'A virada ganhou medalha, mas durante a luta, com a vida por um fio, o tambor seguia no mesmo ritmo — ele só acelerava pelo relógio. Agora ele sente a vida também: quando a vida de qualquer lutador cai a 25% ou menos, o tambor acelera; a 10% ou menos, acelera mais ainda. Ouviu o tambor correr fora dos segundos finais? Alguém está quase caindo — defenda ou finalize.'}
     ];
-    var NEWS_LATEST=174;
+    var NEWS_LATEST=175;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
