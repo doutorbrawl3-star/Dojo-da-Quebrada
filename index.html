@@ -849,7 +849,7 @@
           <div><b>ESP</b> — especial quando a barra encher; quando ela enche, o jogo avisa com dois tons subindo e uma vibração dupla, para você não precisar olhar para baixo</div>
           <div><b>CATÁLOGO</b> — dois slots de especial: o SLOT A sai no ESP e o SLOT B fica na reserva; troque no meio da luta pelo chip acima do ESP ou pela tecla C</div>
           <div><b>Desafio do dia</b> — todo dia um desafio novo no menu: vença lutas, treine no saco, bloqueie no treino de defesa, complete sequências de combos ou faça bloqueios perfeitos; complete e ganhe dinheiro e XP na hora</div>
-          <div><b>ESP. RIVAL</b> — a barrinha sob a vida do rival enche quando o especial dele está quase pronto — e quando fica pronto, dois tons descendo avisam: afaste ou segure a defesa</div>
+          <div><b>ESP. RIVAL</b> — a barrinha sob a vida do rival enche quando o especial dele está quase pronto — e quando fica pronto, dois tons descendo avisam: afaste ou segure a defesa. E a vida baixa avisa: dois graves e vibração longa quando é a sua que entra nos 25% finais (defenda!), dois tons subindo quando é o rival que fica por um fio (finalize!)</div>
           <div><b>Dano fantasma</b> — quando um golpe acerta, um pedaço dourado fica atrás da barra de vida mostrando quanto ele tirou, e depois escorre: vale para a sua vida e para a do rival</div>
           <div><b>Relógio urgente</b> — nos últimos 10 segundos da luta o relógio fica vermelho, pulsa e apita a cada segundo (mais agudo nos 3 finais): é hora de decidir — atacar para virar ou segurar a vantagem</div>
           <div><b>Decisão no tempo</b> — se o relógio zerar sem nocaute, vence quem tiver a maior porcentagem de vida sobrando (não a vida bruta: barra maior não é vantagem); o anúncio é DECISÃO! e o card final mostra o placar em porcentagem</div>
@@ -1119,6 +1119,8 @@
       virada:function(){ tone(659,.12,'triangle',.12); setTimeout(function(){tone(988,.18,'triangle',.12);},90); },
       especialPronto:function(){ tone(784,.12,'triangle',.13); setTimeout(function(){tone(1046,.2,'triangle',.13);},90); },
       especialRival:function(){ tone(392,.12,'square',.06); setTimeout(function(){tone(311,.18,'square',.06);},90); },
+      vidaBaixa:function(){ tone(98,.22,'sine',.2); setTimeout(function(){tone(73,.3,'sine',.2);},160); },
+      rivalBaixo:function(){ tone(587,.12,'triangle',.12); setTimeout(function(){tone(880,.2,'triangle',.12);},90); },
       win:function(){ var n=[523,659,784,1046]; for(var i=0;i<n.length;i++)(function(f,t){setTimeout(function(){tone(f,.28,'triangle',.16);},t);})(n[i],i*130); }
     };
 
@@ -3608,9 +3610,10 @@
     {c:131, d:'12/12', t:'Controles de canhoto', x:'O joystick sempre ficou na esquerda e os botões na direita — quem é canhoto lutava contra o próprio polegar. Agora, nos Ajustes (aba Ajuda ou na pausa da luta), o botão Controles de canhoto espelha tudo: joystick na direita, SOCO/CHUTE/DEFESA/ESPECIAL na esquerda, com o mesmo desenho. A escolha fica salva e vale para luta, treino e andar pelo dojo. No teclado, nada muda.'},
     {c:132, d:'12/12', t:'Botões grandes', x:'Os botões de toque tinham um tamanho só — com o polegar grande ou a tela pequena, era fácil errar o SOCO no meio da luta. Agora, nos Ajustes (aba Ajuda ou na pausa), o botão Botões grandes amplia o joystick e os botões SOCO/CHUTE/DEFESA/ESPECIAL, sem mudar o desenho. A escolha fica salva, vale para luta, treino e andar pelo dojo, e combina com os controles de canhoto. No teclado, nada muda.'},
     {c:133, d:'12/12', t:'O tambor acelera no fim da luta', x:'Nos últimos 10 segundos o relógio fica vermelho, apita e o placar mostra quem está vencendo — mas o tambor da luta seguia no mesmo ritmo, como se nada estivesse acontecendo. Agora ele acelera junto: nos 10 segundos finais o andamento sobe, e nos 3 finais sobe mais ainda, na mesma hora em que o apito fica agudo. É o aviso sonoro de que é hora de decidir — atacar para virar ou segurar a vantagem.'},
-    {c:134, d:'12/12', t:'Especial pronto avisa', x:'O medidor enchia em silêncio: o botão ESP pulsava, mas o olho está no rival, e você só descobria o especial pronto olhando para baixo. Agora, quando a barra enche, o jogo avisa na hora — dois tons subindo e uma vibração dupla no celular. E o especial do rival também avisa quando fica pronto, com dois tons descendo: é o sinal para afastar ou segurar a defesa. Os avisos respeitam os ajustes de som e vibração.'}
+    {c:134, d:'12/12', t:'Especial pronto avisa', x:'O medidor enchia em silêncio: o botão ESP pulsava, mas o olho está no rival, e você só descobria o especial pronto olhando para baixo. Agora, quando a barra enche, o jogo avisa na hora — dois tons subindo e uma vibração dupla no celular. E o especial do rival também avisa quando fica pronto, com dois tons descendo: é o sinal para afastar ou segurar a defesa. Os avisos respeitam os ajustes de som e vibração.'},
+    {c:135, d:'12/12', t:'Vida baixa avisa', x:'A barra de vida só mudava de cor ao entrar nos 25% finais — e o olho está no rival, não na barra: você descobria que estava morrendo no K.O. Agora, quando a sua vida entra na zona de perigo, o jogo avisa com dois graves e uma vibração longa no celular: é a hora de defender e escolher o golpe. E quando é o rival que fica por um fio, dois tons subindo avisam que é hora de finalizar. Os avisos respeitam os ajustes de som e vibração.'}
     ];
-    var NEWS_LATEST=134;
+    var NEWS_LATEST=135;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -6754,6 +6757,13 @@
     // não no medidor, então o aviso é sonoro (e vibra no celular).
     function avisoEspecialPronto(antes,agora,modo,pausado,acabou){ return !!agora&&!antes&&!pausado&&!acabou&&(modo==='fight'||modo==='train'||modo==='freetrain'); }
     var especialProntoAntes=false, especialRivalProntoAntes=false;
+    // Aviso de vida baixa (ciclo 135): só na transição para os 25% finais
+    // (e com vida sobrando — K.O. não avisa), sem pausa nem luta acabada, e
+    // só na luta valendo — o olho está no rival, não na barra.
+    function vidaBaixa(pct){ return pct>0&&pct<=25; }
+    function avisoVidaBaixa(antes,agora,modo,pausado,acabou){ return !!agora&&!antes&&!pausado&&!acabou&&modo==='fight'; }
+    var vidaBaixaAntes=false;
+    var vidaRivalBaixaAntes=false;
     // Mostra o placar nas barras durante a luta e no fim dela; fora disso, limpa.
     function atualizarPlacarDecisao(){
       if(!hpPctP||!hpPctE)return;
@@ -9113,6 +9123,19 @@
       atualizarFantasmaVida(fantasmaE,hpGhostE,Math.max(0,enemy.hp/enemy.maxHp*100),dtFantasma);
       hpP.classList.toggle('low',player.hp<=player.maxHp*.25);
       hpE.classList.toggle('low',enemy.hp<=enemy.maxHp*.25);
+      // ciclo 135: vida baixa avisa (dois graves + vibração longa para a sua;
+      // dois tons subindo para a do rival). Na pausa nada avisa nem consome a
+      // transição — cair na zona de perigo pausado avisa ao continuar. O
+      // forcar=true fura o limite de 80 ms: o golpe que te joga nos 25%
+      // vibra no mesmo quadro e engoliria o aviso.
+      if(!G.paused){
+        var minhaBaixa=vidaBaixa(player.hp/player.maxHp*100);
+        var rivalBaixa=vidaBaixa(enemy.hp/enemy.maxHp*100);
+        if(avisoVidaBaixa(vidaBaixaAntes,minhaBaixa,G.mode,G.paused,G.roundOver)){ SFX.vidaBaixa(); vibrar([60,50,60],true); }
+        if(avisoVidaBaixa(vidaRivalBaixaAntes,rivalBaixa,G.mode,G.paused,G.roundOver)){ SFX.rivalBaixo(); vibrar([30],true); }
+        vidaBaixaAntes=minhaBaixa;
+        vidaRivalBaixaAntes=rivalBaixa;
+      }
       meterFill.style.width=player.meter+'%';
       var full=player.meter>=100;
       meterWrap.classList.toggle('full',full);
