@@ -863,6 +863,7 @@
           <div><b>No ar</b> — quando o rival pular para cima de você, pule junto e acerte com soco ou chute aéreo: acertar quem está no alto anuncia NO AR! em azul-céu — é a resposta certa ao pulo dele, e a dele ao seu</div>
           <div><b>Rival no alto</b> — de média distância o rival (e os alunos) às vezes pula para cima de você e bate com chute ou soco aéreo: defenda, saia de baixo ou acerte nele no ar — no alto ele não defende e fica aberto</div>
           <div><b>Rival por baixo</b> — se você ficar só segurando a defesa, o rival (e os alunos) às vezes varre a sua perna com a rasteira, que passa por baixo da guarda: pule por cima (POR CIMA!) ou saia do alcance — defender parado não é mais seguro</div>
+          <div><b>Perfeito do rival</b> — às vezes o rival (e os alunos) levanta a guarda bem na hora do seu golpe e anuncia PERFEITO DO RIVAL!: você cambaleia e ele responde com o contra-ataque dourado — mas a resposta demora um instante, então segure a DEFESA para bloquear (ou até devolver um perfeito) e varie o ritmo dos ataques para ele não ler a hora do golpe</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender. Pular por cima de um golpe de chão (rasteira inclusive) anuncia POR CIMA! em ciano — é a esquiva que ensina a hora do pulo</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
@@ -3238,7 +3239,7 @@
         x:0,z:0, y:0, vy:0, face:1, hp:100, maxHp:100,
         state:'idle', stateT:0, atk:null, atkHitDone:false, atkHit2Done:false, atkHit3Done:false,
         vx:0, vz:0, meter:0, combo:0, comboT:0, maxCombo:0,
-        blockHeld:false, blockStart:-1, flashT:0, koT:0, aiCd:0, aiThink:0, specCd:0, specTotal:1, blockFlinchT:0, pousoT:0, pousoForca:0
+        blockHeld:false, blockStart:-1, perfeitoArmado:false, perfeitoCd:0, contraIAem:0, flashT:0, koT:0, aiCd:0, aiThink:0, specCd:0, specTotal:1, blockFlinchT:0, pousoT:0, pousoForca:0
       };
     }
     var player=createFighter({skin:0xc98a5e,gi:0xf2ede2,giDark:0xd9d2c0,belt:0x2b4c9b,hair:0x241207,hairStyle:'curto',bodyScale:[1,1,1]});
@@ -3679,9 +3680,10 @@
     {c:157, d:'12/12', t:'Interromper o golpe tem nome: INTERROMPEU!', x:'Acertar o rival bem no meio do golpe dele cancela o ataque — mas o número era comum, igual a acertar quem estava parado: quem interrompia não recebia o crédito do timing e quem foi interrompido não entendia por que o golpe sumiu. Agora o número anuncia INTERROMPEU! em rosa, com um som seco, dos dois lados da luta. O dano continua o mesmo: o que é novo é a leitura — golpe rápido na hora certa corta o golpe do rival.'},
     {c:158, d:'12/12', t:'Acertar no alto tem nome: NO AR!', x:'Pular por cima de golpe de chão anuncia POR CIMA! e interromper anuncia INTERROMPEU!, mas acertar quem está no alto com soco ou chute aéreo — a resposta certa ao pulo do rival — mostrava número comum, igual a acertar quem está no chão. Agora o acerto no alto anuncia NO AR! em azul-céu, com um som subindo, dos dois lados da luta. O dano continua o mesmo: o que é novo é a leitura — quando o rival pular para cima de você, pule junto e bata nele no ar.'},
     {c:159, d:'12/12', t:'O rival aprende a pular', x:'Até agora só você pulava: o rival vinha sempre pelo chão, então o NO AR! quase nunca acontecia. Agora ele às vezes pula para cima de você de média distância e bate com chute ou soco aéreo — e os alunos também. Quando ele vier pelo alto, defenda, saia de baixo ou pule junto e acerte nele no ar para anunciar NO AR! No ar ele não defende: quem pula fica aberto.'},
-    {c:160, d:'12/12', t:'O rival aprende a rasteira', x:'Segurar a defesa o tempo todo era seguro demais: o rival batia na sua guarda e nunca punia por baixo. Agora ele às vezes varre a sua perna com a rasteira — principalmente quando você fica só defendendo, porque ela passa por baixo da guarda e anuncia POR BAIXO! Os alunos também aprenderam. A resposta é a mesma que você usa contra ele: pule por cima para anunciar POR CIMA!, ou saia de perto — de longe a rasteira não alcança.'}
+    {c:160, d:'12/12', t:'O rival aprende a rasteira', x:'Segurar a defesa o tempo todo era seguro demais: o rival batia na sua guarda e nunca punia por baixo. Agora ele às vezes varre a sua perna com a rasteira — principalmente quando você fica só defendendo, porque ela passa por baixo da guarda e anuncia POR BAIXO! Os alunos também aprenderam. A resposta é a mesma que você usa contra ele: pule por cima para anunciar POR CIMA!, ou saia de perto — de longe a rasteira não alcança.'},
+    {c:161, d:'12/12', t:'O rival aprende o bloqueio perfeito', x:'Até agora só você bloqueava perfeito: o rival defendia, mas nunca bem na hora. Agora ele às vezes levanta a guarda no instante do seu golpe e anuncia PERFEITO DO RIVAL! — você cambaleia aberto e ele responde com o contra-ataque dourado, igual ao seu. A resposta demora um instante para sair: dá tempo de se recuperar do cambaleio e segurar a DEFESA para bloquear — e variar o ritmo dos ataques ajuda, porque golpe sempre no mesmo compasso é fácil de ler. Os alunos também aprenderam.'}
     ];
-    var NEWS_LATEST=160;
+    var NEWS_LATEST=161;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -7122,7 +7124,7 @@
       player.maxHp=atrJogador().hp;
       [player,enemy].forEach(function(f){
         f.hp=f.maxHp; f.state='idle'; f.stateT=0; f.atk=null; f.combo=0; f.comboT=0; f.maxCombo=0;
-        f.blockStart=-1; f.blockFlinchT=0;
+        f.blockStart=-1; f.blockFlinchT=0; f.perfeitoArmado=false; f.perfeitoCd=0; f.contraIAem=0; // ciclo 161: nenhum perfeito/contra da IA atravessa o reset
         f.vx=0; f.vz=0; f.y=0; f.vy=0; f.flashT=0; f.koT=0; f.pousoT=0; f.pousoForca=0; f.body.scale.set(1,1,1); f.root.rotation.set(0,0,0); f.body.rotation.set(0,0,0);
         restaurarFlash(f); // ciclo 73 — item 48: o reset zerava o flash sem devolver a cor
       });
@@ -8091,7 +8093,7 @@
       G.shake=REDUCED?0:.5;
       [player,enemy].forEach(function(f){
         f.hp=f.maxHp; f.state='idle'; f.stateT=0; f.atk=null; f.combo=0; f.comboT=0; f.maxCombo=0;
-        f.blockStart=-1; f.blockFlinchT=0;
+        f.blockStart=-1; f.blockFlinchT=0; f.perfeitoArmado=false; f.perfeitoCd=0; f.contraIAem=0; // ciclo 161: nenhum perfeito/contra da IA atravessa o reset
         f.vx=0; f.vz=0; f.y=0; f.vy=0; f.flashT=0; f.koT=0; f.pousoT=0; f.pousoForca=0; f.body.scale.set(1,1,1); f.root.rotation.set(0,0,0); f.body.rotation.set(0,0,0);
         restaurarFlash(f); // ciclo 73 — item 48: o reset zerava o flash sem devolver a cor
       });
@@ -8702,10 +8704,22 @@
       var interrompeu=interrompeuGolpe(def.state,blocked,kind); // ciclo 157: captura antes de o estado virar 'hit'
       var noAr=acertouNoAr(kind,def.y,blocked); // ciclo 158: captura a altura antes do acerto
       if(kind==='sweep')blocked=false;
-      var perfect=false;
-      if(blocked&&(G.mode==='fight'||G.mode==='reactrain'||G.mode==='freetrain')&&def===player&&def.blockStart>=0){
-        var desdeBlock=G.elapsed-def.blockStart;
-        if(desdeBlock>=0&&desdeBlock<=PERFECT_WINDOW)perfect=true;
+      // ciclo 161: o bloqueio perfeito vale dos dois lados. O do jogador é o
+      // de sempre (defesa levantada dentro da janela, luta/reação/livre). O
+      // da IA só sai quando a guarda reativa armou a tentativa ao subir
+      // (perfeitoArmado) e o golpe chega dentro da mesma janela. Assistindo
+      // (campeonato/grupo), quem defende pelo aluno é a IA: vale a regra da
+      // IA para os dois lados e o perfeito manual não dispara.
+      var assistir=!!((campBout&&campBout.assistir)||grupoBout);
+      var perfect=false, perfeitoJogador=false, perfeitoIA=false;
+      if(blocked){
+        var desdeBlock=def.blockStart>=0?G.elapsed-def.blockStart:-1;
+        var naJanela=desdeBlock>=0&&desdeBlock<=PERFECT_WINDOW;
+        if(assistir)perfeitoIA=!!def.perfeitoArmado&&naJanela;
+        else if(def===player)perfeitoJogador=naJanela&&(G.mode==='fight'||G.mode==='reactrain'||G.mode==='freetrain');
+        else perfeitoIA=!!def.perfeitoArmado&&naJanela;
+        perfect=perfeitoJogador||perfeitoIA;
+        def.perfeitoArmado=false; // a tentativa foi consumida neste golpe bloqueado
       }
       var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
       if(att===player&&!campBout&&!grupoBout){
@@ -8742,7 +8756,7 @@
       if(G.mode==='fight'){
         if(att===player){ fightStats.dano+=dmg; if(!second)fightStats.acertos++; }
         if(def===player&&blocked)fightStats.bloqueios++;
-        if(perfect)fightStats.perfeitos++;
+        if(perfeitoJogador)fightStats.perfeitos++; // ciclo 161: só o perfeito manual do jogador conta (no assistir, não)
       }
       // treino livre: o placar da sessão soma os golpes e o dano do jogador
       else if(G.mode==='freetrain'){
@@ -8752,7 +8766,7 @@
       // luta do time não conta). Golpe limpo zera — a rasteira por baixo já vem
       // blocked=false — e o bloqueio comum mantém a sequência.
       if(def===player&&(G.mode==='fight'||G.mode==='freetrain')&&!campBout&&!grupoBout){
-        if(perfect){ seqPerfeitos++; if(seqPerfeitos>melhorSeqPerfeitos)melhorSeqPerfeitos=seqPerfeitos; }
+        if(perfeitoJogador){ seqPerfeitos++; if(seqPerfeitos>melhorSeqPerfeitos)melhorSeqPerfeitos=seqPerfeitos; }
         else if(!blocked)seqPerfeitos=0;
       }
       var dir=def.x>=att.x?1:-1;
@@ -8761,21 +8775,30 @@
         def.vz+=(def.z-att.z)*.3;
       }
       var hx=(att.x+def.x)/2, hz=(att.z+def.z)/2;
-      var imp=impactoGolpe(kind); burst(hx,imp.y+(def.y||0),hz, perfect?0xffc44d:(blocked?0x9fc2ff:(crit?0xff8a4d:imp.cor)), perfect?14+Math.min(seqPerfeitos,5)*4:(blocked?6:imp.n), imp.power);
+      var imp=impactoGolpe(kind); burst(hx,imp.y+(def.y||0),hz, perfect?0xffc44d:(blocked?0x9fc2ff:(crit?0xff8a4d:imp.cor)), perfect?14+(perfeitoJogador?Math.min(seqPerfeitos,5)*4:0):(blocked?6:imp.n), imp.power);
       if(perfect){
-        // bloqueio perfeito: sem dano, atacante cambaleia aberto e o especial enche.
-        // A abertura total do perfeito segue 0,49 s (0,25 + RIVAL_STUN 0,24,
-        // pois quem cambaleia é o rival).
+        // bloqueio perfeito (dos dois lados desde o ciclo 161): sem dano e
+        // quem atacou cambaleia aberto (0,25 + o atordoamento de quem atacou).
         att.state='hit'; att.stateT=-0.25; att.atk=null;
-        contraAte=G.elapsed+CONTRA_JANELA; // ciclo 114: abre a janela do contra-ataque
-        SFX.perfect(seqPerfeitos); // ciclo 153: o tom sobe com a sequência
-        vibrar([20,40,20]); // ciclo 119: bloqueio perfeito = pulso duplo
-        announcePerfect(seqPerfeitos); // ciclo 153: PERFEITO x2!, x3!...
+        if(perfeitoIA){
+          // ciclo 161: a IA agenda a resposta dourada com atraso de 0,30 s —
+          // quem atacou se recupera do cambaleio e pode defender a resposta.
+          // A janela manual do jogador (contraAte) NÃO arma aqui.
+          def.contraIAem=G.elapsed+0.30;
+          SFX.perfect(1);
+          if(att===player&&!campBout&&!grupoBout)vibrar(25);
+          announce('PERFEITO DO RIVAL!');
+        }else{
+          contraAte=G.elapsed+CONTRA_JANELA; // ciclo 114: abre a janela do contra-ataque
+          SFX.perfect(seqPerfeitos); // ciclo 153: o tom sobe com a sequência
+          vibrar([20,40,20]); // ciclo 119: bloqueio perfeito = pulso duplo
+          announcePerfect(seqPerfeitos); // ciclo 153: PERFEITO x2!, x3!...
+        }
         G.hitstop=Math.max(G.hitstop,.05);
       }
       else if(blocked){ def.blockFlinchT=.14; SFX.block(); if(def===player&&!campBout&&!grupoBout)vibrar(10); dmgNum(def,dmg,'blocked'); }
       else{
-        if(kind==='counter'&&att===player)announce('CONTRA-ATAQUE!'); // ciclo 114
+        if(kind==='counter')announce('CONTRA-ATAQUE!'); // ciclo 114; ciclo 161: anuncia dos dois lados
         SFX.hit(kind!=='punch', att===player?att.combo+1:0); if(crit)SFX.critico(); if(def===player)SFX.hurt(att.combo+1);
         if((att===player||def===player)&&!campBout&&!grupoBout)vibrarGolpe(kind,def===player,crit,att.combo+1); // ciclo 119: só controlando, não assistindo ao time
         if(interrompeu)SFX.interrompeu(); // ciclo 157: corte seco do golpe interrompido
@@ -9200,14 +9223,47 @@
       if(d<0.9||d>1.7)return false;
       return sorteio<(defendendo?0.55:0.18);
     }
+    // ciclo 161: a IA arma a tentativa de bloqueio perfeito ao subir a
+    // guarda? Só luta e treino livre — defesa e reação seguem como foram
+    // desenhadas. Nem sempre: o sorteio faz o perfeito ser leitura de
+    // ritmo, não parede (a janela de 0,18 s ainda precisa fechar).
+    function querPerfeitoIA(sorteio,modo){
+      if(modo!=='fight'&&modo!=='freetrain')return false;
+      if(typeof sorteio!=='number'||!isFinite(sorteio))return false;
+      return sorteio<0.20;
+    }
     function fighterAI(f,opp,dt,A,specialKind){
       var d=dist(f,opp);
       f.aiCd-=dt; f.specCd-=dt; f.aiThink-=dt;
+      var estavaDefendendo=!!f.blockHeld; // ciclo 161: para saber se a guarda ACABA de subir
       f.blockHeld=false;
-      if(f.state==='hit'||f.state==='ko'||f.state==='attack')return;
+      if(f.state==='hit'||f.state==='ko'||f.state==='attack'){ f.perfeitoArmado=false; return; }
+      // ciclo 161: contra-ataque agendado pelo perfeito da IA — espera a
+      // hora sem atacar antes nem andar; chegou a hora, sai o cruzado
+      // dourado (só no chão) antes de qualquer movimento
+      if(f.contraIAem>0){
+        f.perfeitoArmado=false; // esperando a resposta, não está defendendo
+        if(G.elapsed>=f.contraIAem){
+          f.contraIAem=0;
+          if(f.y<=0&&startAttack(f,'counter'))f.aiCd=Math.max(f.aiCd,0.5);
+        }
+        return;
+      }
       // defesa reativa: às vezes bloqueia quando o oponente ataca perto
       // (ciclo 159: só no chão — no ar a IA não defende, igual ao jogador)
-      if(f.y<=0&&opp.state==='attack'&&d<2&&Math.random()<A.blockChance){ f.blockHeld=true; return; }
+      if(f.y<=0&&opp.state==='attack'&&d<2&&Math.random()<A.blockChance){
+        f.blockHeld=true;
+        // ciclo 161: a guarda acabou de subir — marca a hora e sorteia a
+        // tentativa de perfeito; se armou, o respiro de 2,5 s impede a
+        // guarda piscando de sortear de novo logo em seguida
+        if(!estavaDefendendo){
+          f.blockStart=G.elapsed;
+          f.perfeitoArmado=(G.elapsed>=(f.perfeitoCd||0))&&querPerfeitoIA(Math.random(),G.mode);
+          if(f.perfeitoArmado)f.perfeitoCd=G.elapsed+2.5;
+        }
+        return;
+      }
+      f.perfeitoArmado=false; // ciclo 161: não está defendendo, sem tentativa armada
       var mvx=0,mvz=0;
       if(d>1.25){ mvx=(opp.x-f.x)/d; mvz=(opp.z-f.z)/d; }
       else if(d<.8){ mvx=-(opp.x-f.x)/d*.6; mvz=-(opp.z-f.z)/d*.6; }
