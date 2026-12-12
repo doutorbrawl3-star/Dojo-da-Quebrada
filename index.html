@@ -856,6 +856,7 @@
           <div><b>Quem está vencendo</b> — dentro de cada barra de vida aparece a porcentagem que sobrou; quem está na frente na decisão ganha um ▲ dourado (empate, ninguém ganha). É esse placar que decide se o relógio zerar — e se o ▲ trocar de lado nos 10 segundos finais, o jogo anuncia VIRADA!</div>
           <div><b>Tambor da luta</b> — durante o combate um tambor marca o ritmo (com chocalho e dedilhado leve); na pausa, no fim da luta e no menu ele para, e o ajuste de som desliga a trilha junto com os efeitos; nos 10 segundos finais o tambor acelera (e mais ainda nos 3 finais), junto com o relógio vermelho</div>
           <div><b>Combo</b> — acerte sem parar pra somar hits</div>
+          <div><b>Crítico</b> — chute e os outros golpes (menos o soco) podem sair críticos pela sua Precisão: dano uma vez e meia maior, com o número anunciando CRÍTICO! em laranja e um brilho sonoro</div>
           <div><b>Combos</b> — siga a sequência no saco: só soco e chute valem; golpe errado ou tempo zerado recomeça a sequência</div>
           <div><b>Treino livre</b> — sparring sem timer contra o rival: pratique soco, chute, pulo, rasteira e especial à vontade; cair só recomeça o round, sem contar vitória, derrota, XP ou dia — e o melhor placar da sessão fica salvo no menu</div>
           <div><b>Sobrevivência</b> — vença os 5 mestres em sequência; +30 de vida entre as ondas</div>
@@ -1121,6 +1122,7 @@
       especialRival:function(){ tone(392,.12,'square',.06); setTimeout(function(){tone(311,.18,'square',.06);},90); },
       vidaBaixa:function(){ tone(98,.22,'sine',.2); setTimeout(function(){tone(73,.3,'sine',.2);},160); },
       rivalBaixo:function(){ tone(587,.12,'triangle',.12); setTimeout(function(){tone(880,.2,'triangle',.12);},90); },
+      critico:function(){ tone(1175,.1,'triangle',.14); setTimeout(function(){tone(1568,.16,'triangle',.14);},60); },
       win:function(){ var n=[523,659,784,1046]; for(var i=0;i<n.length;i++)(function(f,t){setTimeout(function(){tone(f,.28,'triangle',.16);},t);})(n[i],i*130); }
     };
 
@@ -3611,9 +3613,10 @@
     {c:132, d:'12/12', t:'Botões grandes', x:'Os botões de toque tinham um tamanho só — com o polegar grande ou a tela pequena, era fácil errar o SOCO no meio da luta. Agora, nos Ajustes (aba Ajuda ou na pausa), o botão Botões grandes amplia o joystick e os botões SOCO/CHUTE/DEFESA/ESPECIAL, sem mudar o desenho. A escolha fica salva, vale para luta, treino e andar pelo dojo, e combina com os controles de canhoto. No teclado, nada muda.'},
     {c:133, d:'12/12', t:'O tambor acelera no fim da luta', x:'Nos últimos 10 segundos o relógio fica vermelho, apita e o placar mostra quem está vencendo — mas o tambor da luta seguia no mesmo ritmo, como se nada estivesse acontecendo. Agora ele acelera junto: nos 10 segundos finais o andamento sobe, e nos 3 finais sobe mais ainda, na mesma hora em que o apito fica agudo. É o aviso sonoro de que é hora de decidir — atacar para virar ou segurar a vantagem.'},
     {c:134, d:'12/12', t:'Especial pronto avisa', x:'O medidor enchia em silêncio: o botão ESP pulsava, mas o olho está no rival, e você só descobria o especial pronto olhando para baixo. Agora, quando a barra enche, o jogo avisa na hora — dois tons subindo e uma vibração dupla no celular. E o especial do rival também avisa quando fica pronto, com dois tons descendo: é o sinal para afastar ou segurar a defesa. Os avisos respeitam os ajustes de som e vibração.'},
-    {c:135, d:'12/12', t:'Vida baixa avisa', x:'A barra de vida só mudava de cor ao entrar nos 25% finais — e o olho está no rival, não na barra: você descobria que estava morrendo no K.O. Agora, quando a sua vida entra na zona de perigo, o jogo avisa com dois graves e uma vibração longa no celular: é a hora de defender e escolher o golpe. E quando é o rival que fica por um fio, dois tons subindo avisam que é hora de finalizar. Os avisos respeitam os ajustes de som e vibração.'}
+    {c:135, d:'12/12', t:'Vida baixa avisa', x:'A barra de vida só mudava de cor ao entrar nos 25% finais — e o olho está no rival, não na barra: você descobria que estava morrendo no K.O. Agora, quando a sua vida entra na zona de perigo, o jogo avisa com dois graves e uma vibração longa no celular: é a hora de defender e escolher o golpe. E quando é o rival que fica por um fio, dois tons subindo avisam que é hora de finalizar. Os avisos respeitam os ajustes de som e vibração.'},
+    {c:136, d:'12/12', t:'Crítico tem nome', x:'Quando um golpe seu saía crítico — dano uma vez e meia maior, pela sua Precisão — só o número mudava de cor: laranja e maior, sem dizer o que era. Agora o número anuncia CRÍTICO! junto do dano e um brilho sonoro marca o acerto, na luta e no saco de treino. Soco não dá crítico; chute, rasteira, golpe no ar, cotovelada, joelhada, contra-ataque e especial podem dar.'}
     ];
-    var NEWS_LATEST=135;
+    var NEWS_LATEST=136;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -6836,12 +6839,12 @@
       if(seg>0&&seg!==ultimoSegundoUrgente)SFX.tick(seg<=3);
       ultimoSegundoUrgente=seg;
     }
+    function textoDano(val,kind){ if(kind==='blocked')return 'BLOQUEOU'; if(kind==='crit')return 'CRÍTICO! -'+val; return (val>0?'-':'')+val; }
     function dmgNum(target,val,kind){
       var v=new THREE.Vector3(target.root.position.x,2.2,target.root.position.z).project(camera);
       var el=document.createElement('div');
       el.className='dmgnum'+(kind?' '+kind:'');
-      el.textContent=(kind==='blocked'?'':(val>0?'-':''))+val;
-      if(kind==='blocked')el.textContent='BLOQUEOU';
+      el.textContent=textoDano(val,kind);
       el.style.left=((v.x*.5+.5)*innerWidth+(Math.random()*30-15))+'px';
       el.style.top=((-v.y*.5+.5)*innerHeight)+'px';
       document.body.appendChild(el);
@@ -8423,7 +8426,7 @@
       else if(blocked){ def.blockFlinchT=.14; SFX.block(); if(def===player&&!campBout&&!grupoBout)vibrar(10); dmgNum(def,dmg,'blocked'); }
       else{
         if(kind==='counter'&&att===player)announce('CONTRA-ATAQUE!'); // ciclo 114
-        SFX.hit(kind!=='punch'); if(def===player)SFX.hurt();
+        SFX.hit(kind!=='punch'); if(crit)SFX.critico(); if(def===player)SFX.hurt();
         if((att===player||def===player)&&!campBout&&!grupoBout)vibrarGolpe(kind,def===player,crit); // ciclo 119: só controlando, não assistindo ao time
         dmgNum(def,dmg,crit?'crit':'');
         def.state='hit'; def.stateT=0; def.atk=null;
@@ -8452,7 +8455,7 @@
       if(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')dmg=Math.round(dmg*(estiloJogador().dmgEsp||1));
       if(!second&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
       var impSaco=impactoGolpe(kind); burst(bag.x,impSaco.y,bag.z, crit?0xff8a4d:impSaco.cor, impSaco.n, impSaco.power);
-      SFX.hit(kind!=='punch');
+      SFX.hit(kind!=='punch'); if(crit)SFX.critico();
       dmgNum(bag,dmg,crit?'crit':'');
       att.combo++; att.comboT=1.15; att.maxCombo=Math.max(att.maxCombo,att.combo);
       att.meter=Math.min(100,att.meter+a.meter*(1+(atrJogador().ene+(estiloJogador().ene||0))/100));
