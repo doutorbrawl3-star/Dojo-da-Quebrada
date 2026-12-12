@@ -868,6 +868,7 @@
           <div><b>Passo rápido</b> — deslize rápido para a esquerda ou para a direita no joystick (Shift + direção no teclado; Shift sozinho recua) e o lutador dá um passo rápido naquela direção: saia do alcance, feche a distância ou escape do canto — com um respiro curto entre passos, e sem invulnerabilidade</div>
           <div><b>Rival escapa do canto</b> — o rival (e os alunos) também aprendeu o passo rápido: encurralado perto da borda do tatame, ele escapa de volta para o meio com poeira nos pés — feche o canto de novo ou acerte no caminho, porque o passo dele também não é escudo</div>
           <div><b>Rival respeita a barra cheia</b> — com o seu especial pronto, o rival hesita em fechar, defende mais e não pula para cima: guarde o especial para mandar no tatame, ou use logo — errar zera a barra e ele volta a fechar</div>
+          <div><b>Rival e o relógio</b> — nos 10 segundos finais, vencendo a decisão o rival segura a vantagem e defende mais; perdendo, ele pressiona e ataca com menos respiro: de olho no ▲ e no relógio</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender. Pular por cima de um golpe de chão (rasteira inclusive) anuncia POR CIMA! em ciano — é a esquiva que ensina a hora do pulo</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
@@ -3690,9 +3691,10 @@
     {c:162, d:'12/12', t:'O toque não se perde', x:'Apertar o soco um instante antes de o golpe anterior acabar não fazia nada — o toque era engolido e parecia que o botão não respondeu. Agora o jogo guarda o seu toque por um instante: soco, chute, rasteira, especial e pulo apertados no fim da recuperação (ou caindo do pulo) saem sozinhos assim que o lutador libera. Dá para emendar os golpes no ritmo, sem apertar duas vezes.'},
     {c:163, d:'12/12', t:'Passo rápido: deslize para o lado', x:'Para sair do alcance do rival ou fechar a distância, só dava para andar na velocidade normal — e o canto do tatame prendia você. Agora deslize rápido para a esquerda ou para a direita no joystick e o lutador dá um passo rápido naquela direção, com poeira nos pés (no teclado: Shift com a direção, ou Shift sozinho para recuar). Tem um respiro curto entre um passo e outro, e passo mal dado ainda apanha: é movimento, não escudo.'},
     {c:164, d:'12/12', t:'O rival escapa do canto', x:'O passo rápido era só seu: encurralar o rival no canto do tatame era vitória grátis, porque ele só andava na velocidade normal preso na borda. Agora o rival (e os alunos) também dá o passo rápido, com a mesma poeira nos pés — principalmente encurralado perto da borda, para escapar para o meio do tatame. No meio ele quase nunca usa, tem respiro mais longo que o seu e passo mal dado ainda apanha: encurralar continua valendo, só não é mais de graça.'},
-    {c:165, d:'12/12', t:'O rival respeita a barra cheia', x:'Com o seu especial pronto, o rival andava para cima de você como se a barra cheia não existisse. Agora ele lê a ameaça: com a barra cheia, o rival (e os alunos) hesita em fechar a distância, defende com mais vontade e não pula para cima de você. Guardar o especial vira pressão — ele circula longe e você manda no tatame. Usou ou errou, a barra zera e o respeito acaba: ele volta a fechar a distância na hora.'}
+    {c:165, d:'12/12', t:'O rival respeita a barra cheia', x:'Com o seu especial pronto, o rival andava para cima de você como se a barra cheia não existisse. Agora ele lê a ameaça: com a barra cheia, o rival (e os alunos) hesita em fechar a distância, defende com mais vontade e não pula para cima de você. Guardar o especial vira pressão — ele circula longe e você manda no tatame. Usou ou errou, a barra zera e o respeito acaba: ele volta a fechar a distância na hora.'},
+    {c:166, d:'12/12', t:'O rival joga com o relógio', x:'Nos 10 segundos finais, a decisão compara a porcentagem de vida — mas o rival lutava igualzinho, sem olhar o placar. Agora ele joga com o relógio: vencendo a decisão, ele segura a vantagem (hesita em fechar, defende com mais vontade e não pula para cima); perdendo, ele pressiona (fecha a distância mais rápido e ataca com menos respiro). Faltando pouco tempo, segurar a vantagem ou partir para cima vira decisão dos dois lados.'}
     ];
-    var NEWS_LATEST=165;
+    var NEWS_LATEST=166;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -9342,12 +9344,28 @@
       if(!isFinite(medidor))return false;
       return medidor>=100;
     }
+    // ciclo 166: o rival joga com o relógio — nos 10 segundos finais da
+    // luta, vencendo a decisão por porcentagem ele segura a vantagem;
+    // perdendo, pressiona. Empate técnico (até 5%) segue lutando normal.
+    function jogaComRelogio(tempo,fracSelf,fracOpp,modo){
+      if(modo!=='fight')return '';
+      if(!isFinite(tempo)||!isFinite(fracSelf)||!isFinite(fracOpp))return '';
+      if(tempo>10||tempo<=0)return '';
+      var diff=fracSelf-fracOpp;
+      if(diff>0.05)return 'segura';
+      if(diff<-0.05)return 'pressiona';
+      return '';
+    }
     function fighterAI(f,opp,dt,A,specialKind){
       var d=dist(f,opp);
       // ciclo 165: com o especial do oponente pronto, a IA lê a ameaça —
       // hesita em fechar de longe, defende com mais vontade e não pula
       // para cima. Usou ou errou, a barra zera e o respeito acaba.
       var respeita=respeitaEspecial(opp.meter,G.mode);
+      // ciclo 166: leitura do relógio e do placar da decisão (porcentagem)
+      // — só para o rival de verdade: sparring com aluno, luta de time do
+      // campeonato e luta de grupo/dupla seguem lutando normal
+      var relogio=(f===enemy&&!spar&&!campBout&&!grupoBout)?jogaComRelogio(G.time, f.maxHp>0?f.hp/f.maxHp:0, opp.maxHp>0?opp.hp/opp.maxHp:0, G.mode):'';
       f.aiCd-=dt; f.specCd-=dt; f.aiThink-=dt;
       var estavaDefendendo=!!f.blockHeld; // ciclo 161: para saber se a guarda ACABA de subir
       f.blockHeld=false;
@@ -9366,7 +9384,8 @@
       // defesa reativa: às vezes bloqueia quando o oponente ataca perto
       // (ciclo 159: só no chão — no ar a IA não defende, igual ao jogador)
       // (ciclo 165: respeitando a barra cheia, defende com mais vontade)
-      if(f.y<=0&&opp.state==='attack'&&d<2&&Math.random()<A.blockChance*(respeita?1.5:1)){
+      // (ciclo 166: segurando a vantagem no relógio, também defende mais)
+      if(f.y<=0&&opp.state==='attack'&&d<2&&Math.random()<A.blockChance*((respeita||relogio==='segura')?1.5:1)){
         f.blockHeld=true;
         // ciclo 161: a guarda acabou de subir — marca a hora e sorteia a
         // tentativa de perfeito; se armou, o respiro de 2,5 s impede a
@@ -9382,12 +9401,14 @@
       var mvx=0,mvz=0;
       // ciclo 165: de longe, respeitando a barra cheia, hesita em fechar
       // a distância (45% do vetor normal); perto, luta normal, sem fugir
-      if(d>1.85&&respeita){ mvx=(opp.x-f.x)/d*.45; mvz=(opp.z-f.z)/d*.45; }
+      // ciclo 166: segurando a vantagem no relógio, hesita já a partir de
+      // d>1.6 (45% também); perdendo, fecha a distância 20% mais rápido
+      if((d>1.85&&respeita)||(d>1.6&&relogio==='segura')){ mvx=(opp.x-f.x)/d*.45; mvz=(opp.z-f.z)/d*.45; }
       else if(d>1.25){ mvx=(opp.x-f.x)/d; mvz=(opp.z-f.z)/d; }
       else if(d<.8){ mvx=-(opp.x-f.x)/d*.6; mvz=-(opp.z-f.z)/d*.6; }
       else if(f.aiThink<=0){ f.aiThink=.5+Math.random()*.7; f.userDataStrafe=(Math.random()-.5); }
       mvz+=(f.userDataStrafe||0)*.5;
-      var sp=A.speed*(1+.05*(revNvAtual-1));
+      var sp=A.speed*(1+.05*(revNvAtual-1))*(relogio==='pressiona'?1.2:1); // ciclo 166: pressionando, fecha mais rápido
       f.x+=mvx*sp*dt; f.z+=mvz*sp*dt;
       // ciclo 164: o rival (e os alunos) também dá o passo rápido —
       // principalmente encurralado perto da borda, deslizando pela
@@ -9419,7 +9440,8 @@
       // perto; não pulou, espera um pouco para decidir de novo andando.
       if(f.y<=0&&f.aiCd<=0&&d>=1.85){
         // ciclo 165: respeitando a barra cheia, não pula para cima
-        if(querPularIA(d,Math.random(),G.mode)&&!respeita){ f.vy=4.8; f.y=0.001; if(f===enemy)SFX.jump(); f.aiCd=0.40; }
+        // ciclo 166: segurando a vantagem no relógio, também não pula
+        if(querPularIA(d,Math.random(),G.mode)&&!respeita&&relogio!=='segura'){ f.vy=4.8; f.y=0.001; if(f===enemy)SFX.jump(); f.aiCd=0.40; }
         else if(d<=2.9&&(G.mode==='fight'||G.mode==='freetrain'))f.aiCd=0.5+Math.random()*0.6;
       }
       if(f.aiCd<=0&&d<1.85){
@@ -9448,7 +9470,8 @@
         }else if(startAttack(f,kind)){
           if(kind===specialKind){ var ncd=A.specMin+Math.random()*(A.specMax-A.specMin); f.specCd=ncd; f.specTotal=ncd; }
         }
-        f.aiCd=A.atkMin+Math.random()*(A.atkMax-A.atkMin);
+        // ciclo 166: pressionando no relógio, ataca com menos respiro
+        f.aiCd=(A.atkMin+Math.random()*(A.atkMax-A.atkMin))*(relogio==='pressiona'?0.8:1);
       }
     }
     function enemyAI(dt){
