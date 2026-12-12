@@ -862,7 +862,7 @@
           <div><b>PERFEITO!</b> — aperte DEFESA bem na hora do golpe: sem dano e o rival fica aberto</div>
           <div><b>ESP</b> — especial quando a barra encher; quando ela enche, o jogo avisa com dois tons subindo e uma vibração dupla, para você não precisar olhar para baixo</div>
           <div><b>CATÁLOGO</b> — dois slots de especial: o SLOT A sai no ESP e o SLOT B fica na reserva; troque no meio da luta pelo chip acima do ESP ou pela tecla C</div>
-          <div><b>Desafio do dia</b> — todo dia um desafio novo no menu: vença lutas, treine no saco, bloqueie no treino de defesa, complete sequências de combos ou faça bloqueios perfeitos; complete e ganhe dinheiro e XP na hora</div>
+          <div><b>Desafio do dia</b> — todo dia um desafio novo no menu: vença lutas, treine no saco, bloqueie no treino de defesa, complete sequências de combos ou faça bloqueios perfeitos; complete e ganhe dinheiro e XP na hora; completar em dias seguidos soma na sua sequência 🔥 (mostrada no menu e no painel do desafio, com o recorde e o total) — pular um dia recomeça a sequência</div>
           <div><b>ESP. RIVAL</b> — a barrinha sob a vida do rival enche quando o especial dele está quase pronto — e quando fica pronto, dois tons descendo avisam: afaste ou segure a defesa. E a vida baixa avisa: dois graves e vibração longa quando é a sua que entra nos 25% finais (defenda!), dois tons subindo quando é o rival que fica por um fio (finalize!)</div>
           <div><b>Dano fantasma</b> — quando um golpe acerta, um pedaço dourado fica atrás da barra de vida mostrando quanto ele tirou, e depois escorre: vale para a sua vida e para a do rival</div>
           <div><b>Relógio urgente</b> — nos últimos 10 segundos da luta o relógio fica vermelho, pulsa e apita a cada segundo (mais agudo nos 3 finais): é hora de decidir — atacar para virar ou segurar a vantagem</div>
@@ -3648,9 +3648,10 @@
     {c:147, d:'12/12', t:'Painel de recordes da carreira', x:'Os recordes viviam espalhados: notas S só na tela final, títulos só nos painéis do torneio e do campeonato, melhor onda só na Sobrevivência. Agora o Registro da carreira, no painel Seu lutador, ganhou uma segunda linha com tudo junto — notas S nos mestres, títulos, melhor onda da Sobrevivência e medalhas conquistadas — para você ver a carreira inteira num lugar só e saber qual meta falta.'},
     {c:148, d:'12/12', t:'Recorde da vitória mais rápida', x:'O combo e a sequência já tinham recorde, mas o tempo da vitória não ficava guardado em lugar nenhum. Agora a sua vitória mais rápida contra um mestre fica salva: bater o tempo anuncia na tela final, e o Registro da carreira e o painel de recordes mostram o tempo a bater. Vencer rápido também pesa na nota da luta.'},
     {c:149, d:'12/12', t:'Recorde de tempo contra cada mestre', x:'A vitória mais rápida era um recorde só — e ele sempre vinha do mestre mais fraco, então contra os fortes não havia meta de tempo. Agora cada mestre tem o seu recorde: o cartão dele no menu e a tela de confronto mostram a sua vitória mais rápida contra ele, e bater esse tempo é anunciado na tela final. O recorde geral continua no Registro da carreira.'},
-    {c:150, d:'12/12', t:'O cartel de cada aluno', x:'Quem lutava o campeonato era o seu aluno, mas o cartel dele não existia: ao montar o time, a escolha era só pelo atributo. Agora cada aluno guarda as vitórias e derrotas dele no Campeonato da Quebrada — o fim de cada luta do time anuncia o cartel atualizado, o painel da equipe mostra a linha dele e a ficha de montar o time mostra o cartel ao lado dos atributos. Quem já venceu luta grande aparece.'}
+    {c:150, d:'12/12', t:'O cartel de cada aluno', x:'Quem lutava o campeonato era o seu aluno, mas o cartel dele não existia: ao montar o time, a escolha era só pelo atributo. Agora cada aluno guarda as vitórias e derrotas dele no Campeonato da Quebrada — o fim de cada luta do time anuncia o cartel atualizado, o painel da equipe mostra a linha dele e a ficha de montar o time mostra o cartel ao lado dos atributos. Quem já venceu luta grande aparece.'},
+    {c:151, d:'12/12', t:'A sequência do Desafio do dia', x:'O Desafio do dia pagava e esquecia: completar hoje e voltar amanhã não valia mais do que um dia solto. Agora ele guarda a sua sequência de dias seguidos completando, o recorde e o total — a linha do menu e o painel mostram o 🔥, e quando você fez ontem e ainda não fez o de hoje, o jogo avisa que a sequência está em risco. Pular um dia recomeça a contagem, mas o recorde fica.'}
     ];
-    var NEWS_LATEST=150;
+    var NEWS_LATEST=151;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -3858,17 +3859,91 @@
       return Math.floor((d-ini)/86400000);
     }
     function desafioIndiceHoje(){ return diaDoAno(new Date())%DESAFIOS.length; }
+    // ciclo 151: a sequência do Desafio do dia — dias seguidos completando
+    // (seq), o recorde (melhorSeq), o total da vida (total) e a data do
+    // último completo (ultimoFeito) moram no próprio save.desafio e
+    // sobrevivem à virada do dia.
+    function numDesafio(x){
+      return (typeof x==='number'&&isFinite(x))?Math.max(0,Math.floor(x)):0;
+    }
+    function diasEntreISO(a,b){
+      function parseISO(v){
+        if(typeof v!=='string')return null;
+        var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+        if(!m)return null;
+        var ano=+m[1], mes=+m[2], dia=+m[3];
+        var t=Date.UTC(ano,mes-1,dia);
+        var d=new Date(t);
+        if(d.getUTCFullYear()!==ano||d.getUTCMonth()!==mes-1||d.getUTCDate()!==dia)return null;
+        return t;
+      }
+      var ta=parseISO(a), tb=parseISO(b);
+      if(ta===null||tb===null)return null;
+      return Math.round((tb-ta)/86400000);
+    }
+    function textoSequenciaDesafio(d,hoje){
+      if(!d||typeof d!=='object'||Object.prototype.toString.call(d)==='[object Array]')return '';
+      var total=numDesafio(d.total);
+      if(!total)return '';
+      var seq=numDesafio(d.seq);
+      var melhor=Math.max(numDesafio(d.melhorSeq),seq);
+      var totTxt=total+(total===1?' desafio completo':' desafios completos')+' no total';
+      var dif=diasEntreISO(d.ultimoFeito,hoje);
+      if(dif===0){
+        return '🔥 Sequência: '+seq+(seq===1?' dia seguido':' dias seguidos')+' · recorde '+melhor+' · '+totTxt;
+      }
+      if(dif===1&&seq>0){
+        return '🔥 Sequência de '+seq+(seq===1?' dia':' dias')+' em risco — complete o desafio de hoje para manter! · recorde '+melhor+' · '+totTxt;
+      }
+      return 'Recorde de sequência do desafio: '+melhor+(melhor===1?' dia':' dias')+' · '+totTxt;
+    }
+    function registrarDesafioFeito(d,hoje){
+      if(!d||typeof d!=='object'||Object.prototype.toString.call(d)==='[object Array]')return '';
+      if(diasEntreISO(hoje,hoje)===null)return '';
+      if(d.ultimoFeito===hoje)return textoSequenciaDesafio(d,hoje);
+      var seqAntes=numDesafio(d.seq);
+      var melhorAntes=Math.max(numDesafio(d.melhorSeq),seqAntes);
+      d.seq=(diasEntreISO(d.ultimoFeito,hoje)===1)?seqAntes+1:1;
+      d.total=numDesafio(d.total)+1;
+      d.melhorSeq=Math.max(melhorAntes,d.seq);
+      d.ultimoFeito=hoje;
+      return textoSequenciaDesafio(d,hoje);
+    }
+    function memoriaDesafio(d){
+      if(!d||typeof d!=='object'||Object.prototype.toString.call(d)==='[object Array]'){
+        return {seq:0, melhorSeq:0, total:0, ultimoFeito:''};
+      }
+      var temMemoria=('seq' in d)||('melhorSeq' in d)||('total' in d)||('ultimoFeito' in d);
+      if(!temMemoria){
+        // save antigo, sem a memória: só o que dá para provar
+        if(d.feito===true&&diasEntreISO(d.data,d.data)!==null){
+          return {seq:1, melhorSeq:1, total:1, ultimoFeito:d.data};
+        }
+        return {seq:0, melhorSeq:0, total:0, ultimoFeito:''};
+      }
+      var seq=numDesafio(d.seq);
+      return {seq:seq,
+        melhorSeq:Math.max(numDesafio(d.melhorSeq),seq),
+        total:numDesafio(d.total),
+        ultimoFeito:(diasEntreISO(d.ultimoFeito,d.ultimoFeito)!==null)?d.ultimoFeito:''};
+    }
     function migrarDesafio(s){
       var dd=s&&s.desafio;
+      var mem=memoriaDesafio(dd);
       if(dd&&typeof dd==='object'&&dd.data===hojeISO()&&typeof dd.tipo==='number'&&dd.tipo>=0&&dd.tipo<DESAFIOS.length&&typeof dd.prog==='number'&&typeof dd.feito==='boolean'){
-        return {data:dd.data, tipo:dd.tipo, prog:Math.max(0,Math.min(DESAFIOS[dd.tipo].meta,dd.prog)), feito:dd.feito};
+        return {data:dd.data, tipo:dd.tipo, prog:Math.max(0,Math.min(DESAFIOS[dd.tipo].meta,dd.prog)), feito:dd.feito, seq:mem.seq, melhorSeq:mem.melhorSeq, total:mem.total, ultimoFeito:mem.ultimoFeito};
       }
-      return {data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false};
+      return {data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false, seq:mem.seq, melhorSeq:mem.melhorSeq, total:mem.total, ultimoFeito:mem.ultimoFeito};
     }
     function garantirDesafio(){
       var dd=save.desafio;
       if(!dd||typeof dd!=='object'||dd.data!==hojeISO()||typeof dd.tipo!=='number'||dd.tipo<0||dd.tipo>=DESAFIOS.length){
-        save.desafio={data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false};
+        var mem=memoriaDesafio(dd);
+        save.desafio={data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false, seq:mem.seq, melhorSeq:mem.melhorSeq, total:mem.total, ultimoFeito:mem.ultimoFeito};
+        storeSave();
+      }else if(typeof dd.seq!=='number'||typeof dd.melhorSeq!=='number'||typeof dd.total!=='number'||typeof dd.ultimoFeito!=='string'){
+        var mem2=memoriaDesafio(dd);
+        dd.seq=mem2.seq; dd.melhorSeq=mem2.melhorSeq; dd.total=mem2.total; dd.ultimoFeito=mem2.ultimoFeito;
         storeSave();
       }
       return save.desafio;
@@ -3881,10 +3956,11 @@
       dd.prog=Math.min(def.meta,(dd.prog||0)+q);
       if(dd.prog>=def.meta){
         dd.feito=true;
+        var sequencia=registrarDesafioFeito(dd,hojeISO());
         save.dinheiro=(save.dinheiro||0)+def.premio;
         var nv=ganharXP(def.xp);
         storeSave();
-        return {completo:true, premio:def.premio, xp:def.xp, nivel:nv, titulo:def.titulo};
+        return {completo:true, premio:def.premio, xp:def.xp, nivel:nv, titulo:def.titulo, sequencia:sequencia};
       }
       storeSave();
       return null;
@@ -3958,7 +4034,7 @@
             // ajustes de som e vibração (ciclo 120): saves antigos migram ligados
             ajustes:(s.ajustes&&typeof s.ajustes==='object')?{som:s.ajustes.som!==false, vibracao:s.ajustes.vibracao!==false, canhoto:s.ajustes.canhoto===true, botoesGrandes:s.ajustes.botoesGrandes===true}:{som:true,vibracao:true,canhoto:false,botoesGrandes:false}};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, reserva:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0},ze:{v:0,d:0}}, streak:0, melhorStreak:0, medalhas:{}, capitulos:{}, melhorCombo:0, melhorTempo:0, tempos:{diego:0,rafael:0,rui:0,dandara:0,ze:0}, notas:{}, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, livre:{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true,melhor16:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[],ze:[]}, tecnicasDojo:[], construcoes:{}, desafio:{data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false}, ajustes:{som:true,vibracao:true,canhoto:false,botoesGrandes:false}};
+      return {v:1, beaten:{}, learned:[], equipped:null, reserva:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0},ze:{v:0,d:0}}, streak:0, melhorStreak:0, medalhas:{}, capitulos:{}, melhorCombo:0, melhorTempo:0, tempos:{diego:0,rafael:0,rui:0,dandara:0,ze:0}, notas:{}, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, livre:{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true,melhor16:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[],ze:[]}, tecnicasDojo:[], construcoes:{}, desafio:{data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false, seq:0, melhorSeq:0, total:0, ultimoFeito:''}, ajustes:{som:true,vibracao:true,canhoto:false,botoesGrandes:false}};
     }
     var save=loadSave();
     storeSave(); // persiste já no boot o save migrado (ex.: o recorde do campeonato na escala de 16 dojos)
@@ -6478,6 +6554,8 @@
       var p=document.createElement('p'); p.textContent=df.desc; item.appendChild(p);
       var pr=document.createElement('p'); pr.textContent='Progresso: '+dd.prog+' / '+df.meta+(dd.feito?' — concluído! ✓':''); item.appendChild(pr);
       var rw=document.createElement('p'); rw.textContent='Recompensa: R$'+df.premio+' · +'+df.xp+' XP'; item.appendChild(rw);
+      var seqTxt=textoSequenciaDesafio(dd,hojeISO());
+      if(seqTxt){ var sq=document.createElement('p'); sq.textContent=seqTxt; item.appendChild(sq); }
       panel.appendChild(item);
       var am=document.createElement('p'); am.className='sub'; am.textContent='Amanhã chega um desafio novo — volte para completar o próximo.'; panel.appendChild(am);
     }
@@ -6725,7 +6803,8 @@
       // linha e selo do desafio do dia (sorteado pela data local)
       var dd=garantirDesafio(), df=DESAFIOS[dd.tipo];
       var dl=document.getElementById('desafioLine');
-      if(dl)dl.textContent='🎯 Desafio do dia: '+df.titulo+' — '+dd.prog+'/'+df.meta+(dd.feito?' ✓ concluído!':'');
+      var seqMenu=textoSequenciaDesafio(dd,hojeISO());
+      if(dl)dl.textContent='🎯 Desafio do dia: '+df.titulo+' — '+dd.prog+'/'+df.meta+(dd.feito?' ✓ concluído!':'')+(seqMenu?' · '+seqMenu:'');
       var dbadge=document.getElementById('desafioBadge');
       if(dbadge)dbadge.textContent=dd.feito?'✓':(dd.prog+'/'+df.meta);
       var bs=document.getElementById('btnSurv');
@@ -7385,7 +7464,7 @@
       var dmbT=document.getElementById('desafioBoxMenu');
       if(dmbT){
         if(desafioT&&desafioT.completo){
-          document.getElementById('desafioBoxMenuText').textContent=desafioT.titulo+' — +R$'+desafioT.premio+' · +'+desafioT.xp+' XP';
+          document.getElementById('desafioBoxMenuText').textContent=desafioT.titulo+' — +R$'+desafioT.premio+' · +'+desafioT.xp+' XP'+(desafioT.sequencia?' · '+desafioT.sequencia:'');
           dmbT.style.display='block';
         }else dmbT.style.display='none';
       }
@@ -7415,7 +7494,7 @@
         if(novasMedalhas&&novasMedalhas.length)avisoV='🏅 Medalha nova: '+novasMedalhas.map(function(m){return m.t;}).join(' · ');
         else if(novosCapsT&&novosCapsT.length)avisoV='📖 Capítulo novo: '+nomesCapitulos(novosCapsT);
         else if(subiuT>0)avisoV='⭐ Nível '+subiuT+' — '+resumoAtributos(atrJogador());
-        else if(desafioT&&desafioT.completo)avisoV='🎯 Desafio completo: '+desafioT.titulo+' — +R$'+desafioT.premio+' · +'+desafioT.xp+' XP';
+        else if(desafioT&&desafioT.completo)avisoV='🎯 Desafio completo: '+desafioT.titulo+' — +R$'+desafioT.premio+' · +'+desafioT.xp+' XP'+(desafioT.sequencia?' · '+desafioT.sequencia:'');
         else if(marcoCal)avisoV=marcoCal;
         document.getElementById('startCard').classList.add('hidden');
         G.mode='explorar';
@@ -7511,7 +7590,7 @@
       var dmbD=document.getElementById('desafioBoxMenu');
       if(dmbD){
         if(desafioD&&desafioD.completo){
-          document.getElementById('desafioBoxMenuText').textContent=desafioD.titulo+' — +R$'+desafioD.premio+' · +'+desafioD.xp+' XP';
+          document.getElementById('desafioBoxMenuText').textContent=desafioD.titulo+' — +R$'+desafioD.premio+' · +'+desafioD.xp+' XP'+(desafioD.sequencia?' · '+desafioD.sequencia:'');
           dmbD.style.display='block';
         }else dmbD.style.display='none';
       }
@@ -7849,7 +7928,7 @@
       var dmbC=document.getElementById('desafioBoxMenu');
       if(dmbC){
         if(desafioC&&desafioC.completo){
-          document.getElementById('desafioBoxMenuText').textContent=desafioC.titulo+' — +R$'+desafioC.premio+' · +'+desafioC.xp+' XP';
+          document.getElementById('desafioBoxMenuText').textContent=desafioC.titulo+' — +R$'+desafioC.premio+' · +'+desafioC.xp+' XP'+(desafioC.sequencia?' · '+desafioC.sequencia:'');
           dmbC.style.display='block';
         }else dmbC.style.display='none';
       }
@@ -8494,7 +8573,7 @@
         }else lbox.style.display='none';
         var dboxF=document.getElementById('desafioBox');
         if(desafioCompletado){
-          document.getElementById('desafioNames').textContent=desafioCompletado.titulo+' — +R$'+desafioCompletado.premio+' · +'+desafioCompletado.xp+' XP';
+          document.getElementById('desafioNames').textContent=desafioCompletado.titulo+' — +R$'+desafioCompletado.premio+' · +'+desafioCompletado.xp+' XP'+(desafioCompletado.sequencia?' · '+desafioCompletado.sequencia:'');
           dboxF.style.display='block';
         }else dboxF.style.display='none';
         var mm=Math.floor(G.elapsed/60), ss=Math.floor(G.elapsed%60);
