@@ -754,6 +754,9 @@
         </div>
         <div class="menu-sec hidden" id="abaAjuda">
         <div class="howto">
+          <div><b>Ajustes</b> — desligue o som ou a vibração aqui ou na pausa da luta; a escolha fica salva</div>
+          <button class="bigbtn ghost" id="btnSomAjuda" type="button" aria-pressed="true">🔊 Som: ligado</button>
+          <button class="bigbtn ghost" id="btnVibraAjuda" type="button" aria-pressed="true">📳 Vibração: ligada</button>
           <div><b>Menu simples</b> — o menu abre com Jogar e Competição: Jogar leva aos mestres rivais e Competição ao torneio, ao campeonato e à sobrevivência; a seta ‹ volta ao início, e Andar pelo dojo entra no salão em 3D</div>
           <div><b>Joystick</b> — andar pelo tatame</div>
           <div><b>SOCO</b> — rápido, enche o especial</div>
@@ -899,7 +902,7 @@
     </div>
 
     <!-- Pausa -->
-    <div class="overlay hidden" id="pauseCard"><div class="card"><div class="belt" id="beltBarPause"></div><h1>Pausa</h1><p class="sub" id="pauseInfo"></p><button class="bigbtn" id="btnResume" type="button">Continuar</button><button class="bigbtn ghost" id="btnRestartPause" type="button">Recomeçar luta</button><button class="bigbtn ghost" id="btnQuitPause" type="button">Sair da luta</button></div></div>
+    <div class="overlay hidden" id="pauseCard"><div class="card"><div class="belt" id="beltBarPause"></div><h1>Pausa</h1><p class="sub" id="pauseInfo"></p><button class="bigbtn" id="btnResume" type="button">Continuar</button><button class="bigbtn ghost" id="btnRestartPause" type="button">Recomeçar luta</button><button class="bigbtn ghost" id="btnQuitPause" type="button">Sair da luta</button><button class="bigbtn ghost" id="btnSomPausa" type="button" aria-pressed="true">🔊 Som: ligado</button><button class="bigbtn ghost" id="btnVibraPausa" type="button" aria-pressed="true">📳 Vibração: ligada</button></div></div>
 
     <!-- Novidades -->
     <div class="overlay hidden" id="newsCard"><div class="card"><div class="belt" id="beltBarNews"></div><h1>O que mudou <em>no dojo</em></h1><p class="sub">Cada melhoria do jogo, ciclo a ciclo — a mais recente primeiro.</p><div id="newsList"></div><button class="bigbtn ghost" id="btnNewsBack" type="button">Voltar</button></div></div>
@@ -967,12 +970,12 @@
     // em combo; o K.O. fura o limite (forcar). Sem suporte a navigator.vibrate
     // (ex.: iPhone) ou com movimento reduzido, simplesmente não vibra.
     var ultimaVibracao=0;
-    function vibrar(padrao,forcar){ if(REDUCED)return; if(typeof navigator==='undefined'||!navigator.vibrate)return; var agora=Date.now(); if(!forcar&&agora-ultimaVibracao<80)return; ultimaVibracao=agora; try{ navigator.vibrate(padrao); }catch(e){} }
+    function vibrar(padrao,forcar){ if(REDUCED)return; if(typeof save!=='undefined'&&save&&save.ajustes&&save.ajustes.vibracao===false)return; if(typeof navigator==='undefined'||!navigator.vibrate)return; var agora=Date.now(); if(!forcar&&agora-ultimaVibracao<80)return; ultimaVibracao=agora; try{ navigator.vibrate(padrao); }catch(e){} }
     function vibrarGolpe(kind,tomando,crit){ var especial=(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra'); var leve=(kind==='punch'||kind==='airpunch'); var ms=especial?(tomando?45:35):(leve?(tomando?18:12):(tomando?30:22)); if(crit)ms+=10; vibrar(ms); }
 
     /* ================= AUDIO (sintetizado) ================= */
     var AC=null;
-    function audio(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+    function audio(){ if(typeof save!=='undefined'&&save&&save.ajustes&&save.ajustes.som===false)return null; if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
     function tone(freq,dur,type,vol,slideTo){
       var ac=audio(); if(!ac)return;
       var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
@@ -3465,9 +3468,10 @@
     {c:116, d:'12/12', t:'Ícone novo: o lutador chutando', x:'O ícone do jogo tava ruim e não dizia do que o jogo se trata. Agora é um lutador de kimono branco e faixa preta dando um chute alto na frente do sol vermelho do dojo — dá para reconhecer de longe e bem pequeno, na tela inicial e quando você abaixa o jogo. A foto do link também mostra o lutador. Nada na luta mudou.'},
     {c:117, d:'12/12', t:'Joelhada de perto', x:'Colado no rival, o botão de chute agora vira joelhada na barriga: é o golpe comum mais forte do jogo, empurra o rival para longe e desenha um arco verde-água curto — mas a recuperação é a mais lenta, então errar de perto custa caro. O rival também usa quando encosta em você. De longe, o chute continua chute. Junto com a cotovelada, o corpo a corpo agora tem os dois golpes: soco vira cotovelada, chute vira joelhada.'},
     {c:118, d:'12/12', t:'Os moradores da rua falam', x:'A rua da quebrada ganhou voz: chegue perto da Dona Cida, no banco, ou do Seu Tonho, na porta do Mercadinho, e toque em Falar para ouvir a fofoca da quebrada. Eles comentam o seu dojo de verdade — o próximo mestre, a sua fama, a equipe, a dívida — e dão dicas dos golpes novos. Toque em Ouvir outra fofoca para continuar a conversa.'},
-    {c:119, d:'12/12', t:'O celular vibra no impacto', x:'Agora a luta se sente na mão: acertar um golpe vibra leve, apanhar vibra mais forte, o bloqueio perfeito dá um pulso duplo e o nocaute vibra longo. Golpe pesado e especial vibram mais que soco. No saco de pancadas e assistindo à luta do time não vibra, para não virar zumbido. Dano e equilíbrio não mudaram.'}
+    {c:119, d:'12/12', t:'O celular vibra no impacto', x:'Agora a luta se sente na mão: acertar um golpe vibra leve, apanhar vibra mais forte, o bloqueio perfeito dá um pulso duplo e o nocaute vibra longo. Golpe pesado e especial vibram mais que soco. No saco de pancadas e assistindo à luta do time não vibra, para não virar zumbido. Dano e equilíbrio não mudaram.'},
+    {c:120, d:'12/12', t:'Som e vibração sob seu controle', x:'Agora dá para desligar o som e a vibração do jogo: os botões ficam na pausa da luta e na aba Ajuda do menu, e a escolha fica salva para a próxima vez que abrir. Ligar de volta confirma na hora, com um tom curto ou uma vibração curta. Dano e equilíbrio não mudaram.'}
     ];
-    var NEWS_LATEST=119;
+    var NEWS_LATEST=120;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -3762,9 +3766,11 @@
             // construir no dojo (ciclo 62): saves antigos migram sem construções
             construcoes:(s.construcoes&&typeof s.construcoes==='object')?s.construcoes:{},
             // desafio do dia (ciclo 66): saves antigos migram com o desafio de hoje
-            desafio:migrarDesafio(s)};
+            desafio:migrarDesafio(s),
+            // ajustes de som e vibração (ciclo 120): saves antigos migram ligados
+            ajustes:(s.ajustes&&typeof s.ajustes==='object')?{som:s.ajustes.som!==false, vibracao:s.ajustes.vibracao!==false}:{som:true, vibracao:true}};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, reserva:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0},ze:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, livre:{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true,melhor16:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[],ze:[]}, tecnicasDojo:[], construcoes:{}, desafio:{data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false}};
+      return {v:1, beaten:{}, learned:[], equipped:null, reserva:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0},ze:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, livre:{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true,melhor16:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[],ze:[]}, tecnicasDojo:[], construcoes:{}, desafio:{data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false}, ajustes:{som:true,vibracao:true}};
     }
     var save=loadSave();
     storeSave(); // persiste já no boot o save migrado (ex.: o recorde do campeonato na escala de 16 dojos)
@@ -8395,6 +8401,35 @@
     mostrarAbaMenu('home');
     document.getElementById('btnExitTrain').addEventListener('click',function(){ if(G.mode==='deftrain')endDefTraining(); else if(G.mode==='reactrain')endReacTraining(); else if(G.mode==='combotrain')endComboTraining(); else if(G.mode==='freetrain')endFreeTraining(); else if(G.mode==='tectrain')endTecTraining(false,'sair'); else endTraining(); });
     document.getElementById('btnPause').addEventListener('click',openPause);
+    // ajustes de som e vibração (ciclo 120): botões na pausa e na aba Ajuda
+    function atualizarAjustes(){
+      var som=!(save.ajustes&&save.ajustes.som===false);
+      var vib=!(save.ajustes&&save.ajustes.vibracao===false);
+      [['btnSomPausa',som,'🔊 Som: ligado','🔇 Som: desligado'],
+       ['btnSomAjuda',som,'🔊 Som: ligado','🔇 Som: desligado'],
+       ['btnVibraPausa',vib,'📳 Vibração: ligada','📴 Vibração: desligada'],
+       ['btnVibraAjuda',vib,'📳 Vibração: ligada','📴 Vibração: desligada']
+      ].forEach(function(b){
+        var el=document.getElementById(b[0]); if(!el)return;
+        el.textContent=b[1]?b[2]:b[3];
+        if(el.setAttribute)el.setAttribute('aria-pressed',b[1]?'true':'false');
+      });
+    }
+    function alternarAjuste(qual){
+      if(!save.ajustes)save.ajustes={som:true,vibracao:true};
+      save.ajustes[qual]=save.ajustes[qual]===false?true:false;
+      storeSave();
+      atualizarAjustes();
+      if(qual==='som'&&save.ajustes.som)tone(660,.12,'sine',.12,880);
+      if(qual==='vibracao'&&save.ajustes.vibracao)vibrar(25,true);
+    }
+    ['btnSomPausa','btnSomAjuda'].forEach(function(id){
+      document.getElementById(id).addEventListener('click',function(){ alternarAjuste('som'); });
+    });
+    ['btnVibraPausa','btnVibraAjuda'].forEach(function(id){
+      document.getElementById(id).addEventListener('click',function(){ alternarAjuste('vibracao'); });
+    });
+    atualizarAjustes();
     document.getElementById('btnResume').addEventListener('click',closePause);
     document.getElementById('btnRestartPause').addEventListener('click',restartFromPause);
     document.getElementById('btnQuitPause').addEventListener('click',quitFromPause);
