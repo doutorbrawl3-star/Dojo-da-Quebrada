@@ -960,6 +960,16 @@
 
     var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    /* ================= VIBRAÇÃO TÁTIL (ciclo 119) ================= */
+    // A luta se sente na mão: acertar um golpe vibra leve, apanhar vibra
+    // mais forte, golpe pesado/especial vibra mais que soco e crítico soma
+    // um pouco. Limite de 1 vibração a cada 80 ms para não virar zumbido
+    // em combo; o K.O. fura o limite (forcar). Sem suporte a navigator.vibrate
+    // (ex.: iPhone) ou com movimento reduzido, simplesmente não vibra.
+    var ultimaVibracao=0;
+    function vibrar(padrao,forcar){ if(REDUCED)return; if(typeof navigator==='undefined'||!navigator.vibrate)return; var agora=Date.now(); if(!forcar&&agora-ultimaVibracao<80)return; ultimaVibracao=agora; try{ navigator.vibrate(padrao); }catch(e){} }
+    function vibrarGolpe(kind,tomando,crit){ var especial=(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra'); var leve=(kind==='punch'||kind==='airpunch'); var ms=especial?(tomando?45:35):(leve?(tomando?18:12):(tomando?30:22)); if(crit)ms+=10; vibrar(ms); }
+
     /* ================= AUDIO (sintetizado) ================= */
     var AC=null;
     function audio(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
@@ -3454,9 +3464,10 @@
     {c:115, d:'12/12', t:'Rosto novo dos lutadores', x:'O rosto tava feio e ganhou desenho novo: cabeça menos redonda, com mandíbula e queixo redondo, olhos com íris marrom, brilho e pálpebra, sobrancelha curva, nariz mais fino, lábios de verdade e cabelo com franja e costeletas. Dá para ver de frente na tela de confronto e na luta — e nada na luta mudou.'},
     {c:116, d:'12/12', t:'Ícone novo: o lutador chutando', x:'O ícone do jogo tava ruim e não dizia do que o jogo se trata. Agora é um lutador de kimono branco e faixa preta dando um chute alto na frente do sol vermelho do dojo — dá para reconhecer de longe e bem pequeno, na tela inicial e quando você abaixa o jogo. A foto do link também mostra o lutador. Nada na luta mudou.'},
     {c:117, d:'12/12', t:'Joelhada de perto', x:'Colado no rival, o botão de chute agora vira joelhada na barriga: é o golpe comum mais forte do jogo, empurra o rival para longe e desenha um arco verde-água curto — mas a recuperação é a mais lenta, então errar de perto custa caro. O rival também usa quando encosta em você. De longe, o chute continua chute. Junto com a cotovelada, o corpo a corpo agora tem os dois golpes: soco vira cotovelada, chute vira joelhada.'},
-    {c:118, d:'12/12', t:'Os moradores da rua falam', x:'A rua da quebrada ganhou voz: chegue perto da Dona Cida, no banco, ou do Seu Tonho, na porta do Mercadinho, e toque em Falar para ouvir a fofoca da quebrada. Eles comentam o seu dojo de verdade — o próximo mestre, a sua fama, a equipe, a dívida — e dão dicas dos golpes novos. Toque em Ouvir outra fofoca para continuar a conversa.'}
+    {c:118, d:'12/12', t:'Os moradores da rua falam', x:'A rua da quebrada ganhou voz: chegue perto da Dona Cida, no banco, ou do Seu Tonho, na porta do Mercadinho, e toque em Falar para ouvir a fofoca da quebrada. Eles comentam o seu dojo de verdade — o próximo mestre, a sua fama, a equipe, a dívida — e dão dicas dos golpes novos. Toque em Ouvir outra fofoca para continuar a conversa.'},
+    {c:119, d:'12/12', t:'O celular vibra no impacto', x:'Agora a luta se sente na mão: acertar um golpe vibra leve, apanhar vibra mais forte, o bloqueio perfeito dá um pulso duplo e o nocaute vibra longo. Golpe pesado e especial vibram mais que soco. No saco de pancadas e assistindo à luta do time não vibra, para não virar zumbido. Dano e equilíbrio não mudaram.'}
     ];
-    var NEWS_LATEST=118;
+    var NEWS_LATEST=119;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -7689,6 +7700,7 @@
       announce(playerWon?'K.O.!':'Você caiu!');
       if(playerWon)announceEl.classList.add('ko');
       G.koSlow=.9;
+      vibrar(playerWon?[60,50,90]:[90,60,60],true); // ciclo 119: K.O. vibra longo e fura o limite de 80 ms
       SFX.ko(); if(playerWon)setTimeout(function(){SFX.win();},450);
       G.shake=REDUCED?0:.9;
       setTimeout(function(){
@@ -8108,13 +8120,15 @@
         att.state='hit'; att.stateT=-0.25; att.atk=null;
         contraAte=G.elapsed+CONTRA_JANELA; // ciclo 114: abre a janela do contra-ataque
         SFX.perfect();
+        vibrar([20,40,20]); // ciclo 119: bloqueio perfeito = pulso duplo
         announcePerfect();
         G.hitstop=Math.max(G.hitstop,.05);
       }
-      else if(blocked){ def.blockFlinchT=.14; SFX.block(); dmgNum(def,dmg,'blocked'); }
+      else if(blocked){ def.blockFlinchT=.14; SFX.block(); if(def===player&&!campBout&&!grupoBout)vibrar(10); dmgNum(def,dmg,'blocked'); }
       else{
         if(kind==='counter'&&att===player)announce('CONTRA-ATAQUE!'); // ciclo 114
         SFX.hit(kind!=='punch'); if(def===player)SFX.hurt();
+        if((att===player||def===player)&&!campBout&&!grupoBout)vibrarGolpe(kind,def===player,crit); // ciclo 119: só controlando, não assistindo ao time
         dmgNum(def,dmg,crit?'crit':'');
         def.state='hit'; def.stateT=0; def.atk=null;
         att.combo++; att.comboT=1.15; att.maxCombo=Math.max(att.maxCombo,att.combo);
