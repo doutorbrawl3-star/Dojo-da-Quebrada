@@ -131,6 +131,7 @@
       #campLine{color:var(--gold);font-size:12px;margin-top:10px;}
       #campRecord{color:var(--gold);font-size:12px;margin-top:6px;}
       #campCard .bigbtn{display:block;width:100%;}
+      #campCard .bigbtn[hidden],#btnCampLutar.hidden{display:none;}
       .team-item{cursor:pointer;}
       .team-item.chosen{border-color:var(--gold);background:rgba(232,182,76,.12);}
       #controls.camp #btnSpecial{display:none;}
@@ -775,8 +776,8 @@
           <div><b>Dinheiro</b> — vitória em luta normal paga R$100; cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias) e o aluguel do dojo é R$400</div>
           <div><b>Construir no dojo</b> — gaste o dinheiro do caixa em melhorias que aparecem na arena: banco de descanso, saco de treino novo, cantinho zen, vitrine de faixas, quadro do mestre, espelho de treino, armário de kimonos e mesa de chá; cada construção vale +1 ponto de fama</div>
           <div><b>Lugar do dojo</b> — escolha onde fica o seu dojo: a loja, o quintal ou o parque; o lugar aparece na arena</div>
-          <div><b>Calendário</b> — cada luta e cada treino passam 1 dia; o Campeonato da Quebrada é no dia 30 do mês. O calendário também está pendurado na parede do fundo do salão, no centro, abaixo da prateleira de troféus: no modo Andar pelo dojo, encoste na parede em frente ao quadro para abrir o mês ali mesmo</div>
-          <div><b>Campeonato</b> — a inscrição abre no dia 5: monte o time com até 6 alunos e no dia 30 lute no chaveamento de 16 dojos — oitavas, quartas, semifinal e final — contra os dojos rivais; controle o aluno ou assista; quem lutou, sai — entra o próximo do time</div>
+          <div><b>Calendário</b> — cada luta e cada treino passam 1 dia; o calendário marca os dias e as festas da quebrada, mas não trava nada. O calendário também está pendurado na parede do fundo do salão, no centro, abaixo da prateleira de troféus: no modo Andar pelo dojo, encoste na parede em frente ao quadro para abrir o mês ali mesmo</div>
+          <div><b>Campeonato</b> — sem espera: monte o time com até 6 alunos, inscreva e lute na hora, em qualquer dia, no chaveamento de 16 dojos — oitavas, quartas, semifinal e final — contra os dojos rivais; controle o aluno ou assista; quem lutou, sai — entra o próximo do time</div>
           <div><b>Times dos dojos de fora</b> — os 8 dojos de fora da quebrada (Oficina, Galpão, Laje, Rio, Ponte, Campo, Praça e Escola) têm o seu time fixo de 3 alunos com nome e técnica, visível no painel do campeonato — e é um deles que o seu aluno enfrenta na final</div>
           <div><b>Instalar</b> — no celular, adicione à tela inicial no menu do navegador e jogue até sem internet</div>
         </div>
@@ -822,11 +823,12 @@
       <div class="card">
         <div class="belt" id="beltBarCamp"></div>
         <h1>Campeonato da <em>Quebrada</em></h1>
-        <p class="sub">Dezesseis dojos entram no campeonato do dia 30 — oitavas de final, quartas de final, semifinal e final. A inscrição abre no dia 5: monte o seu time com até 6 alunos da equipe. No grande dia, quem lutou sai do tatame e dá lugar ao próximo do time — cada luta usa um aluno diferente. O título paga R$ 500 e vale 3 pontos de fama.</p>
+        <p class="sub" id="campSub">Sem espera: monte o seu time com até 6 alunos, inscreva e lute o campeonato na hora, em qualquer dia.</p>
         <div id="campDojos"></div>
         <div class="moves-title" style="margin-top:16px" id="campTeamTitle">Seu time: 0/6</div>
         <div id="campTeam"></div>
         <button class="bigbtn" id="btnCampInscrever" type="button">Inscrever o time</button>
+        <button class="bigbtn hidden" id="btnCampLutar" type="button" hidden>🏆 Lutar o campeonato agora</button>
         <button class="bigbtn ghost" id="btnCampCancelar" type="button">Cancelar inscrição</button>
         <button class="bigbtn ghost" id="btnCampBack" type="button">Voltar ao menu</button>
       </div>
@@ -921,7 +923,7 @@
     <div class="overlay hidden" id="placeCard"><div class="card"><div class="belt" id="beltBarPlace"></div><h1>O lugar do <em>seu dojo</em></h1><p class="sub">Os outros dojos já ocupam os lugares deles no Vale — o seu fica no lugar que sobrou. Escolha onde ele fica; dá pra trocar quando quiser.</p><div id="placeList"></div><button class="bigbtn ghost" id="btnPlaceBack" type="button">Voltar</button></div></div>
 
     <!-- Calendário do dojo -->
-    <div class="overlay hidden" id="calCard"><div class="card"><div class="belt" id="beltBarCal"></div><h1>Calendário do <em>dojo</em></h1><p class="sub">Cada luta e cada treino passam 1 dia no calendário do dojo. O mês tem 30 dias — e o Campeonato da Quebrada é no dia 30: use o mês para treinar o time e chegar pronto.</p><div id="calGrid"></div><div class="place-item"><b>✎ Dia 5 — Inscrição do campeonato</b><p>Abre a inscrição do Campeonato da Quebrada. Prepare o seu time.</p></div><div class="place-item"><b>📷 Dia 15 — Foto do time</b><p>O dia da foto oficial do time do dojo — reúna os seus alunos.</p></div><div class="place-item"><b>🏆 Dia 30 — Campeonato da Quebrada</b><p>O grande dia: o campeonato da quebrada. Depois dele, um novo mês começa.</p></div><p id="calProximo"></p><button class="bigbtn ghost" id="btnCalBack" type="button">Voltar</button></div></div>
+    <div class="overlay hidden" id="calCard"><div class="card"><div class="belt" id="beltBarCal"></div><h1>Calendário do <em>dojo</em></h1><p class="sub">Cada luta e cada treino passam 1 dia no calendário do dojo. O mês tem 30 dias e o calendário marca as festas da quebrada — mas não trava nada: o campeonato acontece quando você estiver pronto, em qualquer dia.</p><div id="calGrid"></div><div class="place-item"><b>✎ Dia 5 — Inscrição do campeonato</b><p>Dia tradicional da inscrição — sem espera, inscreva em qualquer dia.</p></div><div class="place-item"><b>📷 Dia 15 — Foto do time</b><p>O dia da foto oficial do time do dojo — reúna os seus alunos.</p></div><div class="place-item"><b>🏆 Dia 30 — Campeonato da Quebrada</b><p>Festa do Campeonato da Quebrada — mas o campeonato é quando você estiver pronto.</p></div><p id="calProximo"></p><button class="bigbtn ghost" id="btnCalBack" type="button">Voltar</button></div></div>
 
     <!-- Construir no dojo -->
     <div class="overlay hidden" id="buildCard"><div class="card"><div class="belt" id="beltBarBuild"></div><h1>Construir no <em>dojo</em></h1><p class="sub">Gaste o dinheiro do caixa em melhorias de verdade para o dojo: cada construção aparece na arena e vale +1 ponto de fama.</p><p class="sub" id="buildMoney"></p><div class="learned" id="buildMedalBox" style="display:none"><div class="lk">Medalha conquistada</div><b id="buildMedalNames"></b></div><div id="buildList"></div><p id="buildMsg"></p><button class="bigbtn ghost" id="btnBuildBack" type="button">Voltar</button></div></div>
@@ -3362,9 +3364,10 @@
     {c:107, d:'11/12', t:'O pulo e a rasteira funcionam no celular', x:'O deslize para pular e para a rasteira não disparava no celular: o jogo exigia quase metade do joystick num único movimento, mas o polegar entrega muitos movimentos pequenos. Agora vale chegar rápido na borda do joystick — em até 0,30 s do centro até o topo para pular, até a base para a rasteira — e andar devagar até a borda continua só andando. As setas ▲▼ no joystick mostram o gesto.'},
     {c:108, d:'11/12', t:'Cada aluno tem o seu jeito preferido de treinar', x:'Cada aluno agora tem um jeito preferido de treinar, visível no cartão dele na equipe e no painel de treino, com uma estrela no botão do jeito preferido; treinar do jeito preferido dele rende +2 no atributo, em vez de +1; do outro jeito continua +1; o treino em grupo continua +1 para todo mundo.'},
     {c:109, d:'11/12', t:'O boneco vira pros 4 lados', x:'No Andar pelo dojo e na rua, o lutador agora vira para o lado que anda — esquerda, direita, cima e baixo — em vez de só para os lados. O giro toma o caminho mais curto, sem volta de 270º.'},
-    {c:110, d:'11/12', t:'Espie o treino e aprenda a técnica do dojo', x:'Os outros dojos agora mostram a técnica de cada mestre — espie o treino do Dojo do Morro e aprenda a Mordida da Cobra para treinar os seus alunos com ela. O Dojo da Ladeira (Zé) entrou para o painel.'}
+    {c:110, d:'11/12', t:'Espie o treino e aprenda a técnica do dojo', x:'Os outros dojos agora mostram a técnica de cada mestre — espie o treino do Dojo do Morro e aprenda a Mordida da Cobra para treinar os seus alunos com ela. O Dojo da Ladeira (Zé) entrou para o painel.'},
+    {c:111, d:'11/12', t:'Sem espera: desafie na hora', x:'Acabou a espera do calendário: agora dá para inscrever o time e lutar o Campeonato da Quebrada em qualquer dia, quando você estiver pronto — sem lutar só para passar dia. O calendário continua marcando os dias e as festas da quebrada, mas não trava mais nada.'}
     ];
-    var NEWS_LATEST=110;
+    var NEWS_LATEST=111;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -5348,10 +5351,10 @@
     // vitórias) é outro relógio e não muda.
     var MES_DIAS=30, DIA_INSCRICAO=5, DIA_FOTO=15, DIA_CAMPEONATO=30;
     var MARCOS_CAL={};
-    MARCOS_CAL[DIA_INSCRICAO]='Dia 5 — abriu a inscrição do Campeonato da Quebrada! Prepare o seu time.';
+    MARCOS_CAL[DIA_INSCRICAO]='Dia 5 — dia tradicional da inscrição do Campeonato da Quebrada! Mas sem espera: dá para inscrever e lutar em qualquer dia.';
     MARCOS_CAL[DIA_FOTO]='Dia 15 — hoje é o dia da foto do time! Reúna os seus alunos.';
-    MARCOS_CAL[DIA_CAMPEONATO]='Dia 30 — hoje é o dia do Campeonato da Quebrada! O próximo campeonato é daqui a 30 dias.';
-    var MARCO_MES_NOVO='Um novo mês começou no dojo — o próximo Campeonato da Quebrada é daqui a 30 dias.';
+    MARCOS_CAL[DIA_CAMPEONATO]='Dia 30 — hoje é a festa do Campeonato da Quebrada! E sem espera: o campeonato acontece quando você estiver pronto, em qualquer dia.';
+    var MARCO_MES_NOVO='Um novo mês começou no dojo — e o campeonato continua esperando você, sem travar em dia nenhum.';
     var ICONES_CAL={}; ICONES_CAL[DIA_INSCRICAO]='✎'; ICONES_CAL[DIA_FOTO]='📷'; ICONES_CAL[DIA_CAMPEONATO]='🏆';
     // marco acumulado durante uma corrida (sobrevivência/torneio): cada
     // onda/luta avança o dia, mas o anúncio só aparece no fim da corrida
@@ -5364,9 +5367,8 @@
     }
     function textoCalendario(){
       var d=diaAtual();
-      if(d>=DIA_CAMPEONATO)return '🗓️ Dia 30 de 30 — 🏆 hoje é o dia do Campeonato da Quebrada!';
-      var falta=DIA_CAMPEONATO-d;
-      return '🗓️ Dia '+d+' de 30 — '+(falta===1?'falta 1 dia':'faltam '+falta+' dias')+' para o Campeonato da Quebrada';
+      if(d>=DIA_CAMPEONATO)return '🗓️ Dia 30 de 30 — 🏆 hoje é a festa do Campeonato da Quebrada!';
+      return '🗓️ Dia '+d+' de 30 — o campeonato acontece quando você estiver pronto, sem esperar dia';
     }
     // soma 1 ao dia (30 vira 1: mês novo), grava o save e devolve o
     // texto do marco do dia novo ('' quando o dia não tem marco). O
@@ -5376,11 +5378,8 @@
       var d=diaAtual()+1, texto='';
       if(d>MES_DIAS){
         d=1; texto=MARCO_MES_NOVO;
-        // mês novo sem jogar: a inscrição do campeonato expira — mas NÃO
-        // enquanto uma corrida do campeonato está ativa
-        if(!(typeof camp!=='undefined'&&camp&&!camp.over)&&save.campeonato&&save.campeonato.inscrito){
-          save.campeonato.inscrito=false; save.campeonato.time=[];
-        }
+        // ciclo 111 — sem espera: a inscrição do campeonato NÃO expira
+        // na virada do mês; o time inscrito continua esperando o jogador
       }
       else if(MARCOS_CAL[d])texto=MARCOS_CAL[d];
       save.dia=d;
@@ -5538,14 +5537,9 @@
       var eq=save.equipe||{alunos:[]};
       if(!(eq.alunos||[]).length)return '🏆 Campeonato da Quebrada: vença lutas para ter alunos.';
       var c=save.campeonato||{inscrito:false,time:[]};
-      var d=diaAtual(), n=(c.time||[]).length;
-      if(c.inscrito){
-        if(d>=DIA_CAMPEONATO)return '🏆 Campeonato da Quebrada: é hoje! Seu time de '+n+(n===1?' aluno':' alunos')+' está inscrito.';
-        return '🏆 Campeonato da Quebrada: você está inscrito com '+n+(n===1?' aluno':' alunos')+' no time — o campeonato é no dia 30.';
-      }
-      if(d>=DIA_CAMPEONATO)return '🏆 Campeonato da Quebrada: é hoje! Inscreva o seu time e lute.';
-      if(d<DIA_INSCRICAO)return '🏆 Campeonato da Quebrada: a inscrição abre no dia 5 — o campeonato é no dia 30.';
-      return '🏆 Campeonato da Quebrada: inscrição aberta — monte o seu time de até '+CAMP_MAX_TIME+' alunos.';
+      var n=(c.time||[]).length;
+      if(c.inscrito)return '🏆 Campeonato da Quebrada — time inscrito com '+n+' aluno(s) · lute quando estiver pronto, sem esperar dia.';
+      return '🏆 Campeonato da Quebrada — sem espera: monte o seu time, inscreva e lute na hora.';
     }
     // estado da corrida ativa (não vai para o save) e da luta atual
     var camp=null;
@@ -5577,7 +5571,8 @@
     function openCamp(){
       audio();
       if(camp&&!camp.over){ openCampBracket(); return; }
-      if(save.campeonato&&save.campeonato.inscrito&&diaAtual()>=DIA_CAMPEONATO){ startCampRun(); return; }
+      // ciclo 111 — sem espera: abrir o painel nunca começa o campeonato
+      // sozinho, em dia nenhum; quem começa é o botão Lutar agora
       openCampPanel();
     }
     function openCampPanel(){
@@ -5644,24 +5639,40 @@
       });
       var tt=document.getElementById('campTeamTitle');
       if(tt)tt.textContent='Seu time: '+campSel.length+'/'+CAMP_MAX_TIME+' — toque num aluno para entrar ou sair do time';
+      var inscritoP=!!(save.campeonato&&save.campeonato.inscrito);
+      var cs=document.getElementById('campSub');
+      if(cs){
+        if(!alunos.length)cs.textContent='O campeonato do seu dojo: 16 dojos e o seu time de até 6 alunos. Você ainda não tem alunos — vença lutas para receber candidatos.';
+        else if(inscritoP)cs.textContent='Você está inscrito com '+((save.campeonato.time||[]).length)+' aluno(s) no time. Sem espera: lute o campeonato agora, em qualquer dia.';
+        else cs.textContent='Sem espera: monte o seu time com até 6 alunos, inscreva e lute o campeonato na hora, em qualquer dia.';
+      }
+      var bl=document.getElementById('btnCampLutar');
+      if(bl){ bl.hidden=!inscritoP; bl.classList.toggle('hidden',!inscritoP); }
       var bi=document.getElementById('btnCampInscrever');
       if(bi){
-        bi.textContent=(save.campeonato&&save.campeonato.inscrito)?'Atualizar o time':'Inscrever o time';
-        bi.disabled=!alunos.length||!campSel.length||diaAtual()<DIA_INSCRICAO;
+        bi.textContent=inscritoP?'Atualizar o time':'Inscrever o time';
+        bi.disabled=!alunos.length||!campSel.length;
       }
       var bc=document.getElementById('btnCampCancelar');
       if(bc)bc.style.display=(save.campeonato&&save.campeonato.inscrito)?'':'none';
     }
     function inscreverCamp(){
-      if(!campSel.length||diaAtual()<DIA_INSCRICAO)return;
+      // ciclo 111 — sem espera: inscrever vale em qualquer dia e NÃO
+      // começa o campeonato sozinho; quem começa é o botão Lutar agora
+      if(!campSel.length)return;
       if(!save.campeonato||typeof save.campeonato!=='object')save.campeonato={inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true,melhor16:true};
       save.campeonato.inscrito=true;
       save.campeonato.time=campSel.slice();
       storeSave();
       renderMenu();
-      // dia 30: o campeonato começa na hora; senão, volta ao painel
-      if(diaAtual()>=DIA_CAMPEONATO){ startCampRun(); return; }
       renderCampPanel();
+    }
+    function lutarCampAgora(){
+      // ciclo 111 — sem espera: com o time inscrito, o campeonato começa
+      // na hora, em qualquer dia; sem inscrição, não começa nada
+      if(!save.campeonato||!save.campeonato.inscrito)return;
+      if(!(save.campeonato.time||[]).length)return;
+      startCampRun();
     }
     function cancelarCamp(){
       if(!save.campeonato||typeof save.campeonato!=='object')save.campeonato={inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true,melhor16:true};
@@ -5856,7 +5867,7 @@
         x.textContent='Seu dojo venceu o Campeonato da Quebrada — oitavas contra o Dojo do Morro, quartas contra o '+campDojo(camp.qfOpp).nome+', semifinal contra o '+campDojo(camp.sfOpp).nome+' e final contra o '+campDojo(camp.oppDojo).nome+'! Títulos do campeonato: '+save.campeonato.titulos+'. Prêmio do título: +'+formataReais(PREMIO_CAMPEONATO)+'.';
       }else{
         t.textContent='Fim do campeonato'; t.className='lose';
-        x.textContent='Seu time caiu '+(chegouFinal?'na final':(camp.etapa==='semi'?'na semifinal':(camp.etapa==='quartas'?'nas quartas de final':'nas oitavas de final')))+' do Campeonato da Quebrada — o time inteiro lutou, mas o título ficou com outro dojo. Treine os alunos e volte no próximo mês.';
+        x.textContent='Seu time caiu '+(chegouFinal?'na final':(camp.etapa==='semi'?'na semifinal':(camp.etapa==='quartas'?'nas quartas de final':'nas oitavas de final')))+' do Campeonato da Quebrada — o time inteiro lutou, mas o título ficou com outro dojo. Treine os alunos e tente de novo quando estiver pronto — sem esperar dia.';
       }
       if(champion&&indiceFama()>famaAntesC)x.textContent+=' Sua fama subiu: '+famaNome()+'!';
       if(marcoPendente){ x.textContent+=' '+marcoPendente; marcoPendente=''; }
@@ -6270,15 +6281,10 @@
       if(bcamp){
         var temAlunosC=((save.equipe&&save.equipe.alunos)||[]).length>0;
         var inscritoC=!!(save.campeonato&&save.campeonato.inscrito);
-        var diaC=diaAtual();
         bcamp.disabled=!temAlunosC;
-        var sufC;
-        if(!temAlunosC)sufC=' — vença lutas para ter alunos';
-        else if(inscritoC)sufC=diaC>=DIA_CAMPEONATO?' — hoje é o dia!':' — você está inscrito ✓';
-        else if(diaC>=DIA_CAMPEONATO)sufC=' — inscreva-se hoje!';
-        else if(diaC<DIA_INSCRICAO)sufC=' — inscrição abre no dia 5';
-        else sufC=' — inscrição aberta!';
-        bcamp.textContent='Campeonato da Quebrada'+sufC;
+        if(!temAlunosC)bcamp.textContent='Campeonato da Quebrada — vença lutas para ter alunos';
+        else if(inscritoC)bcamp.textContent='Campeonato da Quebrada — time inscrito, lute na hora ✓';
+        else bcamp.textContent='Campeonato da Quebrada — sem espera, inscreva e lute na hora';
       }
       var cln=document.getElementById('campLine');
       if(cln){
@@ -7574,7 +7580,7 @@
           var campVenceu=playerWon;
           var campAlunoNome=campBout.aluno.nome, campOppNome=campBout.opp.nome;
           var campEtapa=camp.etapa;
-          avancarDia(); // cada luta do campeonato passa 1 dia; com a corrida ativa, a inscrição não expira na virada do mês
+          avancarDia(); // cada luta do campeonato passa 1 dia; a inscrição não expira na virada do mês (ciclo 111)
           campBout=null;
           restaurarLutadoresCamp();
           tb.style.display='none'; bte.style.display='none'; lb.style.display='none';
@@ -8122,6 +8128,7 @@
     document.getElementById('btnTournBack').addEventListener('click',closeTournBracket);
     document.getElementById('btnCamp').addEventListener('click',openCamp);
     document.getElementById('btnCampInscrever').addEventListener('click',inscreverCamp);
+    document.getElementById('btnCampLutar').addEventListener('click',lutarCampAgora);
     document.getElementById('btnCampCancelar').addEventListener('click',cancelarCamp);
     document.getElementById('btnCampBack').addEventListener('click',closeCampPanel);
     document.getElementById('btnCampControlar').addEventListener('click',function(){ startCampBout(false); });
