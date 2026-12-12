@@ -80,6 +80,12 @@
       }
       #timer b{display:block;font-size:22px;line-height:1;font-variant-numeric:tabular-nums;color:#fff;}
       #timer span{font-size:9px;letter-spacing:.2em;color:var(--gold2);}
+      /* relógio urgente (ciclo 126): últimos 10 s da luta — vermelho e pulsando */
+      #timer.urgente{border-color:#ff5a4d;animation:timerpulse .5s infinite alternate;}
+      #timer.urgente b{color:#ff6b5e;}
+      #timer.urgente span{color:#ffb3ab;}
+      @keyframes timerpulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+      @media (prefers-reduced-motion: reduce){#timer.urgente{animation:none;}}
       #btnPause{
         flex:0 0 auto;pointer-events:auto;cursor:pointer;width:40px;height:40px;
         background:rgba(0,0,0,.55);border:1px solid var(--gold);color:var(--txt);
@@ -820,6 +826,7 @@
           <div><b>Desafio do dia</b> — todo dia um desafio novo no menu: vença lutas, treine no saco, bloqueie no treino de defesa, complete sequências de combos ou faça bloqueios perfeitos; complete e ganhe dinheiro e XP na hora</div>
           <div><b>ESP. RIVAL</b> — a barrinha sob a vida do rival enche quando o especial dele está quase pronto: afaste ou segure a defesa</div>
           <div><b>Dano fantasma</b> — quando um golpe acerta, um pedaço dourado fica atrás da barra de vida mostrando quanto ele tirou, e depois escorre: vale para a sua vida e para a do rival</div>
+          <div><b>Relógio urgente</b> — nos últimos 10 segundos da luta o relógio fica vermelho, pulsa e apita a cada segundo (mais agudo nos 3 finais): é hora de decidir — atacar para virar ou segurar a vantagem</div>
           <div><b>Combo</b> — acerte sem parar pra somar hits</div>
           <div><b>Combos</b> — siga a sequência no saco: só soco e chute valem; golpe errado ou tempo zerado recomeça a sequência</div>
           <div><b>Treino livre</b> — sparring sem timer contra o rival: pratique soco, chute, pulo, rasteira e especial à vontade; cair só recomeça o round, sem contar vitória, derrota, XP ou dia — e o melhor placar da sessão fica salvo no menu</div>
@@ -1050,6 +1057,7 @@
       special:function(){ tone(300,.35,'sawtooth',.10,900); noise(.3,.08,500); },
       ko:function(){ tone(90,.5,'sine',.25,35); tone(160,.7,'triangle',.22,40); noise(.5,.2,200); },
       bell:function(){ tone(880,.5,'sine',.16); setTimeout(function(){tone(880,.7,'sine',.16);},180); },
+      tick:function(final){ tone(final?1320:880,.07,'square',.05); },
       win:function(){ var n=[523,659,784,1046]; for(var i=0;i<n.length;i++)(function(f,t){setTimeout(function(){tone(f,.28,'triangle',.16);},t);})(n[i],i*130); }
     };
 
@@ -3530,9 +3538,10 @@
     {c:122, d:'12/12', t:'O contra-ataque acende os botões', x:'Bloqueou perfeito? Agora você vê a janela aberta: os botões SOCO e CHUTE acendem em dourado e um aviso mostra o tempo que falta para o contra-ataque. Aperte um dos dois enquanto estiver aceso e sai o cruzado dourado. A janela continua a mesma — só ficou visível.'},
     {c:123, d:'12/12', t:'Pausa automática ao sair da tela', x:'Chegou mensagem no meio da luta? Agora o jogo se protege sozinho: se você minimizar ou trocar de app durante a luta ou o treino, ele pausa na hora — e ao voltar você encontra o card de pausa esperando, em vez de cair direto na troca de golpes. Tecla, defesa e joystick presos também são soltos. Toque em Continuar e a luta segue de onde parou.'},
     {c:124, d:'12/12', t:'Backup do progresso', x:'Seu progresso — equipe, dinheiro, títulos e golpes — ficava salvo só neste aparelho: limpar o navegador ou trocar de celular apagava tudo. Agora, na aba Ajuda, o botão Copiar código de backup gera um código com o seu progresso inteiro para guardar onde quiser. Para voltar, cole o código na caixa e toque em Restaurar (ele pede confirmação antes de substituir).'},
-    {c:125, d:'12/12', t:'Dano fantasma nas barras de vida', x:'Antes a barra de vida só caía e você não via quanto cada golpe tirou. Agora, quando um golpe acerta, um pedaço dourado fica atrás da barra mostrando o tamanho do estrago — na sua vida e na do rival — e depois escorre devagar. Dá para ler na hora se o golpe foi leve ou pesado.'}
+    {c:125, d:'12/12', t:'Dano fantasma nas barras de vida', x:'Antes a barra de vida só caía e você não via quanto cada golpe tirou. Agora, quando um golpe acerta, um pedaço dourado fica atrás da barra mostrando o tamanho do estrago — na sua vida e na do rival — e depois escorre devagar. Dá para ler na hora se o golpe foi leve ou pesado.'},
+    {c:126, d:'12/12', t:'Relógio urgente nos últimos 10 segundos', x:'Antes o relógio contava em silêncio e o fim da luta pegava de surpresa. Agora, nos últimos 10 segundos, ele fica vermelho, pulsa e apita a cada segundo — mais agudo nos 3 finais. É o aviso para decidir: atacar para virar ou segurar a vantagem.'}
     ];
-    var NEWS_LATEST=125;
+    var NEWS_LATEST=126;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -6662,6 +6671,7 @@
     // Atualiza um fantasma: queda de vida renova a espera de 0,45s; com movimento
     // reduzido (REDUCED) o fantasma cola direto na vida, sem escorrer.
     function atualizarFantasmaVida(estado,el,vida,dt){ if(vida<estado.vida-0.01)estado.espera=0.45; estado.vida=vida; if(REDUCED){ estado.f=vida; estado.espera=0; } else{ var p=passoFantasmaVida(estado.f,vida,estado.espera,dt); estado.f=p.f; estado.espera=p.espera; } if(el)el.style.width=Math.max(0,estado.f)+'%'; }
+    var timerEl=document.getElementById('timer');
     var timeNum=document.getElementById('timeNum');
     var timeLabel=document.getElementById('timeLabel');
     var trHits=document.getElementById('trHits'), trCombo=document.getElementById('trCombo'), trDmg=document.getElementById('trDmg');
@@ -6690,6 +6700,16 @@
       ctrlEl.classList.toggle('contra',armado);
       if(contraHintEl)contraHintEl.classList.toggle('on',armado);
       if(armado&&contraFillEl)contraFillEl.style.width=Math.max(0,(contraAte-G.elapsed)/CONTRA_JANELA*100)+'%';
+    }
+    // ciclo 126: urgência do relógio nos últimos 10 s da luta (só modo fight;
+    // treinos não apitam nem ficam vermelhos)
+    function urgenciaRelogio(tempo,modo){ if(modo!=='fight'||tempo<=0||tempo>10)return 0; return Math.ceil(tempo); }
+    var ultimoSegundoUrgente=0;
+    function atualizarUrgenciaRelogio(){
+      var seg=urgenciaRelogio(G.time,G.mode);
+      if(timerEl)timerEl.classList.toggle('urgente',seg>0);
+      if(seg>0&&seg!==ultimoSegundoUrgente)SFX.tick(seg<=3);
+      ultimoSegundoUrgente=seg;
     }
     function dmgNum(target,val,kind){
       var v=new THREE.Vector3(target.root.position.x,2.2,target.root.position.z).project(camera);
@@ -8924,6 +8944,7 @@
     /* ================= HUD ================= */
     function updateHUD(){
       atualizarSinalContra();
+      atualizarUrgenciaRelogio();
       if(btnPause)btnPause.style.display=(G.mode==='fight'||G.mode==='train'||G.mode==='deftrain'||G.mode==='reactrain'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain')?'':'none';
       hpP.style.width=Math.max(0,player.hp/player.maxHp*100)+'%';
       hpE.style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+'%';
