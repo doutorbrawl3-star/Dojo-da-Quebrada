@@ -979,6 +979,7 @@
         <div class="learned" id="desafioBox" style="display:none"><div class="lk">🎯 Desafio do dia completo!</div><b id="desafioNames"></b></div>
         <div class="learned" id="survRecordBox" style="display:none"><div class="lk">Recorde da sobrevivência</div><b id="survRecordText"></b></div>
         <div class="learned" id="comboRecordBox" style="display:none"><div class="lk">Recorde de combo</div><b id="comboRecordText"></b></div>
+        <div class="learned" id="streakRecordBox" style="display:none"><div class="lk">Recorde de sequência</div><b id="streakRecordText"></b></div>
         <div class="learned" id="tipBox" style="display:none">
           <div class="lk">Dica do mestre</div>
           <p id="tipText"></p>
@@ -3641,9 +3642,10 @@
     {c:142, d:'12/12', t:'Nota da luta', x:'A tela de fim de luta mostrava oito números soltos e nenhum veredito: você não sabia se tinha lutado bem. Agora cada luta contra um mestre ganha uma nota — S, A, B, C ou D — calculada da vida que sobrou, da rapidez, do maior combo, da precisão e dos bloqueios perfeitos (perdendo, a nota trava no C). E a sua melhor nota contra cada mestre fica guardada no cartão dele no menu: revanche agora tem meta — tirar S de todos os mestres.'},
     {c:143, d:'12/12', t:'Medalha Cinco S', x:'A nota da luta criou uma meta — tirar S de todos os mestres — mas ela não tinha recompensa nem contador. Agora tem: a medalha Cinco S cai quando a sua melhor nota é S contra os cinco mestres, a caixa da nota mostra quantos S você já tem (S em 2/5 mestres, por exemplo) e o painel de medalhas mostra o progresso até ela cair. São 21 medalhas no total.'},
     {c:144, d:'12/12', t:'A nota diz o que faltou', x:'A nota da luta mostrava a letra e os pontos, mas não dizia o que melhorar para tirar S. Agora a caixa da nota aponta o que mais pesou contra você — vida que sobrou, rapidez, maior combo, precisão ou bloqueios perfeitos — com os pontos que aquilo custou: é só treinar aquilo na revanche. Tirando S, não há dica: a luta já foi de lenda.'},
-    {c:145, d:'12/12', t:'Recorde de combo', x:'O seu maior combo da carreira era guardado em silêncio: ninguém sabia o recorde nem quando batia. Agora, ao passar do recorde (a partir de 4 hits), a tela final anuncia o novo recorde de combo com o anterior ao lado — vale na luta contra o mestre e na Sobrevivência — e o Registro da carreira, no painel Seu lutador, mostra o recorde atual.'}
+    {c:145, d:'12/12', t:'Recorde de combo', x:'O seu maior combo da carreira era guardado em silêncio: ninguém sabia o recorde nem quando batia. Agora, ao passar do recorde (a partir de 4 hits), a tela final anuncia o novo recorde de combo com o anterior ao lado — vale na luta contra o mestre e na Sobrevivência — e o Registro da carreira, no painel Seu lutador, mostra o recorde atual.'},
+    {c:146, d:'12/12', t:'Recorde de sequência', x:'A sequência de vitórias zerava ao perder e a maior sequência da carreira não ficava guardada: depois da medalha Embalado, não havia meta. Agora o recorde de vitórias seguidas fica salvo — ao passar dele (a partir de 3 seguidas), a tela final anuncia o novo recorde com o anterior ao lado — e ele aparece na linha da sequência do menu e no Registro da carreira, no painel Seu lutador.'}
     ];
-    var NEWS_LATEST=145;
+    var NEWS_LATEST=146;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -3896,6 +3898,8 @@
             medalhas:(s.medalhas&&typeof s.medalhas==='object')?s.medalhas:{},
             capitulos:(s.capitulos&&typeof s.capitulos==='object')?s.capitulos:{},
             melhorCombo:(typeof s.melhorCombo==='number')?s.melhorCombo:0,
+            // ciclo 146: recorde de sequência; no save antigo, a sequência atual é o maior valor que dá para provar
+            melhorStreak:Math.max((typeof s.melhorStreak==='number')?s.melhorStreak:0,(typeof s.streak==='number')?s.streak:0),
             notas:(s.notas&&typeof s.notas==='object')?s.notas:{},
             xp:(typeof s.xp==='number')?s.xp:0,
             dicas:(s.dicas&&typeof s.dicas==='object')?s.dicas:{},
@@ -3945,7 +3949,7 @@
             // ajustes de som e vibração (ciclo 120): saves antigos migram ligados
             ajustes:(s.ajustes&&typeof s.ajustes==='object')?{som:s.ajustes.som!==false, vibracao:s.ajustes.vibracao!==false, canhoto:s.ajustes.canhoto===true, botoesGrandes:s.ajustes.botoesGrandes===true}:{som:true,vibracao:true,canhoto:false,botoesGrandes:false}};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, reserva:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0},ze:{v:0,d:0}}, streak:0, medalhas:{}, capitulos:{}, melhorCombo:0, notas:{}, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, livre:{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true,melhor16:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[],ze:[]}, tecnicasDojo:[], construcoes:{}, desafio:{data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false}, ajustes:{som:true,vibracao:true,canhoto:false,botoesGrandes:false}};
+      return {v:1, beaten:{}, learned:[], equipped:null, reserva:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0},ze:{v:0,d:0}}, streak:0, melhorStreak:0, medalhas:{}, capitulos:{}, melhorCombo:0, notas:{}, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, livre:{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true,melhor16:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[],ze:[]}, tecnicasDojo:[], construcoes:{}, desafio:{data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false}, ajustes:{som:true,vibracao:true,canhoto:false,botoesGrandes:false}};
     }
     var save=loadSave();
     storeSave(); // persiste já no boot o save migrado (ex.: o recorde do campeonato na escala de 16 dojos)
@@ -4050,6 +4054,14 @@
       if(combo<4||combo<=antes)return '';
       if(antes<=0)return 'Primeiro recorde de combo: '+combo+' hits!';
       return 'Novo recorde de combo: '+combo+' hits (antes: '+antes+')';
+    }
+    // recorde de sequência (ciclo 146): anuncia só ao passar do recorde, a
+    // partir de 3 vitórias seguidas (a medalha Embalado); empatar não anuncia
+    function textoRecordeSequencia(seq,antes){
+      seq=Math.floor(seq)||0; antes=Math.floor(antes)||0;
+      if(seq<3||seq<=antes)return '';
+      if(antes<=0)return 'Primeiro recorde de sequência: '+seq+' vitórias seguidas!';
+      return 'Novo recorde de sequência: '+seq+' vitórias seguidas (antes: '+antes+')';
     }
     function textoConfronto(id){ var h=hist(id); if(h.v===0&&h.d===0)return 'Sem confrontos ainda'; var mn=melhorNota(id); return 'Confrontos: '+h.v+'V · '+h.d+'D'+(mn?' · melhor nota '+mn:''); }
     /* ================= REVANCHE: RIVAIS QUE VOLTAM MAIS FORTES (NOVA ERA — B) ================= */
@@ -4158,7 +4170,7 @@
       rec.className='record-box';
       var recT=document.createElement('b'); recT.textContent='Registro da carreira';
       var recD=document.createElement('div');
-      recD.textContent=lutas+(lutas===1?' luta':' lutas')+' · '+vits+(vits===1?' vitória':' vitórias')+' · '+ders+(ders===1?' derrota':' derrotas')+' · '+aprov+'% de aproveitamento'+(save.melhorCombo>0?' · recorde de combo '+save.melhorCombo+' hits':'');
+      recD.textContent=lutas+(lutas===1?' luta':' lutas')+' · '+vits+(vits===1?' vitória':' vitórias')+' · '+ders+(ders===1?' derrota':' derrotas')+' · '+aprov+'% de aproveitamento'+(save.melhorCombo>0?' · recorde de combo '+save.melhorCombo+' hits':'')+(save.melhorStreak>0?' · recorde de sequência '+save.melhorStreak+' vitórias seguidas':''); // ciclo 146: recorde de sequência no Registro da carreira
       rec.appendChild(recT); rec.appendChild(recD);
       list.appendChild(rec);
       var atualId=ESTILOS[save.estilo]?save.estilo:'equilibrado';
@@ -5548,6 +5560,7 @@
       fillGrupoStats();
       document.getElementById('survRecordBox').style.display='none';
       document.getElementById('comboRecordBox').style.display='none';
+      document.getElementById('streakRecordBox').style.display='none'; // ciclo 146: recorde de sequência só na luta vencida contra o mestre
       document.getElementById('notaBox').style.display='none';
       var novasMedalhasG=checarMedalhas({});
       var mboxG=document.getElementById('medalBox');
@@ -6275,6 +6288,7 @@
       document.getElementById('btnAgain').textContent='Voltar ao menu';
       document.getElementById('survRecordBox').style.display='none';
       document.getElementById('comboRecordBox').style.display='none';
+      document.getElementById('streakRecordBox').style.display='none'; // ciclo 146: recorde de sequência só na luta vencida contra o mestre
       document.getElementById('notaBox').style.display='none';
       document.getElementById('endCard').classList.remove('hidden');
       var novasMedalhasCamp=checarMedalhas({});
@@ -6561,7 +6575,7 @@
       var sl=document.getElementById('streakLine');
       if(sl){
         if((save.streak||0)>=1){
-          sl.textContent='🔥 Sequência: '+save.streak+(save.streak===1?' vitória seguida':' vitórias seguidas');
+          sl.textContent='🔥 Sequência: '+save.streak+(save.streak===1?' vitória seguida':' vitórias seguidas')+((save.melhorStreak||0)>save.streak?' · recorde '+save.melhorStreak:''); // ciclo 146: recorde ao lado da sequência atual
           sl.style.display='block';
         }else{
           sl.style.display='none';
@@ -7062,6 +7076,7 @@
       document.getElementById('survRecordBox').style.display='block';
       var txtRecordeComboS=textoRecordeCombo(surv.maxCombo,recordeComboAntesS);
       if(txtRecordeComboS){ document.getElementById('comboRecordText').textContent=txtRecordeComboS; document.getElementById('comboRecordBox').style.display='block'; }else document.getElementById('comboRecordBox').style.display='none';
+      document.getElementById('streakRecordBox').style.display='none'; // ciclo 146: recorde de sequência só na luta contra o mestre
       document.getElementById('notaBox').style.display='none';
       var mm=Math.floor(surv.tempo/60), ss=Math.floor(surv.tempo%60);
       document.getElementById('stTime').textContent=mm+':'+(ss<10?'0':'')+ss;
@@ -7223,6 +7238,7 @@
       document.getElementById('btnAgain').textContent='Jogar outro torneio';
       document.getElementById('survRecordBox').style.display='none';
       document.getElementById('comboRecordBox').style.display='none';
+      document.getElementById('streakRecordBox').style.display='none'; // ciclo 146: recorde de sequência só na luta vencida contra o mestre
       document.getElementById('notaBox').style.display='none';
       document.getElementById('endCard').classList.remove('hidden');
       tourn.over=true;
@@ -8073,6 +8089,7 @@
         var btnAgain=document.getElementById('btnAgain');
         document.getElementById('survRecordBox').style.display='none';
         document.getElementById('comboRecordBox').style.display='none';
+        document.getElementById('streakRecordBox').style.display='none'; // ciclo 146: recorde de sequência só na luta vencida contra o mestre
         document.getElementById('notaBox').style.display='none'; // ciclo 142: a nota só aparece no fim da luta normal contra o mestre
         if(grupoBout&&grupo){
           // dupla do treino em grupo: soma as estatísticas da sessão e
@@ -8295,7 +8312,11 @@
           var famaAntes=indiceFama();
           save.vitorias=(save.vitorias||0)+1;
           var textoGrana=processarPremioLuta();
+          var recordeSeqAntes=save.melhorStreak||0; // ciclo 146: recorde de sequência antes desta vitória
           save.streak=(save.streak||0)+1;
+          if(save.streak>recordeSeqAntes)save.melhorStreak=save.streak;
+          var txtRecordeSeq=textoRecordeSequencia(save.streak,recordeSeqAntes);
+          if(txtRecordeSeq){ document.getElementById('streakRecordText').textContent=txtRecordeSeq; document.getElementById('streakRecordBox').style.display='block'; }else document.getElementById('streakRecordBox').style.display='none';
           var desafioV=progredirDesafio('vitorias',1); if(desafioV)desafioCompletado=desafioV;
           registrarConfronto(G.rival,true);
           var faixaDepois=faixaDe(save.vitorias);
@@ -8337,6 +8358,7 @@
           if(!save.dicas||typeof save.dicas!=='object')save.dicas={};
           save.dicas[R.id]=(typeof save.dicas[R.id]==='number'?save.dicas[R.id]:0)+1;
           save.streak=0;
+          document.getElementById('streakRecordBox').style.display='none'; // ciclo 146: derrota não anuncia recorde de sequência
           save.derrotas=(save.derrotas||0)+1;
           registrarConfronto(G.rival,false);
           storeSave();
