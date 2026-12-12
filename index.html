@@ -862,6 +862,7 @@
           <div><b>Interromper</b> — acertar o rival bem no meio do golpe dele cancela o ataque e o número anuncia INTERROMPEU! em rosa: golpe rápido na hora certa corta o golpe dele — e o dele corta o seu, então não ataque de qualquer jeito de perto</div>
           <div><b>No ar</b> — quando o rival pular para cima de você, pule junto e acerte com soco ou chute aéreo: acertar quem está no alto anuncia NO AR! em azul-céu — é a resposta certa ao pulo dele, e a dele ao seu</div>
           <div><b>Rival no alto</b> — de média distância o rival (e os alunos) às vezes pula para cima de você e bate com chute ou soco aéreo: defenda, saia de baixo ou acerte nele no ar — no alto ele não defende e fica aberto</div>
+          <div><b>Rival por baixo</b> — se você ficar só segurando a defesa, o rival (e os alunos) às vezes varre a sua perna com a rasteira, que passa por baixo da guarda: pule por cima (POR CIMA!) ou saia do alcance — defender parado não é mais seguro</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender. Pular por cima de um golpe de chão (rasteira inclusive) anuncia POR CIMA! em ciano — é a esquiva que ensina a hora do pulo</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
@@ -3677,9 +3678,10 @@
     {c:156, d:'12/12', t:'Pular por cima tem nome: POR CIMA!', x:'A rasteira que fura a guarda já anunciava POR BAIXO!, mas o outro lado da leitura não existia: pular por cima de um golpe de chão fazia o golpe passar em silêncio total — quem pulou não recebia o crédito da esquiva e quem atacou não entendia por que errou de perto. Agora pular por cima de rasteira, soco, chute ou especial anuncia POR CIMA! em ciano, com um sopro subindo e uma vibração curtinha quando é você quem esquiva. O golpe continua errando igual, sem dano nem combo: só a leitura da esquiva é nova — e ela ensina a hora do pulo.'},
     {c:157, d:'12/12', t:'Interromper o golpe tem nome: INTERROMPEU!', x:'Acertar o rival bem no meio do golpe dele cancela o ataque — mas o número era comum, igual a acertar quem estava parado: quem interrompia não recebia o crédito do timing e quem foi interrompido não entendia por que o golpe sumiu. Agora o número anuncia INTERROMPEU! em rosa, com um som seco, dos dois lados da luta. O dano continua o mesmo: o que é novo é a leitura — golpe rápido na hora certa corta o golpe do rival.'},
     {c:158, d:'12/12', t:'Acertar no alto tem nome: NO AR!', x:'Pular por cima de golpe de chão anuncia POR CIMA! e interromper anuncia INTERROMPEU!, mas acertar quem está no alto com soco ou chute aéreo — a resposta certa ao pulo do rival — mostrava número comum, igual a acertar quem está no chão. Agora o acerto no alto anuncia NO AR! em azul-céu, com um som subindo, dos dois lados da luta. O dano continua o mesmo: o que é novo é a leitura — quando o rival pular para cima de você, pule junto e bata nele no ar.'},
-    {c:159, d:'12/12', t:'O rival aprende a pular', x:'Até agora só você pulava: o rival vinha sempre pelo chão, então o NO AR! quase nunca acontecia. Agora ele às vezes pula para cima de você de média distância e bate com chute ou soco aéreo — e os alunos também. Quando ele vier pelo alto, defenda, saia de baixo ou pule junto e acerte nele no ar para anunciar NO AR! No ar ele não defende: quem pula fica aberto.'}
+    {c:159, d:'12/12', t:'O rival aprende a pular', x:'Até agora só você pulava: o rival vinha sempre pelo chão, então o NO AR! quase nunca acontecia. Agora ele às vezes pula para cima de você de média distância e bate com chute ou soco aéreo — e os alunos também. Quando ele vier pelo alto, defenda, saia de baixo ou pule junto e acerte nele no ar para anunciar NO AR! No ar ele não defende: quem pula fica aberto.'},
+    {c:160, d:'12/12', t:'O rival aprende a rasteira', x:'Segurar a defesa o tempo todo era seguro demais: o rival batia na sua guarda e nunca punia por baixo. Agora ele às vezes varre a sua perna com a rasteira — principalmente quando você fica só defendendo, porque ela passa por baixo da guarda e anuncia POR BAIXO! Os alunos também aprenderam. A resposta é a mesma que você usa contra ele: pule por cima para anunciar POR CIMA!, ou saia de perto — de longe a rasteira não alcança.'}
     ];
-    var NEWS_LATEST=159;
+    var NEWS_LATEST=160;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -9188,6 +9190,16 @@
       if(!isFinite(d)||!isFinite(sorteio))return false;
       return d>=1.85&&d<=2.9&&sorteio<0.35;
     }
+    // ciclo 160: a IA decide varrer a perna? Só luta e treino livre — os
+    // treinos de defesa e reação não mudam. Perto o bastante para a rasteira
+    // alcançar (0.9 a 1.7) e bem mais provável contra quem está segurando a
+    // defesa: a rasteira passa por baixo da guarda (POR BAIXO!).
+    function querRasteiraIA(d,sorteio,modo,defendendo){
+      if(modo!=='fight'&&modo!=='freetrain')return false;
+      if(!isFinite(d)||!isFinite(sorteio))return false;
+      if(d<0.9||d>1.7)return false;
+      return sorteio<(defendendo?0.55:0.18);
+    }
     function fighterAI(f,opp,dt,A,specialKind){
       var d=dist(f,opp);
       f.aiCd-=dt; f.specCd-=dt; f.aiThink-=dt;
@@ -9217,6 +9229,10 @@
         // ciclo 159: no alto, o golpe da IA é aéreo (chute na maioria das
         // vezes, soco no resto) — o especial continua sendo golpe de chão
         if(f.y>0.3)kind=r<.7?'airkick':'airpunch';
+        // ciclo 160: no chão, às vezes a IA varre a perna com a rasteira que
+        // já existe (8 de dano, passa por baixo da defesa) — principalmente
+        // contra quem fica só defendendo. Oponente no alto não é varrido.
+        else if(f.y<=0&&opp.y<=0.55&&querRasteiraIA(d,Math.random(),G.mode,!!opp.blockHeld))kind='sweep';
         else if(specialKind&&f.specCd<=0&&d<1.9&&r<A.specChance)kind=specialKind;
         // ciclo 117: colado, metade das vezes o chute do rival vira joelhada
         else if(r<.62)kind=(d<=1.0&&Math.random()<.5)?'knee':'kick';
