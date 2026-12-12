@@ -781,7 +781,7 @@
           <div><b>Kimono</b> — a cintura é mais estreita, a gola cruza em V no peito, o emblema do dojo fica nas costas na cor da faixa, a faixa tem duas voltas e a calça tem vinco na frente da coxa e punho no tornozelo</div>
           <div><b>Rosto</b> — o rosto tem mandíbula e queixo redondo, olhos com íris marrom, brilho e pálpebra, sobrancelha curva, nariz fino com base, lábios suaves e cabelo com franja e costeletas: dá para ver o rosto novo de perto na luta e andando pelo dojo</div>
           <div><b>Visual dos alunos</b> — cada aluno tem o seu visual: cor do gi, cabelo, pele e altura — e dá para reconhecer cada um no tatame, na porta do dojo e no sparring; o painel da equipe mostra o visual de cada um</div>
-          <div><b>Andar pelo dojo</b> — na aba Dojo, o botão Andar pelo dojo abre o salão em 3D: ande livre com o joystick ou o WASD, com a câmera seguindo por trás. Quem está esperando na porta aparece em pessoa, logo dentro da entrada — chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo; o saco de treino fica à direita do salão, no anel dourado — chegue perto dele para treinar sem abrir o menu; à esquerda fica o canto de sparring, onde o primeiro aluno da equipe espera no anel dourado para um sparring de 30 s que treina o atributo dele — sem aluno na equipe, o canto fica vazio esperando o primeiro aluno; e no centro da frente do tatame fica o círculo de combos, também marcado por um anel dourado — chegue perto para treinar as sequências de socos e chutes sem abrir o menu; e no centro do fundo do tatame fica o círculo de defesa, também marcado por um anel dourado — chegue perto para treinar os bloqueios contra o rival sem abrir o menu; e no canto da frente do tatame, à direita, fica o círculo de reação, também marcado por um anel dourado — chegue perto para treinar o reflexo contra o rival sem abrir o menu; e a porta do dojo leva para a rua da quebrada — chegue perto dela para sair, ande pela rua e volte pela mesma porta</div>
+          <div><b>Andar pelo dojo</b> — na aba Dojo, o botão Andar pelo dojo abre o salão em 3D: ande livre com o joystick ou o WASD, com a câmera seguindo por trás. Quem está esperando na porta aparece em pessoa, logo dentro da entrada — chegue perto, toque em Falar e aceite ou recuse o candidato ali mesmo; o saco de treino fica à direita do salão, no anel dourado — chegue perto dele para treinar sem abrir o menu; à esquerda fica o canto de sparring, onde o primeiro aluno da equipe espera no anel dourado para um sparring de 30 s que treina o atributo dele — sem aluno na equipe, o canto fica vazio esperando o primeiro aluno; e no centro da frente do tatame fica o círculo de combos, também marcado por um anel dourado — chegue perto para treinar as sequências de socos e chutes sem abrir o menu; e no centro do fundo do tatame fica o círculo de defesa, também marcado por um anel dourado — chegue perto para treinar os bloqueios contra o rival sem abrir o menu; e no canto da frente do tatame, à direita, fica o círculo de reação, também marcado por um anel dourado — chegue perto para treinar o reflexo contra o rival sem abrir o menu; e a porta do dojo leva para a rua da quebrada — chegue perto dela para sair, ande pela rua e volte pela mesma porta — e chegue perto dos moradores da rua (a Dona Cida no banco e o Seu Tonho no mercado) para ouvir a fofoca da quebrada</div>
           <div><b>Outros dojos</b> — os dojos rivais também têm gente treinando: cada dia que passa eles ficam mais fortes, e quem você recusa pode aparecer por lá</div>
           <div><b>Treinar aluno</b> — no painel da equipe, cada aluno tem o botão Treinar: técnica no saco ou sparring para subir a força, a velocidade ou a defesa dele até 5</div>
           <div><b>Treino em grupo</b> — com 2 ou mais alunos, treine todo mundo junto: eles lutam em duplas no tatame, você só assiste, e a sessão concluída dá +1 no atributo escolhido para todos (até 5) e +1 treino para cada um</div>
@@ -918,6 +918,9 @@
 
     <!-- Porta do dojo: falar com o candidato (ciclo 75) -->
     <div class="overlay hidden" id="portaCard"><div class="card"><div class="belt" id="beltBarPorta"></div><h1>Na porta <em>do dojo</em></h1><p class="sub" id="portaSub"></p><div id="portaBody"></div><button class="bigbtn ghost" id="btnPortaBack" type="button">Voltar a andar</button></div></div>
+
+    <!-- Moradores da rua: a fofoca da quebrada (ciclo 118) -->
+    <div class="overlay hidden" id="moradorCard"><div class="card"><div class="belt"></div><h1 id="moradorTitulo">Na <em>rua</em></h1><p class="sub" id="moradorSub"></p><div id="moradorBody"></div><button class="bigbtn" id="btnMoradorMais" type="button">Ouvir outra fofoca</button><button class="bigbtn ghost" id="btnMoradorBack" type="button">Voltar para a rua</button></div></div>
 
     <!-- Os outros dojos -->
     <div class="overlay hidden" id="outrosCard"><div class="card"><div class="belt" id="beltBarOutros"></div><h1>Os outros <em>dojos</em></h1><p class="sub">Os dojos rivais também têm gente treinando — e a cada dia que passa no calendário, um aluno de cada dojo fica mais forte. Quem você recusa no seu dojo pode aparecer treinando por lá. Cada dojo tem a sua técnica: espie o treino para aprender e treinar os seus alunos com ela.</p><div id="outrosList"></div><button class="bigbtn ghost" id="btnOutrosBack" type="button">Voltar</button></div></div>
@@ -1356,6 +1359,10 @@
       ruaGrupo.add(g);
       return g;
     }
+    var MORADORES_RUA=[
+      {nome:'Dona Cida', papel:'mora na casa amarela e sabe de tudo que acontece na rua', x:2.6, z:6.9},
+      {nome:'Seu Tonho', papel:'dono do Mercadinho, de olho no cartaz do campeonato', x:0.9, z:10.4}
+    ];
     var moradoresRua=[
       moradorRua(0xd96c33,0x2e3a52,0x8a5a34,0x14100c,2.45,6.25,Math.PI),
       moradorRua(0x3f7d74,0x4a3226,0xe8b48c,0x2a1608,0.7,10.3,0)
@@ -3446,9 +3453,10 @@
     {c:114, d:'11/12', t:'Contra-ataque após o bloqueio perfeito', x:'Bloqueou perfeito? Agora a janela tem golpe próprio: logo depois do PERFEITO!, aperte SOCO ou CHUTE e sai o contra-ataque — um cruzado dourado com avanço, mais forte que o chute, que empurra o rival longe. Tem que ser rápido: a janela é curta e o rival se recupera. Um contra-ataque por bloqueio perfeito.'},
     {c:115, d:'12/12', t:'Rosto novo dos lutadores', x:'O rosto tava feio e ganhou desenho novo: cabeça menos redonda, com mandíbula e queixo redondo, olhos com íris marrom, brilho e pálpebra, sobrancelha curva, nariz mais fino, lábios de verdade e cabelo com franja e costeletas. Dá para ver de frente na tela de confronto e na luta — e nada na luta mudou.'},
     {c:116, d:'12/12', t:'Ícone novo: o lutador chutando', x:'O ícone do jogo tava ruim e não dizia do que o jogo se trata. Agora é um lutador de kimono branco e faixa preta dando um chute alto na frente do sol vermelho do dojo — dá para reconhecer de longe e bem pequeno, na tela inicial e quando você abaixa o jogo. A foto do link também mostra o lutador. Nada na luta mudou.'},
-    {c:117, d:'12/12', t:'Joelhada de perto', x:'Colado no rival, o botão de chute agora vira joelhada na barriga: é o golpe comum mais forte do jogo, empurra o rival para longe e desenha um arco verde-água curto — mas a recuperação é a mais lenta, então errar de perto custa caro. O rival também usa quando encosta em você. De longe, o chute continua chute. Junto com a cotovelada, o corpo a corpo agora tem os dois golpes: soco vira cotovelada, chute vira joelhada.'}
+    {c:117, d:'12/12', t:'Joelhada de perto', x:'Colado no rival, o botão de chute agora vira joelhada na barriga: é o golpe comum mais forte do jogo, empurra o rival para longe e desenha um arco verde-água curto — mas a recuperação é a mais lenta, então errar de perto custa caro. O rival também usa quando encosta em você. De longe, o chute continua chute. Junto com a cotovelada, o corpo a corpo agora tem os dois golpes: soco vira cotovelada, chute vira joelhada.'},
+    {c:118, d:'12/12', t:'Os moradores da rua falam', x:'A rua da quebrada ganhou voz: chegue perto da Dona Cida, no banco, ou do Seu Tonho, na porta do Mercadinho, e toque em Falar para ouvir a fofoca da quebrada. Eles comentam o seu dojo de verdade — o próximo mestre, a sua fama, a equipe, a dívida — e dão dicas dos golpes novos. Toque em Ouvir outra fofoca para continuar a conversa.'}
     ];
-    var NEWS_LATEST=117;
+    var NEWS_LATEST=118;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4294,6 +4302,7 @@
     // da porta aceita ou recusa como no painel da equipe — o boneco some
     // da porta junto. O passeio é limitado ao salão.
     var portaGrupo=null, PORTA_FIGURAS=[], portaPerto=-1, portaAtual=-1;
+    var moradorPerto=-1;
     var portaFiguras=PORTA_FIGURAS;
     var portaFigAssinatura=null;
     // ciclo 84: cada candidato da porta aparece com o visual próprio dele
@@ -4516,6 +4525,58 @@
       if(G.mode==='porta')G.mode='explorar';
       portaAtual=-1;
       portaPerto=-1; // força o botão Falar a reavaliar a proximidade
+    }
+    // ciclo 118 (item 56, fatia 2): os moradores da rua ganham fala — a
+    // fofoca da quebrada. Chegar perto da Dona Cida (banco) ou do Seu
+    // Tonho (Mercadinho) mostra o botão Falar; o cartão mostra uma fala
+    // de cada vez, comentando o dojo de verdade, e "Ouvir outra fofoca"
+    // gira para a próxima
+    var moradorFalaIdx=[0,0], moradorAberto=-1;
+    function proximoMestre(){
+      var mestres=[['diego','Diego'],['rafael','Rafael, a Cobra'],['rui','Rui, o Trovão'],['dandara','Dandara, a Fênix'],['ze','Zé, a Pedra']];
+      for(var i=0;i<mestres.length;i++)if(!(save.beaten&&save.beaten[mestres[i][0]]))return mestres[i][1];
+      return '';
+    }
+    function falasMorador(i){
+      var alunos=(save.equipe&&save.equipe.alunos)?save.equipe.alunos.length:0;
+      if(i===0){
+        var prox=proximoMestre();
+        return [
+          prox?('O povo só fala de uma coisa: você contra o '+prox+'. A rua inteira vai querer saber o resultado, viu?'):'Você venceu os cinco mestres e a rua inteira sabe. Agora é defender o nome do dojo, campeão.',
+          'Sua fama por aqui é de '+famaNome().toLowerCase()+'. '+(alunos>0?('Com '+alunos+(alunos===1?' aluno':' alunos')+' na equipe, o dojo não para quieto.'):'Quando tiver aluno na equipe, esse dojo vai ferver.'),
+          'Colado no rival, o soco vira cotovelada e o chute vira joelhada. Mas errou de perto, a recuperação é lenta — a vizinha aqui já viu muita gente cair assim.',
+          'Bloqueou bem na hora do golpe? Aperta soco ou chute logo depois do PERFEITO! que sai o contra-ataque dourado. Tem que ser rápido.'
+        ];
+      }
+      return [
+        (save.dinheiro<0)?('Ouvi dizer que o dojo tá devendo R$ '+Math.abs(save.dinheiro)+'. Vence luta que o prêmio paga a conta, e a mensalidade dos alunos ajuda.'):('O dojo tá com R$ '+(save.dinheiro||0)+' no caixa. Guarda um troco para o aluguel, que ele não perdoa.'),
+        'Viu o cartaz do Campeonato da Quebrada na parede? Dá para inscrever o time e lutar quando estiver pronto, sem esperar dia nenhum.',
+        alunos>0?('Seus '+alunos+(alunos===1?' aluno paga':' alunos pagam')+' mensalidade e treina no seu dojo. Treina cada um no jeito que ele prefere que rende mais.'):'Quando a fama crescer, gente da quebrada vai bater na porta do dojo querendo entrar. Aceita quem tiver futuro.',
+        'Espia o treino dos outros dojos quando der: dá para aprender a técnica deles só olhando.'
+      ];
+    }
+    function openMorador(i){
+      var m=MORADORES_RUA[i]; if(!m)return;
+      moradorAberto=i;
+      document.getElementById('moradorTitulo').textContent=m.nome;
+      document.getElementById('moradorSub').textContent=m.nome+' '+m.papel+'.';
+      var falas=falasMorador(i);
+      var fala=falas[moradorFalaIdx[i]%falas.length];
+      moradorFalaIdx[i]++;
+      var body=document.getElementById('moradorBody'); body.innerHTML='';
+      var item=document.createElement('div'); item.className='cand-item';
+      var fr=document.createElement('p'); fr.className='cand-frase'; fr.textContent='“'+fala+'”';
+      item.appendChild(fr); body.appendChild(item);
+      var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
+      var bvd=document.getElementById('btnVoltarDojo'); if(bvd)bvd.style.display='none';
+      document.getElementById('moradorCard').classList.remove('hidden');
+      G.mode='porta';
+    }
+    function closeMorador(){
+      document.getElementById('moradorCard').classList.add('hidden');
+      moradorAberto=-1;
+      moradorPerto=-1; // força o botão Falar a reavaliar a proximidade
+      if(G.mode==='porta')G.mode='explorar';
     }
     // ciclo 77 — item 50, fatia 2: o sparring com o parceiro no mundo é o
     // MESMO sparring do painel da equipe (alunoTreino + startSparring,
@@ -8285,7 +8346,7 @@
     document.getElementById('btnTeamBack').addEventListener('click',closeTeam);
     document.getElementById('btnExplorar').addEventListener('click',startExplorar);
     document.getElementById('btnSairExplorar').addEventListener('click',endExplorar);
-    document.getElementById('btnFalar').addEventListener('click',function(){ if(portaPerto>=0)openPorta(portaPerto); });
+    document.getElementById('btnFalar').addEventListener('click',function(){ if(portaPerto>=0)openPorta(portaPerto); else if(moradorPerto>=0)openMorador(moradorPerto); });
     document.getElementById('btnTreinoMundo').addEventListener('click',function(){ if(treinoPerto)startTraining(); });
     document.getElementById('btnSparringMundo').addEventListener('click',function(){ if(sparringPerto)startSparringMundo(); });
     document.getElementById('btnComboMundo').addEventListener('click',function(){ if(comboPerto)startComboTraining(); });
@@ -8295,6 +8356,8 @@
     document.getElementById('btnSairRua').addEventListener('click',sairParaRua);
     document.getElementById('btnVoltarDojo').addEventListener('click',voltarParaDojo);
     document.getElementById('btnPortaBack').addEventListener('click',closePorta);
+    document.getElementById('btnMoradorMais').addEventListener('click',function(){ if(moradorAberto>=0)openMorador(moradorAberto); });
+    document.getElementById('btnMoradorBack').addEventListener('click',closeMorador);
     document.getElementById('btnOutros').addEventListener('click',openOutros);
     document.getElementById('btnOutrosBack').addEventListener('click',closeOutros);
     document.getElementById('btnEspiaoAprender').addEventListener('click',aprenderTecnicaDojo);
@@ -8791,11 +8854,21 @@
               var dxE=player.x-PORTA_FIGURAS[piE].x, dzE=player.z-PORTA_FIGURAS[piE].z;
               if(Math.sqrt(dxE*dxE+dzE*dzE)<1.4){ pertoE=piE; break; }
             }
-            if(pertoE!==portaPerto){
+            // ciclo 118 (item 56, fatia 2): na rua, perto de um morador
+            // (menos de 1,4) o mesmo botão Falar abre a conversa dele —
+            // o candidato da porta, por dentro, tem prioridade
+            var morE=-1, morDist=1.4;
+            if(naRua)MORADORES_RUA.forEach(function(m,mi){
+              var dm=dist(player,m);
+              if(dm<morDist){ morDist=dm; morE=mi; }
+            });
+            if(pertoE!==portaPerto||morE!==moradorPerto){
               portaPerto=pertoE;
+              moradorPerto=morE;
               var bfE=document.getElementById('btnFalar');
               if(bfE){
                 if(pertoE>=0){ bfE.textContent='💬 Falar com '+candsE[pertoE].nome; bfE.style.display='block'; }
+                else if(morE>=0){ bfE.textContent='💬 Falar com '+MORADORES_RUA[morE].nome; bfE.style.display='block'; }
                 else bfE.style.display='none';
               }
             }
