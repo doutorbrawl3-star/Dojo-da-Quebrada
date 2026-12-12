@@ -873,6 +873,7 @@
           <div><b>Rival respeita a barra cheia</b> — com o seu especial pronto, o rival hesita em fechar, defende mais e não pula para cima: guarde o especial para mandar no tatame, ou use logo — errar zera a barra e ele volta a fechar</div>
           <div><b>Rival e o relógio</b> — nos 10 segundos finais, vencendo a decisão o rival segura a vantagem e defende mais; perdendo, ele pressiona e ataca com menos respiro: de olho no ▲ e no relógio</div>
           <div><b>Rival desesperado</b> — com a vida nos 25% finais, o rival parte para o tudo ou nada: fecha a distância mais rápido e ataca com menos respiro, mas defende menos — segure a defesa no primeiro golpe e contra-ataque na abertura</div>
+          <div><b>Rival lê o ritmo</b> — repetir o mesmo golpe ensina o rival: no 3º soco ou chute seguido (cotovelada, joelhada e aéreo contam na família) aparece LEU SEU RITMO! e, enquanto você repetir, ele defende bem mais e bloqueia perfeito mais vezes — varie o golpe para zerar a leitura (o golpe lido resolvido também zera)</div>
           <div><b>DEFESA</b> — segure pra bloquear, mas bloquear arranha: o golpe na guarda ainda tira um pedaço da vida, e o número na tela mostra quanto (BLOQUEOU -2, por exemplo) — segurar a defesa para sempre não salva. Se o primeiro golpe de um especial entrar, continue segurando: os próximos golpes dele agora podem ser bloqueados.</div>
           <div><b>Pular</b> — deslize rápido até a borda de cima do joystick (a seta ▲) ou E no teclado; ao pousar, o corpo amassa no tatame com um baque grave — é o sinal de que você voltou ao chão e já pode defender. Pular por cima de um golpe de chão (rasteira inclusive) anuncia POR CIMA! em ciano — é a esquiva que ensina a hora do pulo</div>
           <div><b>Rasteira</b> — deslize rápido até a borda de baixo do joystick (a seta ▼) ou Q: passa por baixo da defesa, e quando acerta quem estava defendendo o número anuncia POR BAIXO! com o dano — é o castigo de quem fica só na guarda</div>
@@ -1175,6 +1176,7 @@
       interrompeu:function(){ tone(988,.07,'square',.05,1319); noise(.06,.10,1800); }, /* ciclo 157: corte seco do golpe interrompido */
       noAr:function(){ tone(880,.12,'sine',.08,1560); noise(.08,.06,2600); }, /* ciclo 158: assobio subindo do acerto no alto */
       passo:function(){ noise(.10,.07,900); }, /* ciclo 163: poeira do passo rápido */
+      leuRitmo:function(){ tone(740,.1,'square',.07); setTimeout(function(){tone(523,.16,'square',.07);},90); }, /* ciclo 169: o rival leu o ritmo — dois tons descendo */
       win:function(){ var n=[523,659,784,1046]; for(var i=0;i<n.length;i++)(function(f,t){setTimeout(function(){tone(f,.28,'triangle',.16);},t);})(n[i],i*130); }
     };
 
@@ -3698,9 +3700,10 @@
     {c:165, d:'12/12', t:'O rival respeita a barra cheia', x:'Com o seu especial pronto, o rival andava para cima de você como se a barra cheia não existisse. Agora ele lê a ameaça: com a barra cheia, o rival (e os alunos) hesita em fechar a distância, defende com mais vontade e não pula para cima de você. Guardar o especial vira pressão — ele circula longe e você manda no tatame. Usou ou errou, a barra zera e o respeito acaba: ele volta a fechar a distância na hora.'},
     {c:166, d:'12/12', t:'O rival joga com o relógio', x:'Nos 10 segundos finais, a decisão compara a porcentagem de vida — mas o rival lutava igualzinho, sem olhar o placar. Agora ele joga com o relógio: vencendo a decisão, ele segura a vantagem (hesita em fechar, defende com mais vontade e não pula para cima); perdendo, ele pressiona (fecha a distância mais rápido e ataca com menos respiro). Faltando pouco tempo, segurar a vantagem ou partir para cima vira decisão dos dois lados.'},
     {c:167, d:'12/12', t:'O rival desesperado', x:'Com a vida nos 25% finais, o rival lutava igualzinho, como se não estivesse por um fio. Agora ele fica desesperado: parte para o tudo ou nada, fechando a distância mais rápido e atacando com menos respiro entre um golpe e outro — mas, na pressa, defende menos. O fim da luta ganha tensão dos dois lados: ele aperta, e a abertura para o seu contra-ataque aparece. Segure a defesa no primeiro golpe e finalize na brecha.'},
-    {c:168, d:'12/12', t:'As setas do joystick acendem', x:'O joystick só mostrava as setas de cima e de baixo — o passo rápido para o lado não tinha marca nenhuma, e nenhuma seta reagia ao seu polegar. Agora as quatro setas estão lá (▲ pulo, ▼ rasteira, ◀ ▶ passo rápido) e a seta da direção que você está empurrando acende na hora: dá para ler para onde o lutador vai antes de ele andar. Soltou o joystick, apagou.'}
+    {c:168, d:'12/12', t:'As setas do joystick acendem', x:'O joystick só mostrava as setas de cima e de baixo — o passo rápido para o lado não tinha marca nenhuma, e nenhuma seta reagia ao seu polegar. Agora as quatro setas estão lá (▲ pulo, ▼ rasteira, ◀ ▶ passo rápido) e a seta da direção que você está empurrando acende na hora: dá para ler para onde o lutador vai antes de ele andar. Soltou o joystick, apagou.'},
+    {c:169, d:'12/12', t:'O rival lê o seu ritmo', x:'Repetir o mesmo golpe para sempre era seguro demais: o rival defendia o décimo soco seguido com a mesma chance do primeiro. Agora ele lê o seu ritmo — no terceiro soco ou chute seguido (cotovelada, joelhada e golpe no ar contam na mesma família) o jogo anuncia LEU SEU RITMO! e, enquanto você repetir, ele defende bem mais e bloqueia perfeito mais vezes. Variou o golpe — ou o golpe lido resolveu, defendido ou não — a leitura zera: misture soco, chute, rasteira e especial.'}
     ];
-    var NEWS_LATEST=168;
+    var NEWS_LATEST=169;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -6972,6 +6975,9 @@
     // cruzado dourado (um por bloqueio perfeito, consome ao sair).
     var CONTRA_JANELA=0.9;
     var contraAte=-1;
+    // ciclo 169: leitura de ritmo — família e sequência do golpe repetido
+    // pelo jogador; a partir do 3º seguido o rival defende bem mais
+    var ritmoFamilia='', ritmoSeq=0;
     // ciclo 153: sequência de bloqueios perfeitos do jogador na luta (e a melhor da luta)
     var seqPerfeitos=0, melhorSeqPerfeitos=0;
     // ciclo 98 — item 3: atordoamento DO JOGADOR depois de tomar um golpe.
@@ -7205,6 +7211,7 @@
       player.meter=0; enemy.meter=35; enemy.aiCd=1; enemy.specCd=4; enemy.specTotal=4;
       G.time=99; G.elapsed=0; G.roundOver=false; G.hitstop=0; G.shake=0; G.koSlow=0; koZoomCur=0;
       contraAte=-1; passoRapidoAte=0; // ciclo 114/163: nenhuma janela de contra-ataque nem respiro do passo rápido atravessa o reset (o G.elapsed volta a 0)
+      ritmoFamilia=''; ritmoSeq=0; // ciclo 169: a leitura de ritmo também não atravessa o reset
       seqPerfeitos=0; melhorSeqPerfeitos=0; // ciclo 153: a sequência de perfeitos recomeça a cada reset
       atualizarTrofeus();
       atualizarDojo();
@@ -8176,6 +8183,7 @@
       enemy.root.position.x=enemy.x; enemy.root.position.z=enemy.z;
       player.meter=0; enemy.meter=35; enemy.aiCd=1; enemy.specCd=4; enemy.specTotal=4;
       contraAte=-1; passoRapidoAte=0; // ciclo 114/163: o round novo começa sem janela de contra-ataque nem respiro do passo rápido
+      ritmoFamilia=''; ritmoSeq=0; // ciclo 169: o round novo começa sem leitura de ritmo
       updateHUD();
     }
     function endFreeTraining(){
@@ -8748,7 +8756,7 @@
       if((kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')&&f.y>0)return false;
       if(f===player&&(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')&&f.meter<100)return false;
       f.state='attack'; f.stateT=0; f.atk=kind; f.atkHitDone=false; f.atkHit2Done=false; f.atkHit3Done=false;
-      if(f===player)golpeGuardado=null; // ciclo 162: golpe novo apaga toque guardado antigo
+      if(f===player){ golpeGuardado=null; registrarGolpeRitmo(kind); } // ciclo 162: golpe novo apaga toque guardado antigo; ciclo 169: e entra na leitura de ritmo do rival
       arcoGolpe(f,kind); // ciclo 112 — item 65: o arco do golpe desenha o movimento
       if(f===player&&G.mode==='fight')fightStats.golpes++;
       if(kind==='punch'||kind==='airpunch')SFX.swing();
@@ -8796,6 +8804,9 @@
         perfect=perfeitoJogador||perfeitoIA;
         def.perfeitoArmado=false; // a tentativa foi consumida neste golpe bloqueado
       }
+      // ciclo 169: a leitura de ritmo é consumida ao defender — bloqueou
+      // (comum ou perfeito) o golpe lido, a contagem recomeça do zero
+      if(att===player&&def!==player&&rivalLeuRitmo(ritmoFamilia,ritmoSeq,G.mode)){ ritmoFamilia=''; ritmoSeq=0; }
       var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
       if(att===player&&!campBout&&!grupoBout){
         dmg=Math.round(dmg*estiloJogador().dmg);
@@ -9337,11 +9348,20 @@
     // guarda? Só luta e treino livre — defesa e reação seguem como foram
     // desenhadas. Nem sempre: o sorteio faz o perfeito ser leitura de
     // ritmo, não parede (a janela de 0,18 s ainda precisa fechar).
-    function querPerfeitoIA(sorteio,modo){
+    function querPerfeitoIA(sorteio,modo,limite){
       if(modo!=='fight'&&modo!=='freetrain')return false;
       if(typeof sorteio!=='number'||!isFinite(sorteio))return false;
-      return sorteio<0.20;
+      if(!isFinite(limite)||limite<=0||limite>1)limite=0.20; // ciclo 169: limite opcional (leitura de ritmo sobe para 0,30)
+      return sorteio<limite;
     }
+    // ciclo 169: o rival lê o ritmo — repetir a mesma família de golpe
+    // (soco: soco/cotovelada/aéreo; chute: chute/joelhada/aéreo) ensina o
+    // rival: do 3º seguido em diante ele defende bem mais e arma o perfeito
+    // mais vezes. Variar (outra família, rasteira, especial, contra-ataque)
+    // zera a leitura. Só luta e treino livre — no saco repetir não conta.
+    function familiaGolpe(kind){ if(kind==='punch'||kind==='elbow'||kind==='airpunch')return 'soco'; if(kind==='kick'||kind==='knee'||kind==='airkick')return 'chute'; return ''; }
+    function rivalLeuRitmo(familia,seq,modo){ if(modo!=='fight'&&modo!=='freetrain')return false; if(familia!=='soco'&&familia!=='chute')return false; if(!isFinite(seq))return false; return seq>=3; }
+    function registrarGolpeRitmo(kind){ if(G.mode!=='fight'&&G.mode!=='freetrain')return; var fam=familiaGolpe(kind); if(!fam){ ritmoFamilia=''; ritmoSeq=0; return; } if(fam===ritmoFamilia)ritmoSeq++; else { ritmoFamilia=fam; ritmoSeq=1; } if(ritmoSeq===3){ announce('LEU SEU RITMO!'); SFX.leuRitmo(); if(!((camp&&camp.bout)||(grupo&&grupo.bout)))vibrar(18); } }
     // ciclo 164: a IA decide dar o passo rápido? Só luta e treino livre —
     // os treinos de defesa e reação seguem como foram desenhados. A
     // distância precisa ser de combate (0,7 a 1,9: colado demais já é
@@ -9418,14 +9438,16 @@
       // (ciclo 165: respeitando a barra cheia, defende com mais vontade)
       // (ciclo 166: segurando a vantagem no relógio, também defende mais)
       // (ciclo 167: desesperado, na pressa do tudo ou nada, defende menos)
-      if(f.y<=0&&opp.state==='attack'&&d<2&&Math.random()<A.blockChance*((respeita||relogio==='segura')?1.5:(desesperado?0.5:1))){
+      // (ciclo 169: leu o ritmo do jogador repetindo golpe, defende bem mais)
+      var leuRitmo=opp===player&&rivalLeuRitmo(ritmoFamilia,ritmoSeq,G.mode);
+      if(f.y<=0&&opp.state==='attack'&&d<2&&Math.random()<A.blockChance*((respeita||relogio==='segura')?1.5:(desesperado?0.5:1))*(leuRitmo?1.5:1)){
         f.blockHeld=true;
         // ciclo 161: a guarda acabou de subir — marca a hora e sorteia a
         // tentativa de perfeito; se armou, o respiro de 2,5 s impede a
         // guarda piscando de sortear de novo logo em seguida
         if(!estavaDefendendo){
           f.blockStart=G.elapsed;
-          f.perfeitoArmado=(G.elapsed>=(f.perfeitoCd||0))&&querPerfeitoIA(Math.random(),G.mode);
+          f.perfeitoArmado=(G.elapsed>=(f.perfeitoCd||0))&&querPerfeitoIA(Math.random(),G.mode,leuRitmo?0.30:0.20); // ciclo 169: lendo o ritmo, arma o perfeito mais vezes
           if(f.perfeitoArmado)f.perfeitoCd=G.elapsed+2.5;
         }
         return;
