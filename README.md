@@ -14,6 +14,7 @@ O jogo instala na tela inicial como um app: ícone próprio (o lutador de kimono
 - **Defesa:** segure o botão de defesa / tecla L
 - **Bloqueio perfeito:** aperte a defesa bem na hora do golpe (tecla L) — sem dano e o rival fica aberto; perfeitos seguidos sem tomar golpe limpo viram sequência (PERFEITO x2!, x3!...), com o som subindo de tom — golpe limpo zera, bloqueio comum não quebra
 - **Contra-ataque:** logo depois de um bloqueio perfeito, os botões SOCO e CHUTE acendem em dourado com o aviso na tela — aperte um dos dois enquanto estiver aceso e sai um cruzado dourado com avanço, mais forte que o chute (um por bloqueio perfeito, janela curta com barrinha mostrando o tempo que falta)
+- **Perfeito do rival:** o rival (e os alunos) também aprendeu o bloqueio perfeito — às vezes ele levanta a guarda bem na hora do seu golpe, anuncia **PERFEITO DO RIVAL!**, você cambaleia e ele responde com o contra-ataque dourado; dá tempo de segurar a defesa para a resposta, e variar o ritmo dos golpes ajuda a não ser lido
 - **Interromper:** acertar o rival bem no meio do golpe dele cancela o ataque e o número anuncia **INTERROMPEU!** em rosa, com som seco — golpe rápido na hora certa corta o golpe dele (e o dele corta o seu)
 - **No ar:** quando o rival pular para cima de você, pule junto e acerte com soco ou chute aéreo — acertar quem está no alto anuncia **NO AR!** em azul-céu, com som subindo (é a resposta certa ao pulo dele, e a dele ao seu)
 - **Especial:** botão de especial quando o medidor estiver cheio / tecla Espaço
