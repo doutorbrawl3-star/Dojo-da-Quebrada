@@ -9,7 +9,8 @@ O jogo instala na tela inicial como um app: ícone próprio (o lutador de kimono
 ## Como jogar
 
 - **Andar:** joystick virtual (celular) ou WASD (teclado) — as quatro setas do joystick mostram os deslizes (▲ pulo, ▼ rasteira, ◀ ▶ passo rápido) e a seta da direção empurrada acende
-- **Soco:** botão de soco / tecla J
+- **Soco:** botão de soco / tecla J (toque rápido; colado no rival, vira cotovelada)
+- **Soco carregado:** segure o botão de soco / tecla J para carregar e solte para disparar — de 10 a 17 de dano com empurrão forte e alcance maior que o soco, carga cheia em 0,65 s (o botão brilha e pulsa dourado, o punho solta faísca laranja); carregando você fica aberto, sem andar nem defender: o rival pode interromper, defender (só arranha) ou sair do alcance, e segurar demais dispara sozinho. O rival também carrega — viu ele puxando o punho com faísca laranja, defenda, pule ou interrompa (o botão DEFESA acende para avisar). Dá para praticar no saco e nos treinos de combos e técnica, onde conta como soco
 - **Chute:** botão de chute / tecla K
 - **Defesa:** segure o botão de defesa / tecla L
 - **Bloqueio perfeito:** aperte a defesa bem na hora do golpe (tecla L) — sem dano e o rival fica aberto; perfeitos seguidos sem tomar golpe limpo viram sequência (PERFEITO x2!, x3!...), com o som subindo de tom — golpe limpo zera, bloqueio comum não quebra
