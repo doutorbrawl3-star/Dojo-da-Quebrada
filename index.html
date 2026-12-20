@@ -327,6 +327,12 @@
       #outrosList .bigbtn:disabled{opacity:.55;}
       #espiaoCard .bigbtn{display:block;width:100%;}
       #espiaoCard .bigbtn:disabled{opacity:.55;}
+      /* ciclo 179: a banca do Mercadinho no cartão do Seu Tonho */
+      #moradorCard .bigbtn{display:block;width:100%;}
+      .mercado-banca{margin-top:14px;}
+      .mercado-titulo{font-size:15px;font-weight:900;color:var(--gold);text-align:left;}
+      .mercado-dinheiro{color:var(--gold);font-size:13px;font-weight:700;text-align:left;margin-top:4px;}
+      .mercado-banca .build-item .bigbtn{margin-top:10px;min-height:48px;font-size:15px;letter-spacing:.02em;padding:12px 10px;}
       .move-chip:disabled{cursor:default;}
       .attr-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid rgba(255,255,255,.10);text-align:left;}
       .attr-row .av{font-weight:900;color:var(--gold);font-size:14.5px;white-space:nowrap;}
@@ -942,6 +948,7 @@
           <div><b>Treinar aluno</b> — no painel da equipe, cada aluno tem o botão Treinar: técnica no saco ou sparring para subir a força, a velocidade ou a defesa dele até 5</div>
           <div><b>Treino em grupo</b> — com 2 ou mais alunos, treine todo mundo junto: eles lutam em duplas no tatame, você só assiste, e a sessão concluída dá +1 no atributo escolhido para todos (até 5) e +1 treino para cada um</div>
           <div><b>Dinheiro</b> — vitória em luta normal paga R$100; cada aluno paga R$50 de mensalidade por mês (o mês vira a cada 5 vitórias) e o aluguel do dojo é R$400</div>
+          <div><b>Mercadinho</b> — saia pela porta, atravesse a rua e fale com o Seu Tonho na banca do Mercadinho para comprar: Energético da quebrada (R$ 60, a próxima luta contra um mestre começa com o medidor de especial em 50), Marmita reforçada (R$ 90, a próxima luta contra um mestre começa com +25 de vida) e Kit de treino (R$ 150, o próximo treino de aluno concluído — técnica no saco ou sparring vencido — rende +1 extra no atributo, até o teto 5). Não acumula: 1 de cada na mochila, use antes de comprar outro</div>
           <div><b>Construir no dojo</b> — gaste o dinheiro do caixa em melhorias que aparecem na arena: banco de descanso, saco de treino novo, cantinho zen, vitrine de faixas, quadro do mestre, espelho de treino, armário de kimonos e mesa de chá; cada construção vale +1 ponto de fama</div>
           <div><b>Lugar do dojo</b> — escolha onde fica o seu dojo: a loja, o quintal ou o parque; o lugar aparece na arena</div>
           <div><b>Calendário</b> — cada luta e cada treino passam 1 dia; o calendário marca os dias e as festas da quebrada, mas não trava nada. O calendário também está pendurado na parede do fundo do salão, no centro, abaixo da prateleira de troféus: no modo Andar pelo dojo, encoste na parede em frente ao quadro para abrir o mês ali mesmo</div>
@@ -1237,6 +1244,7 @@
       leuRitmo:function(){ tone(740,.1,'square',.07); setTimeout(function(){tone(523,.16,'square',.07);},90); }, /* ciclo 169: o rival leu o ritmo — dois tons descendo */
       carga:function(forca){ var f=Math.max(0,Math.min(1,forca||0)); tone(320+520*f,.09,'triangle',.07,420+680*f); }, /* ciclo 178: tom curto subindo ao cruzar 25/50/75% da carga */
       cargaCheia:function(){ tone(880,.12,'triangle',.14); setTimeout(function(){tone(1318,.22,'triangle',.14);},80); }, /* ciclo 178: carga cheia, dois tons subindo */
+      compra:function(){ tone(1568,.09,'square',.07); setTimeout(function(){tone(2093,.16,'square',.07);},80); noise(.05,.05,4200); }, /* ciclo 179: caixa registradora do Mercadinho — dois tilins agudos e o clique da gaveta */
       win:function(){ var n=[523,659,784,1046]; for(var i=0;i<n.length;i++)(function(f,t){setTimeout(function(){tone(f,.28,'triangle',.16);},t);})(n[i],i*130); }
     };
 
@@ -1468,16 +1476,19 @@
     casaRua(0,0xe3d3ae,0x8a4430,0x274b33,1.1,1.0);
     casaRua(5.2,0xb05a3c,0x6e3524,0x2b4c6b,.85,.7);
     // o Mercadinho (casa do meio): toldo listrado vermelho e branco e a
-    // placa MERCADO acima dele
+    // placa MERCADO acima dele. Ciclo 179: o toldo fica na FRENTE da
+    // loja (z menor que a parede da frente, que está em z=11,0), sobre
+    // a porta e levemente inclinado para a rua — atrás da parede ele
+    // sumia da vista de quem anda na calçada
     var toldoTex=canvasTex(256,64,function(g,w,h){
       for(var i=0;i<8;i++){ g.fillStyle=(i%2)?'#f2ede2':'#b3312a'; g.fillRect(i*32,0,32,h); }
     },1,1);
     var toldo=new THREE.Mesh(new THREE.BoxGeometry(4.2,.06,1.05),
       new THREE.MeshStandardMaterial({map:toldoTex,roughness:.9}));
-    toldo.position.set(0,2.2,10.5); toldo.rotation.x=-0.42;
+    toldo.position.set(0,2.3,10.38); toldo.rotation.x=-0.42;
     toldo.castShadow=true; toldo.receiveShadow=true; ruaGrupo.add(toldo);
     [-1.95,1.95].forEach(function(tx){
-      var haste=box(.04,.72,.04,molduraRuaMat,tx,1.98,10.32,ruaGrupo);
+      var haste=box(.04,.72,.04,molduraRuaMat,tx,2.05,10.2,ruaGrupo);
       haste.rotation.x=0.55;
     });
     var placaTex=canvasTex(512,104,function(g,w,h){
@@ -1620,6 +1631,41 @@
       moradorRua(0xd96c33,0x2e3a52,0x8a5a34,0x14100c,2.45,6.25,Math.PI),
       moradorRua(0x3f7d74,0x4a3226,0xe8b48c,0x2a1608,0.7,10.3,0)
     ];
+    // ciclo 179: a banca do Mercadinho na calçada em frente à loja, ao
+    // lado do Seu Tonho e fora debaixo do toldo (a câmera do passeio
+    // olha de cima e de trás das casas: encostada na parede, a banca
+    // sumia atrás do toldo), sem fechar a passagem nem a porta: dois
+    // caixotes de madeira com tampo, latinhas coloridas do energético,
+    // marmitas empilhadas e a caixa do kit de treino — poucos
+    // boxes/cilindros, sem luz nova
+    var bancaMercado=new THREE.Group(); bancaMercado.position.set(-1.6,0,9.15); ruaGrupo.add(bancaMercado);
+    var caixoteMat=mat(0x9a6b3a,.9), caixoteTopoMat=mat(0xb07f45,.85);
+    [-.55,.55].forEach(function(cxB){
+      box(.95,.62,.55,caixoteMat,cxB,.31,0,bancaMercado);
+      box(.99,.07,.59,caixoteTopoMat,cxB,.66,0,bancaMercado);
+      box(.99,.08,.06,mat(0x7d5527,.9),cxB,.45,-.28,bancaMercado);
+      box(.99,.08,.06,mat(0x7d5527,.9),cxB,.16,-.28,bancaMercado);
+    });
+    // latinhas do energético sobre o caixote da esquerda
+    var lataTopoMat=mat(0xc9ccd2,.35,.7);
+    [[-0.82,0xd93a2b],[-0.62,0x2b7fd9],[-0.42,0x3fae4a],[-0.72,0xf08c1e],[-0.52,0x8e44ad]].forEach(function(lata,li){
+      var lz=(li<3)?-0.12:0.14;
+      var latinha=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.17,10),mat(lata[1],.45,.35));
+      latinha.position.set(lata[0],.78,lz); latinha.castShadow=true; bancaMercado.add(latinha);
+      var topoLata=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.02,10),lataTopoMat);
+      topoLata.position.set(lata[0],.87,lz); bancaMercado.add(topoLata);
+    });
+    // marmitas empilhadas no meio da banca
+    for(var miB=0;miB<3;miB++){
+      box(.34,.09,.26,mat(0xd8dbe0,.4,.55),0.02,.74+miB*.1,0.02,bancaMercado);
+      box(.36,.03,.28,mat(miB%2?0x2b7fd9:0xd93a2b,.6),0.02,.795+miB*.1,0.02,bancaMercado);
+    }
+    // caixa do kit de treino sobre o caixote da direita
+    box(.52,.34,.4,mat(0x8a5a2e,.85),0.62,.87,0,bancaMercado);
+    box(.54,.06,.42,mat(0x6e4525,.85),0.62,1.07,0,bancaMercado);
+    box(.54,.1,.05,mat(0xd9930d,.6),0.62,.92,-.21,bancaMercado);
+    var alcaKit=new THREE.Mesh(new THREE.TorusGeometry(.11,.022,6,14,Math.PI),mat(0x4a3226,.8));
+    alcaKit.position.set(0.62,1.1,0); alcaKit.castShadow=true; bancaMercado.add(alcaKit);
 
     /* ---------- troféus e faixas na parede ---------- */
     var goldMat=mat(0xe0aa4e,.35,.55);
@@ -3772,9 +3818,10 @@
     {c:175, d:'12/12', t:'O tambor sente a vida baixa', x:'A virada ganhou medalha, mas durante a luta, com a vida por um fio, o tambor seguia no mesmo ritmo — ele só acelerava pelo relógio. Agora ele sente a vida também: quando a vida de qualquer lutador cai a 25% ou menos, o tambor acelera; a 10% ou menos, acelera mais ainda. Ouviu o tambor correr fora dos segundos finais? Alguém está quase caindo — defenda ou finalize.'},
     {c:176, d:'12/12', t:'O coração marca a vida baixa', x:'O tambor acelera pelo relógio e pela vida com o mesmo ritmo — ouvir correr não dizia qual dos dois era. Agora a vida baixa tem sinal próprio: um coração grave bate por baixo do tambor quando a vida de qualquer lutador cai a 25% ou menos, e bate mais forte e mais seguido a 10% ou menos. Tambor correndo sem coração é só o relógio acabando; com coração, alguém está quase caindo.'},
     {c:177, d:'12/12', t:'O coração ganha corpo audível', x:'O coração da vida baixa batia grave demais para o alto-falante do celular, que quase não reproduz som tão baixo — podia nem dar para ouvir. Agora cada batida tem um corpo audível por cima do grave, para o coração se ouvir de verdade no aparelho, sem mudar quando ele bate: vida a 25% ou menos, mais forte e mais seguido a 10% ou menos.'},
-    {c:178, d:'20/12', t:'Soco carregado', x:'Segure o SOCO (ou a tecla J) para carregar: solte e sai um cruzado pesado de 10 a 17 de dano (carga cheia em 0,65 s), com empurrão forte e alcance maior que o soco — mas carregando você fica aberto, sem andar nem defender: o rival pode interromper, defender (só arranha) ou sair do alcance, e segurar demais dispara sozinho. Toque rápido continua soco (colado, cotovelada), e o contra-ataque e o soco aéreo seguem instantâneos. O rival também aprendeu a carregar: viu ele puxando o punho com faísca laranja, defenda, pule ou interrompa — o botão DEFESA acende para avisar. Dá para praticar no saco e nos treinos de combos e técnica, onde o carregado conta como soco.'}
+    {c:178, d:'20/12', t:'Soco carregado', x:'Segure o SOCO (ou a tecla J) para carregar: solte e sai um cruzado pesado de 10 a 17 de dano (carga cheia em 0,65 s), com empurrão forte e alcance maior que o soco — mas carregando você fica aberto, sem andar nem defender: o rival pode interromper, defender (só arranha) ou sair do alcance, e segurar demais dispara sozinho. Toque rápido continua soco (colado, cotovelada), e o contra-ataque e o soco aéreo seguem instantâneos. O rival também aprendeu a carregar: viu ele puxando o punho com faísca laranja, defenda, pule ou interrompa — o botão DEFESA acende para avisar. Dá para praticar no saco e nos treinos de combos e técnica, onde o carregado conta como soco.'},
+    {c:179, d:'20/12', t:'Compra no Mercadinho', x:'O dinheiro do dojo ganhou outro destino: saia pela porta, atravesse a rua e fale com o Seu Tonho na banca do Mercadinho — além da fofoca, ele vende 3 itens. Energético da quebrada (R$ 60): a próxima luta contra um mestre já começa com o medidor de especial em 50. Marmita reforçada (R$ 90): a próxima luta contra um mestre já começa com +25 de vida. Kit de treino (R$ 150): o próximo treino de aluno concluído (técnica no saco ou sparring vencido) rende +1 extra no atributo, até o teto 5. Não acumula: é 1 de cada na mochila — use antes de comprar outro. Energético e marmita valem só na próxima luta contra mestre (não na sobrevivência, no torneio nem no campeonato), e comprar não passa o dia no calendário.'}
     ];
-    var NEWS_LATEST=178;
+    var NEWS_LATEST=179;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -4145,6 +4192,11 @@
             // dinheiro do dojo (ciclo 44): saves antigos migram com 0
             dinheiro:(typeof s.dinheiro==='number')?s.dinheiro:0,
             divida:(typeof s.divida==='number')?s.divida:0,
+            // mochila do Mercadinho (ciclo 179): saves antigos migram sem
+            // item nenhum, sem perder dinheiro, alunos nem nada
+            mercado:(s.mercado&&typeof s.mercado==='object')
+              ?{energetico:s.mercado.energetico===true, marmita:s.mercado.marmita===true, kit:s.mercado.kit===true}
+              :{energetico:false, marmita:false, kit:false},
             // calendário do dojo (ciclo 46): saves antigos migram com dia 1; travado em 1..30
             dia:(typeof s.dia==='number')?Math.max(1,Math.min(30,s.dia)):1,
             // campeonato da quebrada (ciclo 47): saves antigos migram sem inscrição e zerados;
@@ -4162,7 +4214,7 @@
             // ajustes de som e vibração (ciclo 120): saves antigos migram ligados
             ajustes:(s.ajustes&&typeof s.ajustes==='object')?{som:s.ajustes.som!==false, vibracao:s.ajustes.vibracao!==false, canhoto:s.ajustes.canhoto===true, botoesGrandes:s.ajustes.botoesGrandes===true}:{som:true,vibracao:true,canhoto:false,botoesGrandes:false}};
       }catch(e){}
-      return {v:1, beaten:{}, learned:[], equipped:null, reserva:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0},ze:{v:0,d:0}}, streak:0, melhorStreak:0, medalhas:{}, capitulos:{}, melhorCombo:0, melhorTempo:0, tempos:{diego:0,rafael:0,rui:0,dandara:0,ze:0}, notas:{}, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, livre:{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true,melhor16:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[],ze:[]}, tecnicasDojo:[], construcoes:{}, desafio:{data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false, seq:0, melhorSeq:0, total:0, ultimoFeito:''}, ajustes:{som:true,vibracao:true,canhoto:false,botoesGrandes:false}};
+      return {v:1, beaten:{}, learned:[], equipped:null, reserva:null, estilo:'equilibrado', vitorias:0, derrotas:0, historico:{diego:{v:0,d:0},rafael:{v:0,d:0},rui:{v:0,d:0},dandara:{v:0,d:0},ze:{v:0,d:0}}, streak:0, melhorStreak:0, medalhas:{}, capitulos:{}, melhorCombo:0, melhorTempo:0, tempos:{diego:0,rafael:0,rui:0,dandara:0,ze:0}, notas:{}, xp:0, dicas:{}, treino:{golpes:0,melhorCombo:0,dano:0}, defesa:{melhor:0,melhorSeq:0,sessoes:0}, combos:{melhorSeq:0,sequencias:0,sessoes:0}, grupo:{sessoes:0}, reacao:{melhor:0,melhorSeq:0,sessoes:0}, livre:{melhorQuedas:0,melhorDano:0,melhorGolpes:0,sessoes:0}, sobrevivencia:{melhorOnda:0,sessoes:0,campeao:false}, torneio:{titulos:0,finais:0,melhor:0}, equipe:{alunos:[],candidatos:[],recusados:0,ultimoDestino:''}, lugar:'', dinheiro:0, divida:0, mercado:{energetico:false,marmita:false,kit:false}, dia:1, campeonato:{inscrito:false,time:[],titulos:0,finais:0,melhor:0,melhor8:true,melhor16:true}, outrosDojos:{diego:[],rafael:[],rui:[],dandara:[],ze:[]}, tecnicasDojo:[], construcoes:{}, desafio:{data:hojeISO(), tipo:desafioIndiceHoje(), prog:0, feito:false, seq:0, melhorSeq:0, total:0, ultimoFeito:''}, ajustes:{som:true,vibracao:true,canhoto:false,botoesGrandes:false}};
     }
     var save=loadSave();
     storeSave(); // persiste já no boot o save migrado (ex.: o recorde do campeonato na escala de 16 dojos)
@@ -4605,6 +4657,72 @@
       var noMes=(save.vitorias||0)%VITORIAS_POR_MES;
       var faltam=VITORIAS_POR_MES-noMes;
       return '📅 Mês do dojo: '+noMes+'/5 vitórias — '+(faltam===1?'falta 1 vitória':'faltam '+faltam+' vitórias')+' para virar o mês';
+    }
+    /* ================= MERCADINHO DO SEU TONHO (ciclo 179) ================= */
+    // A banca do Mercadinho, na rua: 3 itens compráveis com o dinheiro
+    // do caixa, no máximo 1 de cada na mochila (save.mercado). O
+    // energético e a marmita valem na próxima luta contra um mestre
+    // (aplicarItensLuta, só no startFight); o kit vale no próximo
+    // treino de aluno concluído (ganhoKitTreino). Comprar não passa o
+    // dia no calendário nem conta como luta/treino, e o dinheiro nunca
+    // fica negativo: sem grana, a compra é recusada.
+    var ITENS_MERCADO=[
+      {id:'energetico', nome:'Energético da quebrada', preco:60, desc:'A próxima luta contra um mestre já começa com o medidor de especial em 50.'},
+      {id:'marmita', nome:'Marmita reforçada', preco:90, desc:'A próxima luta contra um mestre já começa com +25 de vida (vida máxima e atual).'},
+      {id:'kit', nome:'Kit de treino', preco:150, desc:'O próximo treino de aluno concluído (técnica no saco ou sparring vencido) rende +1 extra no atributo, além do ganho normal e do jeito preferido, até o teto 5. Se o atributo já estiver no 5, o kit não é gasto.'}
+    ];
+    function itemMercado(id){
+      for(var i=0;i<ITENS_MERCADO.length;i++)if(ITENS_MERCADO[i].id===id)return ITENS_MERCADO[i];
+      return null;
+    }
+    function temItemMercado(id){
+      return !!(save.mercado&&save.mercado[id]===true);
+    }
+    // devolve true só se comprou: recusa id inválido, item já na
+    // mochila (não acumula) ou dinheiro insuficiente
+    function comprarItemMercado(id){
+      var item=itemMercado(id);
+      if(!item)return false;
+      if(temItemMercado(id))return false;
+      if((save.dinheiro||0)<item.preco)return false;
+      if(!save.mercado||typeof save.mercado!=='object')save.mercado={energetico:false,marmita:false,kit:false};
+      save.dinheiro=(save.dinheiro||0)-item.preco;
+      save.mercado[id]=true;
+      storeSave();
+      return true;
+    }
+    // consome o energético e/ou a marmita aplicando ao jogador no
+    // início da luta contra um mestre; devolve o texto do que foi
+    // usado ('' se nada). Chamado só no startFight, depois do
+    // resetPositions — sobrevivência, torneio, campeonato, treinos e
+    // sparring de aluno não gastam os itens
+    function aplicarItensLuta(){
+      var usados=[];
+      if(temItemMercado('energetico')){
+        save.mercado.energetico=false;
+        player.meter=50;
+        usados.push('Energético');
+      }
+      if(temItemMercado('marmita')){
+        save.mercado.marmita=false;
+        player.maxHp+=25;
+        player.hp+=25;
+        usados.push('Marmita');
+      }
+      if(usados.length)storeSave();
+      return usados.join(' + ');
+    }
+    // o kit de treino: +1 extra no atributo do aluno, somando ao ganho
+    // normal (e ao jeito preferido) nos dois pontos de conclusão de
+    // treino. Só consome se houver kit e o atributo estiver abaixo do
+    // teto 5 — atributo já no 5 não gasta o kit
+    function ganhoKitTreino(aluno,atributo){
+      if(!aluno||!atributo)return 0;
+      if(!temItemMercado('kit'))return 0;
+      if((aluno[atributo]||1)>=5)return 0;
+      save.mercado.kit=false;
+      storeSave();
+      return 1;
     }
     // Chamado na vitória em luta normal, DEPOIS de save.vitorias somar:
     // paga o prêmio e, se a vitória virou o mês, cobra mensalidade e
@@ -5050,11 +5168,53 @@
         ];
       }
       return [
-        (save.dinheiro<0)?('Ouvi dizer que o dojo tá devendo R$ '+Math.abs(save.dinheiro)+'. Vence luta que o prêmio paga a conta, e a mensalidade dos alunos ajuda.'):('O dojo tá com R$ '+(save.dinheiro||0)+' no caixa. Guarda um troco para o aluguel, que ele não perdoa.'),
+        (save.dinheiro<0)?('Ouvi dizer que o dojo tá devendo R$ '+Math.abs(save.dinheiro)+'. Vence luta que o prêmio paga a conta, e a mensalidade dos alunos ajuda.'):('O dojo tá com R$ '+(save.dinheiro||0)+' no caixa. Guarda um troco para o aluguel, que ele não perdoa. E dá uma olhada na banca aqui do Mercadinho: energético, marmita e kit de treino para o dojo.'),
         'Viu o cartaz do Campeonato da Quebrada na parede? Dá para inscrever o time e lutar quando estiver pronto, sem esperar dia nenhum.',
         alunos>0?('Seus '+alunos+(alunos===1?' aluno paga':' alunos pagam')+' mensalidade e treina no seu dojo. Treina cada um no jeito que ele prefere que rende mais.'):'Quando a fama crescer, gente da quebrada vai bater na porta do dojo querendo entrar. Aceita quem tiver futuro.',
         'Espia o treino dos outros dojos quando der: dá para aprender a técnica deles só olhando.'
       ];
+    }
+    // ciclo 179: a banca do Mercadinho dentro do cartão do Seu Tonho —
+    // o dinheiro sempre visível e os 3 itens com nome, preço, efeito e
+    // botão. Comprar desconta na hora, salva, toca a caixa registradora
+    // e redesenha só a banca, sem avançar a fofoca
+    function renderBancaMercado(banca){
+      banca.innerHTML='';
+      var titulo=document.createElement('div'); titulo.className='mercado-titulo';
+      titulo.textContent='🛒 Banca do Mercadinho';
+      banca.appendChild(titulo);
+      var grana=document.createElement('div'); grana.className='mercado-dinheiro';
+      grana.textContent='💰 Seu dinheiro: '+formataReais(save.dinheiro||0);
+      banca.appendChild(grana);
+      ITENS_MERCADO.forEach(function(item){
+        var tem=temItemMercado(item.id);
+        var falta=item.preco-(save.dinheiro||0);
+        var div=document.createElement('div');
+        div.className='build-item'+(tem?' chosen':'');
+        var b=document.createElement('b'); b.textContent=item.nome+' — '+formataReais(item.preco);
+        var d=document.createElement('p'); d.textContent=item.desc;
+        var btn=document.createElement('button');
+        btn.type='button';
+        btn.className='bigbtn'+(tem?' ghost':'');
+        if(tem){
+          btn.textContent='Na mochila ✓ — use antes de comprar outro';
+          btn.disabled=true;
+        }else if(falta>0){
+          btn.textContent='Faltam '+formataReais(falta);
+          btn.disabled=true;
+        }else{
+          btn.textContent='Comprar — '+formataReais(item.preco);
+          btn.addEventListener('click',function(){
+            if(comprarItemMercado(item.id)){
+              SFX.compra();
+              renderBancaMercado(banca);
+              atualizarMundoBar();
+            }
+          });
+        }
+        div.appendChild(b); div.appendChild(d); div.appendChild(btn);
+        banca.appendChild(div);
+      });
     }
     function openMorador(i){
       var m=MORADORES_RUA[i]; if(!m)return;
@@ -5068,6 +5228,14 @@
       var item=document.createElement('div'); item.className='cand-item';
       var fr=document.createElement('p'); fr.className='cand-frase'; fr.textContent='“'+fala+'”';
       item.appendChild(fr); body.appendChild(item);
+      // ciclo 179: falar com o Seu Tonho (índice 1) mostra a fofoca E,
+      // abaixo dela no mesmo cartão, a banca do Mercadinho. A Dona
+      // Cida não vende nada
+      if(i===1){
+        var banca=document.createElement('div'); banca.className='mercado-banca';
+        body.appendChild(banca);
+        renderBancaMercado(banca);
+      }
       var bf=document.getElementById('btnFalar'); if(bf)bf.style.display='none';
       var bvd=document.getElementById('btnVoltarDojo'); if(bvd)bvd.style.display='none';
       var bcz=document.getElementById('btnCartazMundo'); if(bcz)bcz.style.display='none';
@@ -5559,8 +5727,12 @@
       save.treino.golpes+=train.hits;
       save.treino.dano+=train.dmg;
       if(player.maxCombo>save.treino.melhorCombo)save.treino.melhorCombo=player.maxCombo;
+      var kitTec=0;
       if(concluido&&a){
-        depois=Math.min(5,antes+ganhoTreinoAluno(a,'saco'));
+        // ciclo 179: o kit de treino soma +1 ao ganho (normal + jeito
+        // preferido), até o teto 5; atributo já no 5 não gasta o kit
+        kitTec=ganhoKitTreino(a,atrId);
+        depois=Math.min(5,antes+ganhoTreinoAluno(a,'saco')+kitTec);
         a[atrId]=depois;
         a.treinos=(a.treinos||0)+1;
       }
@@ -5592,7 +5764,7 @@
         var tecDojoFim=tecTrain.dojoId?TECNICAS_DOJO[tecTrain.dojoId]:null;
         var dojoFim=tecTrain.dojoId?outrosDojoPorId(tecTrain.dojoId):null;
         document.getElementById('alunoResultText').textContent=concluido
-          ?(nome+' treinou '+(tecDojoFim?(tecDojoFim.nome+' ('+(dojoFim?dojoFim.nome:tecTrain.dojoId)+')'):(a?a.tecnica:''))+': '+tecTrain.acertos+'/'+tecTrain.meta+' '+(tecTrain.tipo==='kick'?'chutes':'socos')+' no saco — '+atrNome+' '+antes+' → '+depois+(depois-antes===2?' (jeito preferido dele: +2)':'')+'! Treinos: '+(a?(a.treinos||0):0)+'.')
+          ?(nome+' treinou '+(tecDojoFim?(tecDojoFim.nome+' ('+(dojoFim?dojoFim.nome:tecTrain.dojoId)+')'):(a?a.tecnica:''))+': '+tecTrain.acertos+'/'+tecTrain.meta+' '+(tecTrain.tipo==='kick'?'chutes':'socos')+' no saco — '+atrNome+' '+antes+' → '+depois+((a&&preferenciaTreino(a)==='saco')?' (jeito preferido dele: +2)':'')+(kitTec?' (kit de treino: +1)':'')+'! Treinos: '+(a?(a.treinos||0):0)+'.')
           :(motivo==='sair'
             ?(nome+' saiu antes de terminar o treino de técnica — o treino foi interrompido e o atributo não subiu.')
             :(nome+' acertou '+tecTrain.acertos+' de '+tecTrain.meta+' '+(tecTrain.tipo==='kick'?'chutes':'socos')+' — o atributo não subiu. Treine de novo!'));
@@ -7457,6 +7629,10 @@
       if(G.mode==='fight')return;
       audio();
       resetPositions();
+      // ciclo 179: energético/marmita da banca valem só aqui, na luta
+      // contra um mestre — depois do reset, para o HUD já nascer com o
+      // medidor e a vida certos
+      var itensUsados=aplicarItensLuta();
       // revanche: na luta normal o rival escala com as vitórias contra ele (+15 de vida e +5% de velocidade por nível, até o Nv. 5)
       revNvAtual=nivelRevanche(G.rival);
       var RR=RIVALS[G.rival];
@@ -7472,7 +7648,7 @@
       document.getElementById('vsCard').classList.add('hidden');
       document.getElementById('endCard').classList.add('hidden');
       hudEl.classList.add('on'); hudEl.classList.remove('train'); hudEl.classList.remove('deftrain'); hudEl.classList.remove('combotrain'); ctrlEl.classList.add('on'); ctrlEl.classList.remove('deftrain');
-      announce('LUTEM!'); SFX.bell();
+      announce(itensUsados?(itensUsados+'! LUTEM!'):'LUTEM!'); SFX.bell();
       updateHUD();
     }
 
@@ -8768,8 +8944,13 @@
           var sparAtrNome=nomeAtributoAluno(spar.atributo);
           var sparAntes=alunoS?(alunoS[spar.atributo]||1):1;
           var sparDepois=sparAntes;
+          var kitSpar=0;
           if(playerWon&&alunoS){
-            sparDepois=Math.min(5,sparAntes+ganhoTreinoAluno(alunoS,'sparring'));
+            // ciclo 179: o kit de treino soma +1 ao ganho (normal +
+            // jeito preferido), até o teto 5; atributo já no 5 não
+            // gasta o kit
+            kitSpar=ganhoKitTreino(alunoS,spar.atributo);
+            sparDepois=Math.min(5,sparAntes+ganhoTreinoAluno(alunoS,'sparring')+kitSpar);
             alunoS[spar.atributo]=sparDepois;
             alunoS.treinos=(alunoS.treinos||0)+1;
             storeSave();
@@ -8784,7 +8965,7 @@
           setRival(G.rival);
           if(playerWon){
             t.textContent='Treino concluído!'; t.className='win';
-            x.textContent='Você venceu o sparring com '+spar.nome+'! '+sparAtrNome+' dele: '+sparAntes+' → '+sparDepois+(sparDepois-sparAntes===2?' (jeito preferido dele: +2)':'')+'. Treinos do aluno: '+(alunoS?(alunoS.treinos||0):0)+'.';
+            x.textContent='Você venceu o sparring com '+spar.nome+'! '+sparAtrNome+' dele: '+sparAntes+' → '+sparDepois+((alunoS&&preferenciaTreino(alunoS)==='sparring')?' (jeito preferido dele: +2)':'')+(kitSpar?' (kit de treino: +1)':'')+'. Treinos do aluno: '+(alunoS?(alunoS.treinos||0):0)+'.';
           }else{
             t.textContent='O aluno venceu o treino'; t.className='lose';
             x.textContent=spar.nome+' venceu o sparring dessa vez — ele não ganha nada. Ajuste a guarda e treine de novo.';
