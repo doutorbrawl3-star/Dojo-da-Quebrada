@@ -423,6 +423,8 @@
       .dmgnum.crit{color:#ff7a4d;font-size:30px;}
       .dmgnum.porbaixo{color:#b6ff5e;font-size:24px;} /* ciclo 139: rasteira por baixo da defesa */
       .dmgnum.porcima{color:#4dc9ff;font-size:24px;} /* ciclo 156: pulo por cima do golpe de chão (ciano do chute aéreo) */
+      .dmgnum.carregado{color:#ff5a1f;font-size:28px;} /* ciclo 178: laranja forte do soco carregado */
+      .dmgnum.crit.carregado{font-size:32px;} /* ciclo 178: crítico carregado, o maior número comum */
       @keyframes dmgfly{0%{opacity:0;transform:translateY(6px) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-52px) scale(1)}}
       /* ---------- Touch controls ---------- */
       #controls{position:fixed;inset:0;pointer-events:none;display:none;}
@@ -501,6 +503,14 @@
       @keyframes espAlcance{from{box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.9),0 0 18px rgba(255,226,89,.85)}to{box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 5px rgba(255,255,255,1),0 0 30px rgba(255,226,89,1)}}
       @media (prefers-reduced-motion: reduce){
         #btnSpecial.ready.noalcance{animation:none;box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 4px rgba(255,255,255,1),0 0 24px rgba(255,226,89,.95);}
+      }
+      /* ciclo 178: o SOCO mostra a carga — brilho e escala sobem com --carga; na carga cheia pulsa dourado */
+      #btnPunch.carregando{filter:brightness(calc(1 + var(--carga,0)*.5)) saturate(calc(1 + var(--carga,0)*.4));border-color:#ffb03a;transform:scale(calc(.96 + var(--carga,0)*.14));box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 calc(6px + var(--carga,0)*22px) rgba(255,122,31,calc(.35 + var(--carga,0)*.55));}
+      #btnPunch.carga-cheia{background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc44d 55%,#ff7a1f 100%);color:#3a2403;border-color:#ffe259;text-shadow:none;animation:cargaCheiaPulse .22s infinite alternate;}
+      #btnPunch.carga-cheia small{color:#5a3a05;}
+      @keyframes cargaCheiaPulse{from{box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 14px rgba(255,196,77,.8)}to{box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 34px rgba(255,122,31,1)}}
+      @media (prefers-reduced-motion: reduce){
+        #btnPunch.carga-cheia{animation:none;box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 24px rgba(255,150,40,.95);}
       }
       #contraHint{
         position:absolute;right:12px;width:196px;text-align:center;pointer-events:none;
@@ -877,6 +887,7 @@
           <div><b>Menu simples</b> — o menu abre com Jogar e Competição: Jogar leva aos mestres rivais e Competição ao torneio, ao campeonato e à sobrevivência; a seta ‹ volta ao início, e Andar pelo dojo entra no salão em 3D</div>
           <div><b>Joystick</b> — andar pelo tatame; as quatro setas mostram os deslizes (▲ pulo, ▼ rasteira, ◀ ▶ passo rápido) e a seta da direção empurrada acende</div>
           <div><b>SOCO</b> — rápido, enche o especial</div>
+          <div><b>Soco carregado</b> — segure o SOCO (ou J) para carregar e solte para disparar: de 10 a 17 de dano com empurrão forte e alcance maior que o soco, mas carregando você fica aberto, sem andar nem defender — o rival pode interromper, defender (só arranha) ou sair do alcance, e segurar demais dispara sozinho; toque rápido segue soco (colado, cotovelada), contra-ataque e soco aéreo seguem instantâneos, e o rival também carrega: viu faísca laranja no punho dele, defenda, pule ou interrompa</div>
           <div><b>CHUTE</b> — mais forte e mais longe</div>
           <div><b>Assinatura do golpe</b> — cada golpe desenha o seu arco e acerta na sua altura: rasteira na poeira do chão, aéreo no alto, e cada especial de mestre com a sua cor</div>
           <div><b>Cotovelada</b> — colado no rival, o soco vira cotovelada: mais forte e empurra longe, mas recupera mais devagar; o número de dano anuncia COTOVELADA! em roxo</div>
@@ -1117,7 +1128,7 @@
     // (ex.: iPhone) ou com movimento reduzido, simplesmente não vibra.
     var ultimaVibracao=0;
     function vibrar(padrao,forcar){ if(REDUCED)return; if(typeof save!=='undefined'&&save&&save.ajustes&&save.ajustes.vibracao===false)return; if(typeof navigator==='undefined'||!navigator.vibrate)return; var agora=Date.now(); if(!forcar&&agora-ultimaVibracao<80)return; ultimaVibracao=agora; try{ navigator.vibrate(padrao); }catch(e){} }
-    function vibrarGolpe(kind,tomando,crit,combo){ var especial=(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra'); var leve=(kind==='punch'||kind==='airpunch'); var ms=especial?(tomando?45:35):(leve?(tomando?18:12):(tomando?30:22)); if(crit)ms+=10; if(tomando&&combo>=2)ms+=Math.min(combo-1,9)*2; vibrar(ms); }
+    function vibrarGolpe(kind,tomando,crit,combo){ var especial=(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra'||kind==='charged'); /* ciclo 178: o carregado vibra como golpe pesado */ var leve=(kind==='punch'||kind==='airpunch'); var ms=especial?(tomando?45:35):(leve?(tomando?18:12):(tomando?30:22)); if(crit)ms+=10; if(tomando&&combo>=2)ms+=Math.min(combo-1,9)*2; vibrar(ms); }
 
     /* ================= AUDIO (sintetizado) ================= */
     var AC=null;
@@ -1224,6 +1235,8 @@
       noAr:function(){ tone(880,.12,'sine',.08,1560); noise(.08,.06,2600); }, /* ciclo 158: assobio subindo do acerto no alto */
       passo:function(){ noise(.10,.07,900); }, /* ciclo 163: poeira do passo rápido */
       leuRitmo:function(){ tone(740,.1,'square',.07); setTimeout(function(){tone(523,.16,'square',.07);},90); }, /* ciclo 169: o rival leu o ritmo — dois tons descendo */
+      carga:function(forca){ var f=Math.max(0,Math.min(1,forca||0)); tone(320+520*f,.09,'triangle',.07,420+680*f); }, /* ciclo 178: tom curto subindo ao cruzar 25/50/75% da carga */
+      cargaCheia:function(){ tone(880,.12,'triangle',.14); setTimeout(function(){tone(1318,.22,'triangle',.14);},80); }, /* ciclo 178: carga cheia, dois tons subindo */
       win:function(){ var n=[523,659,784,1046]; for(var i=0;i<n.length;i++)(function(f,t){setTimeout(function(){tone(f,.28,'triangle',.16);},t);})(n[i],i*130); }
     };
 
@@ -3298,7 +3311,8 @@
         x:0,z:0, y:0, vy:0, face:1, hp:100, maxHp:100,
         state:'idle', stateT:0, atk:null, atkHitDone:false, atkHit2Done:false, atkHit3Done:false,
         vx:0, vz:0, meter:0, combo:0, comboT:0, maxCombo:0,
-        blockHeld:false, blockStart:-1, perfeitoArmado:false, perfeitoCd:0, contraIAem:0, flashT:0, koT:0, aiCd:0, aiThink:0, specCd:0, specTotal:1, blockFlinchT:0, pousoT:0, pousoForca:0
+        blockHeld:false, blockStart:-1, perfeitoArmado:false, perfeitoCd:0, contraIAem:0, flashT:0, koT:0, aiCd:0, aiThink:0, specCd:0, specTotal:1, blockFlinchT:0, pousoT:0, pousoForca:0,
+        cargaT:0, cargaForca:0, cargaAlvo:0, cargaNivelSom:0, cargaCheiaAvisada:false, cargaReacaoDecidida:false, cargaFaiscaT:0, reacaoCarga:'' /* ciclo 178: estado da carga do soco carregado (cargaAlvo é o tempo de soltar da IA) */
       };
     }
     var player=createFighter({skin:0xc98a5e,gi:0xf2ede2,giDark:0xd9d2c0,belt:0x2b4c9b,hair:0x241207,hairStyle:'curto',bodyScale:[1,1,1]});
@@ -3445,6 +3459,7 @@
       punch:   {cor:0xfff1c9, y:1.45, raio:.55,  tubo:.045, arco:1.5, vida:.20, n:8,  power:.8},
       elbow:   {cor:0xc77dff, y:1.50, raio:.45,  tubo:.07,  arco:1.2, vida:.22, n:10, power:1.1},
       counter: {cor:0xffc44d, y:1.50, raio:.80,  tubo:.08,  arco:2.2, vida:.30, n:16, power:1.4},
+      charged: {cor:0xff5a1f, y:1.45, raio:.75,  tubo:.085, arco:2.0, vida:.30, n:18, power:1.5}, /* ciclo 178: arco laranja forte do soco carregado */
       knee:    {cor:0x2ee6a8, y:1.05, raio:.50,  tubo:.075, arco:1.1, vida:.24, n:12, power:1.3},
       kick:    {cor:0xff9a3c, y:1.15, raio:.85,  tubo:.06,  arco:2.0, vida:.26, n:13, power:1.2},
       sweep:   {cor:0xc8a566, y:.28,  raio:.95,  tubo:.05,  arco:2.4, vida:.30, n:14, power:.9, chao:true},
@@ -3756,9 +3771,10 @@
     {c:174, d:'12/12', t:'A virada vira medalha', x:'Vencer depois de quase cair é o momento mais emocionante da luta, mas o jogo não guardava isso — a nota até pune a vida baixa, sem reconhecer a recuperação. Agora a luta lembra a menor vida que você teve: se você caiu a 20% ou menos e mesmo assim venceu o mestre, a tela final anuncia a VIRADA com a porcentagem, e na primeira vez cai a medalha nova Virada da quebrada. São 22 medalhas no total.'},
     {c:175, d:'12/12', t:'O tambor sente a vida baixa', x:'A virada ganhou medalha, mas durante a luta, com a vida por um fio, o tambor seguia no mesmo ritmo — ele só acelerava pelo relógio. Agora ele sente a vida também: quando a vida de qualquer lutador cai a 25% ou menos, o tambor acelera; a 10% ou menos, acelera mais ainda. Ouviu o tambor correr fora dos segundos finais? Alguém está quase caindo — defenda ou finalize.'},
     {c:176, d:'12/12', t:'O coração marca a vida baixa', x:'O tambor acelera pelo relógio e pela vida com o mesmo ritmo — ouvir correr não dizia qual dos dois era. Agora a vida baixa tem sinal próprio: um coração grave bate por baixo do tambor quando a vida de qualquer lutador cai a 25% ou menos, e bate mais forte e mais seguido a 10% ou menos. Tambor correndo sem coração é só o relógio acabando; com coração, alguém está quase caindo.'},
-    {c:177, d:'12/12', t:'O coração ganha corpo audível', x:'O coração da vida baixa batia grave demais para o alto-falante do celular, que quase não reproduz som tão baixo — podia nem dar para ouvir. Agora cada batida tem um corpo audível por cima do grave, para o coração se ouvir de verdade no aparelho, sem mudar quando ele bate: vida a 25% ou menos, mais forte e mais seguido a 10% ou menos.'}
+    {c:177, d:'12/12', t:'O coração ganha corpo audível', x:'O coração da vida baixa batia grave demais para o alto-falante do celular, que quase não reproduz som tão baixo — podia nem dar para ouvir. Agora cada batida tem um corpo audível por cima do grave, para o coração se ouvir de verdade no aparelho, sem mudar quando ele bate: vida a 25% ou menos, mais forte e mais seguido a 10% ou menos.'},
+    {c:178, d:'20/12', t:'Soco carregado', x:'Segure o SOCO (ou a tecla J) para carregar: solte e sai um cruzado pesado de 10 a 17 de dano (carga cheia em 0,65 s), com empurrão forte e alcance maior que o soco — mas carregando você fica aberto, sem andar nem defender: o rival pode interromper, defender (só arranha) ou sair do alcance, e segurar demais dispara sozinho. Toque rápido continua soco (colado, cotovelada), e o contra-ataque e o soco aéreo seguem instantâneos. O rival também aprendeu a carregar: viu ele puxando o punho com faísca laranja, defenda, pule ou interrompa — o botão DEFESA acende para avisar. Dá para praticar no saco e nos treinos de combos e técnica, onde o carregado conta como soco.'}
     ];
-    var NEWS_LATEST=177;
+    var NEWS_LATEST=178;
     var NEWS_KEY='dojoQuebradaNewsVistas';
     function newsVistas(){ try{ var v=parseInt(localStorage.getItem(NEWS_KEY),10); return isNaN(v)?0:v; }catch(e){ return 0; } }
     function newsTemNovas(){ return newsVistas()<NEWS_LATEST; }
@@ -5526,6 +5542,7 @@
     }
     // chamado de dentro de applyBagHit, só no modo tectrain: conta os golpes do tipo da técnica do aluno
     function registrarGolpeTecnica(kind){
+      if(kind==='charged')kind='punch'; // ciclo 178: o carregado conta como soco no treino
       if(kind==='elbow')kind='punch'; // ciclo 113: a cotovelada conta como soco no treino
       if(kind==='knee')kind='kick'; // ciclo 117: a joelhada conta como chute no treino
       if(kind!==tecTrain.tipo)return;
@@ -7035,6 +7052,18 @@
     // cruzado dourado (um por bloqueio perfeito, consome ao sair).
     var CONTRA_JANELA=0.9;
     var contraAte=-1;
+    // ciclo 178: soco carregado — segurar o SOCO (ou J) carrega; toque
+    // rápido (menos de 0,20 s) segue soco/cotovelada ao soltar, a carga
+    // enche aos 0,65 s (17 de dano, abaixo do especial de 22) e segurar
+    // até 1,25 s dispara sozinho. Carregando é compromisso e risco: sem
+    // andar, sem defender, sem pular nem trocar de golpe.
+    var CARGA_TOQUE=0.20, CARGA_CHEIA=0.65, CARGA_AUTO=1.25;
+    var socoSeguradoToque=false, socoSeguradoTecla=false; // ciclo 178: o SOCO está segurado (toque ou tecla)?
+    function socoSegurado(){ return socoSeguradoToque||socoSeguradoTecla; }
+    // Pura: força da carga pelo tempo segurando — 0 até o toque, 1 na cheia.
+    function forcaCarga(t){ if(typeof t!=='number'||!isFinite(t)||t<=CARGA_TOQUE)return 0; if(t>=CARGA_CHEIA)return 1; return (t-CARGA_TOQUE)/(CARGA_CHEIA-CARGA_TOQUE); }
+    // Pura: dano base do carregado pela força — 10 a 17, força inválida vira 0.
+    function danoCarregado(forca){ var f=(typeof forca==='number'&&isFinite(forca))?Math.max(0,Math.min(1,forca)):0; return Math.round(10+7*f); }
     // ciclo 169: leitura de ritmo — família e sequência do golpe repetido
     // pelo jogador; a partir do 3º seguido o rival defende bem mais
     var ritmoFamilia='', ritmoSeq=0;
@@ -7096,7 +7125,7 @@
       if(!golpeGuardado)return;
       if(!(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain')){ golpeGuardado=null; return; }
       if(!golpeGuardadoValido(golpeGuardado.acao,golpeGuardado.em,G.elapsed)){ golpeGuardado=null; return; }
-      if(player.state==='attack'||player.state==='hit'||player.state==='ko')return;
+      if(player.state==='attack'||player.state==='hit'||player.state==='ko'||player.state==='charge')return; // ciclo 178: toque guardado não sai de dentro da carga
       // pulo guardado ainda no ar: aguarda o pouso SEM renovar o prazo —
       // chamar tryJump aqui regravaria o toque a cada quadro e a janela de
       // 0,12 s nunca venceria; apertado caindo, sai ao tocar o chão
@@ -7116,6 +7145,7 @@
       punch:  {dmg:6, range:1.3, dur:.30, hitAt:.45, kb:.5, meter:9,  name:'soco'},
       elbow:  {dmg:9, range:1.05,dur:.40, hitAt:.5,  kb:1.3,meter:10, name:'cotovelada'},
       counter:{dmg:14,range:1.75,dur:.34, hitAt:.45, kb:1.5,meter:12, name:'contra-ataque'},
+      charged:{dmg:17,range:1.50,dur:.48, hitAt:.42, kb:2.0,meter:14, name:'soco carregado'}, // ciclo 178: dano real 10-17 pela força (danoCarregado), empurrão e medidor escalam com ela
       knee:   {dmg:13,range:1.05,dur:.48, hitAt:.5,  kb:1.5,meter:11, name:'joelhada'},
       kick:   {dmg:11,range:1.62,dur:.46, hitAt:.5,  kb:.9, meter:13, name:'chute'},
       special:{dmg:22,range:1.75,dur:.62, hitAt:.55, kb:1.7, meter:0,  name:'especial'},
@@ -7128,6 +7158,75 @@
       airpunch:{dmg:7, range:1.5, dur:.34, hitAt:.5, kb:.7, meter:8, name:'soco aéreo'},
       airkick: {dmg:12,range:1.6, dur:.40, hitAt:.5, kb:1.1, meter:12, name:'chute aéreo'}
     };
+
+    /* ================= SOCO CARREGADO (ciclo 178) ================= */
+    // Limpa os campos da carga sem mexer no estado (o acerto limpo já
+    // colocou o defensor em 'hit' quando chama isto).
+    function limparCarga(f){ f.cargaT=0; f.cargaForca=0; f.cargaAlvo=0; f.cargaNivelSom=0; f.cargaCheiaAvisada=false; f.cargaReacaoDecidida=false; f.cargaFaiscaT=0; f.reacaoCarga=''; }
+    // Cancela a carga sem disparar: pausa, sair da tela, fim de round e
+    // resets chamam isto — quem estava carregando volta a ficar livre.
+    function cancelarCarga(f){
+      if(f.state==='charge'){ f.state='idle'; f.stateT=0; }
+      limparCarga(f);
+      if(f===player&&typeof btnPunchEl!=='undefined'&&btnPunchEl)btnPunchEl.classList.remove('carregando','carga-cheia');
+    }
+    // Entra no estado de carga (só no chão): a guarda cai na hora —
+    // carregando não defende. alvo>0 é o tempo de soltar da IA rival.
+    function iniciarCarga(f,alvo){
+      limparCarga(f);
+      f.state='charge'; f.stateT=0; f.atk=null; f.cargaAlvo=alvo||0;
+      f.blockHeld=false; f.perfeitoArmado=false;
+      if(f===player)golpeGuardado=null;
+    }
+    // Solta a carga: toque rápido do jogador vira soco/cotovelada normal
+    // (distância avaliada agora, na hora de soltar); o resto dispara o
+    // carregado com a força guardada em cargaForca para o applyHit ler.
+    function dispararCarga(f){
+      if(f.state!=='charge')return false;
+      f.cargaForca=forcaCarga(f.cargaT);
+      var toque=f===player&&f.cargaT<CARGA_TOQUE;
+      f.state='idle'; f.stateT=0; f.cargaT=0; f.cargaAlvo=0;
+      f.cargaNivelSom=0; f.cargaCheiaAvisada=false; f.cargaReacaoDecidida=false;
+      (f===player?enemy:player).reacaoCarga='';
+      if(toque){
+        var dePerto=(G.mode==='fight'||G.mode==='freetrain')&&dist(player,enemy)<=1.0;
+        return startAttack(f,dePerto?'elbow':'punch');
+      }
+      var saiu=startAttack(f,'charged');
+      if(f!==player)f.aiCd=Math.max(f.aiCd,0.7); // respiro maior depois do carregado do rival
+      return saiu;
+    }
+    // Um quadro de carga: tempo, força, som subindo nos 25/50/75%, aviso
+    // de carga cheia (uma vez por carga), faíscas no punho e os disparos
+    // sozinhos — o alvo da IA e o teto de 1,25 s do jogador.
+    function atualizarCarga(f,dt){
+      if(f.state!=='charge')return;
+      f.cargaT+=dt;
+      f.cargaForca=forcaCarga(f.cargaT);
+      var nivel=f.cargaForca>=0.75?3:(f.cargaForca>=0.5?2:(f.cargaForca>=0.25?1:0));
+      if(nivel>f.cargaNivelSom){ f.cargaNivelSom=nivel; SFX.carga(f.cargaForca); }
+      if(f.cargaForca>=1&&!f.cargaCheiaAvisada){
+        f.cargaCheiaAvisada=true; SFX.cargaCheia();
+        if(f===player){ announce('CARGA CHEIA!'); vibrar(20); }
+      }
+      f.cargaFaiscaT-=dt;
+      if(!REDUCED&&f.cargaForca>0&&f.cargaFaiscaT<=0){
+        f.cargaFaiscaT=.13-.08*f.cargaForca;
+        burst(f.x-f.face*.4,1.35+(f.y||0),f.z,0xff7a1f,1+Math.round(2*f.cargaForca),.35);
+      }
+      if(f.cargaAlvo>0&&f.cargaT>=f.cargaAlvo){ dispararCarga(f); return; }
+      if(f.cargaT>=CARGA_AUTO)dispararCarga(f);
+    }
+    // O botão SOCO mostra a carga do jogador: brilho/escala pela fração
+    // do tempo até encher e pulso dourado na carga cheia.
+    function atualizarBotaoCarga(){
+      if(typeof btnPunchEl==='undefined'||!btnPunchEl)return;
+      var carregando=player.state==='charge';
+      btnPunchEl.classList.toggle('carregando',carregando);
+      btnPunchEl.classList.toggle('carga-cheia',carregando&&player.cargaForca>=1);
+      if(carregando)btnPunchEl.style.setProperty('--carga',String(Math.min(1,player.cargaT/CARGA_CHEIA)));
+      else btnPunchEl.style.removeProperty('--carga');
+    }
 
     var hudEl=document.getElementById('hud'), ctrlEl=document.getElementById('controls');
     var hpP=document.getElementById('hpP'), hpE=document.getElementById('hpE');
@@ -7238,7 +7337,7 @@
     function espNoAlcance(distancia,alcance,modo,pausado,acabou,barraCheia,jogadorNoChao,rivalNoChao){ if(!barraCheia||!jogadorNoChao||!rivalNoChao)return false; return botaoNoAlcance(distancia,alcance,modo,pausado,acabou); }
     function atualizarBotoesAlcance(){ // ciclo 170: no ar vale o alcance do golpe aéreo; o CHUTE (perna) acende antes do SOCO (braço)
       var d=dist(player,enemy);
-      if(btnPunchEl)btnPunchEl.classList.toggle('noalcance',botaoNoAlcance(d,player.y>0?ATK.airpunch.range:ATK.punch.range,G.mode,G.paused,G.roundOver));
+      if(btnPunchEl)btnPunchEl.classList.toggle('noalcance',botaoNoAlcance(d,player.state==='charge'?ATK.charged.range:(player.y>0?ATK.airpunch.range:ATK.punch.range),G.mode,G.paused,G.roundOver)); // ciclo 178: carregando, o anel usa o alcance 1,50 do carregado
       if(btnKickEl)btnKickEl.classList.toggle('noalcance',botaoNoAlcance(d,player.y>0?ATK.airkick.range:ATK.kick.range,G.mode,G.paused,G.roundOver));
       // ciclo 173: além de SOCO/CHUTE, o ESP ganha o anel quando a barra está cheia e o rival entra no alcance do especial equipado; aluno não tem especial nas lutas do time (campBout/grupoBout, o mesmo guarda de trySpecial)
       var alcanceEsp=(ATK[save.equipped||'special']||ATK.special).range;
@@ -7256,6 +7355,8 @@
       var golpe=enemy.atk&&ATK[enemy.atk];
       var pode=player.state==='idle'&&player.y<=0&&!player.blockHeld;
       var acende=!!golpe&&enemy.atk!=='sweep'&&defesaAlerta(G.mode,G.paused,G.roundOver,enemy.state==='attack',!!enemy.atkHitDone,dist(player,enemy),golpe.range,pode);
+      // ciclo 178: o rival carregando perto (força >= 0,5) também acende a DEFESA — hora de defender, pular ou interromper
+      if(!acende&&enemy.state==='charge'&&enemy.cargaForca>=0.5&&(G.mode==='fight'||G.mode==='freetrain'))acende=defesaAlerta(G.mode,G.paused,G.roundOver,true,false,dist(player,enemy),ATK.charged.range,pode);
       if(btnBlockEl)btnBlockEl.classList.toggle('alerta',acende);
     }
     // ciclo 172: a seta ▲ acende verde pulsante na rasteira — só leitura; acende até segurando a defesa (quem está na guarda é a vítima da rasteira: solte e pule); nos treinos de defesa/reação o pulo não dispara, então lá não acende
@@ -7284,15 +7385,15 @@
     // ciclo 156: pular por cima de golpe de chão é esquiva com nome — golpe de chão (não aéreo), defensor no alto (mesmo limiar 0,55 que já faz o golpe errar) e atacante no chão; lixo/NaN vira false
     function passouPorCima(kind,defY,attY){ if(typeof kind!=='string'||!kind||kind==='airpunch'||kind==='airkick')return false; if(typeof defY!=='number'||typeof attY!=='number'||!isFinite(defY)||!isFinite(attY))return false; return defY>0.55&&attY<=0.55; }
     // ciclo 157: acertar o defensor no meio do golpe dele corta o ataque — só no acerto limpo (bloqueado não interrompe) e o contra-ataque já tem nome próprio
-    function interrompeuGolpe(estadoDef,bloqueado,kind){ return estadoDef==='attack'&&!bloqueado&&kind!=='counter'; }
+    function interrompeuGolpe(estadoDef,bloqueado,kind){ return (estadoDef==='attack'||estadoDef==='charge')&&!bloqueado&&kind!=='counter'; } // ciclo 178: golpe limpo também corta quem estava carregando
     // ciclo 158: golpe aéreo contra quem está no alto (mesmo limiar 0,55 do POR CIMA!) é o anti-aéreo — na guarda a leitura segue BLOQUEOU, e golpe aéreo em quem está no chão é entrada comum; lixo/NaN vira false
     function acertouNoAr(kind,defY,bloqueado){ if(kind!=='airpunch'&&kind!=='airkick')return false; return !bloqueado&&isFinite(defY)&&defY>0.55; }
     // ciclo 136: texto do número de dano; ciclo 138: bloqueio mostra o arranhão (BLOQUEOU -N); ciclo 139: rasteira em quem defendia anuncia POR BAIXO!; ciclo 140: cotovelada/joelhada anunciam o nome; ciclo 156: esquiva por cima anuncia POR CIMA!
-    function textoDano(val,kind,porBaixo,golpe,interrompeu,noAr){ if(kind==='porcima')return 'POR CIMA!'; if(kind==='blocked')return val>0?'BLOQUEOU -'+val:'BLOQUEOU'; if(porBaixo)return (kind==='crit'?'CRÍTICO POR BAIXO! -':'POR BAIXO! -')+val; var nome=golpe==='elbow'?'COTOVELADA':golpe==='knee'?'JOELHADA':''; if(interrompeu)return (kind==='crit'?'CRÍTICO INTERROMPEU':'INTERROMPEU')+(noAr?' NO AR':(nome?' '+nome:''))+'! -'+val; if(noAr)return (kind==='crit'?'CRÍTICO NO AR':'NO AR')+'! -'+val; if(nome)return (kind==='crit'?'CRÍTICO '+nome+'! -':nome+'! -')+val; if(kind==='crit')return 'CRÍTICO! -'+val; return (val>0?'-':'')+val; }
+    function textoDano(val,kind,porBaixo,golpe,interrompeu,noAr){ if(kind==='porcima')return 'POR CIMA!'; if(kind==='blocked')return val>0?'BLOQUEOU -'+val:'BLOQUEOU'; if(porBaixo)return (kind==='crit'?'CRÍTICO POR BAIXO! -':'POR BAIXO! -')+val; var nome=golpe==='elbow'?'COTOVELADA':golpe==='knee'?'JOELHADA':golpe==='charged'?'CARREGADO':''; /* ciclo 178: CARREGADO / CRÍTICO CARREGADO! / INTERROMPEU CARREGADO! */ if(interrompeu)return (kind==='crit'?'CRÍTICO INTERROMPEU':'INTERROMPEU')+(noAr?' NO AR':(nome?' '+nome:''))+'! -'+val; if(noAr)return (kind==='crit'?'CRÍTICO NO AR':'NO AR')+'! -'+val; if(nome)return (kind==='crit'?'CRÍTICO '+nome+'! -':nome+'! -')+val; if(kind==='crit')return 'CRÍTICO! -'+val; return (val>0?'-':'')+val; }
     function dmgNum(target,val,kind,porBaixo,golpe,interrompeu,noAr){ // ciclo 139: porBaixo pinta o número da rasteira que passou da guarda; ciclo 140: golpe nomeia cotovelada/joelhada; ciclo 157: interrompeu pinta de rosa o golpe cortado
       var v=new THREE.Vector3(target.root.position.x,2.2,target.root.position.z).project(camera);
       var el=document.createElement('div');
-      el.className='dmgnum'+(kind?' '+kind:'')+(porBaixo?' porbaixo':'')+(golpe==='elbow'?' cotovelada':golpe==='knee'?' joelhada':'')+(interrompeu?' interrompeu':'')+(noAr?' noar':'');
+      el.className='dmgnum'+(kind?' '+kind:'')+(porBaixo?' porbaixo':'')+(golpe==='elbow'?' cotovelada':golpe==='knee'?' joelhada':'')+(golpe==='charged'?' carregado':'')+(interrompeu?' interrompeu':'')+(noAr?' noar':'');
       el.textContent=textoDano(val,kind,porBaixo,golpe,interrompeu,noAr);
       el.style.left=((v.x*.5+.5)*innerWidth+(Math.random()*30-15))+'px';
       el.style.top=((-v.y*.5+.5)*innerHeight)+'px';
@@ -7305,7 +7406,7 @@
       player.maxHp=atrJogador().hp;
       [player,enemy].forEach(function(f){
         f.hp=f.maxHp; f.state='idle'; f.stateT=0; f.atk=null; f.combo=0; f.comboT=0; f.maxCombo=0;
-        f.blockStart=-1; f.blockFlinchT=0; f.perfeitoArmado=false; f.perfeitoCd=0; f.passoCd=0; f.contraIAem=0; // ciclo 161/164: nenhum perfeito/contra nem respiro do passo da IA atravessa o reset
+        f.blockStart=-1; f.blockFlinchT=0; f.perfeitoArmado=false; f.perfeitoCd=0; f.passoCd=0; f.contraIAem=0; limparCarga(f); // ciclo 161/164: nenhum perfeito/contra nem respiro do passo da IA atravessa o reset; ciclo 178: nem a carga
         f.vx=0; f.vz=0; f.y=0; f.vy=0; f.flashT=0; f.koT=0; f.pousoT=0; f.pousoForca=0; f.body.scale.set(1,1,1); f.root.rotation.set(0,0,0); f.body.rotation.set(0,0,0);
         restaurarFlash(f); // ciclo 73 — item 48: o reset zerava o flash sem devolver a cor
       });
@@ -8080,6 +8181,7 @@
     }
     // chamado de dentro de applyBagHit, só no modo combotrain: confere o golpe na ordem
     function registrarGolpeCombo(kind){
+      if(kind==='charged')kind='punch'; // ciclo 178: o carregado conta como soco no treino
       if(kind==='elbow')kind='punch'; // ciclo 113: a cotovelada conta como soco no treino
       if(kind==='knee')kind='kick'; // ciclo 117: a joelhada conta como chute no treino
       var esperado=comboTrain.seq[comboTrain.passo];
@@ -8275,7 +8377,7 @@
       G.shake=REDUCED?0:.5;
       [player,enemy].forEach(function(f){
         f.hp=f.maxHp; f.state='idle'; f.stateT=0; f.atk=null; f.combo=0; f.comboT=0; f.maxCombo=0;
-        f.blockStart=-1; f.blockFlinchT=0; f.perfeitoArmado=false; f.perfeitoCd=0; f.passoCd=0; f.contraIAem=0; // ciclo 161/164: nenhum perfeito/contra nem respiro do passo da IA atravessa o reset
+        f.blockStart=-1; f.blockFlinchT=0; f.perfeitoArmado=false; f.perfeitoCd=0; f.passoCd=0; f.contraIAem=0; limparCarga(f); // ciclo 161/164: nenhum perfeito/contra nem respiro do passo da IA atravessa o reset; ciclo 178: nem a carga
         f.vx=0; f.vz=0; f.y=0; f.vy=0; f.flashT=0; f.koT=0; f.pousoT=0; f.pousoForca=0; f.body.scale.set(1,1,1); f.root.rotation.set(0,0,0); f.body.rotation.set(0,0,0);
         restaurarFlash(f); // ciclo 73 — item 48: o reset zerava o flash sem devolver a cor
       });
@@ -8316,6 +8418,7 @@
       if(G.paused)return;
       input.block=false; joyVec.x=0; joyVec.y=0; joyId=null;
       knob.style.transform='translate(-50%,-50%)';
+      cancelarCarga(player); cancelarCarga(enemy); // ciclo 178: pausar cancela a carga sem disparar
       G.paused=true;
       var info=document.getElementById('pauseInfo');
       var rb=document.getElementById('btnRestartPause'), qb=document.getElementById('btnQuitPause');
@@ -8454,6 +8557,7 @@
     var decisaoTempoTxt='';
     function endFight(playerWon,porTempo){
       if(G.roundOver)return; G.roundOver=true; G.mode='over';
+      cancelarCarga(player); cancelarCarga(enemy); // ciclo 178: fim de round/KO cancela a carga sem disparar
       if(porTempo){
         // relógio zerou sem nocaute: ninguém cai, sem câmera lenta nem
         // tremida — sino, anúncio DECISÃO!/TEMPO! e placar em porcentagem
@@ -8846,13 +8950,14 @@
 
     /* ================= COMBATE ================= */
     function startAttack(f,kind){
-      if(f.state==='attack'||f.state==='hit'||f.state==='ko')return false;
+      if(f.state==='attack'||f.state==='hit'||f.state==='ko'||f.state==='charge')return false; // ciclo 178: carregando não troca de golpe (o disparo sai da carga antes)
       var a=ATK[kind]; if(!a)return false;
       // travas de altura: rasteira e especial só no chão; golpes aéreos só no ar
       if(kind==='sweep'&&f.y>0)return false;
       if(kind==='elbow'&&f.y>0)return false; // ciclo 113: cotovelada só no chão
       if(kind==='knee'&&f.y>0)return false; // ciclo 117: joelhada só no chão
       if(kind==='counter'&&f.y>0)return false; // ciclo 114: contra-ataque só no chão
+      if(kind==='charged'&&f.y>0)return false; // ciclo 178: soco carregado só no chão
       if((kind==='airpunch'||kind==='airkick')&&f.y<=0)return false;
       if((kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')&&f.y>0)return false;
       if(f===player&&(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')&&f.meter<100)return false;
@@ -8861,7 +8966,7 @@
       arcoGolpe(f,kind); // ciclo 112 — item 65: o arco do golpe desenha o movimento
       if(f===player&&G.mode==='fight')fightStats.golpes++;
       if(kind==='punch'||kind==='airpunch')SFX.swing();
-      else if(kind==='kick'||kind==='sweep'||kind==='airkick'||kind==='elbow'||kind==='knee'||kind==='counter')SFX.swingBig();
+      else if(kind==='kick'||kind==='sweep'||kind==='airkick'||kind==='elbow'||kind==='knee'||kind==='counter'||kind==='charged')SFX.swingBig(); // ciclo 178: o disparo do carregado usa o sopro pesado
       else { SFX.special(); if(f===player)f.meter=0; }
       return true;
     }
@@ -8882,7 +8987,7 @@
         if(!second&&passouPorCima(kind,def.y,att.y)){ dmgNum(def,0,'porcima'); SFX.porCima(); if(def===player&&!campBout&&!grupoBout)vibrar(12); }
         return;
       }
-      var blocked=def.blockHeld&&def.state!=='attack'&&def.state!=='hit';
+      var blocked=def.blockHeld&&def.state!=='attack'&&def.state!=='hit'&&def.state!=='charge'; // ciclo 178: carregando não defende, nem com a guarda segurada
       // a rasteira passa por baixo da defesa; ciclo 139: guarda se estava defendendo para anunciar POR BAIXO!
       var porBaixo=kind==='sweep'&&blocked;
       var interrompeu=interrompeuGolpe(def.state,blocked,kind); // ciclo 157: captura antes de o estado virar 'hit'
@@ -8908,7 +9013,7 @@
       // ciclo 169: a leitura de ritmo é consumida ao defender — bloqueou
       // (comum ou perfeito) o golpe lido, a contagem recomeça do zero
       if(att===player&&def!==player&&rivalLeuRitmo(ritmoFamilia,ritmoSeq,G.mode)){ ritmoFamilia=''; ritmoSeq=0; }
-      var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
+      var dmg=kind==='charged'?danoCarregado(att.cargaForca):(second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg)), crit=false; // ciclo 178: dano base 10-17 pela força, antes de estilo/crítico/escala de aluno
       if(att===player&&!campBout&&!grupoBout){
         dmg=Math.round(dmg*estiloJogador().dmg);
         if(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')dmg=Math.round(dmg*(estiloJogador().dmgEsp||1));
@@ -8960,7 +9065,7 @@
       }
       var dir=def.x>=att.x?1:-1;
       if(!perfect){
-        def.vx+=dir*a.kb*(blocked?.3:1);
+        def.vx+=dir*(kind==='charged'?1+Math.max(0,Math.min(1,att.cargaForca||0)):a.kb)*(blocked?.3:1); // ciclo 178: empurrão efetivo do carregado é 1,0+1,0*força no lugar do kb (1,0 na carga mínima, 2,0 na cheia)
         def.vz+=(def.z-att.z)*.3;
       }
       var hx=(att.x+def.x)/2, hz=(att.z+def.z)/2;
@@ -8993,14 +9098,15 @@
         if(interrompeu)SFX.interrompeu(); // ciclo 157: corte seco do golpe interrompido
         if(noAr)SFX.noAr(); // ciclo 158: assobio subindo do acerto no alto
         dmgNum(def,dmg,crit?'crit':'',porBaixo,kind,interrompeu,noAr); // ciclo 139; ciclo 140: kind nomeia cotovelada/joelhada; ciclo 157: interrompeu anuncia INTERROMPEU!; ciclo 158: noAr anuncia NO AR!
-        def.state='hit'; def.stateT=0; def.atk=null;
+        def.state='hit'; def.stateT=0; def.atk=null; limparCarga(def); // ciclo 178: golpe limpo cancela a carga do defensor
         att.combo++; att.comboT=1.15; att.maxCombo=Math.max(att.maxCombo,att.combo);
-        G.hitstop = kind==='punch'?.028:.055;
-        G.shake = REDUCED?0:(kind==='punch'?.10:.22);
+        if(kind==='charged'){ var fc178=Math.max(0,Math.min(1,att.cargaForca||0)); G.hitstop=.06+.04*fc178; G.shake=REDUCED?0:.24+.16*fc178; } // ciclo 178: impacto maior que o soco, ainda maior na carga cheia
+        else{ G.hitstop=kind==='punch'?.028:.055; G.shake=REDUCED?0:(kind==='punch'?.10:.22); }
       }
       // medidor
-      var meterGanho=a.meter;
-      if(att===player)meterGanho=a.meter*(1+(atrJogador().ene+(estiloJogador().ene||0))/100);
+      var meterBase=kind==='charged'?Math.round(10+4*Math.max(0,Math.min(1,att.cargaForca||0))):a.meter; // ciclo 178: ganho do carregado escala com a força
+      var meterGanho=meterBase;
+      if(att===player)meterGanho=meterBase*(1+(atrJogador().ene+(estiloJogador().ene||0))/100);
       att.meter=Math.min(100,att.meter+meterGanho+(blocked&&!perfect?3:0));
       def.meter=Math.min(100,def.meter+(perfect?15:5));
       // na luta do time não há especial: os dois medidores ficam zerados
@@ -9014,24 +9120,24 @@
     }
     function applyBagHit(att,kind,second){
       var a=ATK[kind];
-      var dmg=second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg), crit=false;
+      var dmg=kind==='charged'?danoCarregado(att.cargaForca):(second===3?(a.dmg3||a.dmg):(second?(a.dmg2||a.dmg):a.dmg)), crit=false; // ciclo 178: dano base 10-17 pela força, antes de estilo/crítico/escala de aluno
       dmg=Math.round(dmg*estiloJogador().dmg);
       if(kind==='special'||kind==='spin'||kind==='cobra'||kind==='rajada'||kind==='fenix'||kind==='pedra')dmg=Math.round(dmg*(estiloJogador().dmgEsp||1));
       if(!second&&kind!=='punch'&&Math.random()<critJogador()/100){ dmg=Math.round(dmg*1.5); crit=true; }
       var impSaco=impactoGolpe(kind); burst(bag.x,impSaco.y,bag.z, crit?0xff8a4d:impSaco.cor, impSaco.n, impSaco.power);
       SFX.hit(kind!=='punch', att.combo+1); if(crit)SFX.critico();
-      dmgNum(bag,dmg,crit?'crit':'');
+      dmgNum(bag,dmg,crit?'crit':'',false,kind); // ciclo 178: CARREGADO! também no saco
       att.combo++; att.comboT=1.15; att.maxCombo=Math.max(att.maxCombo,att.combo);
-      att.meter=Math.min(100,att.meter+a.meter*(1+(atrJogador().ene+(estiloJogador().ene||0))/100));
-      G.hitstop = kind==='punch'?.028:.055;
-      G.shake = REDUCED?0:(kind==='punch'?.10:.22);
+      att.meter=Math.min(100,att.meter+(kind==='charged'?Math.round(10+4*Math.max(0,Math.min(1,att.cargaForca||0))):a.meter)*(1+(atrJogador().ene+(estiloJogador().ene||0))/100)); // ciclo 178: medidor do carregado escala com a força também no saco
+      if(kind==='charged'){ var fc178=Math.max(0,Math.min(1,att.cargaForca||0)); G.hitstop=.06+.04*fc178; G.shake=REDUCED?0:.24+.16*fc178; } // ciclo 178: impacto maior que o soco, ainda maior na carga cheia
+      else{ G.hitstop=kind==='punch'?.028:.055; G.shake=REDUCED?0:(kind==='punch'?.10:.22); }
       train.hits++; train.dmg+=dmg;
       // treino de combos: cada golpe no saco é conferido contra a sequência
       if(G.mode==='combotrain')registrarGolpeCombo(kind);
       // treino de técnica com o aluno: conta os golpes do tipo da técnica dele
       if(G.mode==='tectrain')registrarGolpeTecnica(kind);
       var dir=bag.x>=att.x?1:-1;
-      bag.angVel+=dir*a.kb*.9;
+      bag.angVel+=dir*(kind==='charged'?1+Math.max(0,Math.min(1,att.cargaForca||0)):a.kb)*.9; // ciclo 178: o saco balança proporcional ao empurrão efetivo (1,0+1,0*força)*0,9 no carregado
     }
 
     /* ================= INPUT ================= */
@@ -9043,7 +9149,7 @@
       if(G.mode==='versus'&&(e.code==='Enter'||e.code==='Space')){ var ae=document.activeElement; if(ae&&ae.tagName==='BUTTON')return; startFight(); e.preventDefault(); return; }
       if(G.mode==='tourn'&&(e.code==='Enter'||e.code==='Space')){ var ae2=document.activeElement; if(ae2&&ae2.tagName==='BUTTON')return; startTournFight(); e.preventDefault(); return; }
       if(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain'){
-        if(e.code==='KeyJ')tryPunch();
+        if(e.code==='KeyJ'&&!e.repeat){ socoSeguradoTecla=true; tryPunch(); } // ciclo 178: segurar o J carrega; o repeat do teclado não conta
         if(e.code==='KeyK')tryKick();
         if(e.code==='KeyE')tryJump();
         if(e.code==='KeyQ')trySweep();
@@ -9053,7 +9159,7 @@
       }
       if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0)e.preventDefault();
     });
-    window.addEventListener('keyup',function(e){ keys[e.code]=false; });
+    window.addEventListener('keyup',function(e){ keys[e.code]=false; if(e.code==='KeyJ')soltarSoco('tecla'); }); // ciclo 178: soltar o J dispara a carga
 
     var joyEl=document.getElementById('joy'), knob=document.getElementById('joyKnob');
     var joyId=null, joyVec={x:0,y:0};
@@ -9102,6 +9208,7 @@
     function pausarAoSairDaTela(){
       for(var k in keys)keys[k]=false;
       input.block=false;
+      socoSeguradoToque=false; socoSeguradoTecla=false; cancelarCarga(player); cancelarCarga(enemy); // ciclo 178: sair da tela cancela a carga sem disparar
       joyVec.x=0; joyVec.y=0; joyId=null;
       atualizarMarcasJoystick(0,0);
       knob.style.transform='translate(-50%,-50%)';
@@ -9124,19 +9231,48 @@
     // CHUTE vira o contra-ataque — prioridade sobre soco/cotovelada/chute.
     // Consome a janela só se o golpe realmente começar (um por perfeito).
     function tentarContra(){
+      if(player.state==='charge')return false; // ciclo 178: carregando não troca de golpe
       if((G.mode==='fight'||G.mode==='freetrain')&&player.y<=0&&contraAte>=0&&G.elapsed<=contraAte){
         if(startAttack(player,'counter')){ contraAte=-1; return true; }
       }
       return false;
     }
+    // ciclo 178: apertar o SOCO (toque ou J) começa a carga no chão;
+    // soltar antes de 0,20 s dispara o soco/cotovelada normal, soltar
+    // depois dispara o carregado. No ar o soco aéreo segue instantâneo
+    // ao apertar e, com a janela do contra-ataque armada, o contra-
+    // ataque segue instantâneo com prioridade total, sem carga. Toque
+    // guardado no buffer (ciclo 162) que libera já sem o botão segurado
+    // sai como soco normal instantâneo — não carrega sozinho.
     function tryPunch(){
       if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return;
+      if(player.state==='charge')return;
       if(tentarContra())return;
       if(!(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain'))return;
+      if(player.y>0){ if(!startAttack(player,'airpunch'))guardarGolpe('punch'); return; }
+      if(player.state==='attack'){ guardarGolpe('punch'); return; } // ciclo 162: toque no fim do golpe anterior fica guardado
+      if(player.state!=='idle')return;
+      if(socoSegurado()){ iniciarCarga(player,0); return; }
       // ciclo 113 (item 65): colado no RIVAL, o soco vira cotovelada — nunca
       // no saco (o jogador fica sempre a 0,85 dele; o treino segue só soco)
       var dePerto=(G.mode==='fight'||G.mode==='freetrain')&&dist(player,enemy)<=1.0;
-      if(!startAttack(player,player.y>0?'airpunch':(dePerto?'elbow':'punch')))guardarGolpe('punch'); // ciclo 162: toque no fim do golpe anterior fica guardado
+      startAttack(player,dePerto?'elbow':'punch');
+    }
+    // Soltar o SOCO (toque ou tecla): só dispara quando nada mais está
+    // segurando. Depois do disparo automático aos 1,25 s, soltar não
+    // faz nada — precisa apertar de novo.
+    function soltarSoco(origem){
+      if(origem==='toque')socoSeguradoToque=false; else socoSeguradoTecla=false;
+      if(socoSegurado())return;
+      if(player.state!=='charge')return;
+      if(G.paused){ cancelarCarga(player); return; }
+      dispararCarga(player);
+    }
+    // pointercancel cancela a carga sem disparar (pointerup e
+    // pointerleave soltam e disparam, pelo soltarSoco).
+    function cancelarSocoToque(){
+      socoSeguradoToque=false;
+      if(player.state==='charge')cancelarCarga(player);
     }
     function tryKick(){
       if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return;
@@ -9150,6 +9286,7 @@
     function tryJump(){
       if(G.paused)return; if(grupoBout)return; if(campBout&&campBout.assistir)return;
       if(!(G.mode==='fight'||G.mode==='train'||G.mode==='combotrain'||G.mode==='tectrain'||G.mode==='freetrain'))return;
+      if(player.state==='charge')return; // ciclo 178: carregando não pula
       if(player.state==='attack'||player.state==='hit'||player.state==='ko'){ guardarGolpe('jump'); return; } // ciclo 162
       if(player.blockHeld)return;
       if(player.y>0){ golpeGuardado={acao:'jump',em:G.elapsed}; return; } // ciclo 162: pulo apertado caindo sai ao tocar o chão
@@ -9174,7 +9311,18 @@
       SFX.passo(); vibrar(8);
       return true;
     }
-    bindBtn('btnPunch',tryPunch);
+    // ciclo 178: o SOCO distingue soltar (pointerup/pointerleave
+    // disparam a carga) de cancelar o toque (pointercancel cancela
+    // sem disparar) — por isso não usa o bindBtn comum.
+    (function(){
+      var el=document.getElementById('btnPunch');
+      el.addEventListener('pointerdown',function(e){ e.preventDefault(); el.classList.add('held'); audio(); socoSeguradoToque=true; tryPunch(); });
+      function solta(){ el.classList.remove('held'); soltarSoco('toque'); }
+      el.addEventListener('pointerup',solta);
+      el.addEventListener('pointerleave',solta);
+      el.addEventListener('pointercancel',function(){ el.classList.remove('held'); cancelarSocoToque(); });
+      el.addEventListener('contextmenu',function(e){e.preventDefault();});
+    })();
     bindBtn('btnKick',tryKick);
     bindBtn('btnSpecial',trySpecial);
     bindBtn('btnBlock',function(){ if(!G.paused)input.block=true; },function(){ input.block=false; });
@@ -9447,6 +9595,15 @@
       if(d<0.9||d>1.7)return false;
       return sorteio<(defendendo?0.55:0.18);
     }
+    // ciclo 178: o rival decide carregar o soco? Só luta e treino livre
+    // (defesa/reação seguem como foram desenhadas), a uma distância em
+    // que o carregado alcança sem estar colado (1,05 a 1,75) e raramente
+    // — só 7% das decisões de ataque: a carga é evento de ameaça, não rotina.
+    function querCarregadoIA(d,sorteio,modo){
+      if(modo!=='fight'&&modo!=='freetrain')return false;
+      if(typeof d!=='number'||!isFinite(d)||typeof sorteio!=='number'||!isFinite(sorteio))return false;
+      return d>=1.05&&d<=1.75&&sorteio<0.07;
+    }
     // ciclo 161: a IA arma a tentativa de bloqueio perfeito ao subir a
     // guarda? Só luta e treino livre — defesa e reação seguem como foram
     // desenhadas. Nem sempre: o sorteio faz o perfeito ser leitura de
@@ -9462,7 +9619,7 @@
     // rival: do 3º seguido em diante ele defende bem mais e arma o perfeito
     // mais vezes. Variar (outra família, rasteira, especial, contra-ataque)
     // zera a leitura. Só luta e treino livre — no saco repetir não conta.
-    function familiaGolpe(kind){ if(kind==='punch'||kind==='elbow'||kind==='airpunch')return 'soco'; if(kind==='kick'||kind==='knee'||kind==='airkick')return 'chute'; return ''; }
+    function familiaGolpe(kind){ if(kind==='punch'||kind==='elbow'||kind==='airpunch'||kind==='charged')return 'soco'; /* ciclo 178: o carregado conta na leitura de ritmo */ if(kind==='kick'||kind==='knee'||kind==='airkick')return 'chute'; return ''; }
     function rivalLeuRitmo(familia,seq,modo){ if(modo!=='fight'&&modo!=='freetrain')return false; if(familia!=='soco'&&familia!=='chute')return false; if(!isFinite(seq))return false; return seq>=3; }
     function registrarGolpeRitmo(kind){ if(G.mode!=='fight'&&G.mode!=='freetrain')return; var fam=familiaGolpe(kind); if(!fam){ ritmoFamilia=''; ritmoSeq=0; return; } if(fam===ritmoFamilia)ritmoSeq++; else { ritmoFamilia=fam; ritmoSeq=1; } if(ritmoSeq===3){ announce('LEU SEU RITMO!'); SFX.leuRitmo(); if(!((camp&&camp.bout)||(grupo&&grupo.bout)))vibrar(18); } }
     // ciclo 164: a IA decide dar o passo rápido? Só luta e treino livre —
@@ -9524,7 +9681,7 @@
       f.aiCd-=dt; f.specCd-=dt; f.aiThink-=dt;
       var estavaDefendendo=!!f.blockHeld; // ciclo 161: para saber se a guarda ACABA de subir
       f.blockHeld=false;
-      if(f.state==='hit'||f.state==='ko'||f.state==='attack'){ f.perfeitoArmado=false; return; }
+      if(f.state==='hit'||f.state==='ko'||f.state==='attack'||f.state==='charge'){ f.perfeitoArmado=false; return; } // ciclo 178: carregando, a IA fica no compromisso igual ao jogador
       // ciclo 161: contra-ataque agendado pelo perfeito da IA — espera a
       // hora sem atacar antes nem andar; chegou a hora, sai o cruzado
       // dourado (só no chão) antes de qualquer movimento
@@ -9535,6 +9692,30 @@
           if(f.y<=0&&startAttack(f,'counter'))f.aiCd=Math.max(f.aiCd,0.5);
         }
         return;
+      }
+      // ciclo 178: reação à carga do jogador — quando a força passa de
+      // 0,25, decide UMA vez por carga: metade defende (guarda comum que
+      // sobe e fica, sem perfeito de graça por defender cedo), um quarto
+      // recua para fora do alcance e um quarto fecha para interromper.
+      // Vale também para o aluno defendendo (sparring/campeonato/grupo),
+      // pois é a mesma IA compartilhada.
+      if(opp.state!=='charge')f.reacaoCarga='';
+      else if(f.y<=0&&opp.cargaForca>0.25&&d<=2.3){
+        if(!opp.cargaReacaoDecidida){ var sorteioReacao=Math.random(); f.reacaoCarga=sorteioReacao<0.5?'defende':(sorteioReacao<0.75?'recua':'interrompe'); opp.cargaReacaoDecidida=true; }
+        if(f.reacaoCarga==='defende'){
+          f.blockHeld=true; f.perfeitoArmado=false;
+          if(!estavaDefendendo)f.blockStart=G.elapsed;
+          return;
+        }
+        if(f.reacaoCarga==='recua'){
+          if(d<2.0&&d>0.01){ f.x+=(f.x-opp.x)/d*A.speed*1.1*dt; f.z+=(f.z-opp.z)/d*A.speed*1.1*dt; }
+          return;
+        }
+        if(f.reacaoCarga==='interrompe'){
+          if(d<=1.3&&f.aiCd<=0){ if(startAttack(f,d<=1.0?'elbow':'punch'))f.aiCd=Math.max(f.aiCd,0.6); }
+          else if(d>0.01){ f.x+=(opp.x-f.x)/d*A.speed*1.1*dt; f.z+=(opp.z-f.z)/d*A.speed*1.1*dt; }
+          return;
+        }
       }
       // defesa reativa: às vezes bloqueia quando o oponente ataca perto
       // (ciclo 159: só no chão — no ar a IA não defende, igual ao jogador)
@@ -9613,6 +9794,10 @@
         // contra quem fica só defendendo. Oponente no alto não é varrido.
         else if(f.y<=0&&opp.y<=0.55&&querRasteiraIA(d,Math.random(),G.mode,!!opp.blockHeld))kind='sweep';
         else if(specialKind&&f.specCd<=0&&d<1.9&&r<A.specChance)kind=specialKind;
+        // ciclo 178: depois da rasteira e do especial (o especial tem
+        // prioridade), só o rival de verdade carrega — nunca aluno de
+        // sparring/campeonato/grupo, nunca treino de defesa/reação
+        else if(f===enemy&&!spar&&!campBout&&!grupoBout&&f.y<=0&&opp.y<=0.55&&querCarregadoIA(d,Math.random(),G.mode))kind='charge';
         // ciclo 117: colado, metade das vezes o chute do rival vira joelhada
         else if(r<.62)kind=(d<=1.0&&Math.random()<.5)?'knee':'kick';
         // ciclo 113: colado, metade das vezes o soco do rival vira cotovelada
@@ -9625,6 +9810,7 @@
             reac.warn=0.55; reac.pending=kind;
             mostrarAvisoReac();
           }
+        }else if(kind==='charge'){ iniciarCarga(f,0.70+Math.random()*0.25); // ciclo 178: solta sozinho no alvo (0,70–0,95 s: telegrafo mais longo e força cheia), mesmo se o jogador afastar — mais tempo para defender/interromper/sair, aberto na recuperação
         }else if(startAttack(f,kind)){
           if(kind===specialKind){ var ncd=A.specMin+Math.random()*(A.specMax-A.specMin); f.specCd=ncd; f.specTotal=ncd; }
         }
@@ -9712,6 +9898,19 @@
           f.body.rotation.x=.06;
         } else poseGuard(f,t);
       }
+      else if(f.state==='charge'){ // ciclo 178: pose de carga — corpo abaixa e gira para trás, punho direito puxado tremendo, esquerda na guarda, pernas firmes
+        var fv178=Math.min(1,(f.cargaT||0)/CARGA_CHEIA);
+        var trem178=REDUCED?0:Math.sin(t*55)*.035*(f.cargaForca||0); // tremida cresce com a força; sem tremida com movimento reduzido
+        f.body.position.y=.98-.10*fv178;
+        f.body.rotation.y=.55*fv178*f.faceVisual;
+        f.body.rotation.x=.10*fv178;
+        f.armR.sh.rotation.x=-.7+1.05*fv178+trem178; f.armR.sh.rotation.z=(-.35-.30*fv178)*f.faceVisual+trem178;
+        f.armR.el.rotation.x=-.9-1.05*fv178;
+        f.armL.sh.rotation.set(-1.05,0,.20); f.armL.el.rotation.x=-1.45;
+        f.legR.hip.rotation.x=.30; f.legR.kn.rotation.x=.45;
+        f.legL.hip.rotation.x=-.40; f.legL.kn.rotation.x=.55;
+        f.headG.rotation.y=-.15*fv178;
+      }
       else if(f.state==='attack'){
         var a=ATK[f.atk], p=f.stateT/a.dur;
         if(f.atk==='punch'){
@@ -9727,6 +9926,17 @@
           f.armL.sh.rotation.x=-.7+.35*exte; f.armL.el.rotation.x=-1.05-.25*exte;
           f.body.rotation.y=(-.65*exte+.45*rece)*f.faceVisual;
           f.body.position.y=.96;
+        }else if(f.atk==='charged'){ // ciclo 178: cruzado pesado com passo para dentro, tronco girando inteiro (como o contra-ataque, mais pesado)
+          var ech=curvaGolpe(p,.32,.58,0), extch=Math.max(0,ech), recch=Math.max(0,-ech);
+          f.armR.sh.rotation.x=-.7-1.45*extch+1.05*recch; f.armR.el.rotation.x=-.9+.90*extch-.35*recch;
+          f.armR.sh.rotation.z=(-.35+.30*extch)*f.faceVisual;
+          f.armL.sh.rotation.x=-.7-.25*extch; f.armL.el.rotation.x=-1.05-.35*extch;
+          f.body.rotation.y=(-.95*extch+.65*recch)*f.faceVisual;
+          f.body.rotation.x=.24*extch-.08*recch;
+          f.legR.hip.rotation.x=.22-.40*extch; f.legL.hip.rotation.x=-.3+.35*extch;
+          f.legR.kn.rotation.x=.28+.15*extch; f.legL.kn.rotation.x=.42-.10*extch;
+          f.body.position.y=.95;
+          if(p<.5)f.x+=f.face*3.8*dt*(p<.25?1.5:.6); // passo para dentro na primeira metade
         }else if(f.atk==='counter'){ // contra-ataque: cruzado com o tronco girando inteiro e avanço
           var ec=curvaGolpe(p,.28,.52,0), extc=Math.max(0,ec), recc=Math.max(0,-ec);
           f.armR.sh.rotation.x=-.7-1.35*extc+1.0*recc; f.armR.el.rotation.x=-.9+.85*extc-.3*recc; // braço direito esticado
@@ -9895,6 +10105,7 @@
       atualizarBotoesAlcance(); // ciclo 170
       atualizarAlertaDefesa(); // ciclo 171: o anel azul de defesa
       atualizarAlertaPulo(); // ciclo 172: a seta ▲ verde na rasteira
+      atualizarBotaoCarga(); // ciclo 178: o SOCO mostra a carga
       atualizarUrgenciaRelogio();
       atualizarMusicaLuta(); // ciclo 128
       atualizarPlacarDecisao(); // ciclo 129
@@ -10248,7 +10459,7 @@
             kz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyVec.y;
             var kl=Math.sqrt(kx*kx+kz*kz); if(kl>1){ kx/=kl; kz/=kl; }
             var wasBlockHeld=player.blockHeld;
-            player.blockHeld=(input.block||!!keys.KeyL)&&player.state!=='attack'&&player.state!=='hit'&&player.y<=0;
+            player.blockHeld=(input.block||!!keys.KeyL)&&player.state!=='attack'&&player.state!=='hit'&&player.state!=='charge'&&player.y<=0; // ciclo 178: carregando não defende
             if(player.blockHeld&&!wasBlockHeld)player.blockStart=G.elapsed;
             if(!player.blockHeld)player.blockStart=-1;
           }
@@ -10334,6 +10545,7 @@
                 else if(dist(f,opp)<=a.range&&opp.state!=='ko')applyHit(f,opp,f.atk,3);
               }
               if(f.stateT>=a.dur){ f.state='idle'; f.stateT=0; f.atk=null; if(f.body)f.body.rotation.y=0; }
+            }else if(f.state==='charge'){ atualizarCarga(f,dt); // ciclo 178: a carga avança (e pode disparar sozinha)
             }else if(f.state==='hit'){
               f.stateT+=dt; if(f.flashT<=0)f.flashT=.12;
               if(f.stateT>=stunDe(f)){ f.state='idle'; f.stateT=0; }
