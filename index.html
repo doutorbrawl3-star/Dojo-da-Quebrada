@@ -3379,14 +3379,27 @@ function makeModel(cfg){
  return {model:buildFighter(cfg),anim:null};
 }
 function resetAnim(f){
+ /* reset de verdade: TODOS os clips voltam (idle/walk/jog/victory
+    guardavam tempo e peso do round anterior — corpo sumia no
+    inicio do R2/R3 e na volta pra academia) e o corpo nasce
+    visivel, em pe, na raiz dele */
+ if(f.model){
+  f.model.root.visible=true;
+  if(f.model.body){f.model.body.visible=true;
+   f.model.body.position.set(0,0,0);f.model.body.rotation.set(0,0,0);}
+  if(f.model.inner)f.model.inner.visible=true;
+  f.model.root.traverse(function(m){m.visible=true;m.frustumCulled=false;});
+ }
  if(!f.anim)return;
  var an=f.anim;
  Object.keys(an.actions).forEach(function(name){
   an.weights[name]=name==="idle"?1:0;
-  an.actions[name].setEffectiveWeight(an.weights[name]);
-  if(name!=="idle"&&name!=="walk"&&name!=="jog")an.actions[name].reset();
+  var a=an.actions[name];
+  a.reset();a.enabled=name==="idle";a.paused=false;
+  a.setEffectiveTimeScale(1);a.setEffectiveWeight(an.weights[name]);
  });
- an.lastAttack=null;an.seg=-1;an.duckOn=false;an.koOn=false;an.innerYaw=0;
+ an.lastAttack=null;an.lastAtkT=0;an.seg=-1;an.duckOn=false;an.koOn=false;an.innerYaw=0;
+ an.mixer.update(0); /* pose idle aplicada ja, sem esperar crossfade */
 }
 function triggerClip(f,name,timeScale){
  var a=f.anim.actions[name];
@@ -4080,7 +4093,7 @@ function fenceMargin(f){
  if(gk==="groundTop")return .66;
  if(gk==="shot"||gk==="sprawl")return .62;
  var build=clamp((f.cfg&&f.cfg.build)||1,.85,1.3); /* cfg.build: f.build nao existe, grandao passava o ombro da grade */
- return .5*build+.04; /* corpo inteiro: ombro/cabeca nao atravessam o painel */
+ return .62*build+.06; /* corpo inteiro: ombro/cabeca/luva nao atravessam o painel */
 }
 function clampToOctagon(f){
  if(G.phase==="gym"||G.phase==="training"){
@@ -4241,8 +4254,9 @@ function applyStanceVisual(f){
  f.model.root.traverse(function(m){
   if(!m.material)return;
   (Array.isArray(m.material)?m.material:[m.material]).forEach(function(mat){
-   var want=mir?THREE.DoubleSide:THREE.FrontSide;
-   if(mat.side!==want){mat.side=want;mat.needsUpdate=true;}
+   /* sempre DoubleSide: voltar pra ortodoxa com FrontSide deixava
+      malha espelhada invisivel de fora (lutador sumia no round) */
+   if(mat.side!==THREE.DoubleSide){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}
   });
  });
 }
@@ -4544,6 +4558,11 @@ function poseMocap(f,t,dt){
  if(f.duckT<=0&&!f.attack)an.duckOn=false;
  /* pesos suaves (crossfade) */
  var rate=dt>0?1-Math.exp(-dt*13):0;
+ var _wSum=0;for(var _wi=0;_wi<an.names.length;_wi++)_wSum+=an.weights[an.names[_wi]];
+ if(_wSum<.05&&!f.down){ /* peso zerado = corpo colapsado/invisivel: volta pro idle na hora */
+  for(var _wj=0;_wj<an.names.length;_wj++)an.weights[an.names[_wj]]=an.names[_wj]==="idle"?1:0;
+  if(an.actions.idle){an.actions.idle.reset();an.actions.idle.enabled=true;}
+ }
  for(var wn=0;wn<an.names.length;wn++){var n=an.names[wn];
   an.weights[n]+=(target[n]-an.weights[n])*rate;
   if(Math.abs(target[n]-an.weights[n])<.002)an.weights[n]=target[n];
@@ -4554,6 +4573,11 @@ function poseMocap(f,t,dt){
  m.body.rotation.y=an.innerYaw;
  m.body.position.y=f.jumpY||0;
  an.mixer.update(dt);
+ /* quadril do clip nunca foge da raiz (root motion velho teleportava
+    o corpo pra fora da camera/grade com a raiz no lugar certo) */
+ if(m.hips){m.hips.position.x=clamp(m.hips.position.x,-.75,.75);
+  m.hips.position.z=clamp(m.hips.position.z,-.75,.75);
+  m.hips.position.y=clamp(m.hips.position.y,.12,1.35);}
  /* reação genérica de reserva (sprawl, levantar): golpe de verdade
     usa a animação viva por tipo, aplicada mais abaixo */
  if(f.hurtT>0&&!f.down&&!(f.reactT>0)){
@@ -4682,7 +4706,7 @@ function poseMocap(f,t,dt){
     caminho de pose empurrar o corpo alem da posicao logica */
  if(G.phase!=="gym"&&G.phase!=="training"&&G.phase!=="car"&&typeof OCT_R!=="undefined"){
   for(var _vi=0;_vi<8;_vi++){var _va=_vi*Math.PI/4,_vnx=Math.sin(_va),_vnz=Math.cos(_va);
-   var _vd=m.root.position.x*_vnx+m.root.position.z*_vnz,_vlim=OCT_R-.28;
+   var _vd=m.root.position.x*_vnx+m.root.position.z*_vnz,_vlim=OCT_R-.62;
    if(_vd>_vlim){m.root.position.x-=_vnx*(_vd-_vlim);
     m.root.position.z-=_vnz*(_vd-_vlim);}}
  }
@@ -4905,7 +4929,7 @@ function poseFighter(f,t,dt){
     atravessa o painel, mesmo com o corpo já encostado nela */
  if(G.phase!=="gym"&&G.phase!=="training"&&G.phase!=="car"&&typeof OCT_R!=="undefined"){
   for(var _pi=0;_pi<8;_pi++){var _pa=_pi*Math.PI/4,_pnx=Math.sin(_pa),_pnz=Math.cos(_pa);
-   var _pd=m.root.position.x*_pnx+m.root.position.z*_pnz,_plim=OCT_R-.3;
+   var _pd=m.root.position.x*_pnx+m.root.position.z*_pnz,_plim=OCT_R-.62;
    if(_pd>_plim){m.root.position.x-=_pnx*(_pd-_plim);
     m.root.position.z-=_pnz*(_pd-_plim);}}
  }
@@ -5019,15 +5043,8 @@ function resetScore(){
  if(typeof sigReset==="function")sigReset(); /* combos zeram: leitura é por luta */
 }
 function totalPts(side){var t=0;for(var i=0;i<3;i++)t+=G.score[side][i];return t;}
-var _judgeTotals=[0,0];
-function judgeTotals(){
- /* soma dos TRÊS cartões (judgesNow), igual ao texto e à decisão:
-    antes somava só o cartão-base e o telão dessincronizava do banner */
- var cards=judgesNow(),tp=0,te=0;
- for(var i=0;i<cards.length;i++){tp+=cards[i][0];te+=cards[i][1];}
- _judgeTotals[0]=tp;_judgeTotals[1]=te;
- return _judgeTotals;
-}
+/* cartao nao se soma com cartao: cada juiz tem o dele, e quem
+   decide e quantos cartoes cada um venceu (2 de 3) */
 function scoreRound(r){
  var pp=G.score.p[r],pe=G.score.e[r];
  var dmgP=G.score.dmgP[r],dmgE=G.score.dmgE[r];
@@ -5071,22 +5088,49 @@ function scoreRound(r){
 /* três cartões de verdade: cada juiz pesa uma coisa */
 var JUDGE_NAMES=["pontos","dano","agressão"];
 function judgeRound(card,j){
- var mp,me;
- if(j===0){mp=card.pp;me=card.pe;}
- else if(j===1){mp=card.dmgP;me=card.dmgE;}
- else{mp=card.pp+card.kdP*4+(card.ctrlP||0)*1.5;
-  me=card.pe+card.kdE*4+(card.ctrlE||0)*1.5;} /* agressão: centro conta */
+ /* tres lentes de verdade, nao tres clones do mesmo placar:
+    J1 pontos (golpe limpo; round apertado desempata no fecho),
+    J2 dano (estrago manda; volume sem dano nao convence ele),
+    J3 agressao/controle (centro, fecho e knockdown pesam).
+    Round apertado pode DIVIDIR os cartoes — coerente com o que
+    cada um viu, sem sorteio. */
+ var pp=card.pp,pe=card.pe,dmgP=card.dmgP,dmgE=card.dmgE;
+ var kdP=card.kdP,kdE=card.kdE,lateP=card.lateP||0,lateE=card.lateE||0;
+ var ctrlP=card.ctrlP||0,ctrlE=card.ctrlE||0;
+ var mp,me,close,dominant;
+ if(j===0){
+  mp=pp+lateP*.15;me=pe+lateE*.15;
+  close=Math.abs(pp-pe)<=1;
+  if(close){mp+=lateP*.5+ctrlP*.8+dmgP*.012;me+=lateE*.5+ctrlE*.8+dmgE*.012;}
+  dominant=Math.abs(pp-pe)>=10||(Math.abs(kdP-kdE)>=1&&Math.abs(pp-pe)>=7);
+ }else if(j===1){
+  mp=dmgP+kdP*18;me=dmgE+kdE*18;
+  close=Math.abs(dmgP-dmgE)<Math.max(9,Math.max(dmgP,dmgE)*.16)&&kdP===kdE;
+  if(close){mp+=pp*.55;me+=pe*.55;} /* dano parelho: ele olha quem pontuou */
+  dominant=(Math.abs(kdP-kdE)>=1&&Math.max(dmgP,dmgE)>=Math.min(dmgP,dmgE)*1.45+12)||
+   (Math.abs(dmgP-dmgE)>=52&&Math.abs(pp-pe)>=6);
+ }else{
+  mp=ctrlP*4+lateP*1.15+kdP*5+pp*.34;
+  me=ctrlE*4+lateE*1.15+kdE*5+pe*.34;
+  close=Math.abs(mp-me)<1.6;
+  if(close){mp+=lateP*.4+dmgP*.02;me+=lateE*.4+dmgE*.02;}
+  dominant=Math.abs(kdP-kdE)>=1&&Math.abs(ctrlP-ctrlE)>=1&&Math.abs(pp-pe)>=6;
+ }
  var jp,je;
- if(Math.abs(mp-me)<(j===1?1:.5)){jp=10;je=10;}
+ if(Math.abs(mp-me)<.001){jp=10;je=10;}
  else{
   var pWon=mp>me;
-  var kdDiff=pWon?card.kdP-card.kdE:card.kdE-card.kdP;
-  var margin=j===1?Math.abs(mp-me):Math.abs(card.pp-card.pe);
-  var loser=((kdDiff>=1&&margin>=(j===1?18:7))||(j!==1&&margin>=10))?8:9;
+  var loser=dominant?8:9;
   jp=pWon?10:loser;je=pWon?loser:10;
  }
  /* dedução do árbitro vale pros três cartões */
  return [Math.max(7,jp-(card.foulP||0)),Math.max(7,je-(card.foulE||0))];
+}
+function roundCardsText(idx){
+ var c=G.score.card[idx];if(!c)return "";
+ var parts=[];
+ for(var j=0;j<3;j++){var sc=judgeRound(c,j);parts.push("J"+(j+1)+" "+sc[0]+"×"+sc[1]);}
+ return "R"+(idx+1)+" "+parts.join(" · ");
 }
 function judgesNow(){
  var totals=[[0,0],[0,0],[0,0]];
@@ -5097,17 +5141,17 @@ function judgesNow(){
  return totals;
 }
 function judgesVerdict(){
- var cards=judgesNow(),pc=0,ec=0,tp=0,te=0;
+ /* decide por cartoes vencidos (2 de 3), nunca somando os tres */
+ var cards=judgesNow(),pc=0,ec=0;
  cards.forEach(function(c){
   if(c[0]>c[1])pc++;else if(c[1]>c[0])ec++;
-  tp+=c[0];te+=c[1];
  });
  var win;
  if(pc!==ec)win=pc>ec;
- else if(tp!==te)win=tp>te;
+ else if(cards[0][0]!==cards[0][1])win=cards[0][0]>cards[0][1]; /* empate de cartoes: J1 pontos */
  else if(totalPts("p")!==totalPts("e"))win=totalPts("p")>totalPts("e");
  else win=P.hp/P.maxHp>=E.hp/E.maxHp;
- return {cards:cards,pCards:pc,eCards:ec,totalP:tp,totalE:te,win:win};
+ return {cards:cards,pCards:pc,eCards:ec,win:win};
 }
 function cardsText(cards){
  return cards.map(function(c,i){
@@ -5120,7 +5164,8 @@ function masterScoreRead(){
  var ahead=cards.filter(function(c){return c[0]>c[1];}).length;
  var behind=cards.filter(function(c){return c[1]>c[0];}).length;
  var lastRound=G.score.card.length>=2;
- var txt="Cartões ("+JUDGE_NAMES.join("/")+") "+cardsText(cards)+". ";
+ var txt="Cartões por round ("+JUDGE_NAMES.join("/")+") "+
+  G.score.card.map(function(c,i){return roundCardsText(i);}).join(" · ")+". ";
  var lastCard=G.score.card[G.score.card.length-1];
  if(lastCard&&(lastCard.foulP||lastCard.foulE))
   txt+="A falta custou "+(lastCard.foulP?"−"+lastCard.foulP+" teu":"−"+lastCard.foulE+" dele")+
@@ -6698,6 +6743,12 @@ function enforceArenaBounds(){
  });
  if(typeof REF_F!=="undefined"&&REF_F.model.root.visible){
   REF_F.pos.y=0;REF_F.jumpY=0;clampToOctagon(REF_F);
+  [P,E].forEach(function(f){
+   var rdx=REF_F.pos.x-f.pos.x,rdz=REF_F.pos.z-f.pos.z,rd=Math.hypot(rdx,rdz);
+   if(rd<.86){if(rd<.001){rdx=-Math.sin(f.yaw);rdz=-Math.cos(f.yaw);rd=1;}
+    REF_F.pos.x=f.pos.x+rdx/rd*.86;REF_F.pos.z=f.pos.z+rdz/rd*.86;
+    clampToOctagon(REF_F);}
+  });
  }
  if(typeof GRAP!=="undefined"&&GRAP.mode&&GRAP.holder){
   var victim=grapFoe(GRAP.holder);
@@ -8522,8 +8573,14 @@ function enterGym(spawn){
  CUT_F.pos.set(TEAM_SPOTS.cut[0],0,TEAM_SPOTS.cut[1]);
  PREP_F.pos.set(TEAM_SPOTS.prep[0],0,TEAM_SPOTS.prep[1]);
  MGR_F.pos.set(TEAM_SPOTS.mgr[0],0,TEAM_SPOTS.mgr[1]);
- if(spawn!==false)resetFighter(P,0,1.55,Math.PI);
- P.model.root.visible=true;P.hp=P.maxHp=playerMaxHp();P.attack=null;P.guard=false;
+ if(spawn!==false||!isFinite(P.pos.x)||!isFinite(P.pos.z)||
+    Math.abs(P.pos.x)>4.55||P.pos.z<-4.65||P.pos.z>4.55)
+  resetFighter(P,0,1.55,Math.PI);
+ /* volta pra academia sempre visivel e em pe (carro/round passado
+    nao deixam corpo invisivel nem pose de KO/vitoria vazando) */
+ P.model.root.visible=true;P.down=false;P.downT=0;P.koT=0;P.speedNow=0;
+ P.hp=P.maxHp=playerMaxHp();P.attack=null;P.guard=false;resetAnim(P);
+ COACH.model.root.visible=true;resetAnim(COACH);
  gymCar.position.set(2.25,0,7.9);gymCar.rotation.y=0;if(carDoor)carDoor.rotation.y=0;
  PHONE3D.target=0;
  $("menuOverlay").classList.remove("open");
@@ -8647,11 +8704,17 @@ function updateGym(dt){
   if(P.pos.x>=4.55&&P.vel.x>0)P.vel.x=0;
   if(P.pos.z<=-4.65&&P.vel.z<0)P.vel.z=0;
   if(P.pos.z>=4.55&&P.vel.z>0)P.vel.z=0;
-  var _obs=[[0,-1.6,.74],[-3.05,-2.35,.8],[-1.5,-1.6,.36],[1.5,-1.6,.36],
-   [TEAM_SPOTS.cut[0],TEAM_SPOTS.cut[1],.76],[TEAM_SPOTS.prep[0],TEAM_SPOTS.prep[1],.76]];
-  if(teamMgr())_obs.push([TEAM_SPOTS.mgr[0],TEAM_SPOTS.mgr[1],.76]);
+  /* corpo de verdade nao atravessa ninguem nem nada: NPCs, molecada,
+     saco, postes, CONES, pneu, corda enrolada e a VARA de esquiva
+     (base + ponta projetada no chao) */
+  var _obs=[[0,-1.6,.78],[-3.05,-2.35,.86],[-1.5,-1.6,.42],[1.5,-1.6,.42],
+   [TEAM_SPOTS.cut[0],TEAM_SPOTS.cut[1],.84],[TEAM_SPOTS.prep[0],TEAM_SPOTS.prep[1],.84],
+   [-2.6,1.8,.44],[2.6,1.8,.44],[-2.6,-3.4,.44],[2.6,-3.4,.44],
+   [3.1,.4,.66],[-3.15,1.85,.58],[3.15,-2.78,.56],[3.62,-3.02,.46],
+   [-4.35,-4.35,.5]];
+  if(teamMgr())_obs.push([TEAM_SPOTS.mgr[0],TEAM_SPOTS.mgr[1],.84]);
   if(gymGrowth.kids)gymGrowth.kids.forEach(function(k){
-   if(k.visible)_obs.push([k.position.x,k.position.z,.6]);});
+   if(k.visible)_obs.push([k.position.x,k.position.z,.7]);});
   _obs.forEach(function(ob){
    var dx=P.pos.x-ob[0],dz=P.pos.z-ob[1],d=Math.hypot(dx,dz);
    if(d<ob[2]){
@@ -8707,6 +8770,18 @@ function updateGym(dt){
   k.rotation.y=Math.atan2(P.pos.x-k.position.x,P.pos.z-k.position.z)+
    Math.sin(G.time*2.2+i)*.5; /* shadowbox olhando pra ti */
  });
+ /* molecada andou depois da primeira colisao: segunda passada
+    pra ninguem terminar o quadro dentro do outro */
+ if(gymGrowth.kids)gymGrowth.kids.forEach(function(k){
+  if(!k.visible)return;
+  var dx2=P.pos.x-k.position.x,dz2=P.pos.z-k.position.z,d2=Math.hypot(dx2,dz2);
+  if(d2<.7){if(d2<.001){dx2=0;dz2=1;d2=1;}
+   P.pos.x=k.position.x+dx2/d2*.7;P.pos.z=k.position.z+dz2/d2*.7;
+   var vn2=P.vel.x*(dx2/d2)+P.vel.z*(dz2/d2);
+   if(vn2<0){P.vel.x-=vn2*(dx2/d2);P.vel.z-=vn2*(dz2/d2);}}
+ });
+ P.pos.x=clamp(P.pos.x,-4.55,4.55);P.pos.z=clamp(P.pos.z,-4.65,4.55);
+ playerRing.position.set(P.pos.x,.04,P.pos.z);
  nearStation=free?nearestGymStation():null;
  GYM_STATIONS.forEach(function(st,i){
   var on=st===nearStation;
@@ -9743,7 +9818,7 @@ function updateHud(){
  var ri=clamp(G.round-1,0,2);
  hudT(H.ptsLine,"ptsLine","PONTOS "+G.score.p[ri]+" × "+G.score.e[ri]);
  if(G.score.card.length){
-  hudT(H.judgeLine,"judgeLine","CARTÕES "+cardsText(judgesNow()));
+  hudT(H.judgeLine,"judgeLine","CARTÕES "+roundCardsText(G.score.card.length-1));
  }else hudT(H.judgeLine,"judgeLine",
   "ÁRB. "+curRef().name.toUpperCase()+" · "+curRef().style.toUpperCase());
  var cg=H.cageLine;
@@ -10943,7 +11018,7 @@ function watchFight(nextRival){
  else if(others.length){var m=others[(Math.random()*others.length)|0];a=OPPONENTS[m.a];b=OPPONENTS[m.b];}
  else{var pool=bracketPool();a=OPPONENTS[pool[1]];b=OPPONENTS[pool[2]];}
  G.ghostFight=false;G.ghostOpp=null;G.ghostProfile=null;G.exFight=false;G.exOpp=null;G.exMode=null;
- G.watching=true;G.watchA=a;G.watchB=b;G.watchT=30;G._watchEnded=false;
+ G.watching=true;G.watchA=a;G.watchB=b;G.watchT=30;G._watchEnded=false;G._watchStartAt=performance.now();
  var _wv=venueForCareer();
  G.fightVenue={venue:_wv.id,cage:_wv.cage,big:false,mult:1,fame:0,base:0,prize:0};
  applyVenueVisual(_wv.id,_wv.cage);
@@ -10990,32 +11065,41 @@ function watchFight(nextRival){
 function endWatch(){
  if(!G.watching)return;
  var a=G.watchA,b=G.watchB;
- /* sem nocaute, a decisão aparece na tela antes de voltar:
-    antes a luta sumia direto pra academia, sem vencedor */
- if(!G._watchEnded&&!(G.result&&["KO","SUB","TKO","DQ"].indexOf(G.result.how)>=0)){
+ /* TODO fim de IA x IA mostra o RESULTADO na tela antes de voltar
+    pra academia — decisao, KO, TKO, finalizacao ou DQ. Antes o
+    nocaute sumia direto pra academia (~21s) sem vencedor na tela. */
+ if(!G._watchEnded){
   G._watchEnded=true;
-  if(G.score.card.length<G.round)G.score.card.push(scoreRound(G.round-1));
-  var _v=judgesVerdict(),_w=_v.win?a:b;
-  G.result={win:_v.win,how:"decisão dos juízes",cards:_v.cards,
-   pCards:_v.pCards,eCards:_v.eCards,pts:[totalPts("p"),totalPts("e")]};
+  var finish=G.result&&["KO","SUB","TKO","DQ"].indexOf(G.result.how)>=0;
+  var _w,_method,_detail;
+  if(finish){
+   _w=G.result.win?a:b;
+   _method={KO:"NOCAUTE",TKO:"TKO · ÁRBITRO PAROU",SUB:"FINALIZAÇÃO",DQ:"DESCLASSIFICAÇÃO"}[G.result.how];
+   _detail=_method+" · pontos "+totalPts("p")+" × "+totalPts("e")+
+    (G.score.card.length?" · "+roundCardsText(G.score.card.length-1):"");
+  }else{
+   if(G.score.card.length<G.round)G.score.card.push(scoreRound(G.round-1));
+   var _v=judgesVerdict();_w=_v.win?a:b;
+   G.result={win:_v.win,how:"decisão dos juízes",cards:_v.cards,
+    pCards:_v.pCards,eCards:_v.eCards,pts:[totalPts("p"),totalPts("e")]};
+   _method="DECISÃO DOS JUÍZES";
+   _detail="Cartões "+_v.pCards+"×"+_v.eCards+" ("+roundCardsText(G.score.card.length-1)+
+    ") · pontos "+totalPts("p")+" × "+totalPts("e");
+  }
   setPhase("finished");G.crowdHype=1;
-  showBanner("DECISÃO · "+_w.name.toUpperCase()+" VENCEU",
-   "Cartões "+_v.pCards+"×"+_v.eCards+" ("+cardsText(_v.cards)+") · pontos "+
-   totalPts("p")+" × "+totalPts("e"),4.2);
-  drawScreen("DECISÃO DOS JUÍZES",_w.name.toUpperCase()+" · CARTÕES "+
-   _v.pCards+"×"+_v.eCards,"#ffd23e");
+  [P,E].forEach(function(f){f.attack=null;f.guard=false;f.vel.set(0,0,0);
+   f.model.root.visible=true;clampToOctagon(f);});
+  showBanner("🏆 "+_w.name.toUpperCase()+" VENCEU",_detail,5.6);
+  drawScreen(_method,_w.name.toUpperCase()+" VENCEU","#ffd23e");
   sfx("bell");sfx("cheer");
   if(typeof tvSay==="function")tvSay("narrador",
-   "Decisão dos juízes: "+_w.name+" venceu, cartões "+_v.pCards+" a "+
-   _v.eCards+", pontos "+totalPts("p")+" a "+totalPts("e")+"!",
+   "Resultado: "+_w.name+" venceu — "+_detail.toLowerCase()+"!",
    {prio:3,force:true});
   var _sk=$("replaySkip");_sk.textContent="Voltar ▸";_sk.style.display="block";
   updateHud();return;
  }
  G._watchEnded=false;
- var winner=G.result&&["KO","SUB","TKO","DQ"].indexOf(G.result.how)>=0?(G.result.win?a:b):
-  (totalPts("p")>=totalPts("e")?a:b);
- var tvWasFinish=!!(G.result&&["KO","SUB","TKO","DQ"].indexOf(G.result.how)>=0);
+ var winner=G.result?(G.result.win?a:b):(totalPts("p")>=totalPts("e")?a:b);
  G.watching=false;G.result=null;
  $("replaySkip").style.display="none";$("hud").style.display="none";
  $("pauseBtn").style.display="none";$("pauseBtn").textContent="⏸ PAUSAR";
@@ -11026,9 +11110,6 @@ function endWatch(){
   showBanner("🎯 LEITURA APRENDIDA!","Tu estudou o "+a.sig+" do "+a.name+": na luta, teu dano +6% e o golpe assinatura dele perde 22%.",3.2);
   sfx("good");
  }else showBanner("FIM DA LUTA DA CHAVE",winner.name+" venceu. Mestre: “Anotou? "+winner.sig+" é o perigo.”",2.4);
- if(typeof tvSay==="function"&&!tvWasFinish)
-  tvSay("narrador","Fim da luta da chave: "+winner.name+" venceu nos pontos, "+
-   totalPts("p")+" a "+totalPts("e")+"!",{prio:3,force:true});
  backToMenu();
 }
 function watchAiP(dt){ /* IA do lutador da esquerda, espelho da do rival */
@@ -11724,8 +11805,9 @@ function clearFightState(){
   f.guard=false;f.guardHoldT=0;f.counterWindow=0;
   f.duckT=0;f.hurtT=0;f.grapKind=null;f.grapKindLast=null;f.grapAmt=0;
   f.feintT=0;f.feintKind=null;f.feintArmed=false;f.feintBackT=0;f.tauntT=0;
+  f.reactT=0;f.reactDur=0;f.limpT=0;f.grapAmt=0;f.jumpY=0;f.speedNow=0;
   if(f.vel)f.vel.set(0,0,0);
-  clearTell(f);
+  clearTell(f);resetAnim(f); /* gongo: corpo em pe e visivel, sem pose do round passado */
  });
  if(typeof updateGrappleUI==="function")updateGrappleUI();
 }
@@ -11739,6 +11821,13 @@ function endRound(){
  if(G.round>=3){
   setPhase("decision");G.decisionStage=0;setActLight("decisao");
   P.attack=E.attack=null;P.guard=E.guard=false;
+  /* decisao no centro do octogono, os dois DENTRO da grade e de
+     frente um pro outro (antes a cena ficava onde o round acabou,
+     encostada/fora do painel com a grade no meio da tela) */
+  P.pos.set(-1.05,0,0);E.pos.set(1.05,0,0);
+  P.vel.set(0,0,0);E.vel.set(0,0,0);P.yaw=Math.PI/2;E.yaw=-Math.PI/2;
+  [P,E].forEach(function(f){f.down=false;f.downT=0;f.koT=0;f.speedNow=0;
+   f.model.root.visible=true;resetAnim(f);clampToOctagon(f);});
   $("controls").classList.remove("open");$("pauseBtn").style.display="none";
   showBanner("FIM DA LUTA!","Sem nocaute. Três cartões vão decidir: pontos, dano e agressão…",1.8);
   drawScreen("FIM DA LUTA","TRÊS CARTÕES NA MESA","#ffd23e");
@@ -11750,7 +11839,7 @@ function endRound(){
   setPhase("roundEnd");
   showBanner("FIM DO ROUND "+G.round,card.why,2.8);
   drawScreen("ROUND "+G.round+" · PONTOS "+card.pp+" × "+card.pe,
-   "CARTÕES "+cardsText(judgesNow()),"#38c8ff");
+   "CARTÕES "+roundCardsText(G.score.card.length-1),"#38c8ff");
   computeAdaptation(); /* plano dele pro próximo round (o painel do corner conta) */
   headCorner(); /* corner dele acalma um pedaço da cabeça */
   cornerAudio(); /* a fala do corner mora só no painel do corner */
@@ -11839,7 +11928,8 @@ function resetPositions(){
  [P,E].forEach(function(f){f.pivotT=0;f.pivotCd=0;f.pivotRead=false;
   f.stanceSwitchT=0;f.stancePending=null;f.stanceCd=0;
   f.ctrlT=0;f.fenceSlamCd=0;f.down=false;f.downT=0;f.koT=0;
-  f.attack=null;f.guard=false;f.hurtT=0;});
+  f.attack=null;f.guard=false;f.hurtT=0;f.reactT=0;f.grapKind=null;f.grapAmt=0;
+  f.model.root.visible=true;resetAnim(f);});
  G._pDanger=false;G._eDanger=false;
 }
 function finishFight(){
@@ -12346,6 +12436,9 @@ function loop(ts){
     TEACH.fightStart=G.time;TEACH.lastInput=G.time;
     if(teachActive()){teachShow(false);teachPulse();}
    }
+  }else if(G.phase==="fighting"&&G.watching&&G._watchStartAt&&
+    performance.now()-G._watchStartAt>52000){
+   endWatch(); /* relogio travado por lock/FPS: decisao aparece mesmo assim */
   }else if(G.phase==="fighting"&&G.roundTime<=0&&REF.lockT<=0){
    /* gongo antes de qualquer update: round nunca fica preso
       em fighting esperando pose/IA pra virar corner/decisão */
@@ -12430,7 +12523,7 @@ function loop(ts){
     showBanner("CARTÃO "+(j+1)+" · "+JUDGE_NAMES[j].toUpperCase(),
      c[0]+" × "+c[1]+" — "+(c[0]>c[1]?"pra ti!":(c[1]>c[0]?"pra ele.":"empatado.")),1.15);
     drawScreen("CARTÃO "+(j+1)+" · "+JUDGE_NAMES[j].toUpperCase(),
-     c[0]+" × "+c[1]+"  ·  "+cardsText(verdict.cards),"#ffd23e");
+     c[0]+" × "+c[1]+"  ·  "+(c[0]>c[1]?"PRA TI":(c[1]>c[0]?"PRA ELE":"EMPATE")),"#ffd23e");
     tone(880,880,.18,"triangle",.18);
    }
    if(G.phaseT>4.9&&!G.decisionSilence){
@@ -12465,7 +12558,7 @@ function loop(ts){
   }else if(G.phase==="finished"){
    G.phaseT=phaseElapsed();P.speedNow=E.speedNow=0;
    /* fim da luta primeiro: resultado não espera pose/FPS */
-   if(G.watching&&G.phaseT>(G._watchEnded?4.4:3.4))endWatch();
+   if(G.watching&&G.phaseT>(G._watchEnded?5.8:2.3))endWatch();
    else if(G.result&&["KO","SUB","TKO"].indexOf(G.result.how)>=0&&!G.replayDone&&G.phaseT>.95){
     if(!startReplay())G.replayDone=true;
    }else if(G.phaseT>3.1&&!G.watching){if(G.ghostFight)finishGhostFight();else if(G.exFight)finishExtraFight();else finishFight();}
