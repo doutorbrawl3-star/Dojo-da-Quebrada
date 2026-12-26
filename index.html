@@ -651,6 +651,12 @@
   .koTone small{color:#b9b4d9;font-weight:700;line-height:1.35}
   .koTone.on{border-color:#ffd23e;background:rgba(255,210,62,.14)}
   .koTone:disabled{opacity:.5;cursor:default}
+  .promiseRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px auto 6px;max-width:460px;text-align:left}
+  .promiseBtn{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(16,16,40,.9);color:#f4f2ff;font:inherit;cursor:pointer}
+  .promiseBtn b{display:block;font-size:14.5px;line-height:1.25}
+  .promiseBtn small{color:#b9b4d9;font-weight:700;line-height:1.35;font-size:12px}
+  .promiseBtn.on{border-color:#ffd23e;background:rgba(255,210,62,.14)}
+  .promiseBtn:disabled{opacity:.5;cursor:default}
   #koComments{max-width:420px;margin:10px auto 0;text-align:left}
   .pStat{display:flex;gap:8px;margin-top:10px}
   .pStat div{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px;text-align:center;font-weight:900}
@@ -902,7 +908,7 @@
       <div class="lookBox" id="lookBox"></div>
       <div class="controlsHint">
         <span class="kb">No teclado: <b>W A S D</b> andar pelo octógono · <b>J</b> soco · <b>K</b> chute · <b>L</b> defesa (toque abaixa) · <b>Shift</b> guarda alta · <b>Shift+S</b> guarda baixa · <b>Q/E</b> pivô · <b>G</b> agarrar/derrubar/finalizar · <b>V</b> provocar · <b>Espaço</b> especial · <b>P</b> ou <b>Esc</b> pausar/continuar<br></span>
-        <b>3 rounds de 40s:</b> golpe limpo pontua (jab 1 · direto 2 · chute na cabeça 3), bloqueio não pontua. Sem nocaute, <b>3 cartões</b> decidem (pontos, dano, agressão) — fechar o round nos últimos 10s pesa, e quem tá atrás entra desesperado no 3º. <b>Dano por região:</b> perna machucada manca, corpo mole tira o fôlego, cabeça tonta afrouxa a guarda — olha as barrinhas CABEÇA/CORPO/PERNA no HUD. <b>Fôlego em duas camadas:</b> a barrinha colorida é o gás de agora e o <b>cinza listrado</b> é o teto dela. Golpe que acerta devolve parte do custo; <b>golpe no ar queima o teto</b> e <b>golpe no corpo derruba o teto do rival</b> — no 3º round ele não enche mais. Sem gás o golpe sai fraco e a perna pesa, mas o comando nunca trava: guarda alta e respira que o gás volta até o teto. <b>Distância no olho:</b> o anel dourado sob teus pés acende quando o rival entra no alcance do golpe. <b>Luta agarrada:</b> DEFESA deslize ↑ (ou G) agarra — clinch na grade com joelhada/cotovelada, derrubada só no timing e chão de 10s pra bater, finalizar ou levantar; juiz separa quem só segura. <b>Agarrão repetido ele lê</b> e espalha cada vez melhor no round — mistura trocação; prensado na grade curta, empurrar gira nela e sai mais fácil. <b>Árbitro vivo:</b> cada luta tem árbitro com nome e estilo no vestiário — protetor para cedo, quem deixa lutar dá chance de virar, rigoroso cobra falta na hora. <b>Knockdown não tem contagem:</b> caiu, abre o <b>sufoco</b> — <b>SOCO</b> mergulha por cima pra bater/finalizar, <b>CHUTE toque</b> é na perna do caído (legal) e <b>CHUTE segure</b> na cabeça dele é <b>falta</b>: aviso, depois <b>−1 no cartão</b> (repetir desclassifica). Quem caiu se defende de verdade: <b>DEFESA</b> fecha a guarda, <b>★/CHUTE</b> tenta levantar, <b>SOCO</b> cotovelada de baixo afasta. Golpe limpo sem resposta no chão enche o perigo e o árbitro para por <b>TKO</b> — defender, levantar ou bater de volta esfria ele. Fugir girando também vira falta. <b>Leitura da intenção:</b> o rival arma o golpe no corpo antes de soltar e o anel nos pés dele fecha na cor da zona (vermelho cabeça · laranja corpo · dourado perna) — defende no tempo ou acerta ele armando pra contra-atacar. Rival bom <b>finta</b>: arma sem arrastar o pé e solta o de verdade logo depois. <b>Tu também finta:</b> <b>DEFESA no meio do teu golpe</b> cancela ele virando finta (golpe lento finta fácil, jab é no reflexo) — o rival reage ao nada do jeito do estilo dele (guarda sobe, abaixa, vem no nada, sai pelo ângulo) e abre teu <b>contra</b>; defensivo morde mais, elite lê, não morde e <b>finta de volta</b>, e repetir finta ensina ele — e fingir o mesmo golpe não fabrica leitura: ele aprende a finta, não o golpe. Fintar o golpe que ele já leu de verdade pune garantido na primeira; depois ele segura. No treino de guarda a vara também finta: curta e sem vento, não morde. <b>Corner dele se adapta:</b> entre rounds ele muda o plano contra teu golpe mais usado — o Mestre avisa, o HUD mostra o plano e tu mistura ou finta no teu corner. <b>Leitura não é imunidade:</b> ele defender o golpe lido é chance, nunca certeza — golpe lido ainda entra, e variar distância, ritmo ou fintar antes fura a defesa treinada; a leitura também esfria se tu variar. <b>Dano justo:</b> o mesmo golpe tira parecido dos dois lados, a diferença é atributo e nível. <b>Cutman × Mestre:</b> golpe na cabeça incha teu olho (barrinha CABEÇA) — passou de 28%, o minuto do corner só dá pra um: <b>gelo do cutman</b> derruba o inchaço e firma a guarda, ou a <b>instrução do Mestre</b> vale o ajuste e o inchaço fica, com guarda frouxa e golpe lento. O corner dele faz o mesmo: trabalhar a cabeça dele gasta o intervalo dele no gelo. <b>Equipe do corner:</b> no vestiário tu monta quem tá contigo — <b>Seu Jorge</b> (instrução), um <b>cutman</b> (gelo: cada um tem um jeito), um <b>preparador</b> (treino e recuperação) e, se quiser, um <b>empresário</b> que adianta grana e fica com uma porcentagem da bolsa. <b>Afinidade</b> sobe vencendo junto e fortalece o trabalho de cada um: Parceiro, Família, Lenda do corner. <b>Jogo de pés — grade cobra, centro paga:</b> a faixa vermelha junto à grade é a <b>zona de perigo</b>: de costas pra grade a esquiva pra trás não sai, o golpe que encosta machuca mais e o impacto te joga na grade. Segurar o <b>centro dourado</b> paga <b>ponto de controle</b> (até 2 por round) e te dá leitura: a intenção dele arma mais devagar. Mas <b>plantado cobra</b>: segurar o miolo sem sair cansa o fôlego, gira pesado e o segundo ponto demora — o rival <b>corta teu ângulo</b> pelo lado pra quebrar o controle. Centro é pra mandar, não pra morar: bate, gira e sai respirando. Pra sair do ângulo, <b>DEFESA deslize ←/→</b> (ou <b>Q/E</b>) é o <b>pivô</b>: gira ao longo da grade pro centro — pivotando na leitura do golpe dele, abre contra-ataque. Cada rival tem um <b>estilo de pés</b> (pressionador, cortador, circulador, dono do centro): olha no vestiário. <b>Corpo mostra o golpe:</b> cruzado gira cabeça e ombro dele, chute na perna faz mancar um passo, joelhada dobra o corpo e a queda vai na direção do golpe final — lê o corpo pra saber onde tu já machucou. <b>O som conta a zona:</b> cabeça estala seco, corpo é baque fundo com o ar saindo, perna é tapa carnudo de canela; guarda soa couro abafado e zona que quebrou avisa no ouvido (zumbido na cabeça, tosse no corpo, estalo na perna). <b>Defesa ativa:</b> um botão, duas alturas — <b>segurar DEFESA</b> é guarda <b>alta</b> (cabeça), <b>deslizar pra baixo segurando</b> (nos botões separados, deslizar pra baixo segurando <b>GUARDA</b>; no teclado, <b>Shift+S</b>) é guarda <b>baixa</b> (corpo e perna, checa o chute baixo). O anel dele conta a altura: vermelho cabeça, laranja corpo, dourado perna. Altura errada vaza quase limpo e pontua; altura certa bloqueia sem ponto. <b>Aparada:</b> levantar a guarda ou trocar de altura no último instante, na altura certa, apara o golpe — ele desequilibra, tua guarda se refaz e o contra entra pesado; fingir a intenção faz tu aparar o ar. A <b>barrinha azul</b> é a integridade da guarda: golpe bloqueado racha ela, segurar apanhando quebra — guarda quebrada cai por um instante e o golpe seguinte entra. Quebra a dele batendo na guarda; refaz a tua saindo da guarda e respirando. Ele faz o mesmo contigo: guarda alta tua chama joelhada e chute na perna, guarda baixa chama mão na cabeça. <b>Combinações assinatura:</b> <b>Um-dois da quebrada</b> (jab, jab, direto), <b>Mão pesada</b> (cruzado, direto, cruzado) e <b>Fecha a porta</b> (chute na perna, cruzado, chute na perna) — só golpe limpo emendado conta, o dano cai na sequência e o final paga +1 ponto e abre ele. Golpe limpo emendado deixa ele sentindo — a guarda não fecha a tempo pro passo seguinte — e passo emendado não ensina a leitura dele: quem ensina é repetir a abertura. Repetir o mesmo combo <b>em sequência</b> faz ele ler o golpe final — <b>misturar os três esfria a leitura</b> e mantém ele adivinhando. Alternar golpes não é spam: a leitura dele só aperta quando um golpe só domina teu round. E <b>segurar a guarda custa fôlego</b> até ela cair: mistura e defende no tempo. <b>O lugar muda a luta:</b> oitavas/quartas na <b>quadra do bairro</b> (grade curta, sem pra onde correr), semifinal no <b>ginásio</b> (média) e final/defesa na <b>arena de TV</b> (grande, espaço pra circular — fugir girando vira falta). Liga Nacional não luta em quadra e Liga Mundial é só arena. Na <b>luta grande</b> tu negocia a grade no vestiário: curta, média ou grande — <b>do jeito que o rival quer</b> (pressionador quer curta, circulador quer grande) o organizador paga <b>mais bolsa e fama</b>, mas a luta fica no jogo dele. <b>Segundo cinturão:</b> defendeu o cinturão duas vezes, o Mestre te convida pros <b>grandões</b> — rivais de 1,93m+, envergadura maior: teu jab/direto fica curto e o golpe dele alcança de longe, então troca de arma (chute na perna, finta, mão curta e clinch) até tomar o cinturão da categoria de cima e defender os dois. <b>Postar o nocaute:</b> venceu, toca em <b>Postar no celular</b> na tela de vitória — o cartaz vai pro <b>feed dentro do jogo</b>, a quebrada comenta, tu ganha fama e ainda pode <b>provocar o derrotado</b> na legenda. No celular tem <b>Câmera, Feed, Mensagens e Contratos</b>. <b>Cabeça do lutador:</b> sem barra nova — lê no corpo dele. Golpe limpo, contra, finta que morde, guarda quebrada e knockdown abalam a cabeça dele: <b>Firme → Abalado → Quebrado</b>. Abalado ele vem pra cima e defende pior; quebrado ele perde o plano, repete a assinatura, telegrafa o golpe e bate mais forte de raiva. O Mestre avisa cada degrau, o corner dele acalma um pedaço e golpe limpo dele esfria a cabeça. <b>Vida fora da grade:</b> entre uma luta e outra, a <b>semana tem 3 escolhas</b> (Seg/Qua/Sex): <b>treinar</b> (+dano e especial), <b>bico</b> (grana) ou <b>descansar</b> (corpo e vida). O medidor <b>Corpo</b> cobra tudo — treino, bico e a própria luta gastam; descanso devolve. Corpo no auge entra com mais vida e mão pesada; corpo moído entra pagando. O bico é <b>identidade</b>: entregador, ajudante de obra ou segurança de festa, cada um com paga e desgaste próprios, e aparece no teu nome na entrada. Quando a bolsa sustentar, <b>larga o bico</b> no vestiário. <b>Revanche só por contrato:</b> perdeu no torneio, tá <b>eliminado da edição</b> — sem repescagem, a chave segue justa e coroa o campeão dela, e tu volta na edição seguinte. A revanche é <b>luta de contrato fora da chave</b>, aceita no celular em <b>Contratos</b>: o rival volta <b>ajustado</b> ao golpe que derrubou ele (defesa treinada, não imunidade — varia e finta) ou confiante repetindo a assinatura se ganhou a última. Empatou a série 1×1, fecha em <b>trilogia com bolsa dobrada</b>. <b>Capoeira:</b> o Davi “Sombra” ginga o tempo todo e a <b>meia-lua de compasso</b> sai do balanço — não corre atrás em linha: corta o ângulo, cola e <b>agarra</b>, porque no clinch a ginga morre. <b>Provocar</b> (botão roxo ou V) no meio da luta empurra o degrau — mas tu fica de guarda aberta falando: se ele encostar, entra pesado e ele se recupera. Provocar cabeça fria de longe pode focar ele ainda mais; provoca de perto, quando ele já tá abalado.
+        <b>3 rounds de 40s:</b> golpe limpo pontua (jab 1 · direto 2 · chute na cabeça 3), bloqueio não pontua. Sem nocaute, <b>3 cartões</b> decidem (pontos, dano, agressão) — fechar o round nos últimos 10s pesa, e quem tá atrás entra desesperado no 3º. <b>Dano por região:</b> perna machucada manca, corpo mole tira o fôlego, cabeça tonta afrouxa a guarda — olha as barrinhas CABEÇA/CORPO/PERNA no HUD. <b>Fôlego em duas camadas:</b> a barrinha colorida é o gás de agora e o <b>cinza listrado</b> é o teto dela. Golpe que acerta devolve parte do custo; <b>golpe no ar queima o teto</b> e <b>golpe no corpo derruba o teto do rival</b> — no 3º round ele não enche mais. Sem gás o golpe sai fraco e a perna pesa, mas o comando nunca trava: guarda alta e respira que o gás volta até o teto. <b>Distância no olho:</b> o anel dourado sob teus pés acende quando o rival entra no alcance do golpe. <b>Luta agarrada:</b> DEFESA deslize ↑ (ou G) agarra — clinch na grade com joelhada/cotovelada, derrubada só no timing e chão de 10s pra bater, finalizar ou levantar; juiz separa quem só segura. <b>Agarrão repetido ele lê</b> e espalha cada vez melhor no round — mistura trocação; prensado na grade curta, empurrar gira nela e sai mais fácil. <b>Árbitro vivo:</b> cada luta tem árbitro com nome e estilo no vestiário — protetor para cedo, quem deixa lutar dá chance de virar, rigoroso cobra falta na hora. <b>Knockdown não tem contagem:</b> caiu, abre o <b>sufoco</b> — <b>SOCO</b> mergulha por cima pra bater/finalizar, <b>CHUTE toque</b> é na perna do caído (legal) e <b>CHUTE segure</b> na cabeça dele é <b>falta</b>: aviso, depois <b>−1 no cartão</b> (repetir desclassifica). Quem caiu se defende de verdade: <b>DEFESA</b> fecha a guarda, <b>★/CHUTE</b> tenta levantar, <b>SOCO</b> cotovelada de baixo afasta. Golpe limpo sem resposta no chão enche o perigo e o árbitro para por <b>TKO</b> — defender, levantar ou bater de volta esfria ele. Fugir girando também vira falta. <b>Leitura da intenção:</b> o rival arma o golpe no corpo antes de soltar e o anel nos pés dele fecha na cor da zona (vermelho cabeça · laranja corpo · dourado perna) — defende no tempo ou acerta ele armando pra contra-atacar. Rival bom <b>finta</b>: arma sem arrastar o pé e solta o de verdade logo depois. <b>Tu também finta:</b> <b>DEFESA no meio do teu golpe</b> cancela ele virando finta (golpe lento finta fácil, jab é no reflexo) — o rival reage ao nada do jeito do estilo dele (guarda sobe, abaixa, vem no nada, sai pelo ângulo) e abre teu <b>contra</b>; defensivo morde mais, elite lê, não morde e <b>finta de volta</b>, e repetir finta ensina ele — e fingir o mesmo golpe não fabrica leitura: ele aprende a finta, não o golpe. Fintar o golpe que ele já leu de verdade pune garantido na primeira; depois ele segura. No treino de guarda a vara também finta: curta e sem vento, não morde. <b>Corner dele se adapta:</b> entre rounds ele muda o plano contra teu golpe mais usado — o Mestre avisa, o HUD mostra o plano e tu mistura ou finta no teu corner. <b>Leitura não é imunidade:</b> ele defender o golpe lido é chance, nunca certeza — golpe lido ainda entra, e variar distância, ritmo ou fintar antes fura a defesa treinada; a leitura também esfria se tu variar. <b>Dano justo:</b> o mesmo golpe tira parecido dos dois lados, a diferença é atributo e nível. <b>Cutman × Mestre:</b> golpe na cabeça incha teu olho (barrinha CABEÇA) — passou de 28%, o minuto do corner só dá pra um: <b>gelo do cutman</b> derruba o inchaço e firma a guarda, ou a <b>instrução do Mestre</b> vale o ajuste e o inchaço fica, com guarda frouxa e golpe lento. O corner dele faz o mesmo: trabalhar a cabeça dele gasta o intervalo dele no gelo. <b>Equipe do corner:</b> no vestiário tu monta quem tá contigo — <b>Seu Jorge</b> (instrução), um <b>cutman</b> (gelo: cada um tem um jeito), um <b>preparador</b> (treino e recuperação) e, se quiser, um <b>empresário</b> que adianta grana e fica com uma porcentagem da bolsa. <b>Afinidade</b> sobe vencendo junto e fortalece o trabalho de cada um: Parceiro, Família, Lenda do corner. <b>Jogo de pés — grade cobra, centro paga:</b> a faixa vermelha junto à grade é a <b>zona de perigo</b>: de costas pra grade a esquiva pra trás não sai, o golpe que encosta machuca mais e o impacto te joga na grade. Segurar o <b>centro dourado</b> paga <b>ponto de controle</b> (até 2 por round) e te dá leitura: a intenção dele arma mais devagar. Mas <b>plantado cobra</b>: segurar o miolo sem sair cansa o fôlego, gira pesado e o segundo ponto demora — o rival <b>corta teu ângulo</b> pelo lado pra quebrar o controle. Centro é pra mandar, não pra morar: bate, gira e sai respirando. Pra sair do ângulo, <b>DEFESA deslize ←/→</b> (ou <b>Q/E</b>) é o <b>pivô</b>: gira ao longo da grade pro centro — pivotando na leitura do golpe dele, abre contra-ataque. Cada rival tem um <b>estilo de pés</b> (pressionador, cortador, circulador, dono do centro): olha no vestiário. <b>Corpo mostra o golpe:</b> cruzado gira cabeça e ombro dele, chute na perna faz mancar um passo, joelhada dobra o corpo e a queda vai na direção do golpe final — lê o corpo pra saber onde tu já machucou. <b>O som conta a zona:</b> cabeça estala seco, corpo é baque fundo com o ar saindo, perna é tapa carnudo de canela; guarda soa couro abafado e zona que quebrou avisa no ouvido (zumbido na cabeça, tosse no corpo, estalo na perna). <b>Defesa ativa:</b> um botão, duas alturas — <b>segurar DEFESA</b> é guarda <b>alta</b> (cabeça), <b>deslizar pra baixo segurando</b> (nos botões separados, deslizar pra baixo segurando <b>GUARDA</b>; no teclado, <b>Shift+S</b>) é guarda <b>baixa</b> (corpo e perna, checa o chute baixo). O anel dele conta a altura: vermelho cabeça, laranja corpo, dourado perna. Altura errada vaza quase limpo e pontua; altura certa bloqueia sem ponto. <b>Aparada:</b> levantar a guarda ou trocar de altura no último instante, na altura certa, apara o golpe — ele desequilibra, tua guarda se refaz e o contra entra pesado; fingir a intenção faz tu aparar o ar. A <b>barrinha azul</b> é a integridade da guarda: golpe bloqueado racha ela, segurar apanhando quebra — guarda quebrada cai por um instante e o golpe seguinte entra. Quebra a dele batendo na guarda; refaz a tua saindo da guarda e respirando. Ele faz o mesmo contigo: guarda alta tua chama joelhada e chute na perna, guarda baixa chama mão na cabeça. <b>Combinações assinatura:</b> <b>Um-dois da quebrada</b> (jab, jab, direto), <b>Mão pesada</b> (cruzado, direto, cruzado) e <b>Fecha a porta</b> (chute na perna, cruzado, chute na perna) — só golpe limpo emendado conta, o dano cai na sequência e o final paga +1 ponto e abre ele. Golpe limpo emendado deixa ele sentindo — a guarda não fecha a tempo pro passo seguinte — e passo emendado não ensina a leitura dele: quem ensina é repetir a abertura. Repetir o mesmo combo <b>em sequência</b> faz ele ler o golpe final — <b>misturar os três esfria a leitura</b> e mantém ele adivinhando. Alternar golpes não é spam: a leitura dele só aperta quando um golpe só domina teu round. E <b>segurar a guarda custa fôlego</b> até ela cair: mistura e defende no tempo. <b>O lugar muda a luta:</b> oitavas/quartas na <b>quadra do bairro</b> (grade curta, sem pra onde correr), semifinal no <b>ginásio</b> (média) e final/defesa na <b>arena de TV</b> (grande, espaço pra circular — fugir girando vira falta). Liga Nacional não luta em quadra e Liga Mundial é só arena. Na <b>luta grande</b> tu negocia a grade no vestiário: curta, média ou grande — <b>do jeito que o rival quer</b> (pressionador quer curta, circulador quer grande) o organizador paga <b>mais bolsa e fama</b>, mas a luta fica no jogo dele. <b>Segundo cinturão:</b> defendeu o cinturão duas vezes, o Mestre te convida pros <b>grandões</b> — rivais de 1,93m+, envergadura maior: teu jab/direto fica curto e o golpe dele alcança de longe, então troca de arma (chute na perna, finta, mão curta e clinch) até tomar o cinturão da categoria de cima e defender os dois. <b>Postar o nocaute:</b> venceu, toca em <b>Postar no celular</b> na tela de vitória — o cartaz vai pro <b>feed dentro do jogo</b>, a quebrada comenta, tu ganha fama e ainda pode <b>provocar o derrotado</b> na legenda. No celular tem <b>Câmera, Feed, Mensagens e Contratos</b>. <b>Temperamento do rival:</b> cada um é <b>esquentado, frio, orgulhoso ou respeitador</b> (lê no vestiário, no celular e na pesagem) — na <b>encarada</b> tu escolhe <b>respeitar, silêncio ou provocar</b> e o efeito muda pelo temperamento: provocar esquentado/orgulhoso expõe ele, provocar frio <b>foca</b> ele, respeito rende contra respeitador e silêncio irrita quem quer atenção. Na pesagem dá pra fazer <b>promessa pública no cartaz</b> (acabar no 1º round, vencer sem cair, vencer nos pontos): fama na hora, mas depois da luta a quebrada cobra no <b>celular pós-luta</b> — cumpriu, fama e respeito sobem; quebrou, caem e o rival zoa no feed. <b>Cabeça do lutador:</b> sem barra nova — lê no corpo dele. Golpe limpo, contra, finta que morde, guarda quebrada e knockdown abalam a cabeça dele: <b>Firme → Abalado → Quebrado</b>. Abalado ele vem pra cima e defende pior; quebrado ele perde o plano, repete a assinatura, telegrafa o golpe e bate mais forte de raiva. O Mestre avisa cada degrau, o corner dele acalma um pedaço e golpe limpo dele esfria a cabeça. <b>Vida fora da grade:</b> entre uma luta e outra, a <b>semana tem 3 escolhas</b> (Seg/Qua/Sex): <b>treinar</b> (+dano e especial), <b>bico</b> (grana) ou <b>descansar</b> (corpo e vida). O medidor <b>Corpo</b> cobra tudo — treino, bico e a própria luta gastam; descanso devolve. Corpo no auge entra com mais vida e mão pesada; corpo moído entra pagando. O bico é <b>identidade</b>: entregador, ajudante de obra ou segurança de festa, cada um com paga e desgaste próprios, e aparece no teu nome na entrada. Quando a bolsa sustentar, <b>larga o bico</b> no vestiário. <b>Revanche só por contrato:</b> perdeu no torneio, tá <b>eliminado da edição</b> — sem repescagem, a chave segue justa e coroa o campeão dela, e tu volta na edição seguinte. A revanche é <b>luta de contrato fora da chave</b>, aceita no celular em <b>Contratos</b>: o rival volta <b>ajustado</b> ao golpe que derrubou ele (defesa treinada, não imunidade — varia e finta) ou confiante repetindo a assinatura se ganhou a última. Empatou a série 1×1, fecha em <b>trilogia com bolsa dobrada</b>. <b>Capoeira:</b> o Davi “Sombra” ginga o tempo todo e a <b>meia-lua de compasso</b> sai do balanço — não corre atrás em linha: corta o ângulo, cola e <b>agarra</b>, porque no clinch a ginga morre. <b>Provocar</b> (botão roxo ou V) no meio da luta empurra o degrau — mas tu fica de guarda aberta falando: se ele encostar, entra pesado e ele se recupera. Provocar cabeça fria de longe pode focar ele ainda mais; provoca de perto, quando ele já tá abalado.
       </div>
       </div>
      </div>
@@ -936,6 +942,7 @@
       <h2 id="resultTitle" class="win">Vitória!</h2>
       <div class="how" id="resultHow"></div>
       <button class="ghostBtn koShareBtn" id="koShareBtn" type="button" style="display:none">📱 Postar o nocaute no celular</button>
+      <button class="ghostBtn koShareBtn" id="postPhoneBtn" type="button" style="display:none">📱 Celular pós-luta · o feed tá bombando</button>
       <div class="earnRows" id="earnRows"></div>
       <p class="coachSay" id="coachSay"></p>
       <button class="ghostBtn" id="ghostResultShare" type="button" style="display:none">👻 Copiar link de desafio</button>
@@ -1027,12 +1034,20 @@
     <div class="how" id="weighWho"></div>
     <div class="scaleNum" id="weighKg">-- kg</div>
     <div class="readBox" id="weighRead"></div>
-    <div class="how">Encarada: como tu chega?</div>
-    <div class="choiceRow">
-      <button class="bigBtn" id="respectBtn" type="button">Respeitar</button>
-      <button class="ghostBtn" id="weighBack" type="button" style="margin-bottom:9px">Voltar pra academia</button>
-      <button class="bigBtn" id="provokeBtn" type="button" style="background:linear-gradient(180deg,#ff7b8a,#d7263d);color:#fff;box-shadow:0 6px 0 #8f1226">Provocar</button>
+    <div class="how" style="margin-bottom:2px">📣 Promessa pública no cartaz? <small style="color:#b9b4d9">(opcional: fama +2 agora, a quebrada cobra depois da luta)</small></div>
+    <div class="promiseRow" id="promiseRow">
+      <button class="promiseBtn on" type="button" data-promise=""><b>🤐 Sem promessa</b><small>Luta quieto, sem cartaz te cobrando.</small></button>
+      <button class="promiseBtn" type="button" data-promise="ko1"><b>💥 Acabo no 1º round</b><small>Cumprir: fama +10, respeito +4. Quebrar: fama −4, respeito −4.</small></button>
+      <button class="promiseBtn" type="button" data-promise="semcair"><b>🧱 Venço sem cair</b><small>Sem knockdown sofrido. Mesmo prêmio e mesma cobrança.</small></button>
+      <button class="promiseBtn" type="button" data-promise="pontos"><b>🎯 Venço nos pontos, limpo</b><small>Decisão dos juízes, sem precisar de nocaute.</small></button>
     </div>
+    <div class="how" style="margin:10px 0 8px">Encarada: como tu chega? <small style="color:#b9b4d9">(o efeito depende do temperamento dele)</small></div>
+    <div class="choiceRow">
+      <button class="bigBtn" id="respectBtn" type="button" style="font-size:16px;padding:0 4px">🤝 Respeitar</button>
+      <button class="bigBtn" id="silenceBtn" type="button" style="font-size:16px;padding:0 4px;background:linear-gradient(180deg,#5f7fd6,#2c3860);color:#fff;box-shadow:0 6px 0 #1a2340">🤐 Silêncio</button>
+      <button class="bigBtn" id="provokeBtn" type="button" style="font-size:16px;padding:0 4px;background:linear-gradient(180deg,#ff7b8a,#d7263d);color:#fff;box-shadow:0 6px 0 #8f1226">😤 Provocar</button>
+    </div>
+    <button class="ghostBtn" id="weighBack" type="button">Voltar pra academia</button>
   </div></section>
   <section class="overlay" id="cornerOverlay"><div class="centerPanel">
     <h2 style="color:#ffd23e">Corner</h2>
@@ -1076,12 +1091,12 @@
     <button class="pBack" type="button" data-pback>‹ Apps</button>
     <div class="pAppTitle">💬 Mensagens</div>
     <div class="chatLog" id="chatLog"></div>
-    <div class="quickRow">
+    <div class="quickRow" id="quickRow">
       <button class="quickBtn" type="button" data-quick="Vou te enfrentar e já vi teus golpes. Te prepara!">😤 Provocar</button>
       <button class="quickBtn" type="button" data-quick="Respeito teu jogo. Que seja uma luta boa e limpa.">🤝 Respeitar</button>
       <button class="quickBtn" type="button" data-quick="Tô treinando todo dia pra nossa luta. E tu?">🥊 Falar de treino</button>
     </div>
-    <div class="chatRow">
+    <div class="chatRow" id="chatRow">
       <input id="chatInput" type="text" maxlength="180" placeholder="Escreve pro rival…" autocomplete="off" />
       <button id="chatSend" type="button">Enviar</button>
     </div>
@@ -1342,6 +1357,7 @@ var G={money:200,wins:0,losses:0,champion:false,defenses:0,titles:0,challengerId
  comfort:{shake:"forte",flash:"forte",btn:"normal",txt:"normal",vib:"forte",caption:true,locucao:"completa",oneFinger:false,volSfx:100,volCrowd:90,volVoice:100},
  look:{shorts:0xc21835,gloves:0xc21835,skin:0xa0662c,hairStyle:"fade",beard:"trimmed",tattoo:"arm",build:"equilibrado"},
  phone:{mood:null,oppId:-1,log:[]},feed:[],scouted:-1,watchLearn:false,postKey:"",posts:0,points:{},gp:null,gpNext:false,
+ promise:null,postFight:null,
  /* carreira longa e legado: idade, geração, recordes, hall e o aluno */
  age:19,gen:1,fighterName:"",protege:null,hall:[],
  body:{hits:0,dmg:0,kd:0,kos:0,blocked:0}, /* odômetro do corpo */
@@ -2145,7 +2161,7 @@ function saveGame(){
    tourney:G.tourney,levels:G.levels,xp:G.xp,equip:G.equip,
    sound:G.sound,tutorialSeen:G.tutorialSeen,camp:G.camp,planKey:G.planKey,planOpp:G.planOpp,rivalBook:G.rivalBook,learned:G.learned,week:G.week,respect:G.respect,fame:G.fame,sponsor:G.sponsor,controlMode:G.controlMode,vibrate:G.vibrate,equipOn:G.equipOn,league:G.league,cageDeal:G.cageDeal,managerDeal:G.managerDeal,preso:G.preso,look:G.look,phone:G.phone,feed:(G.feed||[]).slice(0,20),scouted:G.scouted,postKey:G.postKey,posts:G.posts,points:G.points,gp:G.gp,comfort:G.comfort,
    age:G.age,gen:G.gen,fighterName:G.fighterName,protege:G.protege,hall:G.hall,records:G.records,body:G.body,contract:G.contract,
-   onboard:G.onboard,lastSeen:Date.now(),warmupBoost:G.warmupBoost,ghost:G.ghost,modes:G.modes,heavy:G.heavy,team:G.team,life:G.life
+   onboard:G.onboard,lastSeen:Date.now(),warmupBoost:G.warmupBoost,ghost:G.ghost,modes:G.modes,heavy:G.heavy,team:G.team,life:G.life,promise:G.promise
   }));
   var el=$("savedLabel");if(el)el.textContent="✓ Carreira salva neste aparelho";
  }catch(e){
@@ -2308,6 +2324,10 @@ function loadGame(){
     comments:Array.isArray(f.comments)?f.comments.slice(0,6).map(function(c){
      return {who:String((c&&c.who)||"Quebrada").slice(0,40),
       text:String((c&&c.text)||"").slice(0,200)};}):[]};}):[];
+  G.promise=(s.promise&&typeof s.promise==="object"&&
+   ["ko1","semcair","pontos"].indexOf(s.promise.kind)>=0&&OPPONENTS[+s.promise.oppId])?
+   {kind:s.promise.kind,oppId:+s.promise.oppId,
+    oppName:String(s.promise.oppName||OPPONENTS[+s.promise.oppId].name).slice(0,30)}:null;
   G.scouted=clamp(+s.scouted||-1,-1,OPPONENTS.length-1);G.postKey=typeof s.postKey==="string"?s.postKey:"";G.posts=Math.max(0,+s.posts||0);
   G.points=(s.points&&typeof s.points==="object")?s.points:{};
   if(s.gp&&s.gp.active&&Array.isArray(s.gp.matches)&&s.gp.matches.length===3){
@@ -2354,6 +2374,7 @@ function resetCareer(){
  G.ghost=ghostBlank();G.ghostFight=false;G.ghostOpp=null;G.ghostProfile=null;G.exFight=false;G.exOpp=null;G.exMode=null;G._ghostPending=null;G.contract=null;
  G.modes={dailyDone:"",stamps:[],weeks:0,quickW:0,quickL:0,ladderBest:0,ladderWins:0};
  G.heavy={stage:0,defenses:0,champ:false,invited:false};
+ G.promise=null;G.postFight=null;G._promiseSel="";G._phonePostFight=false;
  G.life=lifeBlank();
  G.team=teamBlank();
  G.exFight=false;G.exOpp=null;G.exMode=null;
@@ -8794,7 +8815,7 @@ function finishTraining(){
  $("coachSay").textContent=leveled?"Mestre: “Isso aí! "+a.name+" nível "+G.levels[T.id]+". Sente a diferença na próxima luta.”":
   (xpGain?"Mestre: “Bom treino. Atributo sobe no suor, não na carteira. Volta amanhã.”":
    "Mestre: “Zero acerto, zero XP. Treino não é presença: é acerto. De novo, com vontade.”");
- G._koCard=null;$("koShareBtn").style.display="none";
+ G._koCard=null;$("koShareBtn").style.display="none";$("postPhoneBtn").style.display="none";
  $("ghostResultShare").style.display="none";$("ghostResultPoster").style.display="none";
  $("exResultNext").style.display="none";
  $("resultOverlay").classList.add("open");refreshGymControls();
@@ -9846,6 +9867,200 @@ function announcer(o){ /* apresentacao da transmissao + leitura do rival */
    refSay("Eu comando: "+curRef().desc+". Knockdown sem contagem — defende-te no chão!",3);
  },4600);
 }
+/* ===== provocação com temperamento + promessa pública =====
+   Cada rival tem um TEMPERAMENTO (lê no vestiário, no celular e na
+   pesagem): esquentado morde provocação, frio FOCA com ela,
+   orgulhoso se expõe, respeitador rende no respeito. Na encarada
+   são três jeitos de chegar — respeitar, silêncio ou provocar — e
+   o efeito muda pelo temperamento dele, não é botão genérico.
+   Na pesagem dá pra fazer PROMESSA PÚBLICA no cartaz do feed:
+   fama na hora, mas depois da luta a quebrada cobra — cumpriu,
+   fama e respeito sobem; quebrou, os dois caem e ele zoa no feed.
+   Pós-luta o celular vibra dentro do jogo: a Dupla posta o
+   resultado, o rival responde pelo temperamento e a promessa é
+   resolvida no feed e nas mensagens. Nada sai do jogo. */
+var TEMPERS={
+ esquentado:{id:"esquentado",label:"🔥 esquentado",
+  hint:"provocação entra fácil e ele vem sem pensar (defesa pior); silêncio irrita ele, que quer atenção; respeito ele despreza."},
+ frio:{id:"frio",label:"🧊 frio",
+  hint:"provocar ele FOCA a defesa dele — não cai na pilha; respeito e silêncio deixam ele cauteloso e tu foca junto."},
+ orgulhoso:{id:"orgulhoso",label:"👑 orgulhoso",
+  hint:"provocação fere o orgulho e expõe a guarda; silêncio também fere (ignorou ele); respeito faz ele relaxar confiante."},
+ respeitador:{id:"respeitador",label:"🤝 respeitador",
+  hint:"respeito rende: ele entra cauteloso e a quebrada aprova; provocação decepciona e foca ele um pouco."}};
+function temperOf(o){
+ if(!o)return TEMPERS.respeitador;
+ if(o.belt||o.stars>=5||/orgulho/i.test(o.weak||""))return TEMPERS.orgulhoso;
+ if(o.capoeira||o.aggro>=.72)return TEMPERS.esquentado;
+ if(o.block>=.38)return TEMPERS.frio;
+ return TEMPERS.respeitador;
+}
+var PROMISES={
+ ko1:{label:"Acabo no 1º round"},
+ semcair:{label:"Venço sem cair"},
+ pontos:{label:"Venço nos pontos, limpo"}};
+function promiseSay(kind,o){
+ if(kind==="ko1")return "eu acabo com o "+o.name+" no 1º round.";
+ if(kind==="semcair")return "venço o "+o.name+" sem cair uma vez sequer.";
+ return "venço o "+o.name+" nos pontos, limpo, sem precisar de nocaute.";
+}
+function promiseRivalReply(temper){
+ if(temper.id==="esquentado")return "PROMETEU?! Tu vai engolir essa promessa na grade, palavra por palavra! 😤";
+ if(temper.id==="orgulhoso")return "Promessa no cartaz... corajoso. Pena que o cartaz vai virar tua vergonha.";
+ if(temper.id==="frio")return "Anotado. Promessa não bloqueia golpe. Te vejo lá.";
+ return "Prometeu, agora sustenta. Que seja uma luta à altura do cartaz.";
+}
+function syncPromiseUi(){
+ var locked=!!(G.promise&&G.promise.oppId===currentOppId());
+ var sel=locked?G.promise.kind:(G._promiseSel||"");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-promise]"),function(b){
+  b.classList.toggle("on",b.getAttribute("data-promise")===sel);
+  b.disabled=locked;});
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-promise]"),function(b){
+ b.addEventListener("click",function(){
+  if(G.promise&&G.promise.oppId===currentOppId())return;
+  G._promiseSel=b.getAttribute("data-promise");
+  syncPromiseUi();sfx("good");buzz(12);
+ });
+});
+function makePromise(kind,o){
+ if(!kind||!PROMISES[kind])return false;
+ if(G.promise&&G.promise.oppId===currentOppId())return false; /* cartaz já tá na rua */
+ var temper=temperOf(o);
+ G.promise={kind:kind,oppId:currentOppId(),oppName:o.name};
+ G.fame+=2;G.posts++;
+ feedAdd({who:(G.fighterName||"Cria da Quebrada"),me:true,
+  text:"📣 PROMESSA PÚBLICA: "+promiseSay(kind,o)+" Anota aí, quebrada — depois da luta vocês cobram.",
+  poster:"PROMESSA PÚBLICA — "+PROMISES[kind].label.toUpperCase()+" · VOCÊ × "+o.name.toUpperCase(),
+  comments:[{who:o.name+(o.nick?" “"+o.nick+"”":""),text:promiseRivalReply(temper)},
+   {who:"Molecada da academia",text:"ANOTADO! A gente cobra depois da luta! 👀🔥"}]});
+ if(G.phone&&Array.isArray(G.phone.log))
+  G.phone.log.push({who:"sys",text:"📣 Tua promessa foi pro cartaz do feed. Ele viu."});
+ return true;
+}
+/* efeito da encarada: base do jeito de chegar × temperamento dele.
+   eBlock é multiplicador: menor = defesa dele pior. head é a
+   semente da cabeça dele (Firme → Abalado → Quebrado). */
+function faceoffEffect(mode,temper){
+ var e={eAggro:1,eBlock:1,pDmg:1,special:12,fame:0,respect:0,head:0,line:""};
+ if(mode==="provocar"){e.eAggro=1.3;e.eBlock=.92;e.special=35;e.fame=3;e.respect=-2;e.head=8;}
+ else if(mode==="silencio"){e.eAggro=.97;e.pDmg=1.02;e.special=18;e.fame=1;e.respect=1;}
+ else{e.pDmg=1.03;e.respect=2;}
+ var t=temper.id;
+ if(t==="esquentado"){
+  if(mode==="provocar"){e.eAggro*=1.18;e.eBlock*=.78;e.head+=10;e.fame+=1;
+   e.line="Ele MORDEU a provocação: vem furioso e sem pensar, defesa aberta — mas a mão vem pesada. Finta e contra!";}
+  else if(mode==="silencio"){e.eAggro*=1.1;e.head+=6;
+   e.line="Teu silêncio irritou ele: queria atenção e vai cobrar na grade, já entrando abalado.";}
+  else{e.eAggro*=1.12;e.eBlock*=.95;e.head+=4;
+   e.line="Ele desprezou teu respeito e vem pra cima mesmo assim — só que mais aberto.";}
+ }else if(t==="frio"){
+  if(mode==="provocar"){e.eAggro*=.78;e.eBlock*=1.18;e.head-=8;
+   e.line="Ele não caiu na pilha: tua provocação FOCou ele. Defesa firme — vai ter que fintar pra abrir.";}
+  else if(mode==="silencio"){e.eAggro*=.95;e.pDmg*=1.02;e.respect+=1;
+   e.line="Silêncio dos dois lados: respeito mútuo e tu entra focado (+dano).";}
+  else{e.eAggro*=.92;e.head-=4;
+   e.line="Ele aceitou o respeito e entra cauteloso, calculando. Sem afobar.";}
+ }else if(t==="orgulhoso"){
+  if(mode==="provocar"){e.eAggro*=1.12;e.eBlock*=.8;e.head+=9;e.fame+=2;
+   e.line="Feriu o orgulho dele: vem querendo te humilhar e expõe a guarda. A plateia amou.";}
+  else if(mode==="silencio"){e.eAggro*=1.08;e.head+=8;e.fame+=1;
+   e.line="Tu ignorou ele na encarada — pro orgulhoso isso é pior que xingo. Ele entra abalado.";}
+  else{e.eAggro*=.94;e.eBlock*=.9;e.head-=2;
+   e.line="Teu respeito fez ele relaxar confiante: guarda um pouco mais solta que o normal.";}
+ }else{
+  if(mode==="respeitar"){e.eAggro*=.88;e.pDmg*=1.02;e.respect+=2;e.head-=4;
+   e.line="Respeito rendeu: ele entra cauteloso, tu entra focado e a quebrada aprovou.";}
+  else if(mode==="provocar"){e.eAggro*=1.05;e.eBlock*=1.08;e.head+=3;e.respect-=2;
+   e.line="Ele decepcionou contigo e focou um pouco mais. A quebrada também não gostou.";}
+  else{e.line="Silêncio respeitoso: ninguém ganhou nada na encarada. Resolve na luta.";}
+ }
+ return e;
+}
+function postFightRivalLines(o,win,temper,face,promState){
+ var nick=o.nick||o.name;
+ if(win){
+  if(promState==="cumprida")return{
+   post:"Prometeu no cartaz e cumpriu na minha cara. Dói admitir: tu é de verdade. Revanche por contrato, eu quero.",
+   chat:"Tu cumpriu a promessa. Não vou esquecer. Na revanche por contrato eu volto ajustado."};
+  if(face==="provocar")return{
+   post:"Falou na encarada e sustentou lá dentro. Respeito forçado. Mas guarda esse post: a revanche vem.",
+   chat:"Tu falou e fez. Tá bom. Mas a próxima conversa é na grade, não no celular."};
+  if(temper.id==="frio")return{
+   post:"Hoje foi teu dia. Não acostuma: eu estudo, ajusto e volto.",
+   chat:"Luta boa. Da próxima vez eu já sei teu jogo."};
+  if(temper.id==="orgulhoso")return{
+   post:"Isso não fica assim. Um "+nick+" não cai duas vezes pro mesmo cara. Revanche. Já.",
+   chat:"Tu me derrubou uma vez. Uma. Não confunde com ser melhor que eu."};
+  return{post:"Respeito total: tu foi melhor hoje. A quebrada tem um lutador de verdade. Revanche um dia, sem desculpa.",
+   chat:"Parabéns pela luta. Treina que eu vou treinar o dobro pra revanche."};
+ }
+ if(promState==="quebrada")return{
+  post:"E a promessa do cartaz, campeão? 😂 A quebrada anotou, eu também. Fala menos da próxima.",
+  chat:"Prometeu no cartaz e quebrou na grade. Da próxima, promete só o que aguenta."};
+ if(face==="provocar")return{
+  post:"Falou demais na encarada, né? No octógono quem falou fui eu. 😤",
+  chat:"Guarda a provocação pra quando tu aguentar a resposta. Hoje não aguentou."};
+ if(face==="silencio")return{
+  post:"Silêncio antes, silêncio depois. Eu avisei que a luta falava por mim.",
+  chat:"Tu não falou nada na encarada e não falou nada na luta. Treina e volta."};
+ if(temper.id==="respeitador")return{
+  post:"Respeito pela luta: tu veio, lutou limpo e caiu de pé. Volta mais forte.",
+  chat:"Luta limpa, como tinha que ser. Te espero na próxima edição."};
+ return{post:"Hoje quem manda na grade sou eu. Treina, volta e tenta de novo — se aguentar.",
+  chat:"Foi boa a luta pra mim. Pra ti, lição. Até a próxima."};
+}
+/* celular pós-luta: resolve a promessa, a Dupla posta o resultado
+   e o rival responde — tudo no feed/mensagens dentro do jogo */
+function postFightPhone(o,oppId,win,method,ko,tko,sub,dq){
+ var temper=temperOf(o);
+ var face=(G.fightMods&&G.fightMods.faceoff)||null;
+ var rows="",coach="",promState=null;
+ var prom=(G.promise&&G.promise.oppId===oppId)?G.promise:null;
+ if(prom){
+  var kdTaken=(G.objStats&&G.objStats.kdTaken)||0;
+  var met=prom.kind==="ko1"?(win&&(ko||tko||sub)&&G.round===1):
+   prom.kind==="semcair"?(win&&kdTaken===0):
+   (win&&!ko&&!tko&&!sub&&!dq);
+  promState=met?"cumprida":"quebrada";
+  if(met){G.fame+=10;G.respect=clamp(G.respect+4,0,100);}
+  else{G.fame=Math.max(0,G.fame-4);G.respect=clamp(G.respect-4,0,100);}
+  rows+="<div class='earnRow'><span>📣 Promessa do cartaz: "+PROMISES[prom.kind].label+"</span>"+
+   "<span class='amt'>"+(met?"CUMPRIDA · fama +10 · respeito +4":"QUEBRADA · fama −4 · respeito −4")+"</span></div>";
+  coach+=met?" E a promessa do cartaz? CUMPRIDA na frente da quebrada inteira — fama e respeito lá em cima. Olha teu celular.":
+   " A promessa do cartaz quebrou, e a quebrada tá cobrando no teu celular. Da próxima promete só o que tu sustenta.";
+  G.promise=null;
+ }else if(G.promise)G.promise=null; /* promessa velha de outro rival não cobra */
+ var lines=postFightRivalLines(o,win,temper,face,promState);
+ var rivalWho=o.name+(o.nick?" “"+o.nick+"”":"");
+ feedAdd({who:rivalWho,me:false,text:lines.post,poster:"",
+  comments:[{who:"Molecada da academia",text:win?"CHORA MAIS! O CAMPEÃO É NOSSO! 🔥":"Calma, campeão. A gente tá contigo na volta. 🙏"}]});
+ feedAdd({who:"Dupla da Quebrada 🎙",me:false,
+  text:(win?"VITÓRIA DO CRIA! ":"NOITE DURA NA QUEBRADA. ")+method+" contra "+rivalWho+
+   (promState==="cumprida"?" — E A PROMESSA DO CARTAZ FOI CUMPRIDA! 📣":
+    promState==="quebrada"?" — e a promessa do cartaz ficou pelo caminho… 👀":"")+
+   " Comenta aí, quebrada!",
+  poster:"",
+  comments:[{who:"Dona Cida",text:win?"Eu falei que esse menino ia longe! 🙏":"Levanta a cabeça, meu filho. A quebrada não abandona os dela."},
+   {who:"Seu Tonho · Mercadinho",text:win?"Suco por conta da casa pro campeão! 🍊":"Suco por conta da casa pra recuperar, campeão. 🍊"}]});
+ if(promState)feedAdd({who:(G.fighterName||"Cria da Quebrada"),me:true,
+  text:promState==="cumprida"?
+   "📣 PROMETI E CUMPRI. O cartaz não mente: "+PROMISES[prom.kind].label.toLowerCase()+" — feito. Quem é o próximo?":
+   "📣 A promessa quebrou dessa vez. Sem desculpa: a quebrada cobrou, eu ouvi. Volto mais forte.",
+  poster:(promState==="cumprida"?"PROMESSA CUMPRIDA":"PROMESSA QUEBRADA")+" — "+
+   PROMISES[prom.kind].label.toUpperCase()+" · VOCÊ × "+o.name.toUpperCase(),
+  comments:[{who:rivalWho,text:promState==="cumprida"?"Cumpriu mesmo. Revanche por contrato, quero ver de novo.":"Eu avisei que o cartaz ia virar vergonha. 😂"},
+   {who:"Molecada da academia",text:promState==="cumprida"?"ELE FALOU E FEZ! ÍDOLO! 🔥🔥":"A gente cobra porque acredita. Volta logo!"}]});
+ G.postFight={oppName:rivalWho,win:!!win,promise:promState,
+  msgs:[{who:"sys",text:"📱 Pós-luta · "+method+" contra "+rivalWho+". O feed tá bombando e ele te mandou mensagem."},
+   {who:"him",text:lines.chat}]};
+ coach+=" Teu celular tá vibrando: olha o pós-luta no feed.";
+ return {rows:rows,coach:coach,
+  label:promState==="cumprida"?"📱 Celular pós-luta · promessa cumprida no feed!":
+   promState==="quebrada"?"📱 Celular pós-luta · a quebrada tá cobrando a promessa":
+   "📱 Celular pós-luta · o feed tá bombando"};
+}
 /* ===== pesagem jogável: leitura do rival + encarada ===== */
 function rivalForm(o){ /* determinístico por rival/edição: mesma leitura na revanche */
  var seed=(currentOppId()*7+G.edition*3+G.wins)%10;
@@ -9857,7 +10072,7 @@ function rivalForm(o){ /* determinístico por rival/edição: mesma leitura na r
   read:"Mestre: “Olha a cara dele: <b>cortou peso mal</b>. Segura os dois primeiros rounds que no <b>3º o fôlego dele acaba</b>.”"};
 }
 function openWeigh(){
- audio();var o=opp(),f=rivalForm(o);G.pendingForm=f;
+ audio();var o=opp(),f=rivalForm(o),temper=temperOf(o);G.pendingForm=f;
  $("weighWho").innerHTML="Você × <b>"+o.name+(o.nick?" “"+o.nick+"”":"")+"</b> · "+phaseLabel();
  $("weighKg").textContent=f.kg+" kg";
  $("weighRead").innerHTML="Ele "+f.label+".<br>"+f.read+
@@ -9876,25 +10091,37 @@ function openWeigh(){
   "<br>🏟️ <b>"+venueLine()+"</b> — "+CAGES[currentCageDeal().cage].desc+
   (currentCageDeal().big&&currentCageDeal().mult>1?". <b>Negociação fechada:</b> bolsa +"+
    Math.round((currentCageDeal().mult-1)*100)+"% e fama +"+currentCageDeal().fame+".":".")+
-   "<br><b>Respeitar</b>: foco (+3% dano, respeito +2) e cabeça dele entra firme. <b>Provocar</b>: ele vem furioso (+agressividade), teu especial começa em 35, fama +3, respeito −2 — e a cabeça dele já entra abalando. Na luta, lê o degrau no corpo dele (Firme → Abalado → Quebrado) e provoca de perto com o botão roxo, de guarda aberta.";
+   "<br>🧠 <b>Temperamento dele: "+temper.label+"</b> — "+temper.hint+
+   ((G.promise&&G.promise.oppId===currentOppId())?
+    "<br>📣 <b>Tua promessa já tá no cartaz:</b> "+PROMISES[G.promise.kind].label+" — depois da luta a quebrada cobra no teu celular.":"")+
+   "<br><b>Respeitar</b> foca teu dano, <b>silêncio</b> guarda o especial e <b>provocar</b> enche o especial e a fama — mas o efeito de verdade depende do temperamento dele, aqui em cima. Na luta, lê o degrau no corpo dele (Firme → Abalado → Quebrado) e provoca de perto com o botão roxo, de guarda aberta.";
+ syncPromiseUi();
  $("weighOverlay").classList.add("open");sfx("bell");
 }
-function chooseFaceoff(provoke){
- var f=G.pendingForm||rivalForm(opp());
- G.fightMods={eSpeed:f.eSpeed,eDmg:f.eDmg,eAggro:f.eAggro*(provoke?1.3:1),badCut:f.badCut,
-  pDmg:provoke?1:1.03,specialStart:provoke?35:12,provoked:provoke,form:f.id,eBlock:1};
+function chooseFaceoff(mode){
+ if(mode===true)mode="provocar";else if(mode===false)mode="respeitar";
+ var o=opp(),temper=temperOf(o),fx=faceoffEffect(mode,temper);
+ var f=G.pendingForm||rivalForm(o);
+ var promised=makePromise(G._promiseSel,o)||!!(G.promise&&G.promise.oppId===currentOppId());
+ G._promiseSel="";
+ G.fightMods={eSpeed:f.eSpeed,eDmg:f.eDmg,eAggro:f.eAggro*fx.eAggro,badCut:f.badCut,
+  pDmg:fx.pDmg,specialStart:fx.special,provoked:mode==="provocar",form:f.id,eBlock:fx.eBlock,
+  faceoff:mode,temper:temper.id,headSeed:fx.head,
+  faceLine:"Mestre: “"+fx.line+(promised?
+   " E tua promessa já tá no cartaz do feed — agora sustenta ela lá dentro.”":"”")};
  /* humor da conversa no celular mexe na luta */
  if(G.phone.oppId===currentOppId()&&G.phone.mood==="estressado"){
   G.fightMods.eAggro*=1.35;G.fightMods.eDmg*=1.05;G.fightMods.eBlock=.55;
  }else if(G.phone.oppId===currentOppId()&&G.phone.mood==="respeita"){
   G.fightMods.eAggro*=.85;G.fightMods.pDmg*=1.03;
  }
- if(provoke){G.fame+=3;G.respect=clamp(G.respect-2,0,100);}
- else G.respect=clamp(G.respect+2,0,100);
+ G.fame=Math.max(0,G.fame+fx.fame);
+ G.respect=clamp(G.respect+fx.respect,0,100);
  saveGame();$("weighOverlay").classList.remove("open");buzz(30);startFight();
 }
-$("respectBtn").addEventListener("click",function(){chooseFaceoff(false);});
-$("provokeBtn").addEventListener("click",function(){chooseFaceoff(true);});
+$("respectBtn").addEventListener("click",function(){chooseFaceoff("respeitar");});
+$("silenceBtn").addEventListener("click",function(){chooseFaceoff("silencio");});
+$("provokeBtn").addEventListener("click",function(){chooseFaceoff("provocar");});
 /* ===== vida fora da grade =====
    O lutador não mora no octógono: entre uma luta e outra tem uma
    SEMANA com 3 escolhas (Seg/Qua/Sex), cada dia é TREINAR, BICO
@@ -10761,7 +10988,7 @@ function renderMenu(){
  $("nextLabel").textContent=G.champion?"Defesa de cinturão":
   (T&&T.round===3?"Final · valendo o cinturão":phaseLabel()+(T&&T.attempts>0?" · revanche":""));
  $("nextName").innerHTML=o.name+(o.nick?" <span class='nick'>“"+o.nick+"”</span>":"");
- $("nextMeta").innerHTML=o.style+" · <span class='stars'>"+stars(o.stars)+"</span>";
+ $("nextMeta").innerHTML=o.style+" · "+temperOf(o).label+" · <span class='stars'>"+stars(o.stars)+"</span>";
  var _feet=feetStyleOf(o);
  $("scoutLine").innerHTML="Treinador: <b>"+o.coach+"</b> · Assinatura: <b>"+o.sig+"</b> · Ponto fraco: <b>"+o.weak+"</b>"+
   "<br>👣 Pés: <b>"+_feet.label+"</b> — "+_feet.desc+". Contra: "+_feet.counter+"." +
@@ -11038,7 +11265,7 @@ function startFight(){
  if(G.gp&&G.gp.active&&G.gp.playerHurt>=.15)setTimeout(function(){showCoachHint("🩹 Tu tá carregando o dano da luta anterior do GP. Guarda alta e pontua sem trocar muito.",3);},3400);
  G.round=1;G.roundTime=40;G.combo=0;G.maxCombo=0;G.cornerMods=null;G.cornerOpen=false;G._cornerDoneRound=0;G._cornerDeadlineAt=null;G.result=null;G.hintIdx=-1;resetScore();
  /* cabeça dele já entra mexida se tu provocou antes do sino */
- headReset((G.fightMods&&G.fightMods.provoked?8:0)+
+ headReset((G.fightMods?(G.fightMods.headSeed||(G.fightMods.provoked?8:0)):0)+
   (G.phone.oppId===currentOppId()&&G.phone.mood==="estressado"?10:
    G.phone.oppId===currentOppId()&&G.phone.mood==="respeita"?-6:0));
  G.readCounts={};G.readTotal=0;G.readKind=null;G.readShare=0;G.chantT=0;
@@ -11103,6 +11330,10 @@ function startFight(){
  drawScreen("VOCÊ  ×  "+o.name.toUpperCase(),
   beltFight?"VALENDO O CINTURÃO":(G.sponsor?SPONSORS.filter(function(x){return x.id===G.sponsor;})[0].label.toUpperCase()+" APRESENTA":phaseLabel().toUpperCase()+" · TORNEIO"),"#ff5d8f");
  applyControlMode();tamborzao();announcer(o);snapEntranceCam();
+ if(G.fightMods&&G.fightMods.faceLine){var _faceLine=G.fightMods.faceLine;
+  setTimeout(function(){
+   if(G.phase==="entrance"||G.phase==="intro"||G.phase==="fighting")
+    showCoachHint(_faceLine,3.8);},6600);}
  showBanner("🏟️ ENTRADA · VOCÊ × "+o.name.toUpperCase(),
   venueLine(deal)+" · Assinatura: "+o.sig+" · treinador "+o.coach+". "+o.quote+" A torcida tá de pé!",3.9);
  if(G._venueHintId!==deal.venue.id+deal.cage){G._venueHintId=deal.venue.id+deal.cage;
@@ -11482,11 +11713,14 @@ function finishFight(){
  if(_aff.ups.length)coachMsg+=" "+_aff.ups.join(". ")+".";
  var _life=lifeAfterFight();
  rows+="<div class='earnRow'><span>🏠 Corpo depois da luta</span><span class='amt'>−"+_life.wear+" · "+_life.body+" ("+bodyLabel(_life.body)+") · semana nova aberta</span></div>";
+ var _pf=postFightPhone(o,oppIdBefore,win,method,ko,tko,sub,dq);
+ rows+=_pf.rows;coachMsg+=_pf.coach;
  rows+="<div class='earnRow total'><span>Contracheque da luta</span><span class='amt'>"+fmt(G.money-moneyBefore)+"</span></div>";
   G.camp=null;G.planKey=null;G.planOpp=-1;G.week={};G.fightMods=null;G.cornerMods=null; /* camp, chave do plano e semana valem uma luta */
   G.cageDeal=null;G.fightVenue=null; /* negociacao era daquela luta grande */
  G.scouted=-1;G.phone={mood:null,oppId:-1,log:[]}; /* leitura e conversa eram daquele rival */
  koCardCapture(o,{context:_koCtx,badge:_koBadge,venue:_koVenue});koCardShowButton();
+ var _ppBtn=$("postPhoneBtn");_ppBtn.textContent=_pf.label;_ppBtn.style.display="block";
  $("resultTitle").textContent=win?(!wasChampion&&roundBefore>=3?"CAMPEÃO!":"Vitória!"):"Derrota";
  $("resultTitle").className=win?"win":"lose";
  $("resultHow").textContent=(ko?"Nocaute no round "+G.round:(tko?"TKO no round "+G.round+" — "+refName()+" parou sem defesa":(dq?"Desclassificação no round "+G.round+" — falta repetida":(sub?"Finalização no round "+G.round:"Decisão dos juízes "+(G.result&&G.result.cards?G.result.pCards+"×"+G.result.eCards+" nos cartões ("+cardsText(G.result.cards)+")":"")))))+
@@ -11610,7 +11844,7 @@ $("warmupSkip").addEventListener("click",function(){
 $("resultBtn").addEventListener("click",function(){
  $("resultOverlay").classList.remove("open");
  $("ghostResultShare").style.display="none";$("ghostResultPoster").style.display="none";$("exResultNext").style.display="none";
- $("koShareBtn").style.display="none";$("koCardOverlay").classList.remove("open");
+ $("koShareBtn").style.display="none";$("postPhoneBtn").style.display="none";G._phonePostFight=false;$("koCardOverlay").classList.remove("open");
  if(G.gpNext&&G.gp&&G.gp.active){G.gpNext=false;startFight();return;}
  enterGym(true);renderMenu();
 });
@@ -11976,19 +12210,24 @@ function phoneMoodLabel(){
  return G.phone.mood==="estressado"?"😤 estressado":"🤝 te respeita";
 }
 function renderPhone(){
- var o=opp();
- if(G.phone.oppId!==currentOppId()){G.phone={mood:null,oppId:currentOppId(),log:[
+ var o=opp(),pf=(G._phonePostFight&&G.postFight)?G.postFight:null;
+ if(!pf&&G.phone.oppId!==currentOppId()){G.phone={mood:null,oppId:currentOppId(),log:[
   {who:"sys",text:"Conversa com "+o.name+(o.nick?" “"+o.nick+"”":"")+" · "+phaseLabel()+
    ". O que tu falar aqui mexe no humor dele na luta."}]};}
- $("phoneAvatar").textContent=o.name.charAt(0);
- $("phoneName").textContent=o.name+(o.nick?" “"+o.nick+"”":"");
+ $("phoneAvatar").textContent=(pf?pf.oppName:o.name).charAt(0);
+ $("phoneName").textContent=pf?pf.oppName:o.name+(o.nick?" “"+o.nick+"”":"");
  /* disponibilidade varia por rival: cabeça fria some do celular */
  var sanity=rivalSanity(o);
- $("phoneStatus").textContent=sanityLabel(o)+" · "+(sanity>.62?"visto por último há um tempo, pode nem ver tua mensagem":
+ $("phoneStatus").textContent=sanityLabel(o)+" · "+temperOf(o).label+" · "+(sanity>.62?"visto por último há um tempo, pode nem ver tua mensagem":
   sanity>.42?"online às vezes, pode demorar pra ver":"online, vive no celular");
  $("phoneStatus").style.color=sanity>.62?"#a49dc9":"#7df0b2";
- $("phoneMood").textContent=phoneMoodLabel();
- $("chatLog").innerHTML=G.phone.log.map(function(m){
+ $("phoneMood").textContent=pf?"📱 pós-luta":phoneMoodLabel();
+ if(pf){$("phoneStatus").textContent="pós-luta · feed bombando · ele respondeu";
+  $("phoneStatus").style.color="#ffd23e";}
+ var _qr=$("quickRow"),_cr=$("chatRow");
+ if(_qr)_qr.style.display=pf?"none":"";
+ if(_cr)_cr.style.display=pf?"none":"";
+ $("chatLog").innerHTML=(pf?pf.msgs:G.phone.log).map(function(m){
   return "<div class='msg "+m.who+"'>"+escHtml(m.text)+"</div>";}).join("");
  $("chatLog").scrollTop=$("chatLog").scrollHeight;
  var news=(G.tourney&&G.tourney.news)||[];
@@ -12044,7 +12283,7 @@ function renderFeed(){
    escHtml((f.who||"?").charAt(0))+"</div><div><div class='fWho'>"+escHtml(f.who)+
    "</div><div class='fWhen'>"+escHtml(f.when||"agora")+"</div></div></div>"+
    "<div class='fText'>"+escHtml(f.text)+"</div>"+
-   (f.poster?"<div class='fPoster'><small>CARTAZ DA VITÓRIA</small>"+escHtml(f.poster)+"</div>":"")+
+   (f.poster?"<div class='fPoster'><small>"+(f.poster.indexOf("PROMESSA")===0?"CARTAZ · PROMESSA PÚBLICA":"CARTAZ DA VITÓRIA")+"</small>"+escHtml(f.poster)+"</div>":"")+
    "<button class='likeBtn"+(f.liked?" on":"")+"' type='button' data-like='"+i+"'>"+
    (f.liked?"❤️":"🤍")+" "+f.likes+"</button>"+
    (f.comments&&f.comments.length?"<div class='fComments'>"+f.comments.map(function(c){
@@ -12100,7 +12339,8 @@ function rivalReply(text){
  var nick=o.nick||o.name,coach=(o.coach||"meu treinador").split("·")[0].trim();
  if(provoke){
   G.phone.provokes++;
-  var stressChance=clamp(.95-sanity*.85+G.phone.provokes*.06,0.08,.94);
+  var _tAdj={esquentado:.22,orgulhoso:.18,frio:-.28,respeitador:-.08}[temperOf(o).id]||0;
+  var stressChance=clamp(.95-sanity*.85+_tAdj+G.phone.provokes*.06,0.08,.94);
   if(Math.random()>stressChance){ /* viu, mas não caiu na pilha */
    if(Math.random()<.5)G.phone.mood="respeita";
    return pick([
@@ -12259,7 +12499,7 @@ function doPost(kind){
   if(!seen){
    msg="😤 Postado! <b>+"+gain2+" de fama</b>, −2 de respeito. E o "+escHtml(o.name)+"? <b>Nem viu</b> — tá focado no treino ("+sanityLabel(o)+"). Sem efeito nele por enquanto.";
    G.phone.log.push({who:"sys",text:"📸 Tu postou provocando ele. Ele nem viu a postagem."});
-  }else if(Math.random()<clamp(.95-sn*.85,.08,.92)){
+  }else if(Math.random()<clamp(.95-sn*.85+({esquentado:.22,orgulhoso:.18,frio:-.28,respeitador:-.08}[temperOf(o).id]||0),.08,.92)){
    G.phone.mood="estressado";G.phone.oppId=currentOppId();
    msg="😤 Postado! <b>+"+gain2+" de fama</b>, −2 de respeito. Ele <b>viu e estressou</b> ("+sanityLabel(o)+"): na luta vem agressivo, mas errando a defesa.";
    G.phone.log.push({who:"sys",text:"📸 Ele viu tua postagem e ficou estressado."});
@@ -12345,6 +12585,7 @@ function renderPhoneDeal(){
 var phoneOpening=false;
 function openPhone(){
  if($("phoneOverlay").classList.contains("open")||phoneOpening)return;
+ G._phonePostFight=false;
  audio();renderPhone();showPhoneApp("home");
  if(G.phase==="gym"&&!REDUCED){
   phoneOpening=true;P.vel.set(0,0,0);P.yaw=0;PHONE3D.target=1;sfx("good");
@@ -12357,6 +12598,7 @@ function openPhone(){
  }
 }
 function closePhone(){
+ G._phonePostFight=false;
  $("phoneOverlay").classList.remove("open");PHONE3D.target=0;
  renderMenu();refreshGymControls();
 }
@@ -12372,6 +12614,11 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-pback]"),function(
 });
 
 $("phoneBtn").addEventListener("click",openPhone);
+$("postPhoneBtn").addEventListener("click",function(){
+ if(!G.postFight)return;
+ audio();G._phonePostFight=true;renderPhone();showPhoneApp("feed");
+ $("phoneOverlay").classList.add("open");sfx("good");buzz([20,30,20]);
+});
 $("phoneFab").addEventListener("click",openPhone);
 $("phoneClose").addEventListener("click",closePhone);
 $("phoneCloseTop").addEventListener("click",closePhone);
@@ -12669,6 +12916,7 @@ function finishGhostFight(){
  koCardCapture(o,{context:own?"Contra teu próprio fantasma":"Contra o fantasma de "+o.name,
   badge:win&&!own?"👻 FANTASMA DERRUBADO":null,venue:{venue:"ginasio",cage:"media"}});
  koCardShowButton();
+ $("postPhoneBtn").style.display="none";
  $("resultTitle").textContent=win?"Fantasma vencido! 👻":"O fantasma venceu";
  $("resultTitle").className=win?"win":"lose";
  $("resultHow").textContent=method+" contra "+o.name+" “Fantasma” · "+st.label+
@@ -13110,6 +13358,7 @@ function finishExtraFight(){
    m.type==="ladder"&&win&&m.step>=5?"🪜 DEGRAU "+m.step+" VENCIDO":null,
   venue:_fv2?{venue:_fv2.venue,cage:_fv2.cage}:null});
  koCardShowButton();
+ $("postPhoneBtn").style.display="none";
  $("resultTitle").textContent=title;
  $("resultTitle").className=win?"win":"lose";
  $("resultHow").textContent=method+" contra "+o.name+(o.nick?" “"+o.nick+"”":"")+
@@ -13122,7 +13371,7 @@ function finishExtraFight(){
  var nb=$("exResultNext");
  if(nextLabel&&nextAction){
   nb.textContent=nextLabel;nb.style.display="block";
-  nb.onclick=function(){nb.style.display="none";$("koShareBtn").style.display="none";
+  nb.onclick=function(){nb.style.display="none";$("koShareBtn").style.display="none";$("postPhoneBtn").style.display="none";
    $("koCardOverlay").classList.remove("open");nextAction();};
  }else nb.style.display="none";
  saveGame();
