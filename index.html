@@ -3056,11 +3056,43 @@ function buildFighter(cfg){
 }
 var PLAYER_CFG={skin:0xa0662c,hair:0x120b06,hairStyle:"fade",beard:"trimmed",tattoo:"arm",build:1.02,shorts:0xc21835,gloves:0xc21835,word:"QUEBRADA"};
 /* físico do criador: efeito real leve (dano x velocidade x vida) */
+/* corpos: Comprido alcanca primeiro e bate da borda, Tronco e curto
+   e pesado (precisa entrar), Normal e o meio. Alcance e real: mexe
+   na distancia em que o golpe encosta (contactCheck/attackMaxStart).
+   Chaves antigas (leve/equilibrado/forte) ficam pro save nao quebrar. */
 var BUILD_TYPES={
- leve:{label:"Leve · velocidade",scale:.9,dmg:.95,speed:1.07,hp:-15,desc:"−5% dano · +7% velocidade · −15 vida"},
- equilibrado:{label:"Equilibrado",scale:1.02,dmg:1,speed:1,hp:0,desc:"sem bônus nem penalidade"},
- forte:{label:"Forte · força",scale:1.16,dmg:1.06,speed:.95,hp:20,desc:"+6% dano · −5% velocidade · +20 vida"}};
+ leve:{label:"Comprido",scale:.9,dmg:.95,speed:1.05,hp:-15,height:"1,86 m",reachCm:191,reach:1.11,
+  desc:"1,86 m · envergadura 191 cm · alcance +11% · −5% dano · +5% velocidade · −15 vida"},
+ equilibrado:{label:"Normal",scale:1.02,dmg:1,speed:1,hp:0,height:"1,78 m",reachCm:180,reach:1,
+  desc:"1,78 m · envergadura 180 cm · alcance parelho, sem bônus nem penalidade"},
+ forte:{label:"Tronco",scale:1.16,dmg:1.08,speed:.95,hp:25,height:"1,72 m",reachCm:173,reach:.91,
+  desc:"1,72 m · envergadura 173 cm · alcance −9% · +8% dano de perto · −5% velocidade · +25 vida"}};
 function buildType(){return BUILD_TYPES[(G.look&&G.look.build)||"equilibrado"]||BUILD_TYPES.equilibrado;}
+/* corpo do rival sai do build dele (grandao ja tem altura/envergadura
+   proprias e o alcance dele ja entra na regra da categoria de cima) */
+function bodyOfOpp(o){
+ o=o||{};
+ if(o.height&&o.reachCm)return {label:"Grandão",height:o.height,reachCm:o.reachCm,reach:1};
+ var b=o.build||1.02;
+ if(b<=.93)return {label:"Comprido",height:"1,84 m",reachCm:190,reach:1.11};
+ if(b>=1.12)return {label:"Tronco",height:"1,73 m",reachCm:174,reach:.91};
+ return {label:"Normal",height:"1,78 m",reachCm:180,reach:1};
+}
+function playerBody(){var bt=buildType();
+ return {label:bt.label,height:bt.height,reachCm:bt.reachCm,reach:bt.reach};}
+/* multiplicador de alcance do atacante: arma curta (cotovelo, joelho,
+   gancho) sente metade — braco comprido nao alonga cotovelada */
+function reachMult(f,kind){
+ var base=1;
+ if(f===P&&!G.watching)base=buildType().reach;
+ else if(f===P&&G.watchA)base=bodyOfOpp(G.watchA).reach;
+ else if(f===E&&G.ghostFight)base=buildType().reach; /* fantasma e teu espelho */
+ else if(f===E)base=bodyOfOpp(opp()).reach;
+ var short=(kind==="cotovelada"||kind==="joelhada"||kind==="gancho");
+ return short?1+(base-1)*.5:base;
+}
+window.__body=function(){return {player:playerBody(),opp:bodyOfOpp(opp()),
+ reachP:Math.round(reachMult(P,"jab")*100)/100,reachE:Math.round(reachMult(E,"jab")*100)/100};};
 function playerCfg(){ /* visual escolhido no criador de personagem */
  var L=G.look||{};
  return {skin:L.skin||0xa0662c,hair:(G.age||19)>=40?0x9a9a9a:(G.age||19)>=35?0x555049:0x120b06, /* grisalho de lenda */
@@ -3561,9 +3593,14 @@ function tellFor(f,kind){
 function clearTell(f){
  f.tellT=0;f.tellMax=0;f.feintArmed=false;f.feintT=0;f.feintKind=null;
 }
-function attackMaxStart(kind){var A=ATTACKS[kind];var r=A.reach+ZONE_R[A.zone]+A.step;
+function attackMaxStart(kind,att){var A=ATTACKS[kind];var r=A.reach+ZONE_R[A.zone]+A.step;
+ if(att)r*=reachMult(att,kind); /* corpo comprido solta de mais longe, tronco tem que entrar */
  /* grandão alcança de mais longe: ele solta o golpe de onde o pequeno não soltava */
- if(typeof heavyFight==="function"&&heavyFight())r*=1.12;
+ if(typeof heavyFight==="function"&&heavyFight()&&!G.watching){
+  if(att===E)r*=1.12;
+  else if(att===P&&(kind==="jab"||kind==="direto"))r*=.86;
+  else if(!att)r*=1.12;
+ }
  return r;}
 /* confere o contato no instante do impacto: distancia centro a centro,
    direcao do golpe (frente do atacante) e abertura do arco */
@@ -3574,7 +3611,7 @@ function contactCheck(att,def,kind){
  var fx=Math.sin(att.yaw),fz=Math.cos(att.yaw);
  var dot=d>.001?(dx*fx+dz*fz)/d:1;
  var ang=Math.acos(clamp(dot,-1,1))*180/Math.PI;
- var maxD=A.reach+ZONE_R[A.zone]-.12; /* margem visual: mão/pé tem que encostar de verdade */
+ var maxD=(A.reach*reachMult(att,kind))+ZONE_R[A.zone]-.12; /* alcance do corpo + margem visual: mão/pé tem que encostar de verdade */
  /* categoria de cima: o braço dele é mais comprido (+14% de alcance)
     e teu jab/direto fica curto contra o grandão (−14%): de longe tu
     bate no ar — troca de arma (perna, finta, mão curta, clinch) */
@@ -4778,6 +4815,32 @@ function updateParticles(dt){
  pGeo.attributes.position.needsUpdate=true;
  if(pColorDirty){pColorDirty=false;pGeo.attributes.color.needsUpdate=true;}
 }
+/* poeira do tatame: pe rapido/dash levanta poeira baixa e queda
+   espalha no chao — o corpo cola no tatame, nao flutua. Barato:
+   reusa as particulas, throttle por lutador, some no reduzido. */
+var DUSTN=0;window.__dust=function(){return DUSTN;};
+function updateFootDust(dt){
+ if(REDUCED||dt<=0)return;
+ if(G.phase!=="fighting"&&G.phase!=="entrance")return;
+ var fs=[P,E];
+ for(var i=0;i<2;i++){var f=fs[i];if(!f||!f.pos)continue;
+  if(f._dustX==null){f._dustX=f.pos.x;f._dustZ=f.pos.z;f._dustT=0;f._wasDown=!!f.down;continue;}
+  var vx=(f.pos.x-f._dustX)/dt,vz=(f.pos.z-f._dustZ)/dt;
+  f._dustX=f.pos.x;f._dustZ=f.pos.z;
+  if(f.down&&!f._wasDown){ /* corpo bateu no tatame */
+   spawnParticles(new THREE.Vector3(f.pos.x,.1,f.pos.z),0xcfc6e8,26,2.4,.7,.7);
+   spawnParticles(new THREE.Vector3(f.pos.x,.06,f.pos.z),0x8f86b8,16,3.2,.4,.9);
+  }
+  f._wasDown=!!f.down;
+  f._dustT-=dt;
+  var sp=Math.hypot(vx,vz);
+  if(!f.down&&sp>2.3&&f._dustT<=0){
+   f._dustT=.09;DUSTN++;
+   spawnParticles(new THREE.Vector3(f.pos.x-vx*.05,.07,f.pos.z-vz*.05),
+    0xbdb4d9,3,.55,.5,.5);
+  }
+ }
+}
 var floaters=[];
 function addFloater(worldPos,text,color,size){
  /* floater idêntico ainda subindo não nasce de novo empilhado */
@@ -5100,11 +5163,11 @@ function startAttack(f,kind){
   if(typeof headMods==="function")defChance*=headMods().block; /* abalado não executa o plano */
   /* variar fura a leitura: golpe da borda do alcance ou colado
      demais sai do tempo treinado; fintar logo antes também */
-  var _distNow=distPE(),_maxStart=attackMaxStart(kind);
+  var _distNow=distPE(),_maxStart=attackMaxStart(kind,P);
   if(_distNow>_maxStart-.12||_distNow<.72)defChance*=.62;
   if(G.feintLog&&G.feintLog.length&&G.time-G.feintLog[G.feintLog.length-1]<2.5)
    defChance*=.55;
-  if(defChance>0&&!E.down&&!E.attack&&!grapActive()&&distPE()<=attackMaxStart(kind)+.55&&Math.random()<defChance){
+  if(defChance>0&&!E.down&&!E.attack&&!grapActive()&&distPE()<=attackMaxStart(kind,P)+.55&&Math.random()<defChance){
    /* defesa lida do jeito certo pra zona: perna ele checa e sai
       (guarda/abaixada não para chute na perna), corpo fecha a
       guarda, cabeça abaixa ou guarda */
@@ -5301,7 +5364,7 @@ function rivalFeintReact(kind,committed){
  var A=ATTACKS[kind],o=opp()||{};
  if(E.attack||E.hurtT>.15)return; /* ele já tá comprometido: finta no vazio */
  if(E.duckT>0&&!committed)return;
- if(distPE()>attackMaxStart(kind)+.55)return; /* longe: ninguém morde ameaça que não alcança */
+ if(distPE()>attackMaxStart(kind,P)+.55)return; /* longe: ninguém morde ameaça que não alcança */
  /* ele aprende: finta repetida em janela curta morde cada vez menos.
     Comprometido garante só a primeira da janela; depois ele segura
     a defesa treinada (bônus de mordida, sem garantia) */
@@ -5588,6 +5651,8 @@ function applyHit(att,def,kind,mult,noRepeat){
   A.zone==="leg"?.55:(A.zone==="body"?1.32:1.72),def.pos.z-contact.uz*surfR);
  spawnParticles(hitPos,blocked?0x9fd8ff:0xffffff,blocked?8:16,1.7,1.5,.5);
  if(!blocked)spawnParticles(hitPos,0xcfe8ff,10,2.1,1.9,.65); /* suor voando */
+ if(!blocked&&dmg>=14&&!REDUCED) /* golpe pesado sacode o tatame */
+  spawnParticles(new THREE.Vector3(def.pos.x,.08,def.pos.z),0xd8d0f2,12,2.6,.5,.6);
  if(fenceSlam>0){
   spawnParticles(new THREE.Vector3(def.pos.x*1.12,1.35,def.pos.z*1.12),
    0xff8a3d,14,1.6,1.4,.5);
@@ -6866,51 +6931,51 @@ function aiControl(dt){
   /* golpe assinatura: cada lutador puxa pro seu estilo, se alcancar */
   if(kind&&G.ghostFight&&G.ghostProfile){
    var gk=ghostPickKind(d);if(gk)kind=gk; /* bate do teu jeito, na tua proporção */
-  }else if(kind&&o.fav&&ATTACKS[o.fav]&&d<=attackMaxStart(o.fav)&&
+  }else if(kind&&o.fav&&ATTACKS[o.fav]&&d<=attackMaxStart(o.fav,E)&&
    Math.random()<((o.capoeira?.58:(G.rematchAdj&&G.rematchAdj.type==="confiante"?.62:.4))+(G.watching?0:headMods().fav)))kind=o.fav; /* capoeira: meia-lua sai do balanço */
   /* revanche: ganhou a última, vem confiante repetindo a assinatura */
   /* ele investe no teu corpo pra derrubar teu teto cinza */
   if(kind&&!G.watching&&d<1.05&&stamCapOf(P)>65&&Math.random()<.42)kind="joelhada";
   /* ele fareja tua perna machucada e chuta nela */
-  if(kind&&zoneLvl(P,"leg")>.4&&d<=attackMaxStart("chutePerna")&&Math.random()<.45)kind="chutePerna";
-  if(kind&&!G.watching&&G.adapt&&d<=attackMaxStart(G.adapt.counter)&&Math.random()<G.adapt.counterBias)
+  if(kind&&zoneLvl(P,"leg")>.4&&d<=attackMaxStart("chutePerna",E)&&Math.random()<.45)kind="chutePerna";
+  if(kind&&!G.watching&&G.adapt&&d<=attackMaxStart(G.adapt.counter,E)&&Math.random()<G.adapt.counterBias)
    kind=G.adapt.counter; /* contra treinado no corner */
-  if(kind&&E.counterWindow>0&&d<=attackMaxStart("direto"))kind="direto";
+  if(kind&&E.counterWindow>0&&d<=attackMaxStart("direto",E))kind="direto";
   /* pés viram golpe: circulador chuta saindo do ângulo, cortador
      cruza em quem tá na grade, dono do centro responde de direto */
-  if(kind&&feetId==="circulador"&&d>=1.0&&d<=attackMaxStart("chutePerna")&&Math.random()<.34)
+  if(kind&&feetId==="circulador"&&d>=1.0&&d<=attackMaxStart("chutePerna",E)&&Math.random()<.34)
    kind="chutePerna";
-  else if(kind&&feetId==="cortador"&&inDanger(P)&&d<=attackMaxStart("cruzado")&&Math.random()<.4)
+  else if(kind&&feetId==="cortador"&&inDanger(P)&&d<=attackMaxStart("cruzado",E)&&Math.random()<.4)
    kind="cruzado";
-  else if(kind&&feetId==="centro"&&inCenter(E)&&d<=attackMaxStart("direto")&&Math.random()<.34)
+  else if(kind&&feetId==="centro"&&inCenter(E)&&d<=attackMaxStart("direto",E)&&Math.random()<.34)
    kind="direto";
   else if(kind&&feetId==="pressionador"&&d<1.0&&Math.random()<.36)
    kind=Math.random()<.5?"gancho":"joelhada";
   if(kind&&E.ai.plan==="angle"&&Math.random()<.55){
    /* cruzado no ombro ou chute na perna plantada */
    var ak=d<1.28?"cruzado":"chutePerna";
-   if(d<=attackMaxStart(ak))kind=ak;
+   if(d<=attackMaxStart(ak,E))kind=ak;
   }
   /* defesa ativa do outro lado: ele bate onde tu não cobriu */
   if(kind&&G.phase==="fighting"&&!G.watching){
    var readP=clamp(.34+((o.power||62)-50)*.006,.3,.72);
    if(P.guardBreakT>0&&Math.random()<.85){
     var bk2=d<1.05?"cruzado":"direto";
-    if(d<=attackMaxStart(bk2))kind=bk2; /* guarda quebrada: entra na cabeça */
+    if(d<=attackMaxStart(bk2,E))kind=bk2; /* guarda quebrada: entra na cabeça */
    }else if(P.guard&&(P.guardMeter==null?100:P.guardMeter)<35&&Math.random()<readP){
     var hk=d<1.0?"cruzado":(d<1.3?"direto":"chuteCabeca");
-    if(d<=attackMaxStart(hk))kind=hk; /* mão pesada pra quebrar a guarda */
+    if(d<=attackMaxStart(hk,E))kind=hk; /* mão pesada pra quebrar a guarda */
    }else if(P.guard&&Math.random()<readP){
     if((P.guardH||"alta")==="alta"){
      var lk=d<1.02?"joelhada":"chutePerna";
-     if(d<=attackMaxStart(lk))kind=lk; /* alta chama corpo/perna */
+     if(d<=attackMaxStart(lk,E))kind=lk; /* alta chama corpo/perna */
     }else{
      var uk=d<1.0?"cruzado":"direto";
-     if(d<=attackMaxStart(uk))kind=uk; /* baixa chama mão na cabeça */
+     if(d<=attackMaxStart(uk,E))kind=uk; /* baixa chama mão na cabeça */
     }
    }
   }
-  if(kind&&d<=attackMaxStart(kind)-.07){ /* margem: contato visual honesto */
+  if(kind&&d<=attackMaxStart(kind,E)-.07){ /* margem: contato visual honesto */
    E.ai.atkCd=G.watching?rand(1.15,2.0)/Math.max(.45,o.aggro):
     Math.max(.42,rand(.8,1.55)/(o.aggro*(G.fightMods?G.fightMods.eAggro:1)*headMods().atkRate)-(TELL[kind]||.3)*.45);
    if(kind==="especial")E.special=0;
@@ -10794,11 +10859,11 @@ function watchAiP(dt){ /* IA do lutador da esquerda, espelho da do rival */
   else if(d<1.02)kind=["gancho","cruzado","joelhada","cotovelada"][(Math.random()*4)|0];
   else if(d<1.28)kind=["jab","direto","cruzado","chutePerna"][(Math.random()*4)|0];
   else if(d<1.55)kind=["jab","chutePerna","direto","chuteCabeca"][(Math.random()*4)|0];
-  if(kind&&o.fav&&ATTACKS[o.fav]&&d<=attackMaxStart(o.fav)&&Math.random()<.34)kind=o.fav;
+  if(kind&&o.fav&&ATTACKS[o.fav]&&d<=attackMaxStart(o.fav,P)&&Math.random()<.34)kind=o.fav;
   if(kind&&P.ai.plan==="angle"&&Math.random()<.45){
    var wak=d<1.28?"cruzado":"chutePerna";
-   if(d<=attackMaxStart(wak))kind=wak;}
-  if(kind&&d<=attackMaxStart(kind)-.05){
+   if(d<=attackMaxStart(wak,P))kind=wak;}
+  if(kind&&d<=attackMaxStart(kind,P)-.05){
    if(kind==="especial")P.special=0;
    if(startAttack(P,kind)){
     P.ai.atkCd=rand(1.15,2.0)/Math.max(.45,o.aggro);
@@ -10813,7 +10878,8 @@ function tapeRows(o){
   ["Velocidade",54+G.levels.pernas*7+(equipActive("tornozeleira")?8:0),o.speed*60],
   ["Guarda",50+G.levels.guarda*8,38+o.block*95],
   ["Fôlego",54+G.levels.folego*8+(equipActive("bucal")?7:0),o.hp/6.2],
-  ["Jogo de pés",50+G.levels.pernas*7,o.speed*52+feetStyleOf(o).pivot*28]];
+  ["Jogo de pés",50+G.levels.pernas*7,o.speed*52+feetStyleOf(o).pivot*28],
+  ["Alcance",(playerBody().reachCm-150)*2.2,(bodyOfOpp(o).reachCm-150)*2.2]];
  return rows.map(function(r){
   var a=clamp(r[1],4,100),b=clamp(r[2],4,100);
   return "<div class='tapeRow'><div class='tapeBar'><i style='width:"+a+"%'></i></div>"+
@@ -10821,11 +10887,20 @@ function tapeRows(o){
    "<div class='tapeBar r'><i style='width:"+b+"%'></i></div></div>";
  }).join("");
 }
+function bodyTapeLine(o){
+ var pb=playerBody(),ob=bodyOfOpp(o),diff=pb.reachCm-ob.reachCm;
+ var plano=diff>=8?"<b>Plano do Mestre:</b> tu alcança primeiro — jab e direto da borda do alcance, gira pra fora e <b>não aceita o clinch</b> dele.":
+  diff<=-8?"<b>Plano do Mestre:</b> ele alcança primeiro — não troca jab de longe: finta, chuta a perna, entra de mão curta e clinch, onde o braço comprido não serve.":
+  "<b>Plano do Mestre:</b> alcance parelho — decide no jogo de pés e na finta, quem entrar no tempo certo pontua.";
+ return "<div class='cObj' style='font-size:12px;margin-top:7px;color:#c9c3ee;font-weight:700'>📏 <b style='color:#fff'>Você "+pb.label+"</b> "+pb.height+" · envergadura "+pb.reachCm+" cm × <b style='color:#fff'>"+escHtml(o.name)+" "+ob.label+"</b> "+ob.height+" · envergadura "+ob.reachCm+" cm — "+
+  (diff===0?"mesmo alcance":(diff>0?"<b style='color:#37e08b'>+"+diff+" cm pra ti</b>":"<b style='color:#ff8fa3'>"+diff+" cm pra ti</b>"))+
+  "<br>🧢 "+plano+"</div>";
+}
 function renderTapeCamp(o){
  var learned=G.learned.length?" · assinatura aprendida: <b>"+G.learned.map(function(k){return ATTACKS[k].label;}).join(", ")+"</b> (+8% nesses golpes)":"";
  $("tapeBox").innerHTML=
   "<div class='tapeHead'><span>Você · "+playerPower()+"</span><span class='vs'>vestiário · tale of the tape</span><span>"+o.name+" · "+(o.power||60)+"</span></div>"+
-  tapeRows(o)+
+  tapeRows(o)+bodyTapeLine(o)+
   "<div class='cObj' style='font-size:12px;margin-top:7px;color:#c9c3ee;font-weight:700'>Cartel <b style='color:#fff'>"+G.wins+"V · "+G.losses+"D</b> · Respeito da quebrada <b style='color:#ffd23e'>"+G.respect+"</b> · Fama <b style='color:#ff8fa3'>"+G.fame+"</b>"+(G.sponsor?" · patrocínio <b style='color:#7df0b2'>"+SPONSORS.filter(function(x){return x.id===G.sponsor;})[0].label+"</b>":"")+learned+"</div>"+
   "<div class='cObj' style='font-size:12px;margin-top:5px;color:#c9c3ee;font-weight:700'>🧑‍⚖️ Árbitro da noite: <b style='color:#fff'>"+escHtml(refPreview().name)+"</b> · "+escHtml(refPreview().style)+" — "+escHtml(refPreview().desc)+". Knockdown sem contagem: sufoco ou levanta.</div>";
  var obj=currentObjective();
@@ -11115,11 +11190,11 @@ function renderLook(){
   LOOK_BEARD.map(function(b){return "<button type='button' class='lookBtn"+(L.beard===b[0]?" on":"")+"' data-look-beard='"+b[0]+"'>"+b[1]+"</button>";}).join("")+"</div>"+
   "<div class='lookRow'><span class='lLab'>Tatuagem</span>"+
   LOOK_TATTOO.map(function(b){return "<button type='button' class='lookBtn"+(L.tattoo===b[0]?" on":"")+"' data-look-tattoo='"+b[0]+"'>"+b[1]+"</button>";}).join("")+"</div>"+
-  "<div class='lookRow'><span class='lLab'>Físico</span>"+
+  "<div class='lookRow'><span class='lLab'>Corpo</span>"+
   Object.keys(BUILD_TYPES).map(function(id){var bt=BUILD_TYPES[id];
    return "<button type='button' class='lookBtn"+(L.build===id?" on":"")+"' data-look-build='"+id+"'>"+bt.label+"<small style='display:block;font-weight:700;color:#a49dc9'>"+bt.desc+"</small></button>";}).join("")+"</div>";
  box.innerHTML=html;
- function applyLook(){saveGame();rebuildFighter(P,playerCfg());P.hp=P.maxHp=playerMaxHp();renderLook();sfx("good");}
+ function applyLook(){saveGame();rebuildFighter(P,playerCfg());P.hp=P.maxHp=playerMaxHp();renderLook();try{renderTapeCamp(opp());}catch(e){}sfx("good");}
  [["look-shorts","shorts",1],["look-gloves","gloves",1],["look-skin","skin",1],
   ["look-hair","hairStyle",0],["look-beard","beard",0],["look-tattoo","tattoo",0],["look-build","build",0]
  ].forEach(function(spec){
@@ -12225,6 +12300,7 @@ function loop(ts){
   var phaseLock=shownPhase==="entrance"||shownPhase==="intro"||shownPhase==="roundEnd"||shownPhase==="decision";
   if(loop._phaseLock!==phaseLock){loop._phaseLock=phaseLock;
    document.body.classList.toggle("phaseLock",phaseLock);}
+  if(!paused)updateFootDust(dt);
   updateParticles(paused?0:dt);
   updateFloaters(paused?0:rawDt);
   if(!paused)updateCamera(rawDt);
@@ -12834,7 +12910,7 @@ function ghostPickKind(d){
  if(Math.random()<.22)return null; /* respiro: nem tu é 100% previsível */
  var g=G.ghostProfile.g,pool=[],tot=0;
  GHOST_KINDS.forEach(function(kind){
-  if(d>attackMaxStart(kind)+.15)return;
+  if(d>attackMaxStart(kind,E)+.15)return;
   var w=(g.k[kind]||0)+.7;pool.push([kind,w]);tot+=w;});
  if(!pool.length||tot<=0)return null;
  var r=Math.random()*tot;
