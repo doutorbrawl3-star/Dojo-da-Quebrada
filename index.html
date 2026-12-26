@@ -226,6 +226,12 @@
   #btnSpecial.ready{background:radial-gradient(circle at 36% 30%,#ffe98a,#ff9a1f 76%);color:#2a1500;animation:pulseGold .45s ease-in-out infinite alternate}
   #btnTaunt{position:absolute;left:16px;bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:auto;height:44px;padding:0 16px;border-radius:999px;font-size:13px;background:radial-gradient(circle at 36% 30%,#8a5cff,#3d1e7a 74%);color:#e6dcff;flex-direction:row;gap:6px}
   #btnTaunt.cd{opacity:.42;filter:saturate(.4)}
+  #btnStance{position:absolute;left:16px;bottom:calc(212px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:auto;height:44px;padding:0 16px;border-radius:999px;font-size:13px;background:radial-gradient(circle at 36% 30%,#2e7fd6,#173a6e 74%);color:#dcf1ff;flex-direction:row;gap:6px}
+  #btnStance .sub{font-size:11px;letter-spacing:.04em;margin-top:0}
+  #btnStance.southpaw{background:radial-gradient(circle at 36% 30%,#ffb52e,#b35c00 74%);color:#2a1500}
+  #btnStance.cd{opacity:.42;filter:saturate(.4)}
+  #controls.gymMode #btnStance,#controls.trainingMode #btnStance{display:none!important}
+  #stanceLine{font-size:10px;font-weight:900;letter-spacing:.14em;color:#ffd23e;text-shadow:0 2px 8px #000;white-space:nowrap}
   #btnTaunt .sub{font-size:11px;letter-spacing:.04em;margin-top:0}
   #controls.gymMode #btnTaunt,#controls.trainingMode #btnTaunt{display:none!important}
   #errBox{position:absolute;left:10px;bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:30;max-width:90%;background:rgba(120,10,20,.92);color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;display:none}
@@ -266,6 +272,7 @@
     #btnPunch{top:48px}#btnKick{right:90px;top:96px}#btnGuard{right:96px;top:6px}
     #btnSpecial{width:58px;height:58px;top:-32px;right:0}
     #btnTaunt{left:12px;bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));height:42px;padding:0 13px;font-size:12px}
+    #btnStance{left:12px;bottom:calc(190px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));height:42px;padding:0 13px;font-size:12px}
     #controls{padding:10px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   }
   /* menu/academia: tudo visível sem zoom nem rolagem escondida */
@@ -826,7 +833,7 @@
           <span class="zoneCell" data-z="leg"><span class="zLab">PERNA</span><span class="zTrack"><span class="zFill"></span></span></span>
         </div>
       </div>
-      <div id="timerBox"><div id="roundLabel">ROUND 1</div><div id="timer">0:40</div><div id="ptsLine">PONTOS 0 × 0</div><div id="judgeLine">GOLPE LIMPO PONTUA</div><div id="adaptLine"></div><div id="cageLine"></div></div>
+      <div id="timerBox"><div id="roundLabel">ROUND 1</div><div id="timer">0:40</div><div id="ptsLine">PONTOS 0 × 0</div><div id="judgeLine">GOLPE LIMPO PONTUA</div><div id="adaptLine"></div><div id="stanceLine"></div><div id="cageLine"></div></div>
       <div class="fighterHud right">
         <div class="fname" id="enemyNameHud">Diego</div>
         <div class="barOuter" title="Vida dele: o pedaço branco é o dano que tu acabou de causar — escorre devagar pra tu ver quanto teu golpe tirou"><div class="chipFill" id="chipE"></div><div class="barFill" id="hpE"></div><span class="hpNum" id="hpNumE"></span></div>
@@ -916,8 +923,8 @@
       <div class="trainTitle equipT"><span>Criador de personagem</span><span>monta teu lutador: físico muda a luta de verdade</span></div>
       <div class="lookBox" id="lookBox"></div>
       <div class="controlsHint">
-        <span class="kb">No teclado: <b>W A S D</b> andar pelo octógono · <b>J</b> soco · <b>K</b> chute · <b>L</b> defesa (toque abaixa) · <b>Shift</b> guarda alta · <b>Shift+S</b> guarda baixa · <b>Q/E</b> pivô · <b>G</b> agarrar/derrubar/finalizar · <b>V</b> provocar · <b>Espaço</b> especial · <b>P</b> ou <b>Esc</b> pausar/continuar<br></span>
-        <b>3 rounds de 40s:</b> golpe limpo pontua no máximo 2 (jab/chute na perna 1 · golpe pesado, contra ou fechar o round 2), bloqueio não pontua. Sem nocaute, <b>3 cartões</b> decidem (pontos, dano, agressão) — fechar o round nos últimos 10s pesa, e quem tá atrás entra desesperado no 3º. <b>Dano por região:</b> perna machucada manca, corpo mole tira o fôlego, cabeça tonta afrouxa a guarda — olha as barrinhas CABEÇA/CORPO/PERNA no HUD. <b>Dano legível:</b> o pedaço <b>branco</b> na barra de vida é o golpe que acabou de entrar — ele escorre devagar pra tu ver quanto tirou, dos dois lados, e o número na barra é a vida exata. <b>Fôlego em duas camadas:</b> a barrinha colorida é o gás de agora e o <b>cinza listrado</b> é o teto dela. Golpe que acerta devolve parte do custo; <b>golpe no ar queima o teto</b> e <b>golpe no corpo derruba o teto do rival</b> — no 3º round ele não enche mais. Sem gás o golpe sai fraco e a perna pesa, mas o comando nunca trava: guarda alta e respira que o gás volta até o teto. <b>Distância no olho:</b> o anel dourado sob teus pés acende quando o rival entra no alcance do golpe. <b>Luta agarrada:</b> DEFESA deslize ↑ (ou G) agarra — clinch na grade com joelhada/cotovelada, derrubada só no timing e chão de 10s pra bater, finalizar ou levantar; juiz separa quem só segura. <b>Agarrão repetido ele lê</b> e espalha cada vez melhor no round — mistura trocação; prensado na grade curta, empurrar gira nela e sai mais fácil. <b>Árbitro vivo:</b> cada luta tem árbitro com nome e estilo no vestiário — protetor para cedo, quem deixa lutar dá chance de virar, rigoroso cobra falta na hora. <b>Knockdown não tem contagem:</b> caiu, abre o <b>sufoco</b> — <b>SOCO</b> mergulha por cima pra bater/finalizar, <b>CHUTE toque</b> é na perna do caído (legal) e <b>CHUTE segure</b> na cabeça dele é <b>falta</b>: aviso, depois <b>−1 no cartão</b> (repetir desclassifica). Quem caiu se defende de verdade: <b>DEFESA</b> fecha a guarda, <b>★/CHUTE</b> tenta levantar, <b>SOCO</b> cotovelada de baixo afasta. Golpe limpo sem resposta no chão enche o perigo e o árbitro para por <b>TKO</b> — defender, levantar ou bater de volta esfria ele. Fugir girando também vira falta. <b>Leitura da intenção:</b> o rival arma o golpe no corpo antes de soltar e o anel nos pés dele fecha na cor da zona (vermelho cabeça · laranja corpo · dourado perna) — defende no tempo ou acerta ele armando pra contra-atacar. Rival bom <b>finta</b>: arma sem arrastar o pé e solta o de verdade logo depois. <b>Tu também finta:</b> <b>DEFESA no meio do teu golpe</b> cancela ele virando finta (golpe lento finta fácil, jab é no reflexo) — o rival reage ao nada do jeito do estilo dele (guarda sobe, abaixa, vem no nada, sai pelo ângulo) e abre teu <b>contra</b>; defensivo morde mais, elite lê, não morde e <b>finta de volta</b>, e repetir finta ensina ele — e fingir o mesmo golpe não fabrica leitura: ele aprende a finta, não o golpe. Fintar o golpe que ele já leu de verdade pune garantido na primeira; depois ele segura. No treino de guarda a vara também finta: curta e sem vento, não morde. <b>Corner dele se adapta:</b> entre rounds ele muda o plano contra teu golpe mais usado — o Mestre avisa, o HUD mostra o plano e tu mistura ou finta no teu corner. <b>Leitura não é imunidade:</b> ele defender o golpe lido é chance, nunca certeza — golpe lido ainda entra, e variar distância, ritmo ou fintar antes fura a defesa treinada; a leitura também esfria se tu variar. <b>Dano justo:</b> o mesmo golpe tira parecido dos dois lados, a diferença é atributo e nível. <b>Cutman × Mestre:</b> golpe na cabeça incha teu olho (barrinha CABEÇA) — passou de 28%, o minuto do corner só dá pra um: <b>gelo do cutman</b> derruba o inchaço e firma a guarda, ou a <b>instrução do Mestre</b> vale o ajuste e o inchaço fica, com guarda frouxa e golpe lento. O corner dele faz o mesmo: trabalhar a cabeça dele gasta o intervalo dele no gelo. <b>Equipe do corner:</b> no vestiário tu monta quem tá contigo — <b>Seu Jorge</b> (instrução), um <b>cutman</b> (gelo: cada um tem um jeito), um <b>preparador</b> (treino e recuperação) e, se quiser, um <b>empresário</b> que adianta grana e fica com uma porcentagem da bolsa. <b>Afinidade</b> sobe vencendo junto e fortalece o trabalho de cada um: Parceiro, Família, Lenda do corner. <b>Jogo de pés — grade cobra, centro paga:</b> a faixa vermelha junto à grade é a <b>zona de perigo</b>: de costas pra grade a esquiva pra trás não sai, o golpe que encosta machuca mais e o impacto te joga na grade. Segurar o <b>centro dourado</b> paga <b>ponto de controle</b> (até 2 por round) e te dá leitura: a intenção dele arma mais devagar. Mas <b>plantado cobra</b>: segurar o miolo sem sair cansa o fôlego, gira pesado e o segundo ponto demora — o rival <b>corta teu ângulo</b> pelo lado pra quebrar o controle. Centro é pra mandar, não pra morar: bate, gira e sai respirando. Pra sair do ângulo, <b>DEFESA deslize ←/→</b> (ou <b>Q/E</b>) é o <b>pivô</b>: gira ao longo da grade pro centro — pivotando na leitura do golpe dele, abre contra-ataque. Cada rival tem um <b>estilo de pés</b> (pressionador, cortador, circulador, dono do centro): olha no vestiário. <b>Corpo mostra o golpe:</b> cruzado gira cabeça e ombro dele, chute na perna faz mancar um passo, joelhada dobra o corpo e a queda vai na direção do golpe final — lê o corpo pra saber onde tu já machucou. <b>O som conta a zona:</b> cabeça estala seco, corpo é baque fundo com o ar saindo, perna é tapa carnudo de canela; guarda soa couro abafado e zona que quebrou avisa no ouvido (zumbido na cabeça, tosse no corpo, estalo na perna). <b>Defesa ativa:</b> um botão, duas alturas — <b>segurar DEFESA</b> é guarda <b>alta</b> (cabeça), <b>deslizar pra baixo segurando</b> (nos botões separados, deslizar pra baixo segurando <b>GUARDA</b>; no teclado, <b>Shift+S</b>) é guarda <b>baixa</b> (corpo e perna, checa o chute baixo). O anel dele conta a altura: vermelho cabeça, laranja corpo, dourado perna. Altura errada vaza quase limpo e pontua; altura certa bloqueia sem ponto. <b>Aparada:</b> levantar a guarda ou trocar de altura no último instante, na altura certa, apara o golpe — ele desequilibra, tua guarda se refaz e o contra entra pesado; fingir a intenção faz tu aparar o ar. A <b>barrinha azul</b> é a integridade da guarda: golpe bloqueado racha ela, segurar apanhando quebra — guarda quebrada cai por um instante e o golpe seguinte entra. Quebra a dele batendo na guarda; refaz a tua saindo da guarda e respirando. Ele faz o mesmo contigo: guarda alta tua chama joelhada e chute na perna, guarda baixa chama mão na cabeça. <b>Combinações assinatura:</b> <b>Um-dois da quebrada</b> (jab, jab, direto), <b>Mão pesada</b> (cruzado, direto, cruzado) e <b>Fecha a porta</b> (chute na perna, cruzado, chute na perna) — só golpe limpo emendado conta, o dano cai na sequência e o final paga +1 ponto e abre ele. Golpe limpo emendado deixa ele sentindo — a guarda não fecha a tempo pro passo seguinte — e passo emendado não ensina a leitura dele: quem ensina é repetir a abertura. Repetir o mesmo combo <b>em sequência</b> faz ele ler o golpe final — <b>misturar os três esfria a leitura</b> e mantém ele adivinhando. Alternar golpes não é spam: a leitura dele só aperta quando um golpe só domina teu round. E <b>segurar a guarda custa fôlego</b> até ela cair: mistura e defende no tempo. <b>O lugar muda a luta:</b> oitavas/quartas na <b>quadra do bairro</b> (grade curta, sem pra onde correr), semifinal no <b>ginásio</b> (média) e final/defesa na <b>arena de TV</b> (grande, espaço pra circular — fugir girando vira falta). Liga Nacional não luta em quadra e Liga Mundial é só arena. Na <b>luta grande</b> tu negocia a grade no vestiário: curta, média ou grande — <b>do jeito que o rival quer</b> (pressionador quer curta, circulador quer grande) o organizador paga <b>mais bolsa e fama</b>, mas a luta fica no jogo dele. <b>Segundo cinturão:</b> defendeu o cinturão duas vezes, o Mestre te convida pros <b>grandões</b> — rivais de 1,93m+, envergadura maior: teu jab/direto fica curto e o golpe dele alcança de longe, então troca de arma (chute na perna, finta, mão curta e clinch) até tomar o cinturão da categoria de cima e defender os dois. <b>Postar o nocaute:</b> venceu, toca em <b>Postar no celular</b> na tela de vitória — o cartaz vai pro <b>feed dentro do jogo</b>, a quebrada comenta, tu ganha fama e ainda pode <b>provocar o derrotado</b> na legenda. No celular tem <b>Câmera, Feed, Mensagens e Contratos</b>. <b>Temperamento do rival:</b> cada um é <b>esquentado, frio, orgulhoso ou respeitador</b> (lê no vestiário, no celular e na pesagem) — na <b>encarada</b> tu escolhe <b>respeitar, silêncio ou provocar</b> e o efeito muda pelo temperamento: provocar esquentado/orgulhoso expõe ele, provocar frio <b>foca</b> ele, respeito rende contra respeitador e silêncio irrita quem quer atenção. Na pesagem dá pra fazer <b>promessa pública no cartaz</b> (acabar no 1º round, vencer sem cair, vencer nos pontos): fama na hora, mas depois da luta a quebrada cobra no <b>celular pós-luta</b> — cumpriu, fama e respeito sobem; quebrou, caem e o rival zoa no feed. <b>Cabeça do lutador:</b> sem barra nova — lê no corpo dele. Golpe limpo, contra, finta que morde, guarda quebrada e knockdown abalam a cabeça dele: <b>Firme → Abalado → Quebrado</b>. Abalado ele vem pra cima e defende pior; quebrado ele perde o plano, repete a assinatura, telegrafa o golpe e bate mais forte de raiva. O Mestre avisa cada degrau, o corner dele acalma um pedaço e golpe limpo dele esfria a cabeça. <b>Vida fora da grade:</b> entre uma luta e outra, a <b>semana tem 3 escolhas</b> (Seg/Qua/Sex): <b>treinar</b> (+dano e especial), <b>bico</b> (grana) ou <b>descansar</b> (corpo e vida). O medidor <b>Corpo</b> cobra tudo — treino, bico e a própria luta gastam; descanso devolve. Corpo no auge entra com mais vida e mão pesada; corpo moído entra pagando. O bico é <b>identidade</b>: entregador, ajudante de obra ou segurança de festa, cada um com paga e desgaste próprios, e aparece no teu nome na entrada. Quando a bolsa sustentar, <b>larga o bico</b> no vestiário. <b>Revanche só por contrato:</b> perdeu no torneio, tá <b>eliminado da edição</b> — sem repescagem, a chave segue justa e coroa o campeão dela, e tu volta na edição seguinte. A revanche é <b>luta de contrato fora da chave</b>, aceita no celular em <b>Contratos</b>: o rival volta <b>ajustado</b> ao golpe que derrubou ele (defesa treinada, não imunidade — varia e finta) ou confiante repetindo a assinatura se ganhou a última. Empatou a série 1×1, fecha em <b>trilogia com bolsa dobrada</b>. <b>Capoeira:</b> o Davi “Sombra” ginga o tempo todo e a <b>meia-lua de compasso</b> sai do balanço — não corre atrás em linha: corta o ângulo, cola e <b>agarra</b>, porque no clinch a ginga morre. <b>Provocar</b> (botão roxo ou V) no meio da luta empurra o degrau — mas tu fica de guarda aberta falando: se ele encostar, entra pesado e ele se recupera. Provocar cabeça fria de longe pode focar ele ainda mais; provoca de perto, quando ele já tá abalado.
+        <span class="kb">No teclado: <b>W A S D</b> andar pelo octógono · <b>J</b> soco · <b>K</b> chute · <b>L</b> defesa (toque abaixa) · <b>Shift</b> guarda alta · <b>Shift+S</b> guarda baixa · <b>Q/E</b> pivô · <b>B</b> trocar a base (guarda aberta na troca) · <b>G</b> agarrar/derrubar/finalizar · <b>V</b> provocar · <b>Espaço</b> especial · <b>P</b> ou <b>Esc</b> pausar/continuar<br></span>
+        <b>3 rounds de 40s:</b> golpe limpo pontua no máximo 2 (jab/chute na perna 1 · golpe pesado, contra ou fechar o round 2), bloqueio não pontua. Sem nocaute, <b>3 cartões</b> decidem (pontos, dano, agressão) — fechar o round nos últimos 10s pesa, e quem tá atrás entra desesperado no 3º. <b>Dano por região:</b> perna machucada manca, corpo mole tira o fôlego, cabeça tonta afrouxa a guarda — olha as barrinhas CABEÇA/CORPO/PERNA no HUD. <b>Dano legível:</b> o pedaço <b>branco</b> na barra de vida é o golpe que acabou de entrar — ele escorre devagar pra tu ver quanto tirou, dos dois lados, e o número na barra é a vida exata. <b>Fôlego em duas camadas:</b> a barrinha colorida é o gás de agora e o <b>cinza listrado</b> é o teto dela. Golpe que acerta devolve parte do custo; <b>golpe no ar queima o teto</b> e <b>golpe no corpo derruba o teto do rival</b> — no 3º round ele não enche mais. Sem gás o golpe sai fraco e a perna pesa, mas o comando nunca trava: guarda alta e respira que o gás volta até o teto. <b>Distância no olho:</b> o anel dourado sob teus pés acende quando o rival entra no alcance do golpe. <b>Luta agarrada:</b> DEFESA deslize ↑ (ou G) agarra — clinch na grade com joelhada/cotovelada, derrubada só no timing e chão de 10s pra bater, finalizar ou levantar; juiz separa quem só segura. <b>Agarrão repetido ele lê</b> e espalha cada vez melhor no round — mistura trocação; prensado na grade curta, empurrar gira nela e sai mais fácil. <b>Árbitro vivo:</b> cada luta tem árbitro com nome e estilo no vestiário — protetor para cedo, quem deixa lutar dá chance de virar, rigoroso cobra falta na hora. <b>Knockdown não tem contagem:</b> caiu, abre o <b>sufoco</b> — <b>SOCO</b> mergulha por cima pra bater/finalizar, <b>CHUTE toque</b> é na perna do caído (legal) e <b>CHUTE segure</b> na cabeça dele é <b>falta</b>: aviso, depois <b>−1 no cartão</b> (repetir desclassifica). Quem caiu se defende de verdade: <b>DEFESA</b> fecha a guarda, <b>★/CHUTE</b> tenta levantar, <b>SOCO</b> cotovelada de baixo afasta. Golpe limpo sem resposta no chão enche o perigo e o árbitro para por <b>TKO</b> — defender, levantar ou bater de volta esfria ele. Fugir girando também vira falta. <b>Leitura da intenção:</b> o rival arma o golpe no corpo antes de soltar e o anel nos pés dele fecha na cor da zona (vermelho cabeça · laranja corpo · dourado perna) — defende no tempo ou acerta ele armando pra contra-atacar. Rival bom <b>finta</b>: arma sem arrastar o pé e solta o de verdade logo depois. <b>Tu também finta:</b> <b>DEFESA no meio do teu golpe</b> cancela ele virando finta (golpe lento finta fácil, jab é no reflexo) — o rival reage ao nada do jeito do estilo dele (guarda sobe, abaixa, vem no nada, sai pelo ângulo) e abre teu <b>contra</b>; defensivo morde mais, elite lê, não morde e <b>finta de volta</b>, e repetir finta ensina ele — e fingir o mesmo golpe não fabrica leitura: ele aprende a finta, não o golpe. Fintar o golpe que ele já leu de verdade pune garantido na primeira; depois ele segura. No treino de guarda a vara também finta: curta e sem vento, não morde. <b>Corner dele se adapta:</b> entre rounds ele muda o plano contra teu golpe mais usado — o Mestre avisa, o HUD mostra o plano e tu mistura ou finta no teu corner. <b>Leitura não é imunidade:</b> ele defender o golpe lido é chance, nunca certeza — golpe lido ainda entra, e variar distância, ritmo ou fintar antes fura a defesa treinada; a leitura também esfria se tu variar. <b>Dano justo:</b> o mesmo golpe tira parecido dos dois lados, a diferença é atributo e nível. <b>Cutman × Mestre:</b> golpe na cabeça incha teu olho (barrinha CABEÇA) — passou de 28%, o minuto do corner só dá pra um: <b>gelo do cutman</b> derruba o inchaço e firma a guarda, ou a <b>instrução do Mestre</b> vale o ajuste e o inchaço fica, com guarda frouxa e golpe lento. O corner dele faz o mesmo: trabalhar a cabeça dele gasta o intervalo dele no gelo. <b>Equipe do corner:</b> no vestiário tu monta quem tá contigo — <b>Seu Jorge</b> (instrução), um <b>cutman</b> (gelo: cada um tem um jeito), um <b>preparador</b> (treino e recuperação) e, se quiser, um <b>empresário</b> que adianta grana e fica com uma porcentagem da bolsa. <b>Afinidade</b> sobe vencendo junto e fortalece o trabalho de cada um: Parceiro, Família, Lenda do corner. <b>Jogo de pés — grade cobra, centro paga:</b> a faixa vermelha junto à grade é a <b>zona de perigo</b>: de costas pra grade a esquiva pra trás não sai, o golpe que encosta machuca mais e o impacto te joga na grade. Segurar o <b>centro dourado</b> paga <b>ponto de controle</b> (até 2 por round) e te dá leitura: a intenção dele arma mais devagar. Mas <b>plantado cobra</b>: segurar o miolo sem sair cansa o fôlego, gira pesado e o segundo ponto demora — o rival <b>corta teu ângulo</b> pelo lado pra quebrar o controle. Centro é pra mandar, não pra morar: bate, gira e sai respirando. Pra sair do ângulo, <b>DEFESA deslize ←/→</b> (ou <b>Q/E</b>) é o <b>pivô</b>: gira ao longo da grade pro centro — pivotando na leitura do golpe dele, abre contra-ataque. Cada rival tem um <b>estilo de pés</b> (pressionador, cortador, circulador, dono do centro): olha no vestiário. <b>Corpo mostra o golpe:</b> cruzado gira cabeça e ombro dele, chute na perna faz mancar um passo, joelhada dobra o corpo e a queda vai na direção do golpe final — lê o corpo pra saber onde tu já machucou. <b>O som conta a zona:</b> cabeça estala seco, corpo é baque fundo com o ar saindo, perna é tapa carnudo de canela; guarda soa couro abafado e zona que quebrou avisa no ouvido (zumbido na cabeça, tosse no corpo, estalo na perna). <b>Defesa ativa:</b> um botão, duas alturas — <b>segurar DEFESA</b> é guarda <b>alta</b> (cabeça), <b>deslizar pra baixo segurando</b> (nos botões separados, deslizar pra baixo segurando <b>GUARDA</b>; no teclado, <b>Shift+S</b>) é guarda <b>baixa</b> (corpo e perna, checa o chute baixo). O anel dele conta a altura: vermelho cabeça, laranja corpo, dourado perna. Altura errada vaza quase limpo e pontua; altura certa bloqueia sem ponto. <b>Aparada:</b> levantar a guarda ou trocar de altura no último instante, na altura certa, apara o golpe — ele desequilibra, tua guarda se refaz e o contra entra pesado; fingir a intenção faz tu aparar o ar. A <b>barrinha azul</b> é a integridade da guarda: golpe bloqueado racha ela, segurar apanhando quebra — guarda quebrada cai por um instante e o golpe seguinte entra. Quebra a dele batendo na guarda; refaz a tua saindo da guarda e respirando. Ele faz o mesmo contigo: guarda alta tua chama joelhada e chute na perna, guarda baixa chama mão na cabeça. <b>Combinações assinatura:</b> <b>Um-dois da quebrada</b> (jab, jab, direto), <b>Mão pesada</b> (cruzado, direto, cruzado) e <b>Fecha a porta</b> (chute na perna, cruzado, chute na perna) — só golpe limpo emendado conta, o dano cai na sequência e o final paga +1 ponto e abre ele. Golpe limpo emendado deixa ele sentindo — a guarda não fecha a tempo pro passo seguinte — e passo emendado não ensina a leitura dele: quem ensina é repetir a abertura. Repetir o mesmo combo <b>em sequência</b> faz ele ler o golpe final — <b>misturar os três esfria a leitura</b> e mantém ele adivinhando. Alternar golpes não é spam: a leitura dele só aperta quando um golpe só domina teu round. E <b>segurar a guarda custa fôlego</b> até ela cair: mistura e defende no tempo. <b>O lugar muda a luta:</b> oitavas/quartas na <b>quadra do bairro</b> (grade curta, sem pra onde correr), semifinal no <b>ginásio</b> (média) e final/defesa na <b>arena de TV</b> (grande, espaço pra circular — fugir girando vira falta). Liga Nacional não luta em quadra e Liga Mundial é só arena. Na <b>luta grande</b> tu negocia a grade no vestiário: curta, média ou grande — <b>do jeito que o rival quer</b> (pressionador quer curta, circulador quer grande) o organizador paga <b>mais bolsa e fama</b>, mas a luta fica no jogo dele. <b>Segundo cinturão:</b> defendeu o cinturão duas vezes, o Mestre te convida pros <b>grandões</b> — rivais de 1,93m+, envergadura maior: teu jab/direto fica curto e o golpe dele alcança de longe, então troca de arma (chute na perna, finta, mão curta e clinch) até tomar o cinturão da categoria de cima e defender os dois. <b>Postar o nocaute:</b> venceu, toca em <b>Postar no celular</b> na tela de vitória — o cartaz vai pro <b>feed dentro do jogo</b>, a quebrada comenta, tu ganha fama e ainda pode <b>provocar o derrotado</b> na legenda. No celular tem <b>Câmera, Feed, Mensagens e Contratos</b>. <b>Temperamento do rival:</b> cada um é <b>esquentado, frio, orgulhoso ou respeitador</b> (lê no vestiário, no celular e na pesagem) — na <b>encarada</b> tu escolhe <b>respeitar, silêncio ou provocar</b> e o efeito muda pelo temperamento: provocar esquentado/orgulhoso expõe ele, provocar frio <b>foca</b> ele, respeito rende contra respeitador e silêncio irrita quem quer atenção. Na pesagem dá pra fazer <b>promessa pública no cartaz</b> (acabar no 1º round, vencer sem cair, vencer nos pontos): fama na hora, mas depois da luta a quebrada cobra no <b>celular pós-luta</b> — cumpriu, fama e respeito sobem; quebrou, caem e o rival zoa no feed. <b>Cabeça do lutador:</b> sem barra nova — lê no corpo dele. Golpe limpo, contra, finta que morde, guarda quebrada e knockdown abalam a cabeça dele: <b>Firme → Abalado → Quebrado</b>. Abalado ele vem pra cima e defende pior; quebrado ele perde o plano, repete a assinatura, telegrafa o golpe e bate mais forte de raiva. O Mestre avisa cada degrau, o corner dele acalma um pedaço e golpe limpo dele esfria a cabeça. <b>Vida fora da grade:</b> entre uma luta e outra, a <b>semana tem 3 escolhas</b> (Seg/Qua/Sex): <b>treinar</b> (+dano e especial), <b>bico</b> (grana) ou <b>descansar</b> (corpo e vida). O medidor <b>Corpo</b> cobra tudo — treino, bico e a própria luta gastam; descanso devolve. Corpo no auge entra com mais vida e mão pesada; corpo moído entra pagando. O bico é <b>identidade</b>: entregador, ajudante de obra ou segurança de festa, cada um com paga e desgaste próprios, e aparece no teu nome na entrada. Quando a bolsa sustentar, <b>larga o bico</b> no vestiário. <b>Revanche só por contrato:</b> perdeu no torneio, tá <b>eliminado da edição</b> — sem repescagem, a chave segue justa e coroa o campeão dela, e tu volta na edição seguinte. A revanche é <b>luta de contrato fora da chave</b>, aceita no celular em <b>Contratos</b>: o rival volta <b>ajustado</b> ao golpe que derrubou ele (defesa treinada, não imunidade — varia e finta) ou confiante repetindo a assinatura se ganhou a última. Empatou a série 1×1, fecha em <b>trilogia com bolsa dobrada</b>. <b>Capoeira:</b> o Davi “Sombra” ginga o tempo todo e a <b>meia-lua de compasso</b> sai do balanço — não corre atrás em linha: corta o ângulo, cola e <b>agarra</b>, porque no clinch a ginga morre. <b>Base trocada:</b> tem rival <b>canhoto</b> (base invertida, mão de trás é a pesada) e elite que <b>troca de base no meio da luta</b>. Tu também troca no botão <b>🔀 Base</b> (ou <b>B</b>): durante a troca a <b>guarda fica aberta</b> — sem bater nem defender, e golpe limpo ali machuca mais, dos dois lados. Base <b>aberta</b> (um canhoto, outro ortodoxo): o <b>direto reto fura</b> entre as guardas e a perna da frente fica exposta, mas o jab vira disputa de mão. Trocar pra base <b>igual</b> à dele fecha o ângulo. No camp, <b>sparring canhoto</b> ensina a ler a mão de trás dele e deixa tua troca rápida. <b>Provocar</b> (botão roxo ou V) no meio da luta empurra o degrau — mas tu fica de guarda aberta falando: se ele encostar, entra pesado e ele se recupera. Provocar cabeça fria de longe pode focar ele ainda mais; provoca de perto, quando ele já tá abalado.
       </div>
       </div>
      </div>
@@ -1002,6 +1009,7 @@
         <div class="tutBox" style="grid-column:1/-1"><h3 style="color:#f2ead8">🧑‍⚖️ Árbitro vivo · knockdown sem contagem</h3><p>Caiu, é <b>sufoco</b>: <span class="gesture">SOCO</span> mergulha por cima, <span class="gesture">★</span> já busca finalizar. Quem tá no chão: <span class="gesture">DEFESA</span> fecha a guarda, <span class="gesture">★</span> tenta levantar. <b>Chute segurado na cabeça do caído é falta</b> — aviso, depois <b>−1 no cartão</b>. Sem defesa no chão, o árbitro para por <b>TKO</b>. Olha o nome e o estilo dele no vestiário: cada um para e cobra de um jeito.</p></div>
         <div class="tutBox"><h3 style="color:#7dd8ff">👣 Jogo de pés</h3><p><span class="gesture">DEFESA DESLIZE ←/→</span> ou <b>Q/E</b> = <b>pivô</b>: gira ao longo da grade e volta pro centro. Faixa vermelha = <b>zona de perigo</b> (esquiva pra trás não sai, impacto joga na grade). <b>Centro dourado paga</b> ponto de controle e leitura — mas <b>plantado cobra</b> fôlego e giro, e ele <b>corta teu ângulo</b> pelo lado. Ele plantou? Corta o ângulo dele. Pivotou lendo o golpe dele? Contra-ataque! <b>O lugar muda a luta:</b> quadra do bairro é grade <b>curta</b>, ginásio é <b>média</b>, arena de TV é <b>grande</b> — na luta grande tu <b>negocia a grade</b> no vestiário: do jeito que o rival quer paga mais bolsa e fama.</p></div>
         <div class="tutBox" style="grid-column:1/-1"><h3 style="color:#ffd23e">🥊 Combinações assinatura</h3><p><b>Um-dois da quebrada:</b> <span class="gesture">SOCO toque</span> <span class="gesture">SOCO toque</span> <span class="gesture">SOCO segure</span> · <b>Mão pesada:</b> <span class="gesture">SOCO deslize →</span> <span class="gesture">SOCO segure</span> <span class="gesture">SOCO deslize →</span> · <b>Fecha a porta:</b> <span class="gesture">CHUTE toque</span> <span class="gesture">SOCO deslize →</span> <span class="gesture">CHUTE toque</span>. Só conta <b>golpe limpo emendado</b> (errou ou ele bloqueou, quebrou). O <b>dano cai</b> ao longo da sequência — combo não é metralhadora — mas o <b>golpe final paga +1 ponto</b>, enche o especial e abre ele. Emendou limpo, ele ainda tá sentindo e a guarda não fecha a tempo. <b>Repetir o mesmo combo</b> faz ele <b>ler o golpe final</b>: mistura os três!</p></div>
+        <div class="tutBox" style="grid-column:1/-1"><h3 style="color:#7dd8ff">🔀 Base trocada · canhotos</h3><p>Tem rival <b>canhoto</b>: base invertida, a mão de trás é a pesada — e elite <b>troca de base no meio da luta</b>. Tu troca no botão <b>🔀 Base</b> (teclado <b>B</b>), mas na troca a <b>guarda fica aberta</b>: sem bater nem defender, e quem encostar machuca mais. Base <b>aberta</b> (um de cada): <b>direto reto fura</b>, chute na perna da frente pega, jab vira disputa. Base <b>igual</b> fecha o ângulo dele. No camp, <b>sparring canhoto</b> lê a mão de trás e acelera tua troca.</p></div>
         <div class="tutBox"><h3 style="color:#ffd23e">★ Especial + grade</h3><p>Barra dourada cheia = sequência devastadora. <b>Pontos:</b> jab/chute na perna 1 · golpe pesado, contra-ataque ou fechar o round 2 (teto 2 por golpe) · derrubar (knockdown) +5. Repetir o mesmo golpe perde força: mistura! <b>Juízes:</b> 3 cartões (pontos, dano, agressão) — golpe limpo nos últimos 10s fecha o round e pesa +1, knockdown com domínio é 10-8.</p></div>
       </div>
       <button class="bigBtn" id="tutBtn" type="button">Entendi, lutar!</button>
@@ -1021,6 +1029,7 @@
   <div id="controls">
     <div id="joyBase"><div id="joyKnob"></div><div class="joyLabel">ANDAR</div></div>
     <button class="actBtn" id="btnTaunt" type="button">😤<span class="sub">Provocar</span></button>
+    <button class="actBtn" id="btnStance" type="button" title="Trocar a base: durante a troca a guarda fica aberta">🔀<span class="sub" id="stanceLabel">Base ortodoxa</span></button>
     <div class="sepCluster" id="sepCluster">
       <button class="sepBtn" data-kind="jab" type="button" style="background:radial-gradient(circle at 36% 30%,#ff7b8a,#c21835 74%)">Jab</button>
       <button class="sepBtn" data-kind="direto" type="button" style="background:radial-gradient(circle at 36% 30%,#ff9a5c,#c24a00 74%)">Direto</button>
@@ -1030,6 +1039,7 @@
       <button class="sepBtn" data-kind="esquiva" type="button" style="background:radial-gradient(circle at 36% 30%,#4dd6c1,#0c6b5c 74%)">Esquiva</button>
       <button class="sepBtn" data-kind="agarrar" type="button" style="background:radial-gradient(circle at 36% 30%,#ffb35c,#8a4a00 74%)">Agarrar</button>
       <button class="sepBtn" data-kind="provocar" type="button" style="background:radial-gradient(circle at 36% 30%,#8a5cff,#3d1e7a 74%)">Provocar</button>
+      <button class="sepBtn" data-kind="base" type="button" style="background:radial-gradient(circle at 36% 30%,#2e7fd6,#173a6e 74%)">Base</button>
     </div>
     <div class="btnCluster" id="gestureCluster">
       <button class="actBtn" id="btnSpecial" type="button">★<span class="sub">Especial</span></button>
@@ -1311,6 +1321,24 @@ function heavyUnlocked(){var h=heavyState();
 function heavyOpp(){var h=heavyState();
  return HEAVY_OPPONENTS[h.champ?(h.defenses%2):Math.min(h.stage,2)];}
 function heavyFight(){return !!(G.exFight&&G.exMode&&G.exMode.type==="heavy");}
+/* ===== base trocada: canhotos e quem troca de base =====
+   Canhoto luta de base invertida: pé/mão da frente são os
+   direitos e a mão de trás (esquerda) é a pesada. Base aberta
+   (um canhoto, outro ortodoxo) muda a luta: direto reto fura
+   entre as guardas, perna da frente exposta, jab vira disputa.
+   Elite troca de base no meio da luta — mas trocar é guarda
+   aberta: janela de verdade pra punir, pros dois lados. */
+var SOUTHPAW_NAMES={Rafael:1,Dandara:1,Bia:1,Enzo:1,"Tomás":1,"Jéssica":1,
+ "Otávio":1,Anderson:1,Rafaela:1,Pri:1,Aline:1,Vivi:1,Roni:1};
+var SWITCHER_NAMES={"Kauã":1,Anderson:1,Valentina:1,Vivi:1,Davi:1,Pri:1};
+OPPONENTS.concat(HEAVY_OPPONENTS).forEach(function(o){
+ o.southpaw=!!SOUTHPAW_NAMES[o.name];
+ o.switcher=!!SWITCHER_NAMES[o.name];
+});
+function stanceOfOpp(o){
+ if(!o)return "base ortodoxa";
+ return o.southpaw?"base canhota":"base ortodoxa";
+}
 function renderHeavyBox(){
  var box=$("heavyBox");if(!box)return;
  var h=heavyState(),o=heavyOpp(),unlocked=heavyUnlocked();
@@ -3600,6 +3628,8 @@ function tellFor(f,kind){
  if(f.ai&&f.ai.plan==="angle")t*=.92;
  /* odômetro: corpo marcado lê mais cedo — intenção dele arma devagar */
  if(f===E&&!G.watching&&typeof bodyMods==="function")t*=1+bodyMods().read;
+ if(f===E&&!G.watching&&f.stance==="canhota"&&P.stance!=="canhota")
+  t*=campSouthpaw()?1.18:.9; /* sparring canhoto lê a mão de trás; sem treino ela vem estranha */
  if(f.tellScaleNext){t*=f.tellScaleNext;f.tellScaleNext=0;}
  return t;
 }
@@ -3686,7 +3716,9 @@ function makeFighterState(isPlayer,cfg){
   zoneDmg:{head:0,body:0,leg:0},zoneWarn:{},
   downT:0,kd60:false,kd30:false,lastKind:null,repeatN:0,lastHitT:-9,
   pivotT:0,pivotCd:0,pivotDir:1,pivotRead:false,ctrlT:0,centerHoldT:0,fenceSlamCd:0,
-  grapKind:null,grapKindLast:null,grapAmt:0,atkMult:null,atkPts:null};
+  grapKind:null,grapKindLast:null,grapAmt:0,atkMult:null,atkPts:null,
+  stance:"ortodoxa",stanceSwitchT:0,stanceSwitchDur:0,stancePending:null,
+  stanceCd:0,naturalSouthpaw:false,stanceSwitcher:false};
 }
 function rebuildFighter(f,cfg){
  /* constrói o modelo novo antes de trocar: se falhar, o antigo continua de pé */
@@ -4021,6 +4053,9 @@ function resetFighter(f,x,z,yaw){
  f.pivotT=0;f.pivotCd=0;f.pivotRead=false;f.ctrlT=0;f.centerHoldT=0;f.fenceSlamCd=0;f.tauntT=0;
  f.zoneDmg={head:0,body:0,leg:0};f.zoneWarn={};
  f.grapKind=null;f.grapKindLast=null;f.grapAmt=0;f.atkMult=null;f.atkPts=null;
+ f.stance="ortodoxa";f.stanceSwitchT=0;f.stanceSwitchDur=0;f.stancePending=null;
+ f.stanceCd=0;f.naturalSouthpaw=false;f.stanceSwitcher=false;
+ if(typeof applyStanceVisual==="function")applyStanceVisual(f);
  f.stam=100;f.stamCap=100;f._capWarn={};f.special=f.isPlayer?f.special:0;
  resetAnim(f);
 }
@@ -4148,7 +4183,7 @@ function feetIdOf(o){
    o lado que abre ângulo e aproxima do centro. Custa fôlego e
    tem recarga: spam de pivô cansa e não pontua. */
 function tryPivot(f,desiredX,desiredZ){
- if(G.phase!=="fighting"||f.down||f.attack||f.hurtT>.18)return false;
+ if(G.phase!=="fighting"||f.down||f.attack||f.hurtT>.18||f.stanceSwitchT>0)return false;
  if(typeof GRAP!=="undefined"&&grapActive())return false;
  if((f.pivotCd||0)>0||(f.pivotT||0)>0)return false;
  var foe=f===P?E:P;
@@ -4188,6 +4223,85 @@ function tryPivot(f,desiredX,desiredZ){
   else if(inDanger(f))addFloater(headPos(f),"ele pivotou pra fora!","#ffb3c2",16);
  }
  if(f.isPlayer&&G.phase==="fighting")teachInput();
+ return true;
+}
+/* ===== trocar a base: guarda aberta na troca =====
+   Espelha o corpo inteiro (pé/mão da frente trocam de verdade
+   no mocap) no meio da troca. Enquanto troca: sem bater, sem
+   defender, sem abaixar/pivotar/agarrar, pé pesado — e golpe
+   limpo na janela machuca mais e cancela a troca. Sparring
+   canhoto no camp deixa a troca do jogador rápida e menos
+   punível; sem treino, base canhota sai estranha (jab fraco). */
+function campSouthpaw(){return !!(G.week&&G.week.sparring==="canhoto");}
+function applyStanceVisual(f){
+ if(!f.model||!f.model.body)return;
+ var mir=f.stance==="canhota";
+ f.model.body.scale.x=mir?-1:1;
+ f.model.faceInit=false; /* olho/sobrancelha remedem os eixos espelhados */
+ f.model.root.traverse(function(m){
+  if(!m.material)return;
+  (Array.isArray(m.material)?m.material:[m.material]).forEach(function(mat){
+   var want=mir?THREE.DoubleSide:THREE.FrontSide;
+   if(mat.side!==want){mat.side=want;mat.needsUpdate=true;}
+  });
+ });
+}
+function setStance(f,southpaw,switcher){
+ f.stance=southpaw?"canhota":"ortodoxa";
+ f.stanceSwitchT=0;f.stanceSwitchDur=0;f.stancePending=null;f.stanceCd=0;
+ f.naturalSouthpaw=!!southpaw;f.stanceSwitcher=!!switcher;
+ applyStanceVisual(f);updateStanceUi();
+}
+var _stanceUiCache="";
+function updateStanceUi(){
+ var btn=$("btnStance"),lab=$("stanceLabel"),line=$("stanceLine");
+ var switching=P.stanceSwitchT>0;
+ var txt=switching?"Trocando a base…":("Base "+P.stance);
+ var key=txt+"|"+P.stance+"|"+(P.stanceCd>0||switching)+"|"+E.stance+"|"+(E.stanceSwitchT>0)+"|"+G.phase+"|"+(G.watching?1:0);
+ if(key===_stanceUiCache)return;_stanceUiCache=key;
+ if(lab)lab.textContent=txt;
+ if(btn){btn.classList.toggle("southpaw",P.stance==="canhota");
+  btn.classList.toggle("cd",switching||P.stanceCd>0);}
+ var sep=document.querySelector(".sepBtn[data-kind='base']");
+ if(sep)sep.textContent=switching?"Trocando…":("Base "+(P.stance==="canhota"?"canhota":"ortodoxa"));
+ if(line){
+  var show=(P.stance==="canhota"||E.stance==="canhota"||switching||E.stanceSwitchT>0)&&
+   ["entrance","intro","fighting","roundEnd"].indexOf(G.phase)>=0;
+  if(!show)line.textContent="";
+  else if(G.watching&&G.watchA&&G.watchB)
+   line.textContent="🔀 "+G.watchA.name.toUpperCase()+" "+P.stance.toUpperCase()+
+    " × "+G.watchB.name.toUpperCase()+" "+E.stance.toUpperCase()+
+    (P.stance!==E.stance?" · BASE ABERTA":"");
+  else line.textContent="🔀 BASE: VOCÊ "+P.stance.toUpperCase()+" × ELE "+
+   E.stance.toUpperCase()+(P.stance!==E.stance?" · BASE ABERTA":" · BASE FECHADA")+
+   (E.stanceSwitchT>0?" · ELE TROCANDO — GUARDA ABERTA!":"");
+ }
+}
+function trySwitchStance(f){
+ if(G.phase!=="fighting"||f.down||f.attack||f.hurtT>.18)return false;
+ if(f.stanceSwitchT>0||(f.stanceCd||0)>0)return false;
+ if(typeof GRAP!=="undefined"&&grapActive())return false;
+ if(typeof REF!=="undefined"&&(REF.lockT>0||REF.sufoco))return false;
+ if(f.isPlayer&&!G.watching&&f.tauntT>0)return false;
+ var trained=f.isPlayer&&!G.watching&&campSouthpaw();
+ f.stancePending=f.stance==="canhota"?"ortodoxa":"canhota";
+ f.stanceSwitchDur=f.isPlayer&&!G.watching?(trained?.38:.55):.48;
+ f.stanceSwitchT=f.stanceSwitchDur;
+ f.stanceCd=f.isPlayer&&!G.watching?2.4:6.5;
+ dropGuard(f);f.duckT=0;f.stam=Math.max(0,f.stam-4);
+ if(!G.watching){
+  addFloater(headPos(f),f.isPlayer?"TROCANDO A BASE — GUARDA ABERTA!":
+   "ELE TÁ TROCANDO A BASE — GUARDA ABERTA!","#ffd23e",20);
+  if(f===E&&G.time>(G._stanceHintT||0)){G._stanceHintT=G.time+20;
+   showCoachHint("Mestre: “<b>Ele trocou a base de guarda aberta!</b> Entra agora: golpe limpo nessa janela machuca mais e cancela a troca dele.”",2.6);}
+  if(f.isPlayer&&!G._stanceSeen){G._stanceSeen=true;
+   showCoachHint("Mestre: “Trocar a base é <b>guarda aberta</b>: sem bater nem defender até assentar"+
+    (trained?" — teu <b>sparring canhoto</b> deixou a troca rápida.":
+     ". Treina <b>sparring canhoto</b> no camp pra trocar mais rápido.")+
+    " Contra canhoto, base igual fecha o ângulo; de base aberta o <b>direto reto fura</b>.”",3.4);}
+ }
+ sfx("whoosh");if(f.isPlayer&&!G.watching)buzz(12);
+ updateStanceUi();
  return true;
 }
 /* centro paga: controle acumulado vira ponto (teto por round) */
@@ -4542,6 +4656,16 @@ function poseMocap(f,t,dt){
   }
   m.body.position.y-=(ht===2?.035:.015)+hPulse*(ht===2?.012:.006);
   m.body.rotation.z+=Math.sin(t*(ht===2?3.1:2.2))*(ht===2?.035:.018);
+ }
+ /* trocando a base: braços abertos e passo cruzado — guarda aberta se vê */
+ if(f.stanceSwitchT>0&&!f.down&&!f.attack){
+  var sB=m.bones||{},sProg=1-clamp(f.stanceSwitchT/(f.stanceSwitchDur||1),0,1);
+  var sEnv=Math.sin(sProg*Math.PI);
+  boneRot(sB.LeftArm,_hz,.85*sEnv);boneRot(sB.RightArm,_hz,-.85*sEnv);
+  boneRot(sB.LeftArm,_hx,.35*sEnv);boneRot(sB.RightArm,_hx,.35*sEnv);
+  boneRot(sB.Spine2,_hy,(f.stancePending==="canhota"?-.5:.5)*sEnv);
+  m.body.position.y+=.045*sEnv;
+  m.body.rotation.z+=(f.stancePending==="canhota"?.09:-.09)*sEnv;
  }
  /* provocando: braços abertos, queixo alto — guarda aberta de verdade */
  if(f.isPlayer&&f.tauntT>0&&!f.down&&!f.attack){
@@ -5038,6 +5162,19 @@ function atkDamage(f,kind){
   if(G.phase==="fighting"&&planActive("fraco")&&ATTACKS[kind].zone===weakZone(opp()))d*=1.12; /* chave do plano: camp martelou a brecha dele */
  }else{d*=rivalDmgMult(opp())*LEAGUES[G.league].rival;if(G.fightMods)d*=G.fightMods.eDmg;
   if(G.phase==="fighting"&&typeof headMods==="function")d*=headMods().dmg;}
+ if(G.phase==="fighting"&&f.stance){
+  var _foe=f===P?E:P;
+  if(_foe.stance&&f.stance!==_foe.stance){ /* base aberta: um canhoto, outro ortodoxo */
+   if(kind==="direto")d*=1.12;       /* reta fura entre as guardas */
+   else if(kind==="chutePerna")d*=1.08; /* perna da frente exposta */
+   else if(kind==="jab")d*=.9;       /* mão da frente vira disputa */
+  }else if(f.stance==="canhota"&&f.isPlayer&&!G.watching&&!campSouthpaw()&&kind==="jab")
+   d*=.92; /* base canhota sem sparring: jab sai estranho */
+  /* mão de trás canhota é a pesada — só pra quem nasceu/treinou nela */
+  if(f.stance==="canhota"&&(kind==="direto"||kind==="cruzado")&&
+     (f.naturalSouthpaw||f.stanceSwitcher||(f.isPlayer&&!G.watching&&campSouthpaw())))
+   d*=1.06;
+ }
  if(G.phase==="fighting")d*=f.stam<22?.76:(f.stam<42?.9:1); /* sem gás o golpe sai fraco */
  return d*rand(.9,1.12);
 }
@@ -5143,7 +5280,7 @@ function adaptCoachText(info){
  return "Tu bateu pouco nesse round: ele não leu padrão nenhum — mas ponto também não caiu do céu.";
 }
 function startAttack(f,kind){
- if(f.attack||f.down||f.hurtT>.18)return false;
+ if(f.attack||f.down||f.hurtT>.18||f.stanceSwitchT>0)return false;
  /* gongo é trava de verdade: nem a animação de um golpe novo
     nasce no corner/decisão, e com o árbitro segurando o relógio
     ninguém solta golpe por timer/input atrasado */
@@ -5244,7 +5381,7 @@ function startAttack(f,kind){
  return true;
 }
 function startDuck(f){
- if(f.attack||f.down||f.duckT>0)return false;
+ if(f.attack||f.down||f.duckT>0||f.stanceSwitchT>0)return false;
  dropGuard(f);f.duckAt=G.time;sfx("whoosh");
  /* esquiva tem passo pra trás — de costas pra grade, não sai:
     abaixa mais curto e sem saída. A resposta ali é o pivô. */
@@ -5281,7 +5418,7 @@ function startDuck(f){
    apara quando leu de verdade e ataca a altura que tu não cobriu. */
 function guardHeightForZone(zone){return zone==="head"?"alta":"baixa";}
 function setGuard(f,height){
- if(f.down||f.attack)return false;
+ if(f.down||f.attack||f.stanceSwitchT>0)return false;
  if(f.isPlayer&&f.tauntT>0&&G.phase==="fighting")return false; /* guarda aberta falando */
  if(G.phase==="fighting"&&f.guardBreakT>0&&
     !(typeof GRAP!=="undefined"&&grapActive()))return false;
@@ -5493,6 +5630,8 @@ function applyHit(att,def,kind,mult,noRepeat){
  if(counter){dmg*=1.55;att.counterWindow=0;}
  var tauntPunished=!!(def.isPlayer&&def.tauntT>0&&!G.watching);
  if(tauntPunished)dmg*=1.25; /* falou de guarda aberta: pagou */
+ var stancePunished=def.stanceSwitchT>0;
+ if(stancePunished)dmg*=(def.isPlayer&&!G.watching&&campSouthpaw())?1.15:1.3; /* pegou trocando a base */
  /* pegou ele armando: intenção lida vira contra, sem esperar o golpe */
  var intention=def.tellT>0&&def.attack&&G.phase==="fighting";
  if(intention)dmg*=1.35;
@@ -5769,6 +5908,17 @@ function applyHit(att,def,kind,mult,noRepeat){
    if(!G.watching)flashHit(false);}
  }
  if(!G.watching&&typeof headOnHit==="function")headOnHit(att,def,kind,dmg,blocked,counter,intention);
+ if(stancePunished&&!blocked){
+  def.stanceSwitchT=0;def.stancePending=null; /* troca cancelada no meio */
+  addFloater(headPos(def),def.isPlayer&&!G.watching?"PEGOU TROCANDO A BASE!":
+   (att.isPlayer&&!G.watching?"PEGOU ELE TROCANDO A BASE!":"pegou trocando a base!"),
+   def.isPlayer?"#ff4757":"#ffd23e",21);
+  if(def.isPlayer&&!G.watching)
+   showCoachHint("Mestre: “<b>Te pegou trocando a base!</b> Troca de longe ou depois de derrubar ele — de perto é guarda aberta pedindo golpe.”",2.8);
+  else if(att.isPlayer&&!G.watching)
+   showCoachHint("Mestre: “<b>Puniu a troca!</b> É assim: base trocando é guarda aberta. Agora ele pensa duas vezes.”",2.6);
+  updateStanceUi();
+ }
  if(tauntPunished&&!blocked){
   def.tauntT=0;if(typeof headGain==="function")headGain(-14);
   addFloater(headPos(def),"PROVOCOU E PAGOU!","#ff4757",20);
@@ -6291,6 +6441,23 @@ function updateFighter(f,foe,dt){
  }
  if(f.duckT>0)f.duckT-=dt;
  if(f.pivotCd>0)f.pivotCd-=dt;
+ if(f.stanceCd>0){f.stanceCd-=dt;if(f.stanceCd<=0)updateStanceUi();}
+ if(f.stanceSwitchT>0){
+  var _prevSwitch=f.stanceSwitchT;
+  f.stanceSwitchT-=dt;
+  if(f.stancePending&&_prevSwitch>(f.stanceSwitchDur||1)/2&&
+     f.stanceSwitchT<=(f.stanceSwitchDur||1)/2){
+   f.stance=f.stancePending;applyStanceVisual(f);updateStanceUi();}
+  if(f.stanceSwitchT<=0){
+   f.stanceSwitchT=0;
+   if(f.stancePending){f.stance=f.stancePending;f.stancePending=null;
+    applyStanceVisual(f);}
+   if(G.phase==="fighting"&&!G.watching)
+    addFloater(headPos(f),f.isPlayer?("BASE "+f.stance.toUpperCase()+"!"):
+     ("ele assentou na base "+f.stance),f.stance==="canhota"?"#ffd23e":"#7dd8ff",17);
+   updateStanceUi();
+  }
+ }
  if(f.fenceSlamCd>0)f.fenceSlamCd-=dt;
  if(f.pivotT>0){
   f.pivotT-=dt;
@@ -6727,6 +6894,7 @@ function headMods(){
    contra cabeça fria pode FOCAR ele (defesa melhor por 6s). */
 var TAUNT_LINES=["É SÓ ISSO?!","VEM, ENTÃO!","A QUEBRADA TÁ VENDO!","CADÊ TUA MÃO?!","TU TREMEU!"];
 function tryTaunt(){
+ if(P.stanceSwitchT>0){showCoachHint("Trocando a base tu tá de <b>guarda aberta</b> — assenta primeiro, provoca depois!",1.4);return false;}
  if(G.phase!=="fighting"||G.watching)return false;
  var h=headState();
  if(REF.lockT>0||REF.sufoco||grapActive()||P.down||E.down){
@@ -6771,6 +6939,7 @@ function aiControl(dt){
  if(REF.lockT>0){E.speedNow*=.8;return;}
  if(REF.sufoco){refAiSufoco(E,dt);return;}
  if(E.pivotT>0){E.speedNow=Math.hypot(E.vel.x,E.vel.z);return;}
+ if(E.stanceSwitchT>0){E.speedNow*=.8;return;} /* trocando: guarda aberta, sem plano */
  if(E.down||P.down||E.attack||E.feintT>0||E.hurtT>.15){E.speedNow*=.8;return;}
  /* estilo de pés dele (fantasma luta com os pés do dono) */
  var feetId=feetIdOf(o),feet=FEET_STYLES[feetId];
@@ -6788,6 +6957,16 @@ function aiControl(dt){
  if(E.ai.think<=0){
   E.ai.think=G.watching?rand(.7,1.25):rand(.5,1.1);
   if(Math.random()<(G.watching?.22:.4))E.ai.strafe*=-1;
+  /* base aberta: canhoto orbita pro lado de fora do pé da frente
+     (longe da mão pesada ortodoxa); ortodoxo foge da esquerda dele */
+  if(E.stance&&P.stance&&E.stance!==P.stance&&Math.random()<.62)
+   E.ai.strafe=E.stance==="canhota"?-1:1;
+  /* elite troca de base no meio da luta: de longe, sem golpe vindo —
+     mas a troca é guarda aberta e tu pode punir */
+  if(o.switcher&&E.stanceCd<=0&&d>1.55&&!P.attack&&E.stam>30&&
+     (E.stance===P.stance||E.hp<E.maxHp*.45)&&Math.random()<.15){
+   if(trySwitchStance(E)){E.ai.atkCd=Math.max(E.ai.atkCd,.7);return;}
+  }
   var r=Math.random();
   var hm=headMods();
   if(!G.watching&&hm.pressure>0&&r<hm.pressure&&d>1.0)
@@ -6955,6 +7134,10 @@ function aiControl(dt){
   if(kind&&!G.watching&&G.adapt&&d<=attackMaxStart(G.adapt.counter,E)&&Math.random()<G.adapt.counterBias)
    kind=G.adapt.counter; /* contra treinado no corner */
   if(kind&&E.counterWindow>0&&d<=attackMaxStart("direto",E))kind="direto";
+  /* canhoto vive da mão de trás: jab vira direto, e de base aberta
+     a reta é a arma (fura entre as guardas) */
+  if(kind==="jab"&&E.stance==="canhota"&&d<=attackMaxStart("direto",E)&&
+     Math.random()<(P.stance!=="canhota"?.5:.34))kind="direto";
   /* pés viram golpe: circulador chuta saindo do ângulo, cortador
      cruza em quem tá na grade, dono do centro responde de direto */
   if(kind&&feetId==="circulador"&&d>=1.0&&d<=attackMaxStart("chutePerna",E)&&Math.random()<.34)
@@ -7033,7 +7216,7 @@ function grapHintOnce(key,html,secs){
  if(GRAP.seen[key])return;GRAP.seen[key]=1;showCoachHint(html,secs||3);
 }
 function tryGrab(att){
- if(G.phase!=="fighting"||grapActive()||att.down||att.attack||att.hurtT>.18)return false;
+ if(G.phase!=="fighting"||grapActive()||att.down||att.attack||att.hurtT>.18||att.stanceSwitchT>0)return false;
  var def=grapFoe(att);if(def.down)return false;
  var d=distPE(),mine=att.isPlayer&&!G.watching;
  if(grapCd(att)>0){
@@ -7052,6 +7235,7 @@ function tryGrab(att){
  if(att.isPlayer&&!G.watching)ghostTrackGrab();
  att.stam=Math.max(0,att.stam-(shot?16:12));
  dropGuard(att);
+ if(def.stanceSwitchT>0){def.stanceSwitchT=0;def.stancePending=null;updateStanceUi();} /* agarrou trocando: troca morre */
  GRAP.td={att:att,def:def,t:0,dur:shot?.34:.26,shot:shot,fromClinch:false,defended:0};
  att.grapKind=shot?"shot":"reach";
  sfx("whoosh");
@@ -8418,6 +8602,7 @@ function finishCarRide(){
  setEnemyModel(opp());
  resetFighter(P,-1.35,.4,Math.PI/2.4);
  resetFighter(E,1.35,-.4,-Math.PI/2.4+Math.PI);
+ setStance(P,false,false);setStance(E,!!opp().southpaw,!!opp().switcher);
  P.yaw=Math.atan2(E.pos.x-P.pos.x,E.pos.z-P.pos.z);
  E.yaw=Math.atan2(P.pos.x-E.pos.x,P.pos.z-E.pos.z);
  G.phase="menu"; /* pesagem/encarada sobre a arena */
@@ -8952,6 +9137,7 @@ function playerMove(dt,baseSpeed){
  sp*=buildType().speed; /* físico do criador */
  sp*=ageMods().speed; /* a perna pesa depois dos 30 */
  if(P.attack)sp*=.35;
+ if(P.stanceSwitchT>0)sp*=.35; /* trocando a base o pé cruza: anda pesado */
  if(P.tauntT>0)sp*=.3; /* provocando, o pé pesa */
  if(P.guard)sp*=.45;
  if(P.duckT>0)sp*=.3;
@@ -8999,6 +9185,7 @@ function playerAction(action,gesture){
  if(REF.sufoco){sufocoPlayerAction(action,gesture);return;}
  if(grapActive()){grapplePlayerAction(action,gesture);return;}
  if(P.tauntT>0){showCoachHint("Tu tá <b>falando de guarda aberta</b> — sai do alcance, não dá pra bater nem defender agora!",1.3);return;}
+ if(P.stanceSwitchT>0){showCoachHint("Trocando a base: <b>guarda aberta</b>, sem bater nem defender até assentar!",1.2);return;}
  var d=distPE();
  if(action==="soco"){
   if(gesture==="hold")startAttack(P,"direto");
@@ -9107,6 +9294,13 @@ bindGestureBtn("btnKick","chute");
 bindGestureBtn("btnGuard","defesa");
 $("btnSpecial").addEventListener("pointerdown",function(e){e.preventDefault();audio();playerAction("especial","tap");});
 $("btnTaunt").addEventListener("pointerdown",function(e){e.preventDefault();audio();buzz(10);teachInput();tryTaunt();});
+$("btnStance").addEventListener("pointerdown",function(e){
+ e.preventDefault();audio();buzz(10);teachInput();
+ if(G.phase!=="fighting"||G.watching)return;
+ if(!trySwitchStance(P))
+  showCoachHint(P.stanceCd>0?"Base assentando — <b>guarda alta</b> e troca de novo já já.":
+   "Agora não dá pra trocar a base: <b>guarda aberta</b> na troca pede distância.",1.3);
+});
 Array.prototype.forEach.call(document.querySelectorAll(".sepBtn"),function(b){
  b.addEventListener("pointerdown",function(e){
   e.preventDefault();audio();buzz(10);teachInput();
@@ -9123,6 +9317,9 @@ Array.prototype.forEach.call(document.querySelectorAll(".sepBtn"),function(b){
   }
   if((k==="guarda"||k==="esquiva")&&tryFeint())return; /* DEFESA no meio do golpe = finta */
   if(k==="provocar"){tryTaunt();}
+  else if(k==="base"){if(!trySwitchStance(P))
+   showCoachHint(P.stanceCd>0?"Base assentando — <b>guarda alta</b> e troca de novo já já.":
+    "Agora não dá pra trocar a base: <b>guarda aberta</b> na troca pede distância.",1.3);}
   else if(k==="agarrar"){grappleButton();}
   else if(k==="guarda"&&grapActive()){grapplePlayerAction("defesa","tap");}
   else if(k==="guarda"){
@@ -9187,6 +9384,9 @@ window.addEventListener("keydown",function(e){
    var _s3=k==="e"?1:-1;
    tryPivot(P,_r3.x*_s3,_r3.z*_s3);
   }
+  else if(k==="b"){if(!trySwitchStance(P))
+   showCoachHint(P.stanceCd>0?"Base assentando — <b>guarda alta</b> e troca de novo já já.":
+    "Agora não dá pra trocar a base: <b>guarda aberta</b> na troca pede distância.",1.3);}
   else if(k==="g"||k==="t")grappleButton();
   else if(k==="v")tryTaunt();
   else if(k==="shift"){if(REF.sufoco)sufocoPlayerAction("defesa","tap");
@@ -9234,7 +9434,9 @@ function snapFighter(f){
   reactLX:f.reactLX||0,reactLZ:f.reactLZ||0,reactPow:f.reactPow||0,reactBlocked:!!f.reactBlocked,
   limpT:f.limpT||0,limpPow:f.limpPow||0,fallLX:f.fallLX||0,fallLZ:f.fallLZ||0,
   grapKind:f.grapKind,grapAmt:f.grapAmt||0,
-  tellT:f.tellT||0,tellMax:f.tellMax||0,feintArmed:!!f.feintArmed};
+  tellT:f.tellT||0,tellMax:f.tellMax||0,feintArmed:!!f.feintArmed,
+  stance:f.stance||"ortodoxa",stanceSwitchT:f.stanceSwitchT||0,
+  stanceSwitchDur:f.stanceSwitchDur||0,stancePending:f.stancePending||null};
 }
 function recordFrame(dt){
  REPLAY.time+=dt;REPLAY.acc+=dt;
@@ -9261,6 +9463,9 @@ function applySnap(f,a,b,alpha){
  f.limpT=s.limpT||0;f.limpPow=s.limpPow||0;f.fallLX=s.fallLX||0;f.fallLZ=s.fallLZ||0;
  f.grapKind=s.grapKind||null;f.grapKindLast=s.grapKind||null;f.grapAmt=s.grapAmt||0;
  f.tellT=s.tellT||0;f.tellMax=s.tellMax||0;f.feintArmed=!!s.feintArmed;
+ if(s.stance&&f.stance!==s.stance){f.stance=s.stance;applyStanceVisual(f);}
+ f.stanceSwitchT=s.stanceSwitchT||0;f.stanceSwitchDur=s.stanceSwitchDur||0;
+ f.stancePending=s.stancePending||null;
  if(f.down||f.grapKind==="groundBottom")clampToOctagon(f); /* replay também não atravessa a grade */
 }
 function startReplay(){
@@ -9490,6 +9695,7 @@ window.__chip=function(){return {p:Math.round(CHIP.p.v*10)/10,
  numE:$("hpNumE")?$("hpNumE").textContent:""};};
 function updateHud(){
  var H=hudEls();
+ if(typeof updateStanceUi==="function")updateStanceUi();
  hudW(H.hpP,"hpP",P.hp/P.maxHp*100);
  hudW(H.hpE,"hpE",E.hp/E.maxHp*100);
  hudChip(H.chipP,"chipP",CHIP.p,P.hp/P.maxHp*100);
@@ -9614,7 +9820,9 @@ function dossierLines(o){
  var feet=feetStyleOf(o),book=rivalBookOf();
  var favLabel=o.fav&&ATTACKS[o.fav]?ATTACKS[o.fav].label.toLowerCase():"golpe assinatura";
  var l1="1 · Arma: <b>"+escHtml(o.sig)+"</b> ("+favLabel+") do "+escHtml(o.coach)+
-  ". Pés de "+feet.label.toLowerCase()+": "+feet.desc+".";
+  ". Pés de "+feet.label.toLowerCase()+": "+feet.desc+"."+
+  (o.southpaw?" <b>Base canhota</b>: mão de trás é a pesada — direto reto fura, jab disputa, e sparring canhoto no camp lê ele.":
+   o.switcher?" <b>Troca de base</b> no meio da luta: na troca a guarda abre — pune!":"");
  var l2="2 · Brecha: <b>"+escHtml(o.weak)+"</b> — "+feet.counter+".";
  var l3;
  if(book&&(book.w+book.l)>0){
@@ -10396,7 +10604,7 @@ function lifeAfterFight(){
 }
 /* ===== semana da luta: 3 batidas com escolha e preço ===== */
 var WEEK=[
- {id:"sparring",day:"Seg",opts:[{id:"forte",label:"Sparring forte",desc:"R$ 80 · +8% dano",cost:80},{id:"tecnica",label:"Técnica leve",desc:"grátis · especial +25",cost:0}]},
+ {id:"sparring",day:"Seg",opts:[{id:"forte",label:"Sparring forte",desc:"R$ 80 · +8% dano",cost:80},{id:"tecnica",label:"Técnica leve",desc:"grátis · especial +25",cost:0},{id:"canhoto",label:"🔀 Sparring canhoto",desc:"R$ 60 · lê canhoto, troca rápida",cost:60}]},
  {id:"descanso",day:"Qua",opts:[{id:"sono",label:"Dormir cedo",desc:"R$ 50 · +30 vida",cost:50},{id:"midia",label:"Fazer mídia",desc:"grátis · bolsa +15%, fama +4",cost:0}]},
  {id:"vespera",day:"Sex",opts:[{id:"foco",label:"Foco total",desc:"grátis · respeito +2",cost:0},{id:"festa",label:"Rolê com a quebrada",desc:"R$ 40 · fama +6, especial −",cost:40}]}
 ];
@@ -10445,6 +10653,10 @@ function bindWeekSponsorOptions(){
     G.money-=delta;G.week[wid]=oid;
    }
    sfx("good");saveGame();renderMenu();
+   if(wid==="sparring"&&oid==="canhoto"&&G.week.sparring==="canhoto")
+    showBanner("🔀 SPARRING CANHOTO NO CAMP",
+     opp().southpaw?"A semana inteira lendo a mão de trás de canhoto: na luta ela arma mais devagar pra ti e tua troca de base sai rápida.":
+     "Base canhota treinada: tua troca de base sai rápida e a mão de trás canhota vira pesada.",1.9);
   });
  });
  Array.prototype.forEach.call(document.querySelectorAll("[data-sponsor]"),function(btn){
@@ -10743,6 +10955,7 @@ function watchFight(nextRival){
  $("controls").classList.remove("gymMode");
  COACH.model.root.visible=false;E.model.root.visible=true;
  resetFighter(P,-3.2,1.6,Math.PI/2);resetFighter(E,3.2,-1.6,-Math.PI/2);
+ setStance(P,!!a.southpaw,!!a.switcher);setStance(E,!!b.southpaw,!!b.switcher);
  P.maxHp=rivalMaxHp(a);P.hp=P.maxHp;P.special=0;
  E.maxHp=rivalMaxHp(b);E.hp=E.maxHp;E.special=0;
  P.ai={think:.7,atkCd:1.6,strafe:1,plan:"circle",exitT:0};
@@ -10823,6 +11036,7 @@ function watchAiP(dt){ /* IA do lutador da esquerda, espelho da do rival */
  if(REF.lockT>0){P.speedNow*=.8;return;}
  if(REF.sufoco){refAiSufoco(P,dt);return;}
  if(P.pivotT>0){P.speedNow=Math.hypot(P.vel.x,P.vel.z);return;}
+ if(P.stanceSwitchT>0){P.speedNow*=.8;return;}
  if(!o||P.down||E.down||P.attack||P.hurtT>.15){P.speedNow*=.8;return;}
  var wFeet=feetStyleOf(o);
  P.ai=P.ai||{think:0,atkCd:1,strafe:1,plan:"approach"};
@@ -10837,6 +11051,9 @@ function watchAiP(dt){ /* IA do lutador da esquerda, espelho da do rival */
    (inDanger(E)&&Math.random()<wFeet.fence?"pressure":
    (feetIdOf(o)==="centro"&&!inCenter(P)&&d>1.55?"center":
    (d>2.3?"approach":(Math.random()<.5?"circle":"approach")))));
+  if(o.switcher&&P.stanceCd<=0&&d>1.55&&!E.attack&&P.stam>30&&
+     (P.stance===E.stance||P.hp<P.maxHp*.45)&&Math.random()<.15){
+   if(trySwitchStance(P)){P.ai.atkCd=Math.max(P.ai.atkCd,.7);return;}}
   if(E.attack&&Math.random()<o.block+.15){
    var wZone=ATTACKS[E.attack].zone;
    if(wZone==="head"&&Math.random()<.42)startDuck(P);
@@ -10941,6 +11158,13 @@ function renderTapeCamp(o){
   "<div class='campRow'>"+keyBtns+"</div>"+
   "<div class='cTitle' style='margin-top:10px'>Camp pré-luta · escolhe o foco (vale 1 luta)</div>"+
   "<div class='campRow'>"+btns+"</div>"+
+  "<div class='cTitle' style='margin-top:10px'>Sparring do camp · segunda"+(o.southpaw?" · <span style='color:#ffd23e'>ele é canhoto!</span>":"")+"</div>"+
+  "<div class='campRow'>"+WEEK[0].opts.map(function(op){
+   var on=G.week.sparring===op.id;
+   var desc=op.id==="canhoto"?(o.southpaw?"R$ 60 · lê a mão de trás dele + troca rápida":"R$ 60 · tua base canhota treinada, troca rápida"):op.desc;
+   return "<button type='button' class='campBtn"+(on?" on":"")+"' data-week='sparring:"+op.id+"'>"+(on?"✓ ":"")+op.label+"<small>"+desc+"</small></button>";
+  }).join("")+"</div>"+
+  (o.southpaw?"<div class='cObj' style='font-size:12px'>🔀 <b>"+escHtml(o.name)+" é canhoto</b> (base invertida, mão de trás pesada). Sem sparring canhoto a mão de trás dele vem estranha e tua troca de base é lenta; com sparring, tu lê ela mais cedo e troca rápido. Na luta: botão <b>🔀 Base</b> troca tua base — de guarda aberta.</div>":"")+
   "<div class='cObj'>🎯 Objetivo bônus: "+obj.label+" → <b style='color:#37e08b'>+"+fmt(objectiveBonus())+"</b></div>"+
   renderWeekSponsorOptions();
  bindWeekSponsorOptions();
@@ -11119,7 +11343,7 @@ function renderMenu(){
  $("nextLabel").textContent=G.champion?"Defesa de cinturão":
   (T&&T.round===3?"Final · valendo o cinturão":phaseLabel()+(T&&T.attempts>0?" · revanche":""));
  $("nextName").innerHTML=o.name+(o.nick?" <span class='nick'>“"+o.nick+"”</span>":"");
- $("nextMeta").innerHTML=o.style+" · "+temperOf(o).label+" · <span class='stars'>"+stars(o.stars)+"</span>";
+ $("nextMeta").innerHTML=o.style+(o.southpaw?" · <b style='color:#ffd23e'>🔀 canhoto</b>":o.switcher?" · <b style='color:#7dd8ff'>🔀 troca de base</b>":"")+" · "+temperOf(o).label+" · <span class='stars'>"+stars(o.stars)+"</span>";
  var _feet=feetStyleOf(o);
  $("scoutLine").innerHTML="Treinador: <b>"+o.coach+"</b> · Assinatura: <b>"+o.sig+"</b> · Ponto fraco: <b>"+o.weak+"</b>"+
   "<br>👣 Pés: <b>"+_feet.label+"</b> — "+_feet.desc+". Contra: "+_feet.counter+"." +
@@ -11242,7 +11466,7 @@ function fighterDetailHtml(id){
  var sd=seedOf(id),ht=hurtOf(id);
  return "<span class='fdName'>"+(sd?"#"+sd+" ":"")+o.name+(o.nick?" “"+o.nick+"”":"")+"</span> <span class='stars'>"+stars(o.stars)+"</span>"+
   " · <b>"+((G.points&&G.points[id])||0)+" pts</b> na classificação"+(ht>=.18?" · <b>🩹 chega machucado</b> da luta anterior":"")+"<br>"+
-  "Treinador: <b>"+o.coach+"</b> · Estilo: <b>"+o.style+"</b><br>"+
+  "Treinador: <b>"+o.coach+"</b> · Estilo: <b>"+o.style+"</b> · Base: <b>"+stanceOfOpp(o)+"</b>"+(o.switcher?" (troca de base na luta)":"")+"<br>"+
   "Golpe assinatura: <b>"+o.sig+"</b> · Ponto fraco: <b>"+o.weak+"</b>"+
   (function(){var b=G.rivalBook[id];
    if(!b||(b.w+b.l)===0)return "";
@@ -11374,6 +11598,7 @@ function startFight(){
  COACH.model.root.visible=false;E.model.root.visible=true;
  resetFighter(P,-2.5,1.25,Math.PI/2);
  resetFighter(E,2.5,-1.25,-Math.PI/2);
+ setStance(P,false,false);setStance(E,!!o.southpaw,!!o.switcher);
  P.maxHp=playerMaxHp();
  P.hp=Math.round(P.maxHp*(1-((G.gp&&G.gp.active)?G.gp.playerHurt*.55:0)));
  P.special=G.fightMods?G.fightMods.specialStart:0;
@@ -11396,6 +11621,11 @@ function startFight(){
  E.hp=Math.round(E.maxHp*(1-hurtOpp*.32));E.special=0;
  G._spReady=false;G._lowHp=false;G._lastTick=null;
  $("playerHudBox").classList.remove("lowHp");
+ if(o.southpaw)setTimeout(function(){
+  if(G.phase==="fighting"||G.phase==="intro"||G.phase==="entrance")
+   showCoachHint(campSouthpaw()?
+    "🔀 <b>"+o.name+" é canhoto</b> — e tu treinou <b>sparring canhoto</b>: lê a mão de trás dele e troca de base rápido no botão <b>🔀 Base</b>.":
+    "🔀 <b>"+o.name+" é canhoto!</b> Base invertida, mão de trás pesada. Direto reto fura a base aberta, ou troca pra base igual no botão <b>🔀 Base</b> (guarda aberta na troca!).",3.6);},4600);
  if(hurtOpp>=.18)setTimeout(function(){showCoachHint("🩹 <b>"+o.name+" chegou machucado</b> da luta anterior dele: vida e fôlego menores. Aproveita cedo!",3);},2900);
  if(G.gp&&G.gp.active&&G.gp.playerHurt>=.15)setTimeout(function(){showCoachHint("🩹 Tu tá carregando o dano da luta anterior do GP. Guarda alta e pontua sem trocar muito.",3);},3400);
  G.round=1;G.roundTime=40;G.combo=0;G.maxCombo=0;G.cornerMods=null;G.cornerOpen=false;G._cornerDoneRound=0;G._cornerDeadlineAt=null;G.result=null;G.hintIdx=-1;resetScore();
@@ -11489,6 +11719,7 @@ function clearFightState(){
  REF.sufoco=null;REF.lockT=0;REF.lockDef=null;REF.foulHit=null;
  REF.danger=0;REF.dangerWarned=false;
  [P,E].forEach(function(f){
+  f.stanceSwitchT=0;f.stancePending=null; /* base fica, troca não atravessa o gongo */
   f.down=false;f.downT=0;f.koT=0;f.attack=null;f.atkT=0;f.atkDone=false;
   f.guard=false;f.guardHoldT=0;f.counterWindow=0;
   f.duckT=0;f.hurtT=0;f.grapKind=null;f.grapKindLast=null;f.grapAmt=0;
@@ -11606,6 +11837,7 @@ function resetPositions(){
  P.vel.set(0,0,0);E.vel.set(0,0,0);
  P.yaw=Math.PI/2;E.yaw=-Math.PI/2;
  [P,E].forEach(function(f){f.pivotT=0;f.pivotCd=0;f.pivotRead=false;
+  f.stanceSwitchT=0;f.stancePending=null;f.stanceCd=0;
   f.ctrlT=0;f.fenceSlamCd=0;f.down=false;f.downT=0;f.koT=0;
   f.attack=null;f.guard=false;f.hurtT=0;});
  G._pDanger=false;G._eDanger=false;
@@ -12970,6 +13202,7 @@ function startGhostFight(profile,own){
  COACH.model.root.visible=false;E.model.root.visible=true;
  resetFighter(P,-2.5,1.25,Math.PI/2);
  resetFighter(E,2.5,-1.25,-Math.PI/2);
+ setStance(P,false,false);setStance(E,false,false); /* fantasma é tu: base ortodoxa */
  P.maxHp=playerMaxHp();P.hp=P.maxHp;P.special=0;
  E.maxHp=o.hp;E.hp=o.hp;E.special=0; /* fantasma: espelho, vida igual */
  G._spReady=false;G._lowHp=false;G._lastTick=null;
@@ -13231,6 +13464,7 @@ function startExtraFight(type,step){
  COACH.model.root.visible=false;E.model.root.visible=true;
  resetFighter(P,-2.5,1.25,Math.PI/2);
  resetFighter(E,2.5,-1.25,-Math.PI/2);
+ setStance(P,false,false);setStance(E,!!o.southpaw,!!o.switcher);
  P.maxHp=playerMaxHp();P.hp=Math.round(P.maxHp*hpFrac);P.special=0;
  E.maxHp=rivalMaxHp(o);E.hp=E.maxHp;E.special=0;
  G._spReady=false;G._lowHp=false;G._lastTick=null;
