@@ -1219,6 +1219,10 @@ setTimeout(function(){
 },12000);
 </script>
 <script>
+/* inicializacao pesada (cena 3D, texturas, torcida) depois do
+   DOMContentLoaded: a pagina parseia e mostra o carregamento na
+   hora, sem travar o primeiro quadro em aparelho sofrendo */
+window.addEventListener("DOMContentLoaded",function(){
 "use strict";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||"desconhecido");clearTimeout(b._hideT);b._hideT=setTimeout(function(){b.style.display="none";},7000);}});
 function $(id){return document.getElementById(id);}
@@ -3435,14 +3439,16 @@ var IMPACT_W={jab:.22,chutePerna:.48,direto:.74,cruzado:.9,gancho:.84,cotovelada
    da frente); step = passo de entrada durante a preparacao. O golpe so vale
    se o membro encostar no alvo (reach + raio da zona) dentro do arco. */
 var ATTACKS={
- jab:      {dur:.34,hit:.13,reach:.92,arc:28,step:.18,dmg:4, stam:7, zone:"head",label:"Jab",sfx:"jab",pts:1},
+ jab:      {dur:.34,hit:.10,reach:.92,arc:28,step:.26,dmg:4, stam:7, zone:"head",label:"Jab",sfx:"jab",pts:1},
  direto:   {dur:.52,hit:.24,reach:1.02,arc:30,step:.3, dmg:10,stam:11,zone:"head",label:"Direto",sfx:"heavy",pts:2},
- cruzado:  {dur:.5, hit:.23,reach:.88,arc:55,step:.26,dmg:11,stam:12,zone:"head",label:"Cruzado",sfx:"heavy",pts:2},
- gancho:   {dur:.48,hit:.22,reach:.78,arc:50,step:.24,dmg:11,stam:12,zone:"head",label:"Gancho",sfx:"heavy",pts:2},
- cotovelada:{dur:.44,hit:.2,reach:.68,arc:55,step:.2, dmg:12,stam:12,zone:"head",label:"Cotovelada",sfx:"heavy",pts:2},
- chutePerna:{dur:.55,hit:.27,reach:1.18,arc:38,step:.24,dmg:8, stam:11,zone:"leg", label:"Chute na perna",sfx:"kick",pts:1},
- chuteCabeca:{dur:.78,hit:.42,reach:1.22,arc:38,step:.28,dmg:17,stam:18,zone:"head",label:"Chute na cabeça",sfx:"kick",pts:2},
- joelhada: {dur:.5, hit:.24,reach:.72,arc:40,step:.26,dmg:13,stam:13,zone:"body",label:"Joelhada",sfx:"kick",pts:2},
+ cruzado:  {dur:.5, hit:.23,reach:.88,arc:55,step:.32,dmg:11,stam:12,zone:"head",label:"Cruzado",sfx:"heavy",pts:2},
+ /* hit no pico do clip mocap (medido osso a osso): gancho/chute
+    pontuavam com o membro ja voltando, sem encostar na tela */
+ gancho:   {dur:.48,hit:.22,reach:.86,arc:50,step:.30,dmg:11,stam:12,zone:"head",label:"Gancho",sfx:"heavy",pts:2},
+ cotovelada:{dur:.44,hit:.2,reach:.88,arc:55,step:.26,dmg:12,stam:12,zone:"head",label:"Cotovelada",sfx:"heavy",pts:2},
+ chutePerna:{dur:.55,hit:.31,reach:1.18,arc:38,step:.24,dmg:8, stam:11,zone:"leg", label:"Chute na perna",sfx:"kick",pts:1},
+ chuteCabeca:{dur:.78,hit:.37,reach:1.22,arc:38,step:.28,dmg:17,stam:18,zone:"head",label:"Chute na cabeça",sfx:"kick",pts:2},
+ joelhada: {dur:.5, hit:.24,reach:.72,arc:40,step:.32,dmg:13,stam:13,zone:"body",label:"Joelhada",sfx:"kick",pts:2},
  especial: {dur:1.5,hit:.3, reach:1.1,arc:45,step:.3, dmg:8, stam:0, zone:"head",label:"Sequência especial",sfx:"heavy",pts:0}
 };
 var ZONE_R={head:.24,body:.35,leg:.31}; /* raio do alvo por zona */
@@ -4777,6 +4783,26 @@ function poseMocap(f,t,dt){
  }
  applyReactionMocap(f,t);
  if(typeof grapplePoseMocap==="function")grapplePoseMocap(f,t,dt);
+ /* passo de entrada VISUAL: o clip mocap e no lugar e a luva
+    parava 30-50cm antes da cabeca (jab/cruzado/gancho) — golpe
+    pontuava sem encostar. A raiz avanca no pico do golpe, igual
+    ao corpo procedural, e a luva/pe encosta de verdade. */
+ if(f.attack&&f.tellT<=0&&!f.down&&G.phase==="fighting"){
+  var _lunge={jab:.32,direto:.08,cruzado:.24,gancho:.38,cotovelada:.34,
+   chutePerna:.14,chuteCabeca:.06,joelhada:.08,especial:.18}[f.attack]||0;
+  if(_lunge){
+   var _A=ATTACKS[f.attack],_ext;
+   if(f.attack==="especial"){
+    var _sp=(f.atkT%.375)/.375;
+    _ext=_sp<.45?smooth(_sp/.45):1-smooth((_sp-.45)/.55);
+   }else{
+    var _p=clamp(f.atkT/_A.dur,0,1),_hp=_A.hit/_A.dur;
+    _ext=_p<_hp?smooth(_p/_hp):1-smooth((_p-_hp)/(1-_hp));
+   }
+   m.root.position.x+=Math.sin(f.yaw)*_lunge*_ext;
+   m.root.position.z+=Math.cos(f.yaw)*_lunge*_ext;
+  }
+ }
  /* o desenho tambem respeita a grade (idem corpo procedural):
     a raiz visual nunca atravessa o painel, mesmo se algum
     caminho de pose empurrar o corpo alem da posicao logica */
@@ -5143,8 +5169,10 @@ function scoreRound(r){
   bits=["pontos "+pp+"×"+pe];
   if(kdP||kdE)bits.push("knockdown "+kdP+"×"+kdE);
   if(Math.abs(lateP-lateE)>=3)
-   bits.push((lateP>lateE?"tu fechou":pron(opp())+" fechou")+" o round ("+lateP+"×"+lateE+" nos últimos 10s)");
-  else if(dmgWin)bits.push("dano "+(pWon?"teu":poss(opp()))+" bem maior");
+   bits.push((G.watching?(lateP>lateE?G.watchA.name:G.watchB.name):
+    (lateP>lateE?"tu":pron(opp())))+" fechou o round ("+lateP+"×"+lateE+" nos últimos 10s)");
+  else if(dmgWin)bits.push("dano "+(G.watching?(pWon?"de "+G.watchA.name:"de "+G.watchB.name):
+    (pWon?"teu":poss(opp())))+" bem maior");
   if(ctrlP!==ctrlE)bits.push("centro "+ctrlP+"×"+ctrlE+" (controle)");
   why=bits.join(" · ")+
    (loser===8?(kdDiff>=1?" — knockdown com domínio vale 10-8":" — domínio total vale 10-8"):"");
@@ -5153,10 +5181,12 @@ function scoreRound(r){
     nos três juízes (judgeRound aplica o mesmo desconto) */
  if(foulP||foulE){
   jp=Math.max(7,jp-foulP);je=Math.max(7,je-foulE);
-  why+=(foulP?" · falta tua −"+foulP+" no cartão":"")+
-   (foulE?" · falta dele −"+foulE+" no cartão":"");
+  why+=(foulP?" · falta "+(G.watching?"de "+G.watchA.name:"tua")+" −"+foulP+" no cartão":"")+
+   (foulE?" · falta "+(G.watching?"de "+G.watchB.name:"dele")+" −"+foulE+" no cartão":"");
  }
- why=(jp>je?"Round teu":(jp<je?"Round "+poss(opp()):"Round empatado"))+": "+why;
+ why=(G.watching?
+   (jp>je?"Round de "+G.watchA.name:(jp<je?"Round de "+G.watchB.name:"Round empatado")):
+   (jp>je?"Round teu":(jp<je?"Round "+poss(opp()):"Round empatado")))+": "+why;
  return {pp:pp,pe:pe,jp:jp,je:je,dmgP:dmgP,dmgE:dmgE,kdP:kdP,kdE:kdE,
   lateP:lateP,lateE:lateE,ctrlP:ctrlP,ctrlE:ctrlE,
   foulP:foulP,foulE:foulE,why:why};
@@ -5710,7 +5740,9 @@ function applyHit(att,def,kind,mult,noRepeat){
  var A=ATTACKS[kind];
  if(def.down)return false; /* caído só apanha pelo sufoco/falta, nunca golpe solto */
  clampToOctagon(att);clampToOctagon(def);
- if(fenceGap(att)<.4||fenceGap(def)<.4)return false; /* fora da grade nao pontua */
+ /* fora do octogono nao pontua nem apanha: suporte alem da
+    margem do corpo = posicao errada, golpe nao conta */
+ if(fenceSupport(att)>OCT_R-.25||fenceSupport(def)>OCT_R-.25)return false;
  var contact=contactCheck(att,def,kind);
  if(!contact.hit){ /* nao encostou: errou no ar (longe demais ou fora do arco) */
   if(def.pivotT>0&&def.pivotRead&&G.phase==="fighting"){
@@ -5729,6 +5761,34 @@ function applyHit(att,def,kind,mult,noRepeat){
   else if(contact.d<=contact.maxD+.45)addFloater(headPos(def),"errou","#b9b4d9",15);
   if(att.isPlayer&&!noRepeat)sigBreak(); /* errou no ar: assinatura quebrou */
   return false;
+ }
+ /* contato VISUAL: a luva/pe desenhado tem que chegar no alvo.
+    Distancia logica sozinha pontuava com a luva a meio metro da
+    cabeca (clip no lugar). Limiar por golpe medido osso a osso
+    com o passo visual; clinch/chao e especial nao passam aqui
+    (corpos colados / sequencia ganha). */
+ if(!noRepeat&&!(typeof GRAP!=="undefined"&&GRAP.mode)&&
+    att.model&&att.model.bones&&def.model){
+  var _limbName={jab:"LeftHand",direto:"RightHand",cruzado:"RightHand",
+   gancho:"LeftHand",cotovelada:"RightForeArm",chutePerna:"RightFoot",
+   chuteCabeca:"RightFoot",joelhada:"RightLeg"}[kind];
+  var _limbMax={jab:.55,direto:.58,cruzado:.66,gancho:.62,cotovelada:.82,
+   chutePerna:.72,chuteCabeca:.66,joelhada:.58}[kind];
+  var _bone=_limbName&&att.model.bones[_limbName];
+  if(_bone&&_limbMax){
+   att.model.root.updateMatrixWorld(true);
+   var _lp=new THREE.Vector3();_bone.getWorldPosition(_lp);
+   /* jab do clip conecta no peito/queixo baixo, nao no topo da cabeca */
+   var _zy=kind==="jab"?1.18:(A.zone==="head"?1.62:(A.zone==="body"?1.15:.55));
+   var _ld=Math.hypot(_lp.x-def.pos.x,_lp.y-_zy,_lp.z-def.pos.z);
+   if(_ld>_limbMax){
+    att.stam=Math.max(0,att.stam-5);burnCap(att,1.1+A.stam*.04);
+    addFloater(headPos(def),att.isPlayer?"não encostou — errou":"não encostou",
+     "#b9b4d9",att.isPlayer?17:15);
+    if(att.isPlayer&&!noRepeat)sigBreak();
+    return false;
+   }
+  }
  }
  /* pivô lendo a intenção: saiu do arco por dentro do golpe */
  if(def.pivotT>0&&def.pivotRead&&A.zone==="head"&&G.phase==="fighting"){
@@ -6835,6 +6895,15 @@ function enforceArenaBounds(){
   f.pos.y=0;f.jumpY=0; /* pe no tatame: flutuar nao existe */
   if(f.model&&f.model.root)f.model.root.visible=true; /* nunca some na luta */
   clampToOctagon(f);
+  /* invariante dura: se mesmo assim o corpo ficou alem da margem
+     (teleporte, escala de grade, empurrao), volta pra dentro na
+     hora — lutador fora do octogono nao existe em quadro nenhum */
+  if(fenceSupport(f)>OCT_R-.3){
+   var _r=Math.hypot(f.pos.x,f.pos.z)||1,_lim=Math.max(.8,OCT_R-1.1);
+   f.pos.x*=_lim/_r;f.pos.z*=_lim/_r;
+   if(f.vel)f.vel.set(0,0,0);
+   clampToOctagon(f);
+  }
  });
  if(typeof REF_F!=="undefined"&&REF_F.model.root.visible){
   REF_F.pos.y=0;REF_F.jumpY=0;clampToOctagon(REF_F);
@@ -9793,7 +9862,13 @@ function showBanner(big,sub,secs){
  $("bannerBig").textContent=big;$("bannerSub").textContent=sub||"";
  var b=$("banner");b.style.display="flex";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
  if(bannerTimer)clearTimeout(bannerTimer);
- bannerTimer=hideWhenUnpaused(b,secs);
+ /* secs=0: resultado fica na tela ate o jogador sair (IA x IA
+    nao some sozinha sem mostrar a decisao) */
+ bannerTimer=secs===0?null:hideWhenUnpaused(b,secs);
+}
+function hideBanner(){
+ if(bannerTimer)clearTimeout(bannerTimer);bannerTimer=null;
+ $("banner").style.display="none";
 }
 var coachTimer=null,_coachLast={html:"",at:0};
 function showCoachHint(html,secs){
@@ -11154,7 +11229,13 @@ function watchFight(nextRival){
  else if(others.length){var m=others[(Math.random()*others.length)|0];a=OPPONENTS[m.a];b=OPPONENTS[m.b];}
  else{var pool=bracketPool();a=OPPONENTS[pool[1]];b=OPPONENTS[pool[2]];}
  G.ghostFight=false;G.ghostOpp=null;G.ghostProfile=null;G.exFight=false;G.exOpp=null;G.exMode=null;
- G.watching=true;G.watchA=a;G.watchB=b;G.watchT=30;G._watchEnded=false;G._watchStartAt=performance.now();
+ /* luta assistida e neutra: plano/camp da TUA luta nao vaza pra
+    IA x IA (nem o desespero do 3o round dela volta pra tua) */
+ G._watchSaved={fightMods:G.fightMods,adapt:G.adapt,cornerMods:G.cornerMods,
+  desperate:G.desperate,coasting:G.coasting};
+ G.fightMods={eSpeed:1,eDmg:1,eAggro:1,badCut:false,pDmg:1,specialStart:0,eBlock:1};
+ G.adapt=null;G.cornerMods=null;G.desperate=false;G.coasting=false;
+ G.watching=true;G.watchA=a;G.watchB=b;G.watchT=25;G._watchEnded=false;G._watchStartAt=performance.now();
  var _wv=venueForCareer();
  G.fightVenue={venue:_wv.id,cage:_wv.cage,big:false,mult:1,fame:0,base:0,prize:0};
  applyVenueVisual(_wv.id,_wv.cage);
@@ -11171,7 +11252,7 @@ function watchFight(nextRival){
  E.maxHp=rivalMaxHp(b);E.hp=E.maxHp;E.special=0;
  P.ai={think:.7,atkCd:1.6,strafe:1,plan:"circle",exitT:0};
  E.ai={think:.9,atkCd:1.8,strafe:-1,plan:"circle",exitT:0};
- G.round=1;G.roundTime=30;G.combo=0;G.maxCombo=0;G.result=null;resetScore();G.replayDone=true;headReset(0);
+ G.round=1;G.roundTime=25;G.combo=0;G.maxCombo=0;G.result=null;resetScore();G.replayDone=true;headReset(0);
  G.readCounts={};G.readTotal=0;G.readKind=null;G.readShare=0;
  G.entranceSig=false;G.lowHpHint=false;G.decisionSilence=false;
  setPhase("entrance");setActLight("entrada");G.crowdHype=1;snapEntranceCam();
@@ -11184,7 +11265,7 @@ function watchFight(nextRival){
  drawScreen(a.name.toUpperCase()+"  ×  "+b.name.toUpperCase(),
   "ENTRADA · "+(nextRival?"ESTUDANDO O PRÓXIMO RIVAL":"LUTA DA CHAVE")+" · "+LEAGUES[G.league].label.toUpperCase(),"#38c8ff");
  showBanner("🏟️ ENTRADA · "+a.name.toUpperCase()+" × "+b.name.toUpperCase(),
-  venueLine({venue:_wv,cage:_wv.cage,big:false})+" · "+
+  venueLine({venue:_wv,cage:_wv.cage,big:false})+" · 3 rounds, sem nocaute os juízes decidem. "+
   (nextRival?"Olha o "+a.sig+" dele: no fim tu aprende a leitura e ganha vantagem na luta de verdade.":
   "Olheiro: estuda os dois. Assinaturas: "+a.sig+" × "+b.sig+".")+" A torcida tá de pé!",3.9);
  $("replaySkip").textContent="Pular entrada ▸";$("replaySkip").style.display="none";
@@ -11197,6 +11278,37 @@ function watchFight(nextRival){
     ". Quem medir a distância e sair do bolso leva a luta.",{prio:1});
   },6200);
  }
+}
+function restoreWatchMods(){
+ if(!G._watchSaved)return;
+ G.fightMods=G._watchSaved.fightMods;G.adapt=G._watchSaved.adapt;
+ G.cornerMods=G._watchSaved.cornerMods;
+ G.desperate=G._watchSaved.desperate;G.coasting=G._watchSaved.coasting;
+ G._watchSaved=null;
+}
+/* gongo da luta assistida: cartao fechado, posicao resetada,
+   intervalo curto e sino do proximo round — igual luta de verdade */
+function endWatchRound(){
+ if(!G.watching||G.phase!=="fighting")return;
+ if(G.score.card.length>=G.round)return;
+ clearFightState();
+ var card=scoreRound(G.round-1);
+ G.score.card.push(card);
+ sfx("bell");
+ setPhase("roundEnd");
+ resetPositions();
+ var _lead=card.jp>card.je?G.watchA.name:(card.jp<card.je?G.watchB.name:null);
+ showBanner("FIM DO ROUND "+G.round,
+  (_lead?"Round de "+_lead:"Round empatado")+" · pontos "+card.pp+" × "+card.pe+
+  " · "+roundCardsText(G.score.card.length-1),2.4);
+ drawScreen("ROUND "+G.round+" · PONTOS "+card.pp+" × "+card.pe,
+  "CARTÕES "+roundCardsText(G.score.card.length-1),"#38c8ff");
+ if(typeof tvSay==="function")tvSay("comentarista",
+  "Fim do round "+G.round+": "+(_lead?"round de "+_lead:"round empatado")+
+  ", "+card.pp+" a "+card.pe+" nos pontos. Na luta, "+totalPts("p")+" a "+
+  totalPts("e")+". "+(G.round>=2?"O próximo é o último: quem fechar, leva.":
+  "Corner trabalhando, já já tem mais."),{prio:2,force:true});
+ updateHud();
 }
 function endWatch(){
  if(!G.watching)return;
@@ -11240,7 +11352,7 @@ function endWatch(){
   setPhase("finished");G.crowdHype=1;
   [P,E].forEach(function(f){f.attack=null;f.guard=false;f.vel.set(0,0,0);
    f.model.root.visible=true;clampToOctagon(f);});
-  showBanner("🏆 "+_w.name.toUpperCase()+" VENCEU",_detail,5.6);
+  showBanner("🏆 "+_w.name.toUpperCase()+" VENCEU",_detail+" · toca em Voltar pra sair",0);
   drawScreen(_method,_w.name.toUpperCase()+" VENCEU","#ffd23e");
   sfx("bell");sfx("cheer");
   if(typeof tvSay==="function")tvSay("narrador",
@@ -11251,7 +11363,7 @@ function endWatch(){
  }
  G._watchEnded=false;
  var winner=G.result?(G.result.win?a:b):(totalPts("p")>=totalPts("e")?a:b);
- G.watching=false;G.result=null;
+ G.watching=false;G.result=null;restoreWatchMods();hideBanner();
  $("replaySkip").style.display="none";$("hud").style.display="none";
  $("pauseBtn").style.display="none";$("pauseBtn").textContent="⏸ PAUSAR";
  $("playerNameHud").innerHTML='Você <span class="tag">· '+escHtml(lifeTag())+'</span>';
@@ -11988,6 +12100,10 @@ function endRound(){
    ". Agora é com os juízes: pontos, dano e agressão.",{prio:2,force:true});
  }else{
   setPhase("roundEnd");
+  /* gongo reseta a posicao NA HORA: os dois voltam pras marcas
+     dentro do octogono, de frente um pro outro — posicao errada
+     do fim do round nao atravessa pro corner nem pro proximo */
+  resetPositions();
   showBanner("FIM DO ROUND "+G.round,card.why,1.25);
   drawScreen("ROUND "+G.round+" · PONTOS "+card.pp+" × "+card.pe,
    "CARTÕES "+roundCardsText(G.score.card.length-1),"#38c8ff");
@@ -12002,7 +12118,12 @@ function endRound(){
 }
 function nextRound(){
  clearFightState();
- G.round++;G.roundTime=40;
+ G.round++;G.roundTime=G.watching?25:40;
+ /* posicao e fase PRIMEIRO: nenhum ajuste de corner/plano pode
+    segurar o reset — round novo sempre nasce nas marcas, dentro
+    do octogono, mesmo se algo abaixo falhar */
+ resetPositions();
+ setPhase("intro");
  if(G.cornerMods&&G.cornerMods.pts){G.score.p[G.round-1]+=G.cornerMods.pts;
   showCoachHint("Ajuste do corner: <b>+"+G.cornerMods.pts+" pontos</b> de largada nesse round.",2);}
  if(G.round>=3&&G.fightMods&&G.fightMods.badCut){E.stamCap=Math.min(stamCapOf(E),58);E.stam=Math.min(E.stam,45);
@@ -12018,14 +12139,22 @@ function nextRound(){
    G.fightMods.eAggro*=1.45;G.fightMods.eDmg*=1.08;
    G.fightMods.eBlock*=.6;G.fightMods.eSpeed*=1.06;
    setTimeout(function(){
-    showBanner("ELE VEIO PRO TUDO OU NADA!",
-     opp().name+" tá atrás nos cartões: vai te caçar no 3º. Guarda alta e pune o erro!",2.2);
+    if(G.watching){
+     if(typeof tvSay==="function")tvSay("narrador",
+      G.watchB.name+" tá atrás nos cartões e veio pro tudo ou nada no último round!",{prio:2,force:true});
+    }else{
+     showBanner("ELE VEIO PRO TUDO OU NADA!",
+      opp().name+" tá atrás nos cartões: vai te caçar no 3º. Guarda alta e pune o erro!",2.2);
+    }
     sfx("cheer");G.crowdHype=1;
    },1700);
   }else if(G.coasting){
    G.fightMods.eAggro*=.78;G.fightMods.eBlock*=1.18;
    setTimeout(function(){
-    showCoachHint("Mestre: “Ele tá na frente e vai <b>administrar</b>: encurrala na grade, derruba e fecha o round — ponto solto não vira cartão!”",3.4);
+    if(G.watching){
+     if(typeof tvSay==="function")tvSay("comentarista",
+      G.watchB.name+" tá na frente nos cartões e vai administrar: "+G.watchA.name+" precisa fechar o round forte.",{prio:1});
+    }else showCoachHint("Mestre: “Ele tá na frente e vai <b>administrar</b>: encurrala na grade, derruba e fecha o round — ponto solto não vira cartão!”",3.4);
    },1700);
   }
  }
@@ -12058,9 +12187,11 @@ function nextRound(){
  }
  P.attack=E.attack=null;P.guard=E.guard=false;
  if(E.ai){E.ai.atkCd=Math.max(E.ai.atkCd||0,1);E.ai.think=Math.max(E.ai.think||0,.6);}
- resetPositions();
- setPhase("intro");
- showBanner("ROUND "+G.round,G.adapt?
+ if(G.watching&&P.ai){P.ai.atkCd=Math.max(P.ai.atkCd||0,1);P.ai.think=Math.max(P.ai.think||0,.6);}
+ resetPositions(); /* de novo, depois dos ajustes: marcas sempre */
+ showBanner("ROUND "+G.round,G.watching?
+  G.watchA.name+" × "+G.watchB.name+" · pontos na luta "+totalPts("p")+" × "+totalPts("e")+" — os juízes guardam o placar.":
+  G.adapt?
   "Plano dele: "+G.adapt.name+" — tu "+G.adapt.advice+".":
   "Pontos do round zeram — os juízes guardam o placar.",1.6);sfx("bell");
  if(typeof TV!=="undefined"&&TV.pendingRead){
@@ -12348,7 +12479,8 @@ function finishFight(){
 }
 function backToMenu(){
  if(typeof resetGrapple==="function")resetGrapple();
- if(G.watching){G.watching=false;G.watchLearn=false;rebuildFighter(P,playerCfg());}
+ if(typeof hideBanner==="function")hideBanner();
+ if(G.watching){G.watching=false;G.watchLearn=false;restoreWatchMods();rebuildFighter(P,playerCfg());}
  G.fightVenue=null;G.rematchAdj=null; /* ajuste de revanche não vaza pra outro modo */
  G.ghostFight=false;G.ghostOpp=null;G.ghostProfile=null;G.exFight=false;G.exOpp=null;G.exMode=null;
  /* "menu" agora é a academia: volta andando, sem tela de menuzinho */
@@ -12583,7 +12715,12 @@ function loop(ts){
     P.attack=E.attack=null;P.guard=E.guard=false;
     [P,E].forEach(function(f){f.counterWindow=0;f.feintT=0;f.feintKind=null;
      f.feintArmed=false;f.feintBackT=0;f.tellT=0;f.tellMax=0;});
-    G.roundTime=G.watching?30:40; /* sino justo: cronômetro só anda na luta */
+    /* sino justo de posicao: round so comeca com os dois dentro
+       do octogono e separados; posicao errada volta pras marcas */
+    clampToOctagon(P);clampToOctagon(E);
+    if(fenceSupport(P)>OCT_R-.35||fenceSupport(E)>OCT_R-.35||
+       distPE()<minBodyDist()-.05)resetPositions();
+    G.roundTime=G.watching?25:40; /* sino justo: cronômetro só anda na luta */
     /* sino justo de verdade: ele fecha a distância, mas o primeiro
        golpe só sai depois de 1,35s — dá tempo do teu primeiro
        input em todo round, inclusive no 3º desesperado */
@@ -12595,12 +12732,13 @@ function loop(ts){
     if(teachActive()){teachShow(false);teachPulse();}
    }
   }else if(G.phase==="fighting"&&G.watching&&G._watchStartAt&&
-    performance.now()-G._watchStartAt>75000){
+    performance.now()-G._watchStartAt>170000){
    endWatch(); /* relogio travado por lock/FPS: decisao aparece mesmo assim */
   }else if(G.phase==="fighting"&&G.roundTime<=0&&REF.lockT<=0){
    /* gongo antes de qualquer update: round nunca fica preso
-      em fighting esperando pose/IA pra virar corner/decisão */
-   if(G.watching)endWatch();else endRound();
+      em fighting esperando pose/IA pra virar corner/decisão.
+      IA x IA e luta de verdade: 3 rounds, decisao no fim. */
+   if(G.watching&&G.round<3)endWatchRound();else endRound();
   }else if(G.phase==="fighting"){
    /* sem contagem: relógio anda no knockdown; só para quando o
       árbitro para pra falta/recuperação. O quadro do gongo é
@@ -12647,9 +12785,15 @@ function loop(ts){
    /* ESPECIAL PRONTO anuncia num lugar só (updateHud): antes dois
       avisos disputavam a mesma flag e um floater caía sobre os pontos */
    updateHud();
-   if(G.roundTime<=0&&G.phase==="fighting"){if(G.watching)endWatch();else endRound();}
+   if(G.roundTime<=0&&G.phase==="fighting"){
+    if(G.watching&&G.round<3)endWatchRound();else endRound();}
   }else if(G.phase==="roundEnd"){
    G.phaseT=phaseElapsed();P.speedNow=E.speedNow=0;
+   /* IA x IA: intervalo curto sem painel de corner, sino na hora */
+   if(G.watching){
+    if(G.phaseT>2.8)nextRound();
+    if(G.phase==="roundEnd")updateFighter(P,E,dt),updateFighter(E,P,dt);
+   }else{
    /* transição ANTES do update dos lutadores: erro de pose não
       pode segurar corner/sino (era a decisão pendurada) */
    if(!G.cornerOpen&&G._cornerDoneRound!==G.round&&G.phaseT>1.35){
@@ -12669,6 +12813,7 @@ function loop(ts){
     if(G.cornerT<=0&&performance.now()>=(G._cornerDeadlineAt||0))chooseCorner(G.cornerAutoIdx||0);
    }else if(G._cornerDoneRound===G.round&&G.phaseT>3.1)nextRound();
    if(G.phase==="roundEnd")updateFighter(P,E,dt),updateFighter(E,P,dt);
+   }
   }else if(G.phase==="decision"){
    G.phaseT=phaseElapsed();P.speedNow=E.speedNow=0;
    if(!G._decisionClean){G._decisionClean=true;
@@ -12705,7 +12850,8 @@ function loop(ts){
      (unanimous?"DERROTA UNÂNIME":"DERROTA NA DECISÃO"),
      "Cartões "+verdict.pCards+"×"+verdict.eCards+" pra "+
      (G.watching?_winName:(winD?"ti":pron(opp())))+
-     " · "+cardsText(verdict.cards)+" · pontos "+totalPts("p")+" × "+totalPts("e"),2.8);
+     " · "+cardsText(verdict.cards)+" · pontos "+totalPts("p")+" × "+totalPts("e"),
+     G.watching?0:2.8); /* assistida: decisao fica ate tocar em Voltar */
     drawScreen(G.watching?("DECISÃO · "+_winName.toUpperCase()):
      winD?"VITÓRIA POR DECISÃO":"DECISÃO DOS JUÍZES",
      "CARTÕES "+verdict.pCards+"×"+verdict.eCards+" · "+cardsText(verdict.cards),
@@ -12726,8 +12872,10 @@ function loop(ts){
    updateReplay(rawDt);
   }else if(G.phase==="finished"){
    G.phaseT=phaseElapsed();P.speedNow=E.speedNow=0;
-   /* fim da luta primeiro: resultado não espera pose/FPS */
-   if(G.watching&&G.phaseT>(G._watchEnded?(G.result&&G.result.how==="decisão dos juízes"?3.4:5.8):2.3))endWatch();
+   /* fim da luta primeiro: resultado não espera pose/FPS.
+      IA x IA: resultado FICA na tela ate tocar em Voltar —
+      nao some sozinha sem mostrar a decisao. */
+   if(G.watching&&!G._watchEnded&&G.phaseT>2.3)endWatch();
    else if(G.result&&["KO","SUB","TKO"].indexOf(G.result.how)>=0&&!G.replayDone&&G.phaseT>.95){
     if(!startReplay())G.replayDone=true;
    }else if(G.phaseT>3.1&&!G.watching){if(G.ghostFight)finishGhostFight();else if(G.exFight)finishExtraFight();else finishFight();}
@@ -15616,6 +15764,7 @@ window.__FIGHTER_GLB_B64=["Z2xURgIAAABEog0AeMsBAEpTT057ImFzc2V0Ijp7InZlcnNpb24iO
   source:MOCAP.source||(MOCAP.ready?"arquivo":"procedural"),
   player:!!(P.model&&P.model.mocap),enemy:!!(E.model&&E.model.mocap)};};
 })();
+});
 </script>
 </body>
 </html>
