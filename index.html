@@ -107,6 +107,11 @@
   body.phaseLock #controls #joyBase,body.phaseLock #controls .btnCluster{opacity:.34;filter:saturate(.45);pointer-events:none}
   body.phaseLock #controls .actBtn{pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.5)}
   #joyBase,.btnCluster{transition:opacity .25s ease,filter .25s ease}
+  #cornerOverlay .centerPanel{width:min(560px,calc(100% - 20px));padding:18px 16px}
+  #cornerSay{max-height:34vh;overflow-y:auto;overflow-x:hidden;text-align:left;line-height:1.45;overflow-wrap:break-word;padding-right:2px}
+  #cornerOverlay .choiceRow{flex-wrap:wrap}
+  #cornerOverlay .choiceRow .bigBtn{flex:1 1 210px;min-height:64px;height:auto;padding:10px 8px;font-size:16px;line-height:1.25;white-space:normal;overflow-wrap:break-word}
+  #cornerTimer{position:sticky;bottom:0;background:rgba(13,13,34,.96);padding:6px 0 0;margin-bottom:0}
   #cornerTrack{height:9px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:12px 2px 2px}
   #cornerFill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#37e08b,#ffd23e);transition:width .12s linear}
   #cornerFill.low{background:linear-gradient(90deg,#ff8a1f,#ff4757)}
@@ -118,7 +123,7 @@
   #banner{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:20px;box-sizing:border-box;overflow:hidden}
   #banner>div{max-width:100%}
   #banner .big{font-size:clamp(30px,9.5vw,104px);font-weight:900;font-style:italic;text-transform:uppercase;line-height:.95;color:#fff;text-shadow:0 4px 0 #d7263d,0 10px 34px rgba(0,0,0,.85);max-width:94vw;margin-left:auto;margin-right:auto;overflow-wrap:break-word}
-  #banner .sub{margin-top:10px;font-size:clamp(14px,3vw,20px);font-weight:700;color:#ffe9a8;text-shadow:0 2px 10px #000;max-width:620px;margin-left:auto;margin-right:auto}
+  #banner .sub{overflow-wrap:break-word;margin-top:10px;font-size:clamp(14px,3vw,20px);font-weight:700;color:#ffe9a8;text-shadow:0 2px 10px #000;max-width:620px;margin-left:auto;margin-right:auto}
   #banner.pop .big{animation:bannerPop .45s cubic-bezier(.2,1.6,.4,1)}
   @keyframes bannerPop{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
   #coachHint{position:absolute;left:50%;transform:translateX(-50%);bottom:158px;z-index:7;display:none;width:max-content;max-width:min(560px,calc(100% - 24px));text-align:center;pointer-events:none;background:rgba(8,8,24,.8);border:1px solid rgba(255,210,62,.5);border-radius:14px;padding:7px 14px;font-weight:800;font-size:13px;line-height:1.35;color:#ffe9a8;backdrop-filter:blur(6px)}
@@ -174,16 +179,17 @@
   .controlsHint{margin-top:12px;text-align:center;color:#8f89b8;font-size:12.5px;font-weight:700;line-height:1.7}
   .controlsHint b{color:#e8e4ff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-bottom-width:3px;border-radius:6px;padding:1px 7px}
   #resultOverlay,#pauseOverlay,#tutorialOverlay{background:rgba(4,4,16,.55);backdrop-filter:blur(3px)}
+  #resultOverlay{z-index:20}
   #pauseOverlay{z-index:18}
-  .centerPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 28px));background:rgba(13,13,34,.95);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:24px 22px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.6);max-height:calc(100% - 24px);overflow-y:auto}
+  .centerPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 28px));background:rgba(13,13,34,.95);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:24px 22px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.6);max-height:calc(100% - 24px);overflow-y:auto;overflow-x:hidden}
   .centerPanel h2{margin:0 0 4px;font-size:clamp(34px,8vw,52px);font-weight:900;font-style:italic;text-transform:uppercase;line-height:1}
   .centerPanel h2.win{color:#37e08b}.centerPanel h2.lose{color:#ff5252}
   .centerPanel .how{color:#c9c3ee;font-weight:700;margin-bottom:14px}
-  .earnRows{text-align:left;margin:0 auto 16px;max-width:340px}
+  .earnRows{text-align:left;margin:0 auto 16px;max-width:min(400px,100%)}
   .earnRow{display:flex;justify-content:space-between;gap:14px;padding:7px 2px;border-bottom:1px dashed rgba(255,255,255,.16);font-weight:700;color:#d9d4f5}
-  .earnRow>span:first-child{min-width:0}
+  .earnRow>span:first-child{flex:1 1 auto;min-width:0;overflow-wrap:break-word}
   .earnRow.total{border-bottom:0;font-size:19px;font-weight:900;color:#fff}
-  .earnRow .amt{color:#37e08b;font-weight:900;white-space:nowrap;text-align:right}
+  .earnRow .amt{color:#37e08b;font-weight:900;white-space:normal;text-align:right;flex:0 1 46%;min-width:0;overflow-wrap:break-word}
   .earnRow .amt.neg{color:#ff7b7b}
   .earnRow .amt.neutral{color:#b9b4d9}
   .coachSay{font-style:italic;color:#ffe9a8;margin:0 0 16px;font-size:15px}
@@ -234,6 +240,8 @@
   #stanceLine{font-size:10px;font-weight:900;letter-spacing:.14em;color:#ffd23e;text-shadow:0 2px 8px #000;white-space:nowrap}
   #btnTaunt .sub{font-size:11px;letter-spacing:.04em;margin-top:0}
   #controls.gymMode #btnTaunt,#controls.trainingMode #btnTaunt{display:none!important}
+  #controls.trainingMode #btnSpecial{display:none!important}
+  #controls.trainingMode .sepBtn[data-kind='agarrar'],#controls.trainingMode .sepBtn[data-kind='provocar'],#controls.trainingMode .sepBtn[data-kind='base']{display:none!important}
   #errBox{position:absolute;left:10px;bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:30;max-width:90%;background:rgba(120,10,20,.92);color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;display:none}
   #loading{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 38%,#1a1c3d 0%,#070714 62%);transition:opacity .45s ease;text-align:center;padding:24px}
   #loading.done{opacity:0;pointer-events:none}
@@ -592,7 +600,8 @@
   #phoneOverlay.open{display:flex;align-items:center;justify-content:center;padding:14px}
   .phone{margin:auto;max-height:100%;overflow-y:auto}
   .phone{width:min(380px,calc(100% - 24px));background:#0b0b1e;border:2px solid rgba(255,255,255,.25);border-radius:30px;padding:16px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-shadow:0 24px 60px rgba(0,0,0,.7)}
-  .phone .pHead{display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:10px}
+  .phone .pHead{display:none;}
+  .phone.chatOpen .pHead{display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:10px}
   .phone .pAvatar{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#ff7b8a,#c21835 74%);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex:none}
   .phone .pName{font-weight:900;font-size:16px;line-height:1.15}
   .phone .pStatus{font-size:11.5px;color:#7df0b2;font-weight:700}
@@ -714,7 +723,7 @@
   #hitFlash{position:absolute;inset:0;pointer-events:none;z-index:25;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(255,38,38,.6) 100%)}
   #hitFlash.gold{background:radial-gradient(ellipse at center,transparent 52%,rgba(255,190,40,.55) 100%)}
   /* legenda faixa de TV: Dupla da Quebrada (narrador/comentarista) e Mestre */
-  #caption{position:absolute;left:18px;top:calc(158px + env(safe-area-inset-top,0px));z-index:18;display:none;max-width:min(520px,calc(100% - 36px));text-align:left;pointer-events:none;background:linear-gradient(90deg,rgba(5,5,18,.94),rgba(5,5,18,.8));border-left:6px solid #ffd23e;border-radius:6px 12px 12px 6px;padding:8px 16px 9px;font-weight:800;font-size:calc(15px*var(--txtScale));line-height:1.38;color:#fff;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+  #caption{position:absolute;left:18px;top:calc(158px + env(safe-area-inset-top,0px));z-index:8;display:none;max-width:min(520px,calc(100% - 36px));text-align:left;pointer-events:none;background:linear-gradient(90deg,rgba(5,5,18,.94),rgba(5,5,18,.8));border-left:6px solid #ffd23e;border-radius:6px 12px 12px 6px;padding:8px 16px 9px;font-weight:800;font-size:calc(15px*var(--txtScale));line-height:1.38;color:#fff;box-shadow:0 10px 28px rgba(0,0,0,.5)}
   #caption[data-who="narrador"]{border-left-color:#ff4757}
   #caption[data-who="comentarista"]{border-left-color:#38c8ff}
   #caption[data-who="arbitro"]{border-left-color:#f2ead8}
@@ -1655,6 +1664,16 @@ function ensureRound(r){
  });
 }
 function isFemaleFighter(){return !!(G.look&&G.look.gender==="f");}
+function isFem(o){return !!(o&&o.gender==="f");}
+function pron(o){return isFem(o)?"ela":"ele";}
+function pronCap(o){return isFem(o)?"Ela":"Ele";}
+function poss(o){return isFem(o)?"dela":"dele";}
+function art(o){return isFem(o)?"a":"o";}
+function artCap(o){return isFem(o)?"A":"O";}
+function adjG(o,m,f){return isFem(o)?f:m;}
+function temperLabel(o){var t=temperOf(o);if(!isFem(o))return t.label;
+ return t.label.replace("esquentado","esquentada").replace("orgulhoso","orgulhosa")
+  .replace("respeitador","respeitadora").replace("frio","fria");}
 function bracketPool(){
  var all=OPPONENTS.map(function(o,i){return i;}).filter(function(i){return i!==PROTEGE_ID;}); /* o aluno não entra na chave: ele desafia pelo cinturão */
  if(isFemaleFighter())all=all.filter(function(i){return OPPONENTS[i].gender==="f";}); /* chave feminina: so lutadoras */
@@ -3757,7 +3776,7 @@ var TEAM_SPOTS={cut:[2.55,2.3],prep:[3.6,3.2],mgr:[1.7,3.8]};
 function teamLabel(f,text,color){
  if(f._label)scene.remove(f._label);
  f._label=labelSprite(text,color);
- f._label.scale.set(.95,.21,1);f._label.visible=false;
+ f._label.scale.set(.8,.18,1);f._label.visible=false;
  scene.add(f._label);}
 function refreshTeamModels(){
  rebuildFighter(CUT_F,teamCut().cfg);
@@ -3830,6 +3849,63 @@ function resetRefereeFight(){
  REF.foulHit=null;REF.signalT=0;REF.sportsman=false;
 }
 var REF_F=makeFighterState(false,REFEREES[0].cfg);
+/* juizes de verdade na mesa: tres pessoas diferentes (pele, cabelo,
+   camisa, porte), cada um com seu cartao — nao tres clones */
+var JUDGE_FIGS=[];
+(function buildJudges(){
+ var cfgs=[
+  {skin:0x8d5524,hair:0x1a120b,shirt:0x2c4a7e,build:1.0,hairStyle:"fade",label:"J1 · PONTOS"},
+  {skin:0xe8b08a,hair:0x555049,shirt:0x7e2434,build:.88,hairStyle:"bun",label:"J2 · DANO"},
+  {skin:0x54331d,hair:0x0d0d0d,shirt:0x275c43,build:1.18,hairStyle:"bald",label:"J3 · AGRESSÃO"}];
+ cfgs.forEach(function(cfg,i){
+  var g=new THREE.Group();
+  var table=new THREE.Mesh(new THREE.BoxGeometry(1.05,.08,.55),
+   clothMat(0x232946,.6));table.position.y=.72;g.add(table);
+  var legM=clothMat(0x14141c,.6);
+  [-.45,.45].forEach(function(x){var leg=new THREE.Mesh(
+   new THREE.BoxGeometry(.07,.72,.07),legM);leg.position.set(x,.36,.18);g.add(leg);});
+  var card=new THREE.Mesh(new THREE.PlaneGeometry(.34,.24),
+   new THREE.MeshBasicMaterial({color:0xf2ead8,side:THREE.DoubleSide}));
+  card.rotation.x=-Math.PI/2.4;card.position.set(0,.78,.05);g.add(card);
+  var torso=new THREE.Mesh(new THREE.CapsuleGeometry(.21*cfg.build,.42,6,14),
+   clothMat(cfg.shirt,.8));torso.position.y=1.08;torso.castShadow=true;g.add(torso);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(.145,16,12),skinMat(cfg.skin));
+  head.position.y=1.52;head.castShadow=true;g.add(head);
+  if(cfg.hairStyle!=="bald"){
+   var hair=new THREE.Mesh(new THREE.SphereGeometry(.15,16,10),
+    clothMat(cfg.hair,.9));
+   hair.scale.set(1,.62,1);hair.position.set(0,1.6,-.015);g.add(hair);
+   if(cfg.hairStyle==="bun"){var bun=new THREE.Mesh(
+    new THREE.SphereGeometry(.07,12,10),clothMat(cfg.hair,.9));
+    bun.position.set(0,1.66,-.13);g.add(bun);}
+  }
+  [-1,1].forEach(function(sd){
+   var arm=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.3,5,10),
+    clothMat(cfg.shirt,.8));
+   arm.position.set(sd*.27*cfg.build,1.02,.14);arm.rotation.x=-.9;
+   arm.rotation.z=sd*.25;g.add(arm);
+   var hand=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),skinMat(cfg.skin));
+   hand.position.set(sd*.2,0.82,.3);g.add(hand);
+  });
+  var lab=labelSprite(cfg.label,"#ffd23e");
+  lab.scale.set(.78,.17,1);lab.position.y=1.86;g.add(lab);
+  g.visible=false;scene.add(g);
+  JUDGE_FIGS.push({group:g,label:lab,phase:i*2.1});
+ });
+})();
+function updateJudges(t){
+ var show=["entrance","intro","fighting","roundEnd","decision","finished","result","replay"]
+  .indexOf(G.phase)>=0&&typeof arena!=="undefined"&&arena.visible;
+ JUDGE_FIGS.forEach(function(j,i){
+  j.group.visible=show;
+  if(!show)return;
+  var x=(i-1)*(OCT_R*.62);
+  j.group.position.set(x,0,-OCT_R-1.15);
+  j.group.rotation.y=0; /* de frente pra luta (camera sul ve os rostos) */
+  j.group.position.y=Math.sin(t*1.6+j.phase)*.012;
+  j.label.visible=G.phase==="decision"||G.phase==="finished";
+ });
+}
 REF_F.pos.set(0,0,-3.1);REF_F.yaw=0;REF_F.model.root.visible=false;
 /* leitura da luta no chão: sombra de contato + anel de identidade
    (dourado = você, vermelho = rival, ciano = fantasma). O teu anel
@@ -4093,7 +4169,7 @@ function fenceMargin(f){
  if(gk==="groundTop")return .66;
  if(gk==="shot"||gk==="sprawl")return .62;
  var build=clamp((f.cfg&&f.cfg.build)||1,.85,1.3); /* cfg.build: f.build nao existe, grandao passava o ombro da grade */
- return .62*build+.06; /* corpo inteiro: ombro/cabeca/luva nao atravessam o painel */
+ return .68*build+.08; /* corpo inteiro + quadril do mocap: nada atravessa o painel */
 }
 function clampToOctagon(f){
  if(G.phase==="gym"||G.phase==="training"){
@@ -4575,8 +4651,8 @@ function poseMocap(f,t,dt){
  an.mixer.update(dt);
  /* quadril do clip nunca foge da raiz (root motion velho teleportava
     o corpo pra fora da camera/grade com a raiz no lugar certo) */
- if(m.hips){m.hips.position.x=clamp(m.hips.position.x,-.75,.75);
-  m.hips.position.z=clamp(m.hips.position.z,-.75,.75);
+ if(m.hips){m.hips.position.x=clamp(m.hips.position.x,-.34,.34);
+  m.hips.position.z=clamp(m.hips.position.z,-.34,.34);
   m.hips.position.y=clamp(m.hips.position.y,.12,1.35);}
  /* reação genérica de reserva (sprawl, levantar): golpe de verdade
     usa a animação viva por tipo, aplicada mais abaixo */
@@ -4706,7 +4782,7 @@ function poseMocap(f,t,dt){
     caminho de pose empurrar o corpo alem da posicao logica */
  if(G.phase!=="gym"&&G.phase!=="training"&&G.phase!=="car"&&typeof OCT_R!=="undefined"){
   for(var _vi=0;_vi<8;_vi++){var _va=_vi*Math.PI/4,_vnx=Math.sin(_va),_vnz=Math.cos(_va);
-   var _vd=m.root.position.x*_vnx+m.root.position.z*_vnz,_vlim=OCT_R-.62;
+   var _vd=m.root.position.x*_vnx+m.root.position.z*_vnz,_vlim=OCT_R-.78;
    if(_vd>_vlim){m.root.position.x-=_vnx*(_vd-_vlim);
     m.root.position.z-=_vnz*(_vd-_vlim);}}
  }
@@ -4929,7 +5005,7 @@ function poseFighter(f,t,dt){
     atravessa o painel, mesmo com o corpo já encostado nela */
  if(G.phase!=="gym"&&G.phase!=="training"&&G.phase!=="car"&&typeof OCT_R!=="undefined"){
   for(var _pi=0;_pi<8;_pi++){var _pa=_pi*Math.PI/4,_pnx=Math.sin(_pa),_pnz=Math.cos(_pa);
-   var _pd=m.root.position.x*_pnx+m.root.position.z*_pnz,_plim=OCT_R-.62;
+   var _pd=m.root.position.x*_pnx+m.root.position.z*_pnz,_plim=OCT_R-.78;
    if(_pd>_plim){m.root.position.x-=_pnx*(_pd-_plim);
     m.root.position.z-=_pnz*(_pd-_plim);}}
  }
@@ -5037,7 +5113,7 @@ function resetScore(){
   ctrlP:[0,0,0],ctrlE:[0,0,0],foulP:[0,0,0],foulE:[0,0,0],card:[]};
  if(typeof resetRefereeFight==="function")resetRefereeFight();
  G._pDanger=false;G._eDanger=false;
- G.decisionStage=0;G.kdShown=0;G.decisionVerdict=null;
+ G.decisionStage=0;G.kdShown=0;G.decisionVerdict=null;G._decisionClean=false;
  G.desperate=false;G.coasting=false;
  if(typeof tvReset==="function")tvReset(); /* dupla zera a prancheta */
  if(typeof sigReset==="function")sigReset(); /* combos zeram: leitura é por luta */
@@ -5067,8 +5143,8 @@ function scoreRound(r){
   bits=["pontos "+pp+"×"+pe];
   if(kdP||kdE)bits.push("knockdown "+kdP+"×"+kdE);
   if(Math.abs(lateP-lateE)>=3)
-   bits.push((lateP>lateE?"tu fechou":"ele fechou")+" o round ("+lateP+"×"+lateE+" nos últimos 10s)");
-  else if(dmgWin)bits.push("dano "+(pWon?"teu":"dele")+" bem maior");
+   bits.push((lateP>lateE?"tu fechou":pron(opp())+" fechou")+" o round ("+lateP+"×"+lateE+" nos últimos 10s)");
+  else if(dmgWin)bits.push("dano "+(pWon?"teu":poss(opp()))+" bem maior");
   if(ctrlP!==ctrlE)bits.push("centro "+ctrlP+"×"+ctrlE+" (controle)");
   why=bits.join(" · ")+
    (loser===8?(kdDiff>=1?" — knockdown com domínio vale 10-8":" — domínio total vale 10-8"):"");
@@ -5080,7 +5156,7 @@ function scoreRound(r){
   why+=(foulP?" · falta tua −"+foulP+" no cartão":"")+
    (foulE?" · falta dele −"+foulE+" no cartão":"");
  }
- why=(jp>je?"Round teu":(jp<je?"Round dele":"Round empatado"))+": "+why;
+ why=(jp>je?"Round teu":(jp<je?"Round "+poss(opp()):"Round empatado"))+": "+why;
  return {pp:pp,pe:pe,jp:jp,je:je,dmgP:dmgP,dmgE:dmgE,kdP:kdP,kdE:kdE,
   lateP:lateP,lateE:lateE,ctrlP:ctrlP,ctrlE:ctrlE,
   foulP:foulP,foulE:foulE,why:why};
@@ -5156,6 +5232,21 @@ function judgesVerdict(){
 function cardsText(cards){
  return cards.map(function(c,i){
   return "J"+(i+1)+" "+c[0]+"×"+c[1];}).join(" · ");
+}
+function masterScoreReadShort(){
+ if(!G.score.card.length)return "";
+ var cards=judgesNow();
+ var ahead=cards.filter(function(c){return c[0]>c[1];}).length;
+ var behind=cards.filter(function(c){return c[1]>c[0];}).length;
+ var o=opp(),last=G.score.card.length>=2;
+ var txt="Cartões acumulados: "+cardsText(cards)+" ("+ahead+" pra ti, "+behind+" pra "+pron(o)+"). ";
+ if(ahead>=2)txt+=last?pronCap(o)+" vem desesperad"+adjG(o,"o","a")+" no 3º: guarda alta e contra-ataca.":
+  "Mantém o ritmo, sem trocar à toa.";
+ else if(behind>=2)txt+=last?"No 3º precisa de knockdown ou domínio: fecha forte!":
+  "Precisa de golpe limpo e dano, não só volume.";
+ else txt+=last?"O 3º decide tudo: quem fechar melhor leva.":
+  "Cada round agora vale ouro.";
+ return txt;
 }
 /* o Mestre lê os cartões entre rounds e diz o que falta */
 function masterScoreRead(){
@@ -6425,7 +6516,11 @@ function updateRefereeVisual(dt){
   G.phase==="fighting"||G.phase==="roundEnd"||
   G.phase==="decision"||G.phase==="finished"||G.phase==="replay"||G.phase==="result";
  REF_F.model.root.visible=inArena;
+ if(REF_F._label)REF_F._label.visible=inArena; /* ÁRBITRO nao vaza pra academia/treino */
  if(!inArena)return;
+ /* arbitro nao cai: pose de KO/chao nunca entra nele */
+ REF_F.down=false;REF_F.downT=0;REF_F.koT=0;REF_F.attack=null;
+ REF_F.grapKind=null;REF_F.grapKindLast=null;REF_F.grapAmt=0;REF_F.hurtT=0;
  if(REF.signalT>0)REF.signalT-=dt;
  var mx=(P.pos.x+E.pos.x)/2,mz=(P.pos.z+E.pos.z)/2;
  var camDx=camera.position.x-mx,camDz=camera.position.z-mz;
@@ -6441,7 +6536,7 @@ function updateRefereeVisual(dt){
  }else{
   tx=mx-camDx/camDl*dist;tz=mz-camDz/camDl*dist;
  }
- var rd=Math.hypot(tx,tz),rmax=OCT_R-.5;
+ var rd=Math.hypot(tx,tz),rmax=Math.max(1.2,OCT_R-.85);
  if(rd>rmax){tx*=rmax/rd;tz*=rmax/rd;}
  var dx=tx-REF_F.pos.x,dz=tz-REF_F.pos.z,dl=Math.hypot(dx,dz);
  var sp=close||between?3.1:2.15;
@@ -7921,9 +8016,9 @@ function updateGrappleUI(){
    setBtnLabel("btnGuard","Recuar","deixar subir");setBtnLabel("btnSpecial","★","Finalizar");
    if(sep)sep.textContent="Mergulhar";
   }else if(suf){
-   setBtnLabel("btnPunch","Cotovelada","de baixo");setBtnLabel("btnKick","Levantar","na marra");
+   setBtnLabel("btnPunch","Cotovelada","de baixo");setBtnLabel("btnKick","Empurrar","com o pé");
    setBtnLabel("btnGuard","Fechar","guarda");setBtnLabel("btnSpecial","★","Levantar");
-   if(sep)sep.textContent="Levantar";
+   if(sep)sep.textContent="Empurrar";
   }else if(GRAP.mode==="clinch"&&mine){
    setBtnLabel("btnPunch","Cotovelada","clinch");setBtnLabel("btnKick","Joelhada","clinch");
    setBtnLabel("btnGuard","Apertar","segurar");setBtnLabel("btnSpecial","★","Derrubar");
@@ -7937,9 +8032,9 @@ function updateGrappleUI(){
    setBtnLabel("btnGuard","Controlar","apertar");setBtnLabel("btnSpecial","★","Finalizar");
    if(sep)sep.textContent="Finalizar";
   }else if(GRAP.mode==="ground"){
-   setBtnLabel("btnPunch","Cotovelada","de baixo");setBtnLabel("btnKick","Levantar","escape");
+   setBtnLabel("btnPunch","Cotovelada","de baixo");setBtnLabel("btnKick","Empurrar","escape");
    setBtnLabel("btnGuard","Defender","fechar");setBtnLabel("btnSpecial","★","Levantar");
-   if(sep)sep.textContent="Levantar";
+   if(sep)sep.textContent="Empurrar";
   }else{
    setBtnLabel("btnPunch","Soco","toque·segure");setBtnLabel("btnKick","Chute","toque·segure");
    setBtnLabel("btnGuard","Defesa","alta·↓baixa");setBtnLabel("btnSpecial","★","Especial");
@@ -8104,18 +8199,18 @@ var stickPivot=new THREE.Group();scene.add(stickPivot);stickPivot.visible=false;
  /* vara legível de longe: grossa, amarela brilhando e ponta
     vermelha grande — fina e fosca ela sumia no fundo da
     academia e o treino virava adivinhação */
- var stick=new THREE.Mesh(new THREE.CapsuleGeometry(.028,.82,6,12),
+ var stick=new THREE.Mesh(new THREE.CapsuleGeometry(.02,.62,6,12),
   new THREE.MeshStandardMaterial({color:0xffd23e,roughness:.4,
    emissive:0x8a6a00,emissiveIntensity:.55}));
- stick.rotation.z=Math.PI/2;stick.position.x=.47;stick.castShadow=true;stickPivot.add(stick);
+ stick.rotation.z=Math.PI/2;stick.position.x=.36;stick.castShadow=true;stickPivot.add(stick);
  var band=new THREE.Mesh(new THREE.CapsuleGeometry(.034,.08,6,12),
   new THREE.MeshStandardMaterial({color:0xffffff,roughness:.4,
    emissive:0x666666,emissiveIntensity:.5}));
- band.rotation.z=Math.PI/2;band.position.x=.78;stickPivot.add(band);
- var tip=new THREE.Mesh(new THREE.SphereGeometry(.055,14,12),
+ band.rotation.z=Math.PI/2;band.position.x=.6;stickPivot.add(band);
+ var tip=new THREE.Mesh(new THREE.SphereGeometry(.042,14,12),
   new THREE.MeshStandardMaterial({color:0xff2233,roughness:.45,
    emissive:0x7a0a14,emissiveIntensity:.7}));
- tip.position.x=.94;tip.castShadow=true;stickPivot.add(tip);
+ tip.position.x=.72;tip.castShadow=true;stickPivot.add(tip);
  window.__stickTip=tip;
 })();
 /* corda de pular */
@@ -8161,7 +8256,7 @@ var gymGrowth={};
  gymGrowth.boardTex=canvasTex(512,320,function(x,w,h){});
  var board=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.35),
   new THREE.MeshStandardMaterial({map:gymGrowth.boardTex,roughness:.7}));
- board.position.set(0,2.5,-5.2);gym.add(board);gymGrowth.board=board;
+ board.position.set(-3.55,2.42,-5.28);board.scale.set(.72,.72,1);gym.add(board);gymGrowth.board=board;
 })();
 function refreshGymGrowth(){
  gymGrowth.mirror.visible=true;
@@ -8333,8 +8428,8 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
  }
  /* quadro da chave */
  var boardTex2=canvasTex(384,448,function(x,w,h){
-  x.fillStyle="#10101f";x.fillRect(0,0,w,h);
-  x.strokeStyle="#ffd23e";x.lineWidth=8;x.strokeRect(8,8,w-16,h-16);
+  x.fillStyle="#232946";x.fillRect(0,0,w,h);
+  x.strokeStyle="#ffd23e";x.lineWidth=10;x.strokeRect(8,8,w-16,h-16);
   x.fillStyle="#ffd23e";x.font="italic 900 42px Archivo, Arial";x.textAlign="center";
   x.fillText("TORNEIO",w/2,66);x.fillText("DA QUEBRADA",w/2,112);
   x.strokeStyle="#7dd8ff";x.lineWidth=5;
@@ -8344,9 +8439,9 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
   }
   x.fillStyle="#ff4757";x.font="900 54px Archivo, Arial";x.fillText("🏆",w/2,h-42);
  });
- var qboard=new THREE.Mesh(new THREE.PlaneGeometry(1.25,1.46),
+ var qboard=new THREE.Mesh(new THREE.PlaneGeometry(.92,1.08),
   new THREE.MeshStandardMaterial({map:boardTex2,roughness:.7}));
- qboard.position.set(-4.35,1.85,-4.55);qboard.rotation.y=.62;gym.add(qboard);
+ qboard.position.set(-4.62,1.72,-4.72);qboard.rotation.y=.62;gym.add(qboard);
  /* corda enrolada no chão */
  var coil=new THREE.Mesh(new THREE.TorusGeometry(.42,.07,10,30),clothMat(0xff5d8f,.6));
  coil.rotation.x=Math.PI/2;coil.position.set(-3.15,.07,1.85);coil.castShadow=true;gym.add(coil);
@@ -8486,7 +8581,9 @@ function gymOverlayOpen(){
 }
 function updateGymHint(){
  var o=opp();
- $("gymHint").innerHTML="🏋️ <b>Academia</b> · próxima: <b>"+o.name+"</b> · <b>"+fmt(currentPrize())+"</b>"+
+ var _ct=(G.contract&&OPPONENTS[G.contract.oppId])?OPPONENTS[G.contract.oppId]:null;
+ $("gymHint").innerHTML="🏋️ <b>Academia</b> · chave: <b>"+o.name+"</b> · <b>"+fmt(currentPrize())+"</b>"+
+  (_ct?" · 📝 contrato: <b>"+_ct.name+"</b> "+fmt(G.contract.purse):"")+
   (typeof dailyInfo==="function"&&G.modes.dailyDone!==dailyInfo().key?" · 📅 <b>desafio do dia</b> no vestiário":" · "+ageInt()+" anos ("+agePhase()+")");
 }
 function gymPromptHtml(st){
@@ -8564,11 +8661,16 @@ function enterGym(spawn){
  $("onboardSkip").style.display="none";$("warmupSkip").style.display="none";teachPulse();
  clearSceneProps();setStationLabelsVisible(true);
  setArenaVisible(false);gym.visible=true;
- stickPivot.visible=true;stickPivot.position.set(3.15,1.05,-2.75);
- stickPivot.rotation.set(0,.5,.9);
+ stickPivot.visible=true;stickPivot.position.set(4.55,.62,-3.15);
+ stickPivot.rotation.set(0,0,1.12);
  ropeGroup.visible=false;
  padL.visible=padR.visible=true;
  COACH.model.root.visible=true;E.model.root.visible=false;
+ if(typeof REF_F!=="undefined"){REF_F.model.root.visible=false;
+  if(REF_F._label)REF_F._label.visible=false;
+  REF_F.down=false;REF_F.koT=0;REF_F.attack=null;}
+ /* modelo do rival (assistir IA x IA) nao fica no corpo do jogador */
+ if(!P.cfg||P.cfg.word!=="QUEBRADA")rebuildFighter(P,playerCfg());
  resetFighter(COACH,-3.05,-2.35,0);COACH.yaw=Math.atan2(3.05,2.35);
  CUT_F.pos.set(TEAM_SPOTS.cut[0],0,TEAM_SPOTS.cut[1]);
  PREP_F.pos.set(TEAM_SPOTS.prep[0],0,TEAM_SPOTS.prep[1]);
@@ -8579,7 +8681,9 @@ function enterGym(spawn){
  /* volta pra academia sempre visivel e em pe (carro/round passado
     nao deixam corpo invisivel nem pose de KO/vitoria vazando) */
  P.model.root.visible=true;P.down=false;P.downT=0;P.koT=0;P.speedNow=0;
+ P.grapKind=null;P.grapKindLast=null;P.grapAmt=0;P.pos.y=0;P.jumpY=0;
  P.hp=P.maxHp=playerMaxHp();P.attack=null;P.guard=false;resetAnim(P);
+ P.model.root.visible=true;
  COACH.model.root.visible=true;resetAnim(COACH);
  gymCar.position.set(2.25,0,7.9);gymCar.rotation.y=0;if(carDoor)carDoor.rotation.y=0;
  PHONE3D.target=0;
@@ -8709,8 +8813,8 @@ function updateGym(dt){
      (base + ponta projetada no chao) */
   var _obs=[[0,-1.6,.78],[-3.05,-2.35,.86],[-1.5,-1.6,.42],[1.5,-1.6,.42],
    [TEAM_SPOTS.cut[0],TEAM_SPOTS.cut[1],.84],[TEAM_SPOTS.prep[0],TEAM_SPOTS.prep[1],.84],
-   [-2.6,1.8,.44],[2.6,1.8,.44],[-2.6,-3.4,.44],[2.6,-3.4,.44],
-   [3.1,.4,.66],[-3.15,1.85,.58],[3.15,-2.78,.56],[3.62,-3.02,.46],
+   [-2.6,1.8,.64],[2.6,1.8,.64],[-2.6,-3.4,.64],[2.6,-3.4,.64],
+   [3.1,.4,.86],[-3.15,1.85,.78],[3.15,-2.78,.62],[3.62,-3.02,.52],
    [-4.35,-4.35,.5]];
   if(teamMgr())_obs.push([TEAM_SPOTS.mgr[0],TEAM_SPOTS.mgr[1],.84]);
   if(gymGrowth.kids)gymGrowth.kids.forEach(function(k){
@@ -8786,7 +8890,7 @@ function updateGym(dt){
  GYM_STATIONS.forEach(function(st,i){
   var on=st===nearStation;
   var camD=Math.hypot(camPos.x-st.x,camPos.z-st.z);
-  var base=clamp(camD*.085,.42,1.02); /* teto de tamanho: nunca gigante */
+  var base=clamp(camD*.07,.36,.82); /* teto de tamanho: nunca gigante */
   var sc=on?1.12+Math.sin(G.time*6)*.04:1;
   st.sprite.scale.set(base*sc,base*.22*sc,1);
   var labD=Math.hypot(P.pos.x-st.x,P.pos.z-st.z);
@@ -8794,7 +8898,7 @@ function updateGym(dt){
   st.sprite.visible=on||labD<4.4;
   st.sprite.material.opacity=on?1:(labD>3.2?.3:.55);
   if(!on)st.sprite.scale.set(base*.82,base*.18,1);
-  st.sprite.position.x=st.x; /* rótulo fica na estação, não persegue a câmera */
+  st.sprite.position.set(st.x,st.ly||2.45,st.z-(st.id==="forca"?.75:0));
   st.ring.visible=labD<3.6||on;
   st.ring.material.opacity=on?.95:.32;
   var rs=on?1+Math.sin(G.time*6)*.12:1;
@@ -8831,6 +8935,11 @@ function startTraining(attrId){
  $("trainHud").style.display="block";
  $("pauseBtn").style.display="block";
  gym.visible=true;E.model.root.visible=false;
+ if(typeof REF_F!=="undefined"){REF_F.model.root.visible=false;
+  if(REF_F._label)REF_F._label.visible=false;}
+ if(!P.cfg||P.cfg.word!=="QUEBRADA")rebuildFighter(P,playerCfg());
+ $("hud").style.display="none";$("grapBar").style.display="none";
+ $("combo").classList.remove("show");$("sigCombo").classList.remove("show");
  COACH.model.root.visible=true;
  padL.visible=padR.visible=(attrId==="pernas");
  stickPivot.visible=(attrId==="guarda");
@@ -8959,10 +9068,16 @@ function updateTraining(dt,realDt){
  P.pos.x=clamp(P.pos.x,-4.55,4.55);
  P.pos.z=clamp(P.pos.z,-4.65,4.55);
  var _sepD=Math.hypot(P.pos.x-COACH.pos.x,P.pos.z-COACH.pos.z);
- if(_sepD<.62&&_sepD>.001){
-  P.pos.x=COACH.pos.x+(P.pos.x-COACH.pos.x)/_sepD*.62;
-  P.pos.z=COACH.pos.z+(P.pos.z-COACH.pos.z)/_sepD*.62;
+ if(_sepD<.72&&_sepD>.001){
+  P.pos.x=COACH.pos.x+(P.pos.x-COACH.pos.x)/_sepD*.72;
+  P.pos.z=COACH.pos.z+(P.pos.z-COACH.pos.z)/_sepD*.72;
  }
+ [[-2.6,1.8,.64],[2.6,1.8,.64],[-2.6,-3.4,.64],[2.6,-3.4,.64],
+  [0,-1.6,.78],[-1.5,-1.6,.5],[1.5,-1.6,.5],[3.1,.4,.86]].forEach(function(ob){
+  if(T.id==="forca"&&ob[0]===0&&ob[1]===-1.6)return; /* no saco, encosta pra bater */
+  var dx=P.pos.x-ob[0],dz=P.pos.z-ob[1],d=Math.hypot(dx,dz);
+  if(d<ob[2]&&d>.001){P.pos.x=ob[0]+dx/d*ob[2];P.pos.z=ob[1]+dz/d*ob[2];}
+ });
  if(T.id==="forca"){
   T.rhythmT+=dt;
   var ph=(T.rhythmT%1.15)/1.15;
@@ -9063,8 +9178,8 @@ function updateTraining(dt,realDt){
   }else{
    /* velocidade sobe com o treino: começa legível, termina vara */
    T.stickA+=dt*(2.95+Math.min(.65,T.t*.022))*T.stickDir;
-   var tipX=COACH.pos.x+Math.cos(T.stickA)*1.32,
-       tipZ=COACH.pos.z-Math.sin(T.stickA)*1.32;
+   var tipX=COACH.pos.x+Math.cos(T.stickA)*.95,
+       tipZ=COACH.pos.z-Math.sin(T.stickA)*.95;
    var vx=tipX-COACH.pos.x,vz=tipZ-COACH.pos.z;
    var tt=clamp(((P.pos.x-COACH.pos.x)*vx+(P.pos.z-COACH.pos.z)*vz)/
     (vx*vx+vz*vz),0,1);
@@ -9818,7 +9933,7 @@ function updateHud(){
  var ri=clamp(G.round-1,0,2);
  hudT(H.ptsLine,"ptsLine","PONTOS "+G.score.p[ri]+" × "+G.score.e[ri]);
  if(G.score.card.length){
-  hudT(H.judgeLine,"judgeLine","CARTÕES "+roundCardsText(G.score.card.length-1));
+  hudT(H.judgeLine,"judgeLine","CARTÕES ACUM. "+cardsText(judgesNow()));
  }else hudT(H.judgeLine,"judgeLine",
   "ÁRB. "+curRef().name.toUpperCase()+" · "+curRef().style.toUpperCase());
  var cg=H.cageLine;
@@ -10111,7 +10226,7 @@ function tvTrack(att,def,kind,dmg,blocked,ctx){
   if((ctx.combo>=4||TV.streakN>=3)&&canCall("streak",10)){
    tvSay("narrador",tvPick([
     "Pressão de "+attName+"! Sequência limpa, "+defName+" sem resposta, placar "+score+"!",
-    "Ele não para! "+attName+" emendando golpe limpo e a torcida de pé!"],"tvStreak"),{prio:2});
+    "Não para! "+attName+" emendando golpe limpo e a torcida de pé!"],"tvStreak"),{prio:2});
    return;
   }
   if((dmg>=11||ctx.pts>=3)&&canCall("big",7)){
@@ -10123,6 +10238,27 @@ function tvTrack(att,def,kind,dmg,blocked,ctx){
  }else if(ctx.parried&&canCall("parry",12)){
   tvSay("comentarista","Aparada linda de "+defName+": leu o tempo do "+A.label.toLowerCase()+
    " e abriu o contra.",{prio:1});
+  return;
+ }
+ /* play-by-play do golpe limpo comum: nome, golpe, zona e placar
+    de verdade, com respiro — nada de frase generica repetida */
+ if(!blocked&&def.hp>0&&dmg>=3.2&&canCall("clean",6.5)){
+  var zName={head:"na cabeça",body:"no corpo",leg:"na perna"}[A.zone]||"limpo";
+  var defFem=G.watching?isFem(def.isPlayer?G.watchA:G.watchB):
+   def.isPlayer?isFemaleFighter():isFem(opp());
+  var cansad=defFem?"cansada":"cansado";
+  var linhas=[
+   A.label+" "+zName+" de "+attName+"! "+defName+" absorveu, placar do round "+score+".",
+   "Entrou o "+A.label.toLowerCase()+" de "+attName+" "+zName+" de "+defName+" — ponto limpo, "+score+" no round.",
+   attName+" marca com "+A.label.toLowerCase()+" "+zName+". "+defName+" precisa responder, tá "+score+".",
+   "Troca no centro e "+attName+" leva a melhor: "+A.label.toLowerCase()+" "+zName+", "+score+" nos pontos do round."];
+  if(def.stam<32)linhas.push("Fôlego de "+defName+" pesando: "+cansad+
+   " depois do "+A.label.toLowerCase()+" de "+attName+". Placar "+score+".");
+  if(cageR(def)>OCT_R-.9)linhas.push(defName+" de costas pra grade e "+attName+
+   " punindo com "+A.label.toLowerCase()+" "+zName+"!");
+  if(G.round>=3)linhas.push("Terceiro round, "+score+" no placar — "+A.label.toLowerCase()+
+   " "+zName+" de "+attName+" pode decidir o cartão!");
+  tvSay(Math.random()<.7?"narrador":"comentarista",tvPick(linhas,"tvClean"),{prio:1});
   return;
  }
  if(!blocked&&dmg<9&&def.hp>0&&def.hp/def.maxHp<.28&&
@@ -10338,13 +10474,13 @@ function makePromise(kind,o){
   comments:[{who:o.name+(o.nick?" “"+o.nick+"”":""),text:promiseRivalReply(temper)},
    {who:"Molecada da academia",text:"ANOTADO! A gente cobra depois da luta! 👀🔥"}]});
  if(G.phone&&Array.isArray(G.phone.log))
-  G.phone.log.push({who:"sys",text:"📣 Tua promessa foi pro cartaz do feed. Ele viu."});
+  G.phone.log.push({who:"sys",text:"📣 Tua promessa foi pro cartaz do feed. "+pronCap(o)+" viu."});
  return true;
 }
 /* efeito da encarada: base do jeito de chegar × temperamento dele.
    eBlock é multiplicador: menor = defesa dele pior. head é a
    semente da cabeça dele (Firme → Abalado → Quebrado). */
-function faceoffEffect(mode,temper){
+function faceoffEffect(mode,temper,o){o=o||opp();
  var e={eAggro:1,eBlock:1,pDmg:1,special:12,fame:0,respect:0,head:0,line:""};
  if(mode==="provocar"){e.eAggro=1.3;e.eBlock=.92;e.special=35;e.fame=3;e.respect=-2;e.head=8;}
  else if(mode==="silencio"){e.eAggro=.97;e.pDmg=1.02;e.special=18;e.fame=1;e.respect=1;}
@@ -10352,30 +10488,30 @@ function faceoffEffect(mode,temper){
  var t=temper.id;
  if(t==="esquentado"){
   if(mode==="provocar"){e.eAggro*=1.18;e.eBlock*=.78;e.head+=10;e.fame+=1;
-   e.line="Ele MORDEU a provocação: vem furioso e sem pensar, defesa aberta — mas a mão vem pesada. Finta e contra!";}
+   e.line=pronCap(o)+" MORDEU a provocação: vem furios"+adjG(o,"o","a")+" e sem pensar, defesa aberta — mas a mão vem pesada. Finta e contra!";}
   else if(mode==="silencio"){e.eAggro*=1.1;e.head+=6;
-   e.line="Teu silêncio irritou ele: queria atenção e vai cobrar na grade, já entrando abalado.";}
+   e.line="Teu silêncio irritou "+pron(o)+": queria atenção e vai cobrar na grade, já entrando abalad"+adjG(o,"o","a")+".";}
   else{e.eAggro*=1.12;e.eBlock*=.95;e.head+=4;
-   e.line="Ele desprezou teu respeito e vem pra cima mesmo assim — só que mais aberto.";}
+   e.line=pronCap(o)+" desprezou teu respeito e vem pra cima mesmo assim — só que mais abert"+adjG(o,"o","a")+".";}
  }else if(t==="frio"){
   if(mode==="provocar"){e.eAggro*=.78;e.eBlock*=1.18;e.head-=8;
-   e.line="Ele não caiu na pilha: tua provocação FOCou ele. Defesa firme — vai ter que fintar pra abrir.";}
+   e.line=pronCap(o)+" não caiu na pilha: tua provocação FOCOU "+pron(o)+". Defesa firme — vai ter que fintar pra abrir.";}
   else if(mode==="silencio"){e.eAggro*=.95;e.pDmg*=1.02;e.respect+=1;
    e.line="Silêncio dos dois lados: respeito mútuo e tu entra focado (+dano).";}
   else{e.eAggro*=.92;e.head-=4;
-   e.line="Ele aceitou o respeito e entra cauteloso, calculando. Sem afobar.";}
+   e.line=pronCap(o)+" aceitou o respeito e entra cautelos"+adjG(o,"o","a")+", calculando. Sem afobar.";}
  }else if(t==="orgulhoso"){
   if(mode==="provocar"){e.eAggro*=1.12;e.eBlock*=.8;e.head+=9;e.fame+=2;
-   e.line="Feriu o orgulho dele: vem querendo te humilhar e expõe a guarda. A plateia amou.";}
+   e.line="Feriu o orgulho "+poss(o)+": vem querendo te humilhar e expõe a guarda. A plateia amou.";}
   else if(mode==="silencio"){e.eAggro*=1.08;e.head+=8;e.fame+=1;
-   e.line="Tu ignorou ele na encarada — pro orgulhoso isso é pior que xingo. Ele entra abalado.";}
+   e.line="Tu ignorou "+pron(o)+" na encarada — pra orgulhos"+adjG(o,"o","a")+" isso é pior que xingo. "+pronCap(o)+" entra abalad"+adjG(o,"o","a")+".";}
   else{e.eAggro*=.94;e.eBlock*=.9;e.head-=2;
-   e.line="Teu respeito fez ele relaxar confiante: guarda um pouco mais solta que o normal.";}
+   e.line="Teu respeito fez "+pron(o)+" relaxar confiante: guarda um pouco mais solta que o normal.";}
  }else{
   if(mode==="respeitar"){e.eAggro*=.88;e.pDmg*=1.02;e.respect+=2;e.head-=4;
-   e.line="Respeito rendeu: ele entra cauteloso, tu entra focado e a quebrada aprovou.";}
+   e.line="Respeito rendeu: "+pron(o)+" entra cautelos"+adjG(o,"o","a")+", tu entra focado e a quebrada aprovou.";}
   else if(mode==="provocar"){e.eAggro*=1.05;e.eBlock*=1.08;e.head+=3;e.respect-=2;
-   e.line="Ele decepcionou contigo e focou um pouco mais. A quebrada também não gostou.";}
+   e.line=pronCap(o)+" se decepcionou contigo e focou um pouco mais. A quebrada também não gostou.";}
   else{e.line="Silêncio respeitoso: ninguém ganhou nada na encarada. Resolve na luta.";}
  }
  return e;
@@ -10399,7 +10535,7 @@ function postFightRivalLines(o,win,temper,face,promState){
    chat:"Parabéns pela luta. Treina que eu vou treinar o dobro pra revanche."};
  }
  if(promState==="quebrada")return{
-  post:"E a promessa do cartaz, campeão? 😂 A quebrada anotou, eu também. Fala menos da próxima.",
+  post:"E a promessa do cartaz, "+(isFemaleFighter()?"campeã":"campeão")+"? 😂 A quebrada anotou, eu também. Fala menos da próxima.",
   chat:"Prometeu no cartaz e quebrou na grade. Da próxima, promete só o que aguenta."};
  if(face==="provocar")return{
   post:"Falou demais na encarada, né? No octógono quem falou fui eu. 😤",
@@ -10478,7 +10614,7 @@ function openWeigh(){
  $("weighWho").innerHTML="Você × <b>"+o.name+(o.nick?" “"+o.nick+"”":"")+"</b> · "+phaseLabel();
  $("weighKg").textContent=f.kg+" kg";
  $("weighRead").innerHTML="Ele "+f.label+".<br>"+f.read+
-  (G.phone.oppId===currentOppId()&&G.phone.mood==="estressado"?"<br>📱 Ele tá <b>estressado</b> com tuas mensagens: vem agressivo, mas errando a defesa.":
+  (G.phone.oppId===currentOppId()&&G.phone.mood==="estressado"?"<br>📱 "+pronCap(o)+" tá <b>estressad"+adjG(o,"o","a")+"</b> com tuas mensagens: vem agressiv"+adjG(o,"o","a")+", mas errando a defesa.":
    G.phone.oppId===currentOppId()&&G.phone.mood==="respeita"?"<br>📱 Ele te <b>respeita</b> depois da conversa: entra mais cauteloso." :"")+
   (G.scouted===currentOppId()?"<br>🎯 Tu assistiu ele lutar: <b>leitura do "+o.sig+"</b> (+6% teu dano, golpe assinatura dele −22%).":"")+
   (planKeyLabel(o)?"<br>📋 <b>Chave do plano treinada:</b> "+planKeyLabel(o)+" — "+planKeys(o).filter(function(k){return k.id===G.planKey;})[0].desc+".":
@@ -10901,7 +11037,7 @@ function openCorner(card){
   velocidade:"+"+Math.round((cp.speed-1)*100)+"% velocidade e pivô recarrega rápido",
   finta:"teu golpe lido volta a valer · especial +"+cp.fintaSpec};
  $("cornerSay").innerHTML="Seu Jorge: “"+(card&&card.why?card.why+". ":"")+
-  masterScoreRead()+
+  masterScoreReadShort()+
   (G.adapt?" ⚠ <b>Plano novo dele: "+G.adapt.name+"</b> — ele vai "+G.adapt.rival+
    ". Tu "+G.adapt.advice+".":"")+
   (swell>=SWELL_MIN?
@@ -11077,13 +11213,28 @@ function endWatch(){
    _method={KO:"NOCAUTE",TKO:"TKO · ÁRBITRO PAROU",SUB:"FINALIZAÇÃO",DQ:"DESCLASSIFICAÇÃO"}[G.result.how];
    _detail=_method+" · pontos "+totalPts("p")+" × "+totalPts("e")+
     (G.score.card.length?" · "+roundCardsText(G.score.card.length-1):"");
-  }else{
+  }else if(G.phase!=="decision"&&G.phase!=="finished"){
+   /* sem nocaute: decisao de verdade, cartao a cartao, no centro */
    if(G.score.card.length<G.round)G.score.card.push(scoreRound(G.round-1));
+   G._watchEnded=false; /* o fim vem depois do veredito */
+   clearFightState();
+   setPhase("decision");G.decisionStage=0;G.decisionVerdict=null;G._decisionClean=false;
+   setActLight("decisao");
+   P.pos.set(-1.05,0,0);E.pos.set(1.05,0,0);
+   P.vel.set(0,0,0);E.vel.set(0,0,0);P.yaw=Math.PI/2;E.yaw=-Math.PI/2;
+   [P,E].forEach(function(f){f.down=false;f.downT=0;f.koT=0;f.speedNow=0;
+    f.model.root.visible=true;resetAnim(f);clampToOctagon(f);});
+   $("controls").classList.remove("open");
+   showBanner("FIM DA LUTA!","Sem nocaute. Três cartões vão decidir: pontos, dano e agressão…",1.8);
+   drawScreen("FIM DA LUTA","TRÊS CARTÕES NA MESA","#ffd23e");
+   sfx("bell");sfx("cheer");updateHud();return;
+  }else{
    var _v=judgesVerdict();_w=_v.win?a:b;
-   G.result={win:_v.win,how:"decisão dos juízes",cards:_v.cards,
-    pCards:_v.pCards,eCards:_v.eCards,pts:[totalPts("p"),totalPts("e")]};
+   if(!G.result||G.result.how!=="decisão dos juízes")
+    G.result={win:_v.win,how:"decisão dos juízes",cards:_v.cards,
+     pCards:_v.pCards,eCards:_v.eCards,pts:[totalPts("p"),totalPts("e")]};
    _method="DECISÃO DOS JUÍZES";
-   _detail="Cartões "+_v.pCards+"×"+_v.eCards+" ("+roundCardsText(G.score.card.length-1)+
+   _detail="Cartões "+_v.pCards+"×"+_v.eCards+" ("+cardsText(_v.cards)+
     ") · pontos "+totalPts("p")+" × "+totalPts("e");
   }
   setPhase("finished");G.crowdHype=1;
@@ -11424,13 +11575,13 @@ function renderMenu(){
  $("nextLabel").textContent=G.champion?"Defesa de cinturão":
   (T&&T.round===3?"Final · valendo o cinturão":phaseLabel()+(T&&T.attempts>0?" · revanche":""));
  $("nextName").innerHTML=o.name+(o.nick?" <span class='nick'>“"+o.nick+"”</span>":"");
- $("nextMeta").innerHTML=o.style+(o.southpaw?" · <b style='color:#ffd23e'>🔀 canhoto</b>":o.switcher?" · <b style='color:#7dd8ff'>🔀 troca de base</b>":"")+" · "+temperOf(o).label+" · <span class='stars'>"+stars(o.stars)+"</span>";
+ $("nextMeta").innerHTML=o.style+(o.southpaw?" · <b style='color:#ffd23e'>🔀 canhot"+adjG(o,"o","a")+"</b>":o.switcher?" · <b style='color:#7dd8ff'>🔀 troca de base</b>":"")+" · "+temperLabel(o)+" · <span class='stars'>"+stars(o.stars)+"</span>";
  var _feet=feetStyleOf(o);
  $("scoutLine").innerHTML="Treinador: <b>"+o.coach+"</b> · Assinatura: <b>"+o.sig+"</b> · Ponto fraco: <b>"+o.weak+"</b>"+
   "<br>👣 Pés: <b>"+_feet.label+"</b> — "+_feet.desc+". Contra: "+_feet.counter+"." +
   (G.scouted===currentOppId()?"<br>🎯 <b>Leitura aprendida</b> assistindo ele: teu dano +6%, golpe assinatura dele −22%.":
    "<br>🎯 Assiste ele lutar antes pra aprender a leitura do golpe assinatura.")+
-  (G.phone.oppId===currentOppId()&&G.phone.mood==="estressado"?"<br>📱 Ele tá <b>estressado</b> com tuas mensagens: agressivo, mas errando a defesa.":
+  (G.phone.oppId===currentOppId()&&G.phone.mood==="estressado"?"<br>📱 "+pronCap(o)+" tá <b>estressad"+adjG(o,"o","a")+"</b> com tuas mensagens: agressiv"+adjG(o,"o","a")+", mas errando a defesa.":
    G.phone.oppId===currentOppId()&&G.phone.mood==="respeita"?"<br>📱 Ele te <b>respeita</b> depois da conversa no celular.":"");
  $("nextQuote").innerHTML=o.quote+"<br><b>"+o.tip+"</b>";
  $("prizeVal").textContent=fmt(currentPrize());
@@ -11837,7 +11988,7 @@ function endRound(){
    ". Agora é com os juízes: pontos, dano e agressão.",{prio:2,force:true});
  }else{
   setPhase("roundEnd");
-  showBanner("FIM DO ROUND "+G.round,card.why,2.8);
+  showBanner("FIM DO ROUND "+G.round,card.why,1.25);
   drawScreen("ROUND "+G.round+" · PONTOS "+card.pp+" × "+card.pe,
    "CARTÕES "+roundCardsText(G.score.card.length-1),"#38c8ff");
   computeAdaptation(); /* plano dele pro próximo round (o painel do corner conta) */
@@ -11928,8 +12079,12 @@ function resetPositions(){
  [P,E].forEach(function(f){f.pivotT=0;f.pivotCd=0;f.pivotRead=false;
   f.stanceSwitchT=0;f.stancePending=null;f.stanceCd=0;
   f.ctrlT=0;f.fenceSlamCd=0;f.down=false;f.downT=0;f.koT=0;
-  f.attack=null;f.guard=false;f.hurtT=0;f.reactT=0;f.grapKind=null;f.grapAmt=0;
+  f.attack=null;f.guard=false;f.hurtT=0;f.reactT=0;f.grapKind=null;f.grapKindLast=null;f.grapAmt=0;
+  f.vel.set(0,0,0);f.pos.y=0;f.jumpY=0;clampToOctagon(f);
   f.model.root.visible=true;resetAnim(f);});
+ if(typeof REF_F!=="undefined"){REF_F.down=false;REF_F.downT=0;REF_F.koT=0;
+  REF_F.attack=null;REF_F.grapKind=null;REF_F.grapAmt=0;REF_F.pos.y=0;REF_F.jumpY=0;
+  clampToOctagon(REF_F);resetAnim(REF_F);}
  G._pDanger=false;G._eDanger=false;
 }
 function finishFight(){
@@ -12183,6 +12338,9 @@ function finishFight(){
  $("resultBtn").textContent=G.gpNext?"🥊 Próxima luta do GP · hoje ainda":"Continuar";
  saveGame();
  $("hud").style.display="none";$("controls").classList.remove("open");$("pauseBtn").style.display="none";
+ ["banner","caption","coachHint","grapBar","combo","sigCombo"].forEach(function(id){
+  var el=$(id);if(el)el.style.display="none";});
+ if(typeof bannerTimer!=="undefined"&&bannerTimer)clearTimeout(bannerTimer);
  $("resultOverlay").classList.add("open");
  /* resultado sobre a arena da luta: academia só no Continuar,
     sem dica de clinch nem fundo trocado atrás do painel */
@@ -12206,7 +12364,7 @@ function pausablePhase(){
 function togglePause(){
  if(G.phase==="paused"){
   G.phase=G.pausedFrom||"fighting";$("pauseOverlay").classList.remove("open");
-  $("pauseBtn").textContent="⏸ PAUSAR";
+  $("pauseBtn").style.display="block";$("pauseBtn").textContent="⏸ PAUSAR";
   /* relógio de parede congela na pausa: retoma de onde parou */
   G._phaseStartAt=performance.now()-(G._phaseTAtPause||0)*1000;
   if(G._cornerDeadlineAt&&G._cornerLeftAtPause!=null)
@@ -12219,7 +12377,7 @@ function togglePause(){
   G._cornerLeftAtPause=G.cornerOpen&&G._cornerDeadlineAt?
    Math.max(0,(G._cornerDeadlineAt-performance.now())/1000):null;
   G.pausedFrom=G.phase;G.phase="paused";$("pauseOverlay").classList.add("open");
-  $("pauseBtn").style.display="block";$("pauseBtn").textContent="▶ CONTINUAR";
+  $("pauseBtn").style.display="none"; /* Continuar mora so no painel */
   for(var k in keys)keys[k]=false;
   joy.x=0;joy.y=0;joy.id=null;
   var knob=$("joyKnob");if(knob)knob.style.transform="translate(0px,0px)";
@@ -12437,7 +12595,7 @@ function loop(ts){
     if(teachActive()){teachShow(false);teachPulse();}
    }
   }else if(G.phase==="fighting"&&G.watching&&G._watchStartAt&&
-    performance.now()-G._watchStartAt>52000){
+    performance.now()-G._watchStartAt>75000){
    endWatch(); /* relogio travado por lock/FPS: decisao aparece mesmo assim */
   }else if(G.phase==="fighting"&&G.roundTime<=0&&REF.lockT<=0){
    /* gongo antes de qualquer update: round nunca fica preso
@@ -12494,7 +12652,7 @@ function loop(ts){
    G.phaseT=phaseElapsed();P.speedNow=E.speedNow=0;
    /* transição ANTES do update dos lutadores: erro de pose não
       pode segurar corner/sino (era a decisão pendurada) */
-   if(!G.cornerOpen&&G._cornerDoneRound!==G.round&&G.phaseT>.9){
+   if(!G.cornerOpen&&G._cornerDoneRound!==G.round&&G.phaseT>1.35){
     /* corner abre pelo loop, uma vez por round — sem setTimeout
        que possa disparar duplicado ou se perder na pausa */
     openCorner(G.score.card[G.score.card.length-1]);
@@ -12508,11 +12666,14 @@ function loop(ts){
      $("cornerTimer").textContent="Escolhe em "+cornerSecs+"s ou "+(G.cornerAutoLabel||"o corner decide por ti");}
     var cf2=$("cornerFill");if(cf2){cf2.style.width=clamp(G.cornerT/(G.cornerMax||12)*100,0,100)+"%";
      cf2.classList.toggle("low",G.cornerT<=4);}
-    if(G.cornerT<=0)chooseCorner(G.cornerAutoIdx||0);
+    if(G.cornerT<=0&&performance.now()>=(G._cornerDeadlineAt||0))chooseCorner(G.cornerAutoIdx||0);
    }else if(G._cornerDoneRound===G.round&&G.phaseT>3.1)nextRound();
    if(G.phase==="roundEnd")updateFighter(P,E,dt),updateFighter(E,P,dt);
   }else if(G.phase==="decision"){
    G.phaseT=phaseElapsed();P.speedNow=E.speedNow=0;
+   if(!G._decisionClean){G._decisionClean=true;
+    ["coachHint","grapBar","combo","sigCombo"].forEach(function(id){
+     var el=$(id);if(el)el.style.display="none";});}
    var verdict=G.decisionVerdict||(G.decisionVerdict=judgesVerdict());
    var cardTimes=[1.5,2.7,3.9];
    /* catch-up: quadro longo/FPS baixo revela os cartões devidos
@@ -12520,10 +12681,11 @@ function loop(ts){
    while(G.decisionStage<3&&G.phaseT>cardTimes[G.decisionStage]){
     var j=G.decisionStage,c=verdict.cards[j];
     G.decisionStage++;
+    var _cnP=G.watching?G.watchA.name:"ti",_cnE=G.watching?G.watchB.name:pron(opp());
     showBanner("CARTÃO "+(j+1)+" · "+JUDGE_NAMES[j].toUpperCase(),
-     c[0]+" × "+c[1]+" — "+(c[0]>c[1]?"pra ti!":(c[1]>c[0]?"pra ele.":"empatado.")),1.15);
+     c[0]+" × "+c[1]+" — "+(c[0]>c[1]?"pra "+_cnP+"!":(c[1]>c[0]?"pra "+_cnE+".":"empatado.")),1.15);
     drawScreen("CARTÃO "+(j+1)+" · "+JUDGE_NAMES[j].toUpperCase(),
-     c[0]+" × "+c[1]+"  ·  "+(c[0]>c[1]?"PRA TI":(c[1]>c[0]?"PRA ELE":"EMPATE")),"#ffd23e");
+     c[0]+" × "+c[1]+"  ·  "+(c[0]>c[1]?"PRA "+_cnP.toUpperCase():(c[1]>c[0]?"PRA "+_cnE.toUpperCase():"EMPATE")),"#ffd23e");
     tone(880,880,.18,"triangle",.18);
    }
    if(G.phaseT>4.9&&!G.decisionSilence){
@@ -12537,19 +12699,26 @@ function loop(ts){
      pts:[totalPts("p"),totalPts("e")]};
     setPhase("finished");if(typeof updateGrappleUI==="function")updateGrappleUI();G.crowdHype=1;
     var unanimous=Math.max(verdict.pCards,verdict.eCards)===3;
-    showBanner(winD?(unanimous?"VITÓRIA UNÂNIME!":"VITÓRIA POR DECISÃO!"):
+    var _winName=G.watching?(winD?G.watchA.name:G.watchB.name):null;
+    showBanner(G.watching?("🏆 "+_winName.toUpperCase()+" VENCEU"):
+     winD?(unanimous?"VITÓRIA UNÂNIME!":"VITÓRIA POR DECISÃO!"):
      (unanimous?"DERROTA UNÂNIME":"DERROTA NA DECISÃO"),
-     "Cartões "+verdict.pCards+"×"+verdict.eCards+" pra "+(winD?"ti":"ele")+
+     "Cartões "+verdict.pCards+"×"+verdict.eCards+" pra "+
+     (G.watching?_winName:(winD?"ti":pron(opp())))+
      " · "+cardsText(verdict.cards)+" · pontos "+totalPts("p")+" × "+totalPts("e"),2.8);
-    drawScreen(winD?"VITÓRIA POR DECISÃO":"DECISÃO DOS JUÍZES",
+    drawScreen(G.watching?("DECISÃO · "+_winName.toUpperCase()):
+     winD?"VITÓRIA POR DECISÃO":"DECISÃO DOS JUÍZES",
      "CARTÕES "+verdict.pCards+"×"+verdict.eCards+" · "+cardsText(verdict.cards),
      winD?"#37e08b":"#ff4757");
     sfx("bell");sfx("cheer");
     if(typeof tvSay==="function")tvSay("narrador",
-     "Decisão dos juízes: "+(winD?"vitória tua":"vitória de "+opp().name)+
+     "Decisão dos juízes: "+(G.watching?"vitória de "+_winName:
+      winD?"vitória tua":"vitória de "+opp().name)+
      "! Cartões "+verdict.pCards+" a "+verdict.eCards+
      ", pontos "+totalPts("p")+" a "+totalPts("e")+" na luta.",
      {prio:3,force:true});
+    if(G.watching){G._watchEnded=true;
+     var _sk3=$("replaySkip");_sk3.textContent="Voltar ▸";_sk3.style.display="block";}
     if(winD)spawnParticles(headPos(P),0xffd23e,50,2.4,3,1);
    }
    if(G.phase==="decision")updateFighter(P,E,dt),updateFighter(E,P,dt);
@@ -12558,7 +12727,7 @@ function loop(ts){
   }else if(G.phase==="finished"){
    G.phaseT=phaseElapsed();P.speedNow=E.speedNow=0;
    /* fim da luta primeiro: resultado não espera pose/FPS */
-   if(G.watching&&G.phaseT>(G._watchEnded?5.8:2.3))endWatch();
+   if(G.watching&&G.phaseT>(G._watchEnded?(G.result&&G.result.how==="decisão dos juízes"?3.4:5.8):2.3))endWatch();
    else if(G.result&&["KO","SUB","TKO"].indexOf(G.result.how)>=0&&!G.replayDone&&G.phaseT>.95){
     if(!startReplay())G.replayDone=true;
    }else if(G.phaseT>3.1&&!G.watching){if(G.ghostFight)finishGhostFight();else if(G.exFight)finishExtraFight();else finishFight();}
@@ -12586,14 +12755,16 @@ function loop(ts){
   });
   if(G.phase==="gym"||G.phase==="car"){
    poseFighter(P,t,poseDt);poseFighter(COACH,t,poseDt);
-   REF_F.model.root.visible=false;
+   REF_F.model.root.visible=false;if(REF_F._label)REF_F._label.visible=false;
+   E.model.root.visible=false;
   }else if(G.phase!=="training"){
    poseFighter(P,t,poseDt);poseFighter(E,t,poseDt);
    updateRefereeVisual(poseDt);
    if(REF_F.model.root.visible)poseFighter(REF_F,t,poseDt);
   }else{
    poseFighter(P,t,poseDt);
-   REF_F.model.root.visible=false;
+   REF_F.model.root.visible=false;if(REF_F._label)REF_F._label.visible=false;
+   E.model.root.visible=false;
   }
   updatePhone3d(paused?0:rawDt);
   /* telão vivo */
@@ -12638,6 +12809,7 @@ function loop(ts){
     var op3=!camOut?1:(dot3>.3?.05:(dot3>.02?.2:1));
     if(pst.userData._op!==op3){pst.userData._op=op3;pst.material.opacity=op3;}}
   }
+  updateJudges(t);
   updateGroundMarks(t);
   updateCageZones(t);
   var shownPhase=paused?(G.pausedFrom||"fighting"):G.phase;
@@ -12663,23 +12835,28 @@ requestAnimationFrame(loop);
 /* ===== celular do lutador: mensagem pro rival mexe no humor e na luta ===== */
 function escHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function phoneMoodLabel(){
- if(G.phone.oppId!==currentOppId()||!G.phone.mood)return "sem conversa";
- return G.phone.mood==="estressado"?"😤 estressado":"🤝 te respeita";
+ if(G.phone.oppId!==phoneOppId()||!G.phone.mood)return "sem conversa";
+ return G.phone.mood==="estressado"?"😤 estressad"+adjG(phoneOpp(),"o","a"):"🤝 te respeita";
 }
+function phoneOppId(){
+ return (G.contract&&OPPONENTS[G.contract.oppId])?G.contract.oppId:currentOppId();
+}
+function phoneOpp(){return OPPONENTS[phoneOppId()];}
 function renderPhone(){
- var o=opp(),pf=(G._phonePostFight&&G.postFight)?G.postFight:null;
- if(!pf&&G.phone.oppId!==currentOppId()){G.phone={mood:null,oppId:currentOppId(),log:[
-  {who:"sys",text:"Conversa com "+o.name+(o.nick?" “"+o.nick+"”":"")+" · "+phaseLabel()+
-   ". O que tu falar aqui mexe no humor dele na luta."}]};}
+ var o=phoneOpp(),pf=(G._phonePostFight&&G.postFight)?G.postFight:null;
+ if(!pf&&G.phone.oppId!==phoneOppId()){G.phone={mood:null,oppId:phoneOppId(),log:[
+  {who:"sys",text:"Conversa com "+o.name+(o.nick?" “"+o.nick+"”":"")+" · "+
+   (G.contract?"contrato de revanche aberto":"próxima luta da chave · "+phaseLabel())+
+   ". O que tu falar aqui mexe no humor "+poss(o)+" na luta."}]};}
  $("phoneAvatar").textContent=(pf?pf.oppName:o.name).charAt(0);
  $("phoneName").textContent=pf?pf.oppName:o.name+(o.nick?" “"+o.nick+"”":"");
  /* disponibilidade varia por rival: cabeça fria some do celular */
  var sanity=rivalSanity(o);
- $("phoneStatus").textContent=sanityLabel(o)+" · "+temperOf(o).label+" · "+(sanity>.62?"visto por último há um tempo, pode nem ver tua mensagem":
+ $("phoneStatus").textContent=sanityLabel(o)+" · "+temperLabel(o)+" · "+(sanity>.62?"visto por último há um tempo, pode nem ver tua mensagem":
   sanity>.42?"online às vezes, pode demorar pra ver":"online, vive no celular");
  $("phoneStatus").style.color=sanity>.62?"#a49dc9":"#7df0b2";
  $("phoneMood").textContent=pf?"📱 pós-luta":phoneMoodLabel();
- if(pf){$("phoneStatus").textContent="pós-luta · feed bombando · ele respondeu";
+ if(pf){$("phoneStatus").textContent="pós-luta · feed bombando · "+pron(o)+" respondeu";
   $("phoneStatus").style.color="#ffd23e";}
  var _qr=$("quickRow"),_cr=$("chatRow");
  if(_qr)_qr.style.display=pf?"none":"";
@@ -12770,12 +12947,14 @@ function renderPhoneHome(){
 function showPhoneApp(app){
  ["home","chat","feed","post","deal","ghost"].forEach(function(id){
   var el=$("pSec-"+id);if(el)el.classList.toggle("on",id===app);});
+ var _ph=document.querySelector(".phone");
+ if(_ph)_ph.classList.toggle("chatOpen",app==="chat");
  if(app==="feed")renderFeed();
  if(app==="home")renderPhoneHome();
  var ph=document.querySelector(".phone");if(ph)ph.scrollTop=0;
 }
 function rivalReply(text){
- var o=opp(),low=text.toLowerCase();
+ var o=phoneOpp(),low=text.toLowerCase();
  var provoke=/vou te|acaba|medo|fraco|já vi|ja vi|golpe|nocaut|apanhar|perde|fácil|facil|coitado|foge|fugir|quebra|mata|destrói|destroi|vergonha|ridículo|ridiculo|lixo|bosta|cala/.test(low);
  var respect=/respeito|boa luta|sorte|honra|admiro|limpa|parabéns|parabens|guerreiro|talento/.test(low);
  var hot=o.aggro>=.68,calm=o.block>=.38,champ=!!o.belt||o.stars>=5,young=o.stars<=2;
@@ -12897,15 +13076,15 @@ function sendChat(text){
  try{reply=rivalReply(text);}catch(e){reply="Te vejo no octógono.";}
  setTimeout(function(){try{
   if(reply==null){ /* ele nem viu a mensagem */
-   G.phone.log.push({who:"sys",text:"✓✓ entregue · "+opp().name+" nem viu (tá focado no treino). Sem efeito por enquanto."});
+   G.phone.log.push({who:"sys",text:"✓✓ entregue · "+phoneOpp().name+" nem viu (tá focad"+adjG(phoneOpp(),"o","a")+" no treino). Sem efeito por enquanto."});
    G.phone.log=G.phone.log.slice(-30);saveGame();renderPhone();return;
   }
   G.phone.log.push({who:"him",text:reply});
   G.phone.log=G.phone.log.slice(-30);
   saveGame();renderPhone();buzz(20);
   if(G.phone.mood)showCoachHint(G.phone.mood==="estressado"?
-   "📱 Ele ficou <b>estressado</b>: na luta vem agressivo, mas errando a defesa.":
-   "📱 Ele te <b>respeita</b>: entra cauteloso e teu dano sobe um pouco.",2.6);
+   "📱 "+pronCap(phoneOpp())+" ficou <b>estressad"+adjG(phoneOpp(),"o","a")+"</b>: na luta vem agressiv"+adjG(phoneOpp(),"o","a")+", mas errando a defesa.":
+   "📱 "+pronCap(phoneOpp())+" te <b>respeita</b>: entra cautelos"+adjG(phoneOpp(),"o","a")+" e teu dano sobe um pouco.",2.6);
  }catch(e){if(window.console)console.warn(e);}
  },700+Math.random()*700);
 }
@@ -12920,7 +13099,7 @@ function postKeyFor(){
 }
 function renderPhonePost(){
  var box=$("phonePost");if(!box)return;
- var used=G.postKey===postKeyFor(),o=opp();
+ var used=G.postKey===postKeyFor(),o=phoneOpp();
  box.innerHTML=
   "<div class='pStat'><div><small>FAMA ⭐</small>"+G.fame+"</div>"+
   "<div><small>RESPEITO</small>"+G.respect+"</div>"+
@@ -12928,7 +13107,7 @@ function renderPhonePost(){
   "<p style='color:#cfc9f2;font-weight:700;font-size:13px;line-height:1.5'>Uma postagem por luta: fama destrava patrocínio e liga maior. "+
   (used?"<b style='color:#ffd23e'>Já postou pra essa luta — próxima depois de lutar.</b>":"Escolhe o tom:")+"</p>"+
   "<button class='postBtn' type='button' data-post='foto'"+(used?" disabled":"")+"><b>📸 Foto do treino na academia</b><small>Flash, suor e saco de pancada. Fama +4 a +8 (pode viralizar), respeito +1.</small></button>"+
-  "<button class='postBtn' type='button' data-post='provocar'"+(used?" disabled":"")+"><b>😤 Postar provocando o "+escHtml(o.name)+"</b><small>“Vou ficar mais famoso que tu.” Fama +6 a +10, respeito −2. Ele pode nem ver — ou ver e estressar, depende da sanidade dele.</small></button>"+
+  "<button class='postBtn' type='button' data-post='provocar'"+(used?" disabled":"")+"><b>😤 Postar provocando "+art(o)+" "+escHtml(o.name)+"</b><small>“Vou ficar mais famoso que tu.” Fama +6 a +10, respeito −2. "+pronCap(o)+" pode nem ver — ou ver e estressar, depende da sanidade "+poss(o)+".</small></button>"+
   "<button class='postBtn' type='button' data-post='quebrada'"+(used?" disabled":"")+"><b>❤️ Agradecer a quebrada</b><small>Foto com a molecada da academia. Respeito +4, fama +3.</small></button>"+
   "<div id='postResult' style='margin-top:10px;color:#ffe9a8;font-weight:800;font-size:13.5px;line-height:1.5'></div>";
  Array.prototype.forEach.call(box.querySelectorAll("[data-post]"),function(b){
@@ -12937,7 +13116,7 @@ function renderPhonePost(){
 }
 function doPost(kind){
  if(G.postKey===postKeyFor())return;
- audio();var o=opp(),msg="";
+ audio();var o=phoneOpp(),msg="";
  var flash=$("flash");flash.style.transition="none";flash.style.opacity=G.comfort.flash==="off"?"0":(G.comfort.flash==="fraca"?".35":".9");
  requestAnimationFrame(function(){flash.style.transition="opacity .5s ease-out";flash.style.opacity="0";});
  sfx("photo");buzz(25);
@@ -12954,16 +13133,16 @@ function doPost(kind){
   var sn=rivalSanity(o);
   var seen=Math.random()<clamp(.9-sn*.5,.3,.95);
   if(!seen){
-   msg="😤 Postado! <b>+"+gain2+" de fama</b>, −2 de respeito. E o "+escHtml(o.name)+"? <b>Nem viu</b> — tá focado no treino ("+sanityLabel(o)+"). Sem efeito nele por enquanto.";
-   G.phone.log.push({who:"sys",text:"📸 Tu postou provocando ele. Ele nem viu a postagem."});
+   msg="😤 Postado! <b>+"+gain2+" de fama</b>, −2 de respeito. E "+art(o)+" "+escHtml(o.name)+"? <b>Nem viu</b> — tá focad"+adjG(o,"o","a")+" no treino ("+sanityLabel(o)+"). Sem efeito "+(isFem(o)?"nela":"nele")+" por enquanto.";
+   G.phone.log.push({who:"sys",text:"📸 Tu postou provocando "+pron(o)+". "+pronCap(o)+" nem viu a postagem."});
   }else if(Math.random()<clamp(.95-sn*.85+({esquentado:.22,orgulhoso:.18,frio:-.28,respeitador:-.08}[temperOf(o).id]||0),.08,.92)){
-   G.phone.mood="estressado";G.phone.oppId=currentOppId();
-   msg="😤 Postado! <b>+"+gain2+" de fama</b>, −2 de respeito. Ele <b>viu e estressou</b> ("+sanityLabel(o)+"): na luta vem agressivo, mas errando a defesa.";
-   G.phone.log.push({who:"sys",text:"📸 Ele viu tua postagem e ficou estressado."});
+   G.phone.mood="estressado";G.phone.oppId=phoneOppId();
+   msg="😤 Postado! <b>+"+gain2+" de fama</b>, −2 de respeito. "+pronCap(o)+" <b>viu e estressou</b> ("+sanityLabel(o)+"): na luta vem agressiv"+adjG(o,"o","a")+", mas errando a defesa.";
+   G.phone.log.push({who:"sys",text:"📸 "+pronCap(o)+" viu tua postagem e ficou estressad"+adjG(o,"o","a")+"."});
   }else{
-   if(Math.random()<.5){G.phone.mood="respeita";G.phone.oppId=currentOppId();}
-   msg="😤 Postado! <b>+"+gain2+" de fama</b>, −2 de respeito. Ele viu, mas <b>não caiu na pilha</b> ("+sanityLabel(o)+"). Cabeça fria não se abala com postagem.";
-   G.phone.log.push({who:"sys",text:"📸 Ele viu tua postagem e ignorou. Foco total."});
+   if(Math.random()<.5){G.phone.mood="respeita";G.phone.oppId=phoneOppId();}
+   msg="😤 Postado! <b>+"+gain2+" de fama</b>, −2 de respeito. "+pronCap(o)+" viu, mas <b>não caiu na pilha</b> ("+sanityLabel(o)+"). Cabeça fria não se abala com postagem.";
+   G.phone.log.push({who:"sys",text:"📸 "+pronCap(o)+" viu tua postagem e ignorou. Foco total."});
   }
   G.phone.log=G.phone.log.slice(-30);
  }
@@ -12989,7 +13168,7 @@ function renderPhoneDeal(){
   html+="<p style='color:#cfc9f2;font-weight:700;font-size:12.5px;line-height:1.5'>"+
    (G.contract.trilogy?"<b style='color:#ffd23e'>🔥 TRILOGIA!</b> Série empatada e bolsa <b>dobrada</b>. ":
     "Revanche <b>fora da chave</b>: perdeu no torneio, tá eliminado — aqui é contrato, a chave não muda. ")+
-   "Série: <b>"+contractSeriesText(G.contract.oppId)+"</b>. Ele volta "+
+   "Série: <b>"+contractSeriesText(G.contract.oppId)+"</b>. "+pronCap(_co)+" volta "+
    (_cb.lastWin?"<b>ajustado</b> ao teu golpe que mais entrou — defesa treinada desde o 1º round, mas não é imunidade: varia distância, ritmo e finta.":
     "<b>confiante</b>, repetindo a assinatura ("+escHtml(_co.sig)+") — lê ela e contra-ataca.")+"</p>";
   html+="<button class='postBtn' type='button' id='pContractGo'><b>📝 Assinar e lutar · vs "+
@@ -13301,7 +13480,9 @@ function startGhostFight(profile,own){
  G._spReady=false;G._lowHp=false;G._lastTick=null;
  $("playerHudBox").classList.remove("lowHp");
  G.round=1;G.roundTime=40;G.combo=0;G.maxCombo=0;G.cornerMods=null;
- G.cornerOpen=false;G._cornerDoneRound=0;G._cornerDeadlineAt=null;G.result=null;G.hintIdx=-1;resetScore();headReset(0);
+ G.cornerOpen=false;G._cornerDoneRound=0;G._cornerDeadlineAt=null;G.result=null;G.hintIdx=-1;resetScore();
+ headReset(type==="contrato"&&G.phone.oppId===G.exMode.oppId&&G.phone.mood==="estressado"?10:
+  type==="contrato"&&G.phone.oppId===G.exMode.oppId&&G.phone.mood==="respeita"?-6:0);
  G.readCounts={};G.readTotal=0;G.readKind=null;G.readShare=0;G.chantT=0;
  G.roundKindCounts={};G.roundKindTotal=0;G.adapt=null;G.adaptHistory=[];G.rematchAdj=null;
  G.objStats={headKicks:0,kdTaken:0,maxRoundPts:0,takedowns:0};G.fightKindCounts={};G._lastCleanKind=null;G._lastCleanCounter=false;
@@ -13390,6 +13571,9 @@ function finishGhostFight(){
  saveGame();
  $("hud").style.display="none";$("controls").classList.remove("open");
  $("pauseBtn").style.display="none";
+ ["banner","caption","coachHint","grapBar","combo","sigCombo"].forEach(function(id){
+  var el=$(id);if(el)el.style.display="none";});
+ if(typeof bannerTimer!=="undefined"&&bannerTimer)clearTimeout(bannerTimer);
  $("resultOverlay").classList.add("open");
  /* resultado sobre a arena da luta: academia só no Continuar,
     sem dica de clinch nem fundo trocado atrás do painel */
@@ -13838,6 +14022,9 @@ function finishExtraFight(){
  saveGame();
  $("hud").style.display="none";$("controls").classList.remove("open");
  $("pauseBtn").style.display="none";
+ ["banner","caption","coachHint","grapBar","combo","sigCombo"].forEach(function(id){
+  var el=$(id);if(el)el.style.display="none";});
+ if(typeof bannerTimer!=="undefined"&&bannerTimer)clearTimeout(bannerTimer);
  $("resultOverlay").classList.add("open");
  /* resultado sobre a arena da luta: academia só no Continuar,
     sem dica de clinch nem fundo trocado atrás do painel */
@@ -15385,13 +15572,21 @@ window.__FIGHTER_GLB_B64=["Z2xURgIAAABEog0AeMsBAEpTT057ImFzc2V0Ijp7InZlcnNpb24iO
    MOCAP.scene=gltf.scene;MOCAP.source=source;
    gltf.animations.forEach(function(c){MOCAP.clips[c.name]=c;});
    MOCAP.ready=true;
-   rebuildFighter(P,playerCfg());
+   /* cada um volta com o PROPRIO cfg: assistir IA x IA nao vira
+      o jogador, e o rival nao some da academia/luta */
+   rebuildFighter(P,P.cfg&&P.cfg.word==="QUEBRADA"?playerCfg():P.cfg);
+   rebuildFighter(E,E.cfg);
    rebuildFighter(COACH,COACH_CFG);
    rebuildFighter(REF_F,curRef().cfg);
    if(typeof refreshTeamModels==="function")refreshTeamModels();
    attachPads();
-   if(G.phase==="gym"){enterGym(false);renderMenu();}else if(G.phase==="menu"){renderMenu();}
-   else{rebuildFighter(E,E.cfg);if(G.ghostFight)applyGhostVisual();} /* chegou no meio da luta: troca sem sair dela */
+   [P,E,COACH,REF_F].forEach(function(f){resetAnim(f);});
+   if(G.phase==="gym"||G.phase==="training"){
+    E.model.root.visible=false;REF_F.model.root.visible=false;
+    if(REF_F._label)REF_F._label.visible=false;P.model.root.visible=true;
+    if(G.phase==="gym"){enterGym(false);renderMenu();}
+   }else if(G.phase==="menu"){renderMenu();}
+   else{if(G.ghostFight)applyGhostVisual();} /* chegou no meio da luta: troca sem sair dela */
    }catch(e){if(window.console)console.warn("troca de modelo falhou",e);}
    release();
  }
