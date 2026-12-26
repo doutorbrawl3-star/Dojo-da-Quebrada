@@ -3930,9 +3930,13 @@ function fenceSupport(f){
 }
 function fenceGap(f){return OCT_R-fenceSupport(f);}
 function fenceMargin(f){
- if(f.down||f.grapKind==="groundBottom")return 1.18; /* corpo estendido inteiro dentro da grade */
- if(f.grapKind==="groundTop")return .58;
- if(f.grapKind==="shot"||f.grapKind==="sprawl")return .55;
+ /* pose que ainda esta decaindo (levantando do chao) continua
+    ocupando o corpo estendido: a margem segue a pose desenhada,
+    nao so o estado logico — senao cabeca/pe vazam da grade */
+ var gk=f.grapKind||((f.grapAmt||0)>.25?f.grapKindLast:null);
+ if(f.down||gk==="groundBottom")return 1.22; /* corpo estendido inteiro dentro da grade */
+ if(gk==="groundTop")return .58;
+ if(gk==="shot"||gk==="sprawl")return .55;
  var build=clamp((f.cfg&&f.cfg.build)||1,.85,1.3); /* cfg.build: f.build nao existe, grandao passava o ombro da grade */
  return .36*build+.03; /* torso/ombro: encosta na grade sem passar */
 }
@@ -4231,7 +4235,7 @@ function applyReactionMocap(f,t){
  }
  if(f.down){ /* queda na direção do golpe final, por cima do clip de KO */
   var kp=smooth(clamp(f.koT/.7,0,1)),flx=f.fallLX||0,flz=f.fallLZ||0;
-  m.body.position.x+=flx*kp*.12;m.body.position.z+=flz*kp*.12+.5*kp;
+  m.body.position.x+=flx*kp*.12;m.body.position.z+=flz*kp*.12+.35*kp; /* caido centrado na raiz: nada vaza da grade */
   m.body.rotation.z-=flx*kp*.38;
   m.body.rotation.x+=flz*kp*.14;
  }
@@ -4442,6 +4446,15 @@ function poseMocap(f,t,dt){
  }
  applyReactionMocap(f,t);
  if(typeof grapplePoseMocap==="function")grapplePoseMocap(f,t,dt);
+ /* o desenho tambem respeita a grade (idem corpo procedural):
+    a raiz visual nunca atravessa o painel, mesmo se algum
+    caminho de pose empurrar o corpo alem da posicao logica */
+ if(G.phase!=="gym"&&G.phase!=="training"&&G.phase!=="car"&&typeof OCT_R!=="undefined"){
+  for(var _vi=0;_vi<8;_vi++){var _va=_vi*Math.PI/4,_vnx=Math.sin(_va),_vnz=Math.cos(_va);
+   var _vd=m.root.position.x*_vnx+m.root.position.z*_vnz,_vlim=OCT_R-.28;
+   if(_vd>_vlim){m.root.position.x-=_vnx*(_vd-_vlim);
+    m.root.position.z-=_vnz*(_vd-_vlim);}}
+ }
  blinkEyes(f,t);
 }
 
@@ -4594,7 +4607,7 @@ function poseFighter(f,t,dt){
    m.body.rotation.x+=gk==="shot"?.58:.4;m.body.position.y-=.28;
    shLx=-1.6;elL=-.5;shRx=-1.6;elR=-.5;hipLx=-.8;kneeL=1;hipRx=.3;kneeR=.7;
   }else if(gk==="groundBottom"){
-   m.body.rotation.x=-1.3;m.body.position.y-=.16;m.body.position.z+=.62;
+   m.body.rotation.x=-1.42;m.body.position.y-=.02;m.body.position.z+=.78;
    shLx=-1.7;elL=-1.2;shRx=-1.7;elR=-1.2;
    hipLx=-.95;kneeL=1.15;hipRx=-.95;kneeR=1.15;
   }else if(gk==="groundTop"){
@@ -4643,7 +4656,7 @@ function poseFighter(f,t,dt){
  if(f.down){ /* cai pra onde o golpe final empurrou */
   var fKp=smooth(clamp(f.koT/.7,0,1));
   m.body.position.x+=(f.fallLX||0)*fKp*.12;
-  m.body.position.z+=(f.fallLZ||0)*fKp*.12+.5*fKp;
+  m.body.position.z+=(f.fallLZ||0)*fKp*.12+.35*fKp;
   m.body.rotation.z-=(f.fallLX||0)*fKp*.45;
   m.body.rotation.x+=(f.fallLZ||0)*fKp*.16;
  }
@@ -6374,6 +6387,7 @@ function enforceArenaBounds(){
    f.pos.set(f.isPlayer?-1.4:1.4,0,0);f.vel.set(0,0,0);}
   if(!isFinite(f.vel.x)||!isFinite(f.vel.z))f.vel.set(0,0,0);
   if(!isFinite(f.yaw))f.yaw=f.isPlayer?Math.PI/2:-Math.PI/2;
+  if(!isFinite(f.grapAmt))f.grapAmt=0; /* pose NaN some com o corpo */
   f.pos.y=0;f.jumpY=0; /* pe no tatame: flutuar nao existe */
   if(f.model&&f.model.root)f.model.root.visible=true; /* nunca some na luta */
   clampToOctagon(f);
@@ -6430,8 +6444,17 @@ window.__rdqBoundsTest=function(){
   " suporteP="+fenceSupport(P).toFixed(2)+"/"+OCT_R.toFixed(2)+
   " offsetVisual="+_off.toFixed(2)+" bodyY="+_bp.y.toFixed(2)+" "+
   (distPE()<=.8&&fenceSupport(P)<=OCT_R-1&&_off<1&&_bp.y<.05?"PASS":"FAIL"));
+ /* levantando do chao colado na grade: a pose que decai ainda
+    ocupa o corpo estendido, a margem tem que segurar */
+ P.grapKind=null;P.grapKindLast="groundBottom";P.grapAmt=.8;
+ GRAP.mode=null;GRAP.holder=null;E.grapKind=null;
+ P.pos.set(-OCT_R+.4,0,0);E.pos.set(2.5,0,0);
+ enforceArenaBounds();
+ out.push("levantando na grade -> suporteP="+fenceSupport(P).toFixed(2)+
+  "/"+(OCT_R-1.22).toFixed(2)+" "+
+  (fenceSupport(P)<=OCT_R-1.2?"PASS":"FAIL"));
+ P.grapKindLast=null;P.grapAmt=0;
  /* caido por muitos quadros: nao voa nem some */
- P.grapKind=E.grapKind=null;GRAP.mode=null;GRAP.holder=null;
  P.down=true;P.koT=1;P.fallLX=-1;P.fallLZ=0;P.pos.set(-OCT_R+1,0,0);
  enforceArenaBounds();
  for(var di=0;di<300;di++)poseFighter(P,di/60,1/60);
@@ -7640,9 +7663,14 @@ function grapplePoseMocap(f,t,dt){
   rot(B.LeftUpLeg,_hx,.5);rot(B.RightUpLeg,_hx,.5);
   rot(B.LeftLeg,_hx,.4);rot(B.RightLeg,_hx,.4);
  }else if(kind==="groundBottom"){
-  m.body.rotation.x-=1.3*a;
-  m.body.position.y-=.16*a; /* costas no tatame, nao flutuando */
-  m.body.position.z+=.62*a; /* cabeca nao passa da grade atras */
+  /* deitado de verdade: corpo quase plano, costas no tatame e
+     o centro do corpo sobre a raiz — cabeca a ~1,0m atras e pes
+     a ~0,78m na frente, dentro da margem de 1,22m da grade.
+     Antes (-1,3 rad, z+.62) ele ficava diagonal flutuando e a
+     cabeca vazava pra fora do octogono (print do Isaque). */
+  m.body.rotation.x-=1.42*a;
+  m.body.position.y-=.02*a; /* quadril encosta no tatame, sem afundar */
+  m.body.position.z+=.78*a; /* cabeca nao passa da grade atras */
   m.body.rotation.z+=sway*.6*a;
   rot(B.Head,_hx,.5);
   rot(B.LeftArm,_hx,-1.55);rot(B.RightArm,_hx,-1.55);
@@ -11794,7 +11822,9 @@ function loop(ts){
   }else if(G.phase==="training"){
    updateTraining(dt,realDt);
   }
-  if(!paused&&["entrance","intro","fighting","roundEnd","decision","finished","result","replay"].indexOf(G.phase)>=0)
+  /* roda tambem pausado: a pose congelada nao pode mostrar
+    ninguem fora da grade nem invisivel atras do painel */
+ if(["entrance","intro","fighting","roundEnd","decision","finished","result","replay","paused"].indexOf(G.phase)>=0)
    enforceArenaBounds();
   var poseDt=paused?0:(G.phase==="replay"?rawDt*REPLAY.speed:dt);
   var _teamShow=G.phase==="gym";
